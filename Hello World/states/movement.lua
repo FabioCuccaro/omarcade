@@ -116,7 +116,7 @@ function M.draw()
 
   -- Disegno del player (rettangolo)
   --love.graphics.rectangle("fill", x, y, size, size)
-   love.graphics.circle("fill",x,y,radius)
+   love.graphics.circle("fill",x+radius,y+radius,radius)
 end
 
 -- ---------------------------------------------------------
