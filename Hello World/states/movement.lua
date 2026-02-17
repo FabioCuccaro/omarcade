@@ -10,6 +10,8 @@ local M = {}
 local x = 100
 local y = 100
 
+
+
 -- Dimensioni del player
 local size = 40
 
@@ -36,48 +38,63 @@ end
 --   - WASD muove il player
 --   - dt rende il movimento fluido e indipendente dal framerate
 -- ---------------------------------------------------------
+
 function M.update(dt)
+  -- -----------------------------------------------------
+  -- 1 Costruzione della DIREZIONE (dx, dy) dall'input
+  -- -----------------------------------------------------
+
+-- Direzione
+  local dx = 0
+  local dy = 0
+
+  -- Verticale
   if love.keyboard.isDown("w") or love.keyboard.isDown("up") then
-    y = y - speed * dt
+    dy = dy - 1
   end
   if love.keyboard.isDown("s") or love.keyboard.isDown("down") then
-    y = y + speed * dt
+    dy = dy + 1
   end
+
+  -- Orizzontale
   if love.keyboard.isDown("a") or love.keyboard.isDown("left") then
-    x = x - speed * dt
+    dx = dx - 1
   end
   if love.keyboard.isDown("d") or love.keyboard.isDown("right") then
-    x = x + speed * dt
+    dx = dx + 1
   end
 
-  --LIMITARE MOVIMENTI AI BORDI DELLO SCHERMO
+  -- -----------------------------------------------------
+  -- 2 Normalizzazione della direzione (se serve)
+  -- -----------------------------------------------------
+  local length = math.sqrt(dx ^ 2 + dy ^ 2)
 
+  if length > 0 then
+    -- Rendo la direzione lunga 1
+    dx = dx / length
+    dy = dy / length
+
+    -- -------------------------------------------------
+    -- 3 Applicazione del movimento
+    -- posizione += direzione * velocità * tempo
+    -- -------------------------------------------------
+    x = x + dx * speed * dt
+    y = y + dy * speed * dt
+
+  end
+
+  -- -----------------------------------------------------
+  -- 4 Limiti dello schermo (clamp)
+  -- -----------------------------------------------------
   local windowWidth = love.graphics.getWidth()
   local windowHeight = love.graphics.getHeight()
 
-
-    -- Limite sinistro
-    if x < 0 then
-      x = 0
-    end
-
-    -- Limite destro
-    if x > windowWidth - size then
-      x = windowWidth - size
-    end
-
-    -- Limite superiore
-    if y < 0 then
-      y = 0
-    end
-
-    -- Limite inferiore
-    if y > windowHeight - size then
-      y = windowHeight - size
-    end
-
-
+  if x < 0 then x = 0 end
+  if y < 0 then y = 0 end
+  if x > windowWidth - size then x = windowWidth - size end
+  if y > windowHeight - size then y = windowHeight - size end
 end
+
 
 
 
