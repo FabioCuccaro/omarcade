@@ -49,7 +49,37 @@ function M.update(dt)
   if love.keyboard.isDown("d") or love.keyboard.isDown("right") then
     x = x + speed * dt
   end
+
+  --LIMITARE MOVIMENTI AI BORDI DELLO SCHERMO
+
+  local windowWidth = love.graphics.getWidth()
+  local windowHeight = love.graphics.getHeight()
+
+
+    -- Limite sinistro
+    if x < 0 then
+      x = 0
+    end
+
+    -- Limite destro
+    if x > windowWidth - size then
+      x = windowWidth - size
+    end
+
+    -- Limite superiore
+    if y < 0 then
+      y = 0
+    end
+
+    -- Limite inferiore
+    if y > windowHeight - size then
+      y = windowHeight - size
+    end
+
+
 end
+
+
 
 -- ---------------------------------------------------------
 -- M.draw()

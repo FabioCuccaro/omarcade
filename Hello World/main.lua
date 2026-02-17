@@ -1,5 +1,6 @@
 -- =========================================================
 -- main.lua (STEP 4)
+--love "C:\Users\fabio.cuccaro\Documents\LUA\Hello World"
 -- =========================================================
 
 local StateManager = require("state_manager")
