@@ -64,9 +64,12 @@ function M.update(dt)
     dx = dx / length
     dy = dy / length
 
-    -- 3) Movimento (posizione += direzione * velocità * dt)
+    -- 3 Movimento VERO (posizione += direzione * velocità * dt)
     x = x + dx * speed * dt
     y = y + dy * speed * dt
+
+    --Timer scorre solo se mi muovo
+    timer = timer + dt
   end
 
   -- 4) Clamp ai bordi usando dimensioni finestra correnti
@@ -79,7 +82,7 @@ function M.update(dt)
   if y > windowHeight - size then y = windowHeight - size end
 
   -- Timer: scorre sempre mentre sei in Movement
-  timer = timer + dt
+  --timer = timer + dt
 end
 
 -- ---------------------------------------------------------
