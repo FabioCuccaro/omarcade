@@ -58,7 +58,7 @@ end
 -- ---------------------------------------------------------
 function M.draw()
   love.graphics.print("MOVEMENT STATE", 20, 20)
-  love.graphics.print("WASD per muovere", 20, 40)
+  love.graphics.print("WASD o frecce per muovere", 20, 40)
   love.graphics.print("Premi 1 Hello | 2 Timer ", 20, 60)
 
   -- Disegno del player (rettangolo)
