@@ -15,7 +15,7 @@ local MovementState = require("states.movement") -- NUOVO
 -- ---------------------------------------------------------
 function love.load()
   print("Game started (STEP 4)")
-  StateManager.switch(HelloState)
+  StateManager.switch(MovementState)
 end
 
 -- ---------------------------------------------------------

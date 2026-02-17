@@ -10,13 +10,17 @@ local M = {}
 local x = 100
 local y = 100
 
-
+local timer = 0
 
 -- Dimensioni del player
 local size = 40
 
 -- Velocità in pixel al secondo
 local speed = 300
+
+-- Dimensione finestra
+local windowWidth = love.graphics.getWidth()
+local windowHeight = love.graphics.getHeight()
 
 -- ---------------------------------------------------------
 -- M.enter(previousState)
@@ -83,16 +87,13 @@ function M.update(dt)
 
   end
 
-  -- -----------------------------------------------------
-  -- 4 Limiti dello schermo (clamp)
-  -- -----------------------------------------------------
-  local windowWidth = love.graphics.getWidth()
-  local windowHeight = love.graphics.getHeight()
 
   if x < 0 then x = 0 end
   if y < 0 then y = 0 end
   if x > windowWidth - size then x = windowWidth - size end
   if y > windowHeight - size then y = windowHeight - size end
+
+  timer = timer + dt
 end
 
 
@@ -104,9 +105,11 @@ end
 -- Quando viene chiamata: ogni frame se lo stato è attivo.
 -- ---------------------------------------------------------
 function M.draw()
+
   love.graphics.print("MOVEMENT STATE", 20, 20)
   love.graphics.print("WASD o frecce per muovere", 20, 40)
-  love.graphics.print("Premi 1 Hello | 2 Timer ", 20, 60)
+  love.graphics.print(string.format("Timer: %.2f", timer), windowWidth-100, windowHeight-50)
+  love.graphics.print("Premi R per reset", 20, 80)
 
   -- Disegno del player (rettangolo)
   love.graphics.rectangle("fill", x, y, size, size)
@@ -119,7 +122,10 @@ end
 -- Nota: per ora non serve logica qui.
 -- ---------------------------------------------------------
 function M.keypressed(key)
-  -- Nessuna azione specifica per ora
+  if key == "r" then
+    timer = 0
+    print("Timer reset")
+  end
 end
 
 return M
