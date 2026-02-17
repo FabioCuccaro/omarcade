@@ -1,15 +1,16 @@
 -- =========================================================
 -- Stato: MOVEMENT
--- Scopo: mostra un "player" (rettangolo) che si muove con WASD.
--- Concetto chiave: movimento basato su dt (frame‑independent).
+-- Scopo: mostra un "player" (rettangolo) che si muove con WASD o frecce.
+-- Concetto chiave: movimento basato su dt (frame‑independent) e normalizzato.
 -- =========================================================
 
 local M = {}
 
--- Posizione del player
+-- Posizione del player (stato persistente)
 local x = 100
 local y = 100
 
+-- Timer dello stato (scorre finché sei nello stato Movement)
 local timer = 0
 
 -- Dimensioni del player
@@ -18,15 +19,11 @@ local size = 40
 -- Velocità in pixel al secondo
 local speed = 300
 
--- Dimensione finestra
-local windowWidth = love.graphics.getWidth()
-local windowHeight = love.graphics.getHeight()
-
 -- ---------------------------------------------------------
 -- M.enter(previousState)
 -- Scopo: hook chiamato quando si entra nello stato movement.
 -- Quando viene chiamata: da StateManager.switch().
--- Effetto: qui facciamo solo logging.
+-- Effetto: log di debug.
 -- ---------------------------------------------------------
 function M.enter(previousState)
   print("Entered state: movement")
@@ -34,25 +31,17 @@ end
 
 -- ---------------------------------------------------------
 -- M.update(dt)
--- Scopo: aggiornare la posizione del player in base all'input.
+-- Scopo: leggere input, costruire direzione, normalizzarla, muovere e clampare.
 -- Quando viene chiamata: ogni frame se lo stato è attivo.
 -- Parametri:
 --   dt = tempo trascorso dall'ultimo frame (secondi)
--- Effetto:
---   - WASD muove il player
---   - dt rende il movimento fluido e indipendente dal framerate
 -- ---------------------------------------------------------
-
 function M.update(dt)
-  -- -----------------------------------------------------
-  -- 1 Costruzione della DIREZIONE (dx, dy) dall'input
-  -- -----------------------------------------------------
-
--- Direzione
+  -- 1) Costruzione della direzione (input istantaneo → locale per frame)
   local dx = 0
   local dy = 0
 
-  -- Verticale
+  -- Verticale (W / ↑, S / ↓)
   if love.keyboard.isDown("w") or love.keyboard.isDown("up") then
     dy = dy - 1
   end
@@ -60,7 +49,7 @@ function M.update(dt)
     dy = dy + 1
   end
 
-  -- Orizzontale
+  -- Orizzontale (A / ←, D / →)
   if love.keyboard.isDown("a") or love.keyboard.isDown("left") then
     dx = dx - 1
   end
@@ -68,48 +57,58 @@ function M.update(dt)
     dx = dx + 1
   end
 
-  -- -----------------------------------------------------
-  -- 2 Normalizzazione della direzione (se serve)
-  -- -----------------------------------------------------
-  local length = math.sqrt(dx ^ 2 + dy ^ 2)
+  -- 2) Normalizzazione (evita “boost” in diagonale)
+  local length = math.sqrt(dx * dx + dy * dy)
 
   if length > 0 then
-    -- Rendo la direzione lunga 1
     dx = dx / length
     dy = dy / length
 
-    -- -------------------------------------------------
-    -- 3 Applicazione del movimento
-    -- posizione += direzione * velocità * tempo
-    -- -------------------------------------------------
+    -- 3) Movimento (posizione += direzione * velocità * dt)
     x = x + dx * speed * dt
     y = y + dy * speed * dt
-
   end
 
+  -- 4) Clamp ai bordi usando dimensioni finestra correnti
+  local windowWidth = love.graphics.getWidth()   
+  local windowHeight = love.graphics.getHeight()
 
   if x < 0 then x = 0 end
   if y < 0 then y = 0 end
   if x > windowWidth - size then x = windowWidth - size end
   if y > windowHeight - size then y = windowHeight - size end
 
+  -- Timer: scorre sempre mentre sei in Movement
   timer = timer + dt
 end
 
-
-
-
 -- ---------------------------------------------------------
 -- M.draw()
--- Scopo: disegnare il player e le istruzioni a schermo.
+-- Scopo: disegnare HUD + player.
 -- Quando viene chiamata: ogni frame se lo stato è attivo.
 -- ---------------------------------------------------------
 function M.draw()
-
+  -- Testi informativi
   love.graphics.print("MOVEMENT STATE", 20, 20)
   love.graphics.print("WASD o frecce per muovere", 20, 40)
-  love.graphics.print(string.format("Timer: %.2f", timer), windowWidth-100, windowHeight-50)
   love.graphics.print("Premi R per reset", 20, 80)
+
+  -- Timer in basso a destra (robusto: finestra - testo - margine)
+  local text = string.format("Timer: %.2f", timer)
+  local margin = 10
+
+  local font = love.graphics.getFont()
+  local textWidth = font:getWidth(text)
+  local textHeight = font:getHeight()
+
+  local windowWidth = love.graphics.getWidth()    
+  local windowHeight = love.graphics.getHeight()  
+
+  love.graphics.print(
+    text,
+    windowWidth - textWidth - margin,
+    windowHeight - textHeight - margin
+  )
 
   -- Disegno del player (rettangolo)
   love.graphics.rectangle("fill", x, y, size, size)
@@ -119,7 +118,7 @@ end
 -- M.keypressed(key)
 -- Scopo: gestire input specifico dello stato movement.
 -- Quando viene chiamata: se lo stato è attivo e main.lua delega.
--- Nota: per ora non serve logica qui.
+-- Effetto: reset del timer con 'r'.
 -- ---------------------------------------------------------
 function M.keypressed(key)
   if key == "r" then
