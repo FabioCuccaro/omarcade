@@ -11,10 +11,11 @@ local x = 100
 local y = 100
 
 -- Timer dello stato (scorre finché sei nello stato Movement)
-local timer = 0
+local movementTimer = 0
 
 -- Dimensioni del player
 local size = 40
+local radius = 20
 
 -- Velocità in pixel al secondo
 local speed = 300
@@ -69,7 +70,7 @@ function M.update(dt)
     y = y + dy * speed * dt
 
     --Timer scorre solo se mi muovo
-    timer = timer + dt
+    movementTimer = movementTimer + dt
   end
 
   -- 4) Clamp ai bordi usando dimensioni finestra correnti
@@ -97,7 +98,7 @@ function M.draw()
   love.graphics.print("Premi R per reset", 20, 80)
 
   -- Timer in basso a destra (robusto: finestra - testo - margine)
-  local text = string.format("Timer: %.2f", timer)
+  local text = string.format("Timer: %.2f", movementTimer)
   local margin = 10
 
   local font = love.graphics.getFont()
@@ -114,7 +115,8 @@ function M.draw()
   )
 
   -- Disegno del player (rettangolo)
-  love.graphics.rectangle("fill", x, y, size, size)
+  --love.graphics.rectangle("fill", x, y, size, size)
+   love.graphics.circle("fill",x,y,radius)
 end
 
 -- ---------------------------------------------------------
@@ -125,8 +127,10 @@ end
 -- ---------------------------------------------------------
 function M.keypressed(key)
   if key == "r" then
-    timer = 0
-    print("Timer reset")
+    movementTimer = 0
+    x = 100
+    y = 100
+    print("Timer/position reset")
   end
 end
 
