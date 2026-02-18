@@ -20,6 +20,15 @@ local radius = 20
 -- Velocità in pixel al secondo
 local speed = 300
 
+-- Velocità attuale del player
+local vx = 0
+local vy = 0
+
+-- Parametri fisici
+local acceleration = 1200   -- quanto accelera (px/s²)
+local friction     = 8      -- quanto rallenta (più alto = si ferma prima)
+
+
 -- ---------------------------------------------------------
 -- M.enter(previousState)
 -- Scopo: hook chiamato quando si entra nello stato movement.
@@ -58,19 +67,36 @@ function M.update(dt)
     dx = dx + 1
   end
 
-  -- 2) Normalizzazione (evita “boost” in diagonale)
+  -- 2 Normalizzazione (evita “boost” in diagonale)
   local length = math.sqrt(dx * dx + dy * dy)
 
   if length > 0 then
     dx = dx / length
     dy = dy / length
 
-    -- 3 Movimento VERO (posizione += direzione * velocità * dt)
-    x = x + dx * speed * dt
-    y = y + dy * speed * dt
+  -- Accelerazione verso la direzione di inpu
+    vx = vx + dx * acceleration * dt
+    vy = vy + dy * acceleration * dt
+
+    
+-- Attrito: rallenta la velocità quando non accelero
+    vx = vx * (1 - friction * dt)
+    vy = vy * (1 - friction * dt)
+
+-- Elimina micro movimenti    
+  if math.abs(vx) < 0.01 then vx = 0 end
+  if math.abs(vy) < 0.01 then vy = 0 end
+
+    
+-- Integrazione della posizione
+    x = x + vx * dt
+    y = y + vy * dt
 
     --Timer scorre solo se mi muovo
     movementTimer = movementTimer + dt
+
+    print(vx,vy)
+
   end
 
   -- 4) Clamp ai bordi usando dimensioni finestra correnti
