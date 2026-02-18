@@ -96,6 +96,7 @@ function M.draw()
   love.graphics.print("MOVEMENT STATE", 20, 20)
   love.graphics.print("WASD o frecce per muovere", 20, 40)
   love.graphics.print("Premi R per reset", 20, 80)
+  love.graphics.print("Speed: " .. speed,20,100)
 
   -- Timer in basso a destra (robusto: finestra - testo - margine)
   local text = string.format("Timer: %.2f", movementTimer)
@@ -130,8 +131,18 @@ function M.keypressed(key)
     movementTimer = 0
     x = 100
     y = 100
-    print("Timer/position reset")
+    speed = 300
+    print("Timer/position/speed reset")
   end
+
+  if key == "+" then
+    speed = speed + 50
+  end
+
+    if key == "-" then
+    speed = speed - 50
+  end
+
 end
 
 return M
