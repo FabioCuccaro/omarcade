@@ -25,8 +25,8 @@ local vx = 0
 local vy = 0
 
 -- Parametri fisici
-local acceleration = 1200   -- quanto accelera (px/s²)
-local friction     = 8      -- quanto rallenta (più alto = si ferma prima)
+local acceleration = 1500   -- quanto accelera (px/s²)
+local friction     = 4      -- quanto rallenta (più alto = si ferma prima)
 
 
 -- ---------------------------------------------------------
@@ -46,12 +46,15 @@ end
 -- Parametri:
 --   dt = tempo trascorso dall'ultimo frame (secondi)
 -- ---------------------------------------------------------
+
 function M.update(dt)
-  -- 1) Costruzione della direzione (input istantaneo → locale per frame)
+  -- -----------------------------------------------------
+  -- 1) Costruzione della direzione (input istantaneo)
+  -- -----------------------------------------------------
   local dx = 0
   local dy = 0
 
-  -- Verticale (W / ↑, S / ↓)
+  -- Verticale
   if love.keyboard.isDown("w") or love.keyboard.isDown("up") then
     dy = dy - 1
   end
@@ -59,7 +62,7 @@ function M.update(dt)
     dy = dy + 1
   end
 
-  -- Orizzontale (A / ←, D / →)
+  -- Orizzontale
   if love.keyboard.isDown("a") or love.keyboard.isDown("left") then
     dx = dx - 1
   end
@@ -67,50 +70,60 @@ function M.update(dt)
     dx = dx + 1
   end
 
-  -- 2 Normalizzazione (evita “boost” in diagonale)
+  -- Lunghezza della direzione
   local length = math.sqrt(dx * dx + dy * dy)
 
+  -- -----------------------------------------------------
+  -- 2) Accelerazione o attrito
+  -- -----------------------------------------------------
   if length > 0 then
+    -- Normalizzazione direzione
     dx = dx / length
     dy = dy / length
 
-  -- Accelerazione verso la direzione di inpu
+    -- Accelerazione
     vx = vx + dx * acceleration * dt
     vy = vy + dy * acceleration * dt
 
-    
--- Attrito: rallenta la velocità quando non accelero
+    -- Timer: scorre solo se mi muovo davvero
+    movementTimer = movementTimer + dt
+  else
+    -- Attrito SOLO quando non c'è input
     vx = vx * (1 - friction * dt)
     vy = vy * (1 - friction * dt)
+  end
 
--- Elimina micro movimenti    
+  -- -----------------------------------------------------
+  -- 3) Velocità massima (clamp vettoriale)
+  -- -----------------------------------------------------
+  local vlen = math.sqrt(vx * vx + vy * vy)
+  if vlen > speed then
+    vx = (vx / vlen) * speed
+    vy = (vy / vlen) * speed
+  end
+
+  -- Elimina micro-movimenti
   if math.abs(vx) < 0.01 then vx = 0 end
   if math.abs(vy) < 0.01 then vy = 0 end
 
-    
--- Integrazione della posizione
-    x = x + vx * dt
-    y = y + vy * dt
+  -- -----------------------------------------------------
+  -- 4) Integrazione della posizione (SEMPRE)
+  -- -----------------------------------------------------
+  x = x + vx * dt
+  y = y + vy * dt
 
-    --Timer scorre solo se mi muovo
-    movementTimer = movementTimer + dt
-
-    print(vx,vy)
-
-  end
-
-  -- 4) Clamp ai bordi usando dimensioni finestra correnti
-  local windowWidth = love.graphics.getWidth()   
+  -- -----------------------------------------------------
+  -- 5) Clamp ai bordi della finestra (SEMPRE)
+  -- -----------------------------------------------------
+  local windowWidth  = love.graphics.getWidth()
   local windowHeight = love.graphics.getHeight()
 
   if x < 0 then x = 0 end
   if y < 0 then y = 0 end
   if x > windowWidth - size then x = windowWidth - size end
   if y > windowHeight - size then y = windowHeight - size end
-
-  -- Timer: scorre sempre mentre sei in Movement
-  --timer = timer + dt
 end
+
 
 -- ---------------------------------------------------------
 -- M.draw()
