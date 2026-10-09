@@ -1,24 +1,31 @@
 -- =========================================================
 -- Stato: MOVEMENT
--- Scopo: mostra un "player" (rettangolo) che si muove con WASD o frecce.
+-- Scopo: mostra un "player" (cerchio) che si muove con WASD o frecce.
 -- Concetto chiave: movimento basato su dt (frame‑independent) e normalizzato.
 -- =========================================================
 
 local M = {}
 
+-- Posizione iniziale del player (usata anche dal reset)
+local START_X = 150
+local START_Y = 150
+
 -- Posizione del player (stato persistente)
-local x = 150
-local y = 150
+local x = START_X
+local y = START_Y
 
 -- Timer dello stato (scorre finché sei nello stato Movement)
 local movementTimer = 0
 
--- Dimensioni del player
-local size = 40
+-- Dimensioni del player (size = diametro, derivato dal raggio)
 local radius = 20
+local size = radius * 2
 
--- Velocità in pixel al secondo
-local speed = 300
+-- Velocità massima in pixel al secondo (modificabile con +/-)
+local DEFAULT_SPEED = 300
+local MIN_SPEED     = 50
+local SPEED_STEP    = 50
+local speed = DEFAULT_SPEED
 
 -- Velocità attuale del player
 local vx = 0
@@ -28,8 +35,11 @@ local vy = 0
 local acceleration = 1500   -- quanto accelera (px/s²)
 local friction     = 4      -- quanto rallenta (più alto = si ferma prima)
 
---Debug
-local show_vector = 0
+-- Debug: mostra i vettori velocità (toggle con V)
+local showVector = false
+
+-- Fattore di scala per rendere visibili i vettori
+local velocityScale = 0.2
 
 -- ---------------------------------------------------------
 -- M.enter(previousState)
@@ -91,8 +101,10 @@ function M.update(dt)
     movementTimer = movementTimer + dt
   else
     -- Attrito SOLO quando non c'è input
-    vx = vx * (1 - friction * dt)
-    vy = vy * (1 - friction * dt)
+    -- Decadimento esponenziale: resta stabile anche con dt grandi
+    local damping = math.exp(-friction * dt)
+    vx = vx * damping
+    vy = vy * damping
   end
 
   -- -----------------------------------------------------
@@ -138,8 +150,9 @@ function M.draw()
     love.graphics.print("MOVEMENT STATE", 20, 20)
     love.graphics.print("WASD o frecce per muovere", 20, 60)
     love.graphics.print("Premi R per reset", 20, 80)
-    love.graphics.print("Premi V per vedere i vettori", 20, 100)
-    love.graphics.print("Speed: " .. speed,20,120)
+    love.graphics.print("Premi V per mostrare/nascondere i vettori", 20, 100)
+    love.graphics.print("Premi +/- per cambiare la velocità", 20, 120)
+    love.graphics.print("Speed: " .. speed, 20, 140)
 
     -- Timer in basso a destra (robusto: finestra - testo - margine)
     local text = string.format("Timer: %.2f", movementTimer)
@@ -158,104 +171,67 @@ function M.draw()
       windowHeight - textHeight - margin
     )
 
-    -- Disegno del player (rettangolo)
-    --love.graphics.rectangle("fill", x, y, size, size)
-    love.graphics.circle("fill",x+radius,y+radius,radius)
+    -- Disegno del player (cerchio)
+    love.graphics.circle("fill", x + radius, y + radius, radius)
 
-if show_vector == 1 then     
--- ---------------------------------------------------------
--- Debug: visualizzazione del vettore velocità
--- ---------------------------------------------------------
+    if showVector then
+      -- ---------------------------------------------------------
+      -- Debug: vettore velocità e sue componenti
+      -- ---------------------------------------------------------
 
-    -- Centro del player (cerchio)
-    local cx = x + radius
-    local cy = y + radius
+      -- Centro del player (cerchio)
+      local cx = x + radius
+      local cy = y + radius
 
-    -- Fattore di scala per rendere visibile il vettore
-    local velocityScale = 0.2
+      -- Vettore velocità (rosso)
+      love.graphics.setColor(1, 0, 0)
+      love.graphics.line(cx, cy, cx + vx * velocityScale, cy + vy * velocityScale)
 
-    -- Estremità del vettore velocità
-    local vxEnd = cx + vx * velocityScale
-    local vyEnd = cy + vy * velocityScale
+      -- Componente X (blu)
+      love.graphics.setColor(0, 0, 1)
+      love.graphics.line(cx, cy, cx + vx * velocityScale, cy)
 
-    -- Colore del vettore (rosso)
-    love.graphics.setColor(1, 0, 0)
+      -- Componente Y (verde)
+      love.graphics.setColor(0, 1, 0)
+      love.graphics.line(cx, cy, cx, cy + vy * velocityScale)
 
-    -- Disegno linea del vettore
-    love.graphics.line(cx, cy, vxEnd, vyEnd)
-
-
-    -- Ripristino colore (bianco)
-    love.graphics.setColor(1, 1, 1)
-
-    
--- ---------------------------------------------------------
--- Debug: componenti del vettore velocità
--- ---------------------------------------------------------
-
-    -- Centro del player
-    local cx = x + radius
-    local cy = y + radius
-
-    -- Fattore di scala visivo
-    local velocityScale = 0.2
-
-    -- --- Componente X (orizzontale) ---
-    -- Colore blu
-    love.graphics.setColor(0, 0, 1)
-
-    love.graphics.line(
-      cx,
-      cy,
-      cx + vx * velocityScale,
-      cy
-    )
-
-    -- --- Componente Y (verticale) ---
-    -- Colore verde
-    love.graphics.setColor(0, 1, 0)
-
-    love.graphics.line(
-      cx,
-      cy,
-      cx,
-      cy + vy * velocityScale
-    )
-
-    -- Ripristino colore
-    love.graphics.setColor(1, 1, 1)
-  end
-
+      -- Ripristino colore (bianco)
+      love.graphics.setColor(1, 1, 1)
+    end
 end
 
 -- ---------------------------------------------------------
 -- M.keypressed(key)
 -- Scopo: gestire input specifico dello stato movement.
 -- Quando viene chiamata: se lo stato è attivo e main.lua delega.
--- Effetto: reset del timer con 'r'.
+-- Effetto:
+--   r   -> reset di timer, posizione, velocità e debug
+--   +/- -> aumenta/diminuisce la velocità massima (minimo MIN_SPEED)
+--   v   -> mostra/nasconde i vettori velocità
 -- ---------------------------------------------------------
 function M.keypressed(key)
   if key == "r" then
     movementTimer = 0
-    x = 100
-    y = 100
-    speed = 300
-    show_vector = 0
+    x = START_X
+    y = START_Y
+    vx = 0
+    vy = 0
+    speed = DEFAULT_SPEED
+    showVector = false
     print("Timer/position/speed reset")
   end
 
-  if key == "+" then
-    speed = speed + 50
+  if key == "+" or key == "kp+" then
+    speed = speed + SPEED_STEP
   end
 
-    if key == "-" then
-    speed = speed - 50
+  if key == "-" or key == "kp-" then
+    speed = math.max(MIN_SPEED, speed - SPEED_STEP)
   end
 
   if key == "v" then
-    show_vector = 1
+    showVector = not showVector
   end
-
 end
 
 return M

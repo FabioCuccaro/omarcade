@@ -37,7 +37,7 @@ end
 -- Quando viene chiamata: se lo stato è attivo e main.lua delega l'evento.
 -- ---------------------------------------------------------
 function M.keypressed(key)
-  -- In questo step, i tasti 1/2 li gestiamo come "global" in main.lua,
+  -- I tasti 1/2/3 li gestiamo come "global" in main.lua,
   -- quindi qui non serve gestire nulla.
 end
 
