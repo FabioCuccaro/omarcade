@@ -12,7 +12,7 @@ local MovementState = require("states.movement") -- NUOVO
 -- ---------------------------------------------------------
 -- love.load()
 -- Scopo: inizializzazione del gioco.
--- Effetto: stato iniziale = Hello.
+-- Effetto: stato iniziale = Movement.
 -- ---------------------------------------------------------
 function love.load()
   print("Game started (STEP 4)")
