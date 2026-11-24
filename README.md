@@ -72,3 +72,68 @@ lo State Manager chiama solo le funzioni presenti.
 - **Clamp ai bordi**: il player resta sempre dentro la finestra.
 - **Timer** in basso a destra, che avanza solo mentre ci si muove.
 - **Debug vettori**: velocità (rosso), componente X (blu), componente Y (verde).
+
+---
+
+# Pong
+
+Primo gioco completo del percorso. Avvio dalla cartella del repository:
+
+```sh
+love Pong
+```
+
+## Comandi
+
+| Tasto | Azione |
+|-------|--------|
+| `1` / `2` (menu) | Contro il computer / due giocatori |
+| `W` `S` | Racchetta sinistra (contro il computer vanno bene anche le frecce) |
+| `↑` `↓` | Racchetta destra (in modalità due giocatori) |
+| `P` | Pausa |
+| `Esc` | Torna al menu (dal menu: esci) |
+| `Invio` (game over) | Rigioca |
+
+Vince chi arriva per primo a 5 punti.
+
+## Struttura
+
+```
+Pong/
+├── conf.lua           -- finestra 960x540, console, hook errori per i test
+├── main.lua           -- passo fisso a 60 Hz, registra gli stati, opzioni di test
+├── settings.lua       -- tutti i numeri del gioco (velocità, dimensioni, punti)
+├── registry.lua       -- elenco condiviso degli stati (evita require circolari)
+├── state_manager.lua  -- come in Hello World, ma switch() passa anche dei parametri
+├── fonts.lua          -- font creati una volta sola
+├── sfx.lua            -- suoni "beep" generati dal codice, senza file audio
+└── states/
+    ├── menu.lua       -- scelta della modalità
+    ├── play.lua       -- la partita: racchette, palla, collisioni, punteggio, AI
+    └── gameover.lua   -- vincitore e rivincita
+```
+
+## Cosa si impara
+
+- **Passo fisso**: `main.lua` accumula `dt` e aggiorna il gioco sempre a passi di 1/60 s, così la
+  fisica è uguale su ogni PC e la palla non attraversa le racchette se il gioco rallenta.
+- **Collisione AABB**: due rettangoli si toccano se si sovrappongono sia in X sia in Y (`overlaps`).
+- **Angolo di rimbalzo**: più la palla colpisce vicino al bordo della racchetta, più esce angolata
+  (`bounceOff`). La palla accelera del 6% a ogni colpo.
+- **AI semplice**: il computer insegue la palla quando arriva e torna al centro quando si allontana.
+  È più lento del giocatore, quindi è battibile.
+- **Stati con parametri**: `StateManager.switch(Registry.gameover, { winner = 1, ... })`.
+
+## Esperimenti da provare
+
+Cambia i valori in `settings.lua` e rilancia: `CPU_SPEED` per la difficoltà, `BALL_SPEEDUP` per
+partite più frenetiche, `MAX_BOUNCE_ANGLE` per tiri più angolati, `WIN_SCORE` per partite più lunghe.
+
+## Test automatico
+
+```sh
+love Pong --demo                          # computer contro computer
+love Pong --frames 600 --demo --shot a.png  # gira 600 frame, salva uno screenshot ed esce
+```
+
+Lo screenshot finisce nella cartella dei salvataggi di LÖVE (`pong-fabio`).

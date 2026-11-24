@@ -1,0 +1,26 @@
+-- =========================================================
+-- conf.lua
+-- Scopo: configurazione della finestra, eseguita PRIMA di main.lua.
+-- =========================================================
+
+function love.conf(t)
+  t.version = "11.5"            -- versione di LÖVE per cui è scritto il gioco
+  t.identity = "pong-fabio"     -- nome della cartella dei salvataggi
+  t.console = true              -- su Windows mostra la console per i print()
+  t.window.title = "Pong"
+  t.window.width = 960
+  t.window.height = 540
+  t.window.vsync = 1
+end
+
+-- ---------------------------------------------------------
+-- Solo per i test automatici (love . --frames N):
+-- invece della schermata blu di errore, stampa l'errore ed esce con codice 1.
+-- Giocando normalmente questo blocco non fa nulla.
+-- ---------------------------------------------------------
+if arg and table.concat(arg, " "):find("--frames", 1, true) then
+  function love.errorhandler(msg)
+    print("ERROR: " .. tostring(msg) .. debug.traceback("", 2))
+    return function() return 1 end
+  end
+end
