@@ -1,5 +1,5 @@
 -- =========================================================
--- ui.lua
+-- core/ui.lua
 -- Scopo: lo "chassis" del gioco, disegnato come un piccolo
 -- strumento elettronico: corpo grigio chiaro, display bianco
 -- con griglia a punti, manopole colorate e scritte monospace.
@@ -9,11 +9,13 @@
 --   - tutto allineato a una griglia di 8 px
 --   - linee sottili, angoli appena arrotondati
 --   - animazioni brevi e "meccaniche", niente esagerazioni
+-- È condiviso da tutti i giochi della piattaforma: cambi un
+-- colore qui e cambia ovunque.
 -- =========================================================
 
-local S     = require("settings")
-local Fonts = require("fonts")
-local Sfx   = require("sfx")
+local S     = require("core.layout")   -- misure del display
+local Fonts = require("core.fonts")
+local Sfx   = require("core.sfx")
 
 local M = {}
 

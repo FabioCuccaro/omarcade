@@ -1,5 +1,5 @@
 -- =========================================================
--- sfx.lua
+-- core/sfx.lua
 -- Scopo: un piccolo "sintetizzatore" che crea i suoni dal codice,
 -- senza file audio. Ogni suono è una funzione del tempo t
 -- che restituisce un campione tra -1 e 1.
@@ -12,6 +12,10 @@
 --
 -- In più M.scope tiene traccia dell'ultimo suono suonato,
 -- così il display può disegnare l'oscilloscopio.
+--
+-- Nella piattaforma: qui ci sono i suoni COMUNI (menu, vittoria...).
+-- Ogni gioco aggiunge i suoi con M.define(), usando gli stessi
+-- "strumenti": M.pluck, M.bell, M.arp, M.click.
 -- =========================================================
 
 local M = {}
@@ -29,9 +33,9 @@ M.volume = 7
 -- ---------------------------------------------------------
 -- Oscillatori: fase da 0 a 1 -> campione da -1 a 1
 -- ---------------------------------------------------------
-local function sine(p) return math.sin(TAU * p) end
-local function tri(p) return 1 - 4 * math.abs((p % 1) - 0.5) end
-local function square(p) return ((p % 1) < 0.5) and 1 or -1 end
+function M.sine(p) return math.sin(TAU * p) end
+function M.tri(p) return 1 - 4 * math.abs((p % 1) - 0.5) end
+function M.square(p) return ((p % 1) < 0.5) and 1 or -1 end
 
 -- ---------------------------------------------------------
 -- Crea un suono riempiendo un buffer campione per campione.
@@ -54,7 +58,7 @@ end
 -- ---------------------------------------------------------
 -- "Pluck": nota con attacco secco, pitch che scende e coda breve.
 -- ---------------------------------------------------------
-local function pluck(freq, duration, osc, drop)
+function M.pluck(freq, duration, osc, drop)
   local phase = 0
   local lastT = 0
   return render(duration, function(t)
@@ -70,7 +74,7 @@ end
 -- ---------------------------------------------------------
 -- Campana FM: portante + modulante con rapporto 3.5 (metallico).
 -- ---------------------------------------------------------
-local function bell(freq, duration)
+function M.bell(freq, duration)
   return render(duration, function(t)
     local env = math.exp(-t / (duration * 0.25))
     local mod = math.sin(TAU * freq * 3.5 * t) * 2.2 * env
@@ -81,7 +85,7 @@ end
 -- ---------------------------------------------------------
 -- Sequenza di note (arpeggio) già "suonata" in un solo buffer.
 -- ---------------------------------------------------------
-local function arp(notes, step, osc)
+function M.arp(notes, step, osc)
   local duration = #notes * step + 0.25
   return render(duration, function(t)
     local s = 0
@@ -99,7 +103,7 @@ end
 -- ---------------------------------------------------------
 -- Click di rumore: come il tasto di una drum machine.
 -- ---------------------------------------------------------
-local function click(duration)
+function M.click(duration)
   local last = 0
   return render(duration, function(t)
     local noise = love.math.random() * 2 - 1
@@ -111,18 +115,25 @@ local function click(duration)
 end
 
 -- ---------------------------------------------------------
--- Da chiamare UNA volta, in love.load().
+-- Registra un suono con un nome.
+--   name  = es. "paddle"
+--   src   = la Source creata con M.pluck / M.bell / M.arp / M.click
+--   freq  = frequenza "di disegno" per l'oscilloscopio
+--   shape = "sine" | "tri" | "square" | "fm" | "noise"
+-- ---------------------------------------------------------
+function M.define(name, src, freq, shape)
+  sounds[name] = { src = src, freq = freq, shape = shape }
+end
+
+-- ---------------------------------------------------------
+-- Da chiamare UNA volta, in love.load(): i suoni comuni a tutti.
 -- Note: C5 = 523 Hz, E5 = 659, G5 = 784, C6 = 1047
 -- ---------------------------------------------------------
 function M.load()
-  sounds.paddle = { src = pluck(660, 0.12, tri, 0.6),     freq = 660, shape = "tri" }
-  sounds.wall   = { src = pluck(330, 0.07, sine, 0.3),    freq = 330, shape = "sine" }
-  sounds.serve  = { src = pluck(1320, 0.04, square, 0.0), freq = 1320, shape = "square" }
-  sounds.score  = { src = bell(392, 0.6),                 freq = 392, shape = "fm" }
-  sounds.win    = { src = arp({523, 659, 784, 1047}, 0.09, sine), freq = 784, shape = "sine" }
-  sounds.lose   = { src = arp({784, 659, 523, 392}, 0.11, tri),   freq = 392, shape = "tri" }
-  sounds.move   = { src = click(0.03),                    freq = 2000, shape = "noise" }
-  sounds.select = { src = pluck(880, 0.08, sine, 1.0),    freq = 880, shape = "sine" }
+  M.define("move",   M.click(0.03),                          2000, "noise")
+  M.define("select", M.pluck(880, 0.08, M.sine, 1.0),         880, "sine")
+  M.define("win",    M.arp({523, 659, 784, 1047}, 0.09, M.sine), 784, "sine")
+  M.define("lose",   M.arp({784, 659, 523, 392}, 0.11, M.tri),   392, "tri")
   M.setVolume(M.volume)
 end
 
@@ -163,11 +174,11 @@ end
 -- ---------------------------------------------------------
 function M.shapeAt(p)
   local shape = M.scope.shape
-  if shape == "tri" then return tri(p) end
-  if shape == "square" then return square(p) end
+  if shape == "tri" then return M.tri(p) end
+  if shape == "square" then return M.square(p) end
   if shape == "noise" then return love.math.noise(p * 7.3, love.timer.getTime() * 20) * 2 - 1 end
   if shape == "fm" then return math.sin(TAU * p + math.sin(TAU * p * 3.5) * 1.5) end
-  return sine(p)
+  return M.sine(p)
 end
 
 return M

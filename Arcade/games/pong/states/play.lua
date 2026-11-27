@@ -16,18 +16,19 @@
 --     Sono solo effetti grafici: non toccano la fisica.
 -- =========================================================
 
-local Registry     = require("registry")
-local StateManager = require("state_manager")
-local S            = require("settings")
-local Fonts        = require("fonts")
-local Sfx          = require("sfx")
-local Ui           = require("ui")
-local Dot          = require("dotfont")
+local Registry     = require("games.pong.registry")
+local StateManager = require("core.state_manager")
+local L            = require("core.layout")
+local Fonts        = require("core.fonts")
+local Sfx          = require("core.sfx")
+local Ui           = require("core.ui")
+local Dot          = require("core.dotfont")
+local S            = require("games.pong.settings")
 
 local M = {}
 
 -- Dimensioni del campo (il display)
-local W, H = S.FIELD_W, S.FIELD_H
+local W, H = L.FIELD_W, L.FIELD_H
 
 local mode
 local left, right    -- le due racchette
@@ -384,7 +385,7 @@ function M.draw()
 
   Ui.panel()
   love.graphics.push()
-  love.graphics.translate(S.FIELD_X, S.FIELD_Y)
+  love.graphics.translate(L.FIELD_X, L.FIELD_Y)
   drawField()
   love.graphics.pop()
 

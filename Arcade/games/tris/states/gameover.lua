@@ -1,0 +1,107 @@
+-- =========================================================
+-- Stato: GAMEOVER del Tris
+-- Riceve in params: mode, level, winsX, winsO, draws.
+-- =========================================================
+
+local Registry     = require("games.tris.registry")
+local StateManager = require("core.state_manager")
+local L            = require("core.layout")
+local Fonts        = require("core.fonts")
+local Sfx          = require("core.sfx")
+local Ui           = require("core.ui")
+local Dot          = require("core.dotfont")
+local S            = require("games.tris.settings")
+
+local M = {}
+
+local W, H = L.FIELD_W, L.FIELD_H
+
+local result = nil
+local timer = 0
+
+-- Chi ha vinto la partita? "X", "O" oppure nil (pari)
+local function winner()
+  if result.winsX > result.winsO then return "X" end
+  if result.winsO > result.winsX then return "O" end
+  return nil
+end
+
+function M.enter(previousState, params)
+  result = params
+  timer = 0
+  print(string.format("Tris finito: X %d - O %d (pari %d)", params.winsX, params.winsO, params.draws))
+  if params.mode == "cpu" and winner() ~= "X" then
+    Sfx.play("lose")
+  else
+    Sfx.play("win")
+  end
+end
+
+function M.update(dt)
+  timer = timer + dt
+  if result.mode == "demo" and timer > 2.5 then
+    StateManager.switch(Registry.play, { mode = "demo", level = result.level })
+  end
+end
+
+function M.draw()
+  local w = winner()
+  local title
+  if not w then
+    title = "PAREGGIO"
+  elseif result.mode == "cpu" then
+    title = (w == "X") and "HAI VINTO!" or "VINCE CPU"
+  elseif result.mode == "2p" then
+    title = "VINCE " .. (w == "X" and "P1" or "P2")
+  else
+    title = "VINCE " .. w
+  end
+
+  Ui.header("TRIS", { { "FINE", true } }, "PARTITA CONCLUSA", false)
+  Ui.panel()
+
+  love.graphics.push()
+  love.graphics.translate(L.FIELD_X, L.FIELD_Y)
+
+  -- Il titolo si accende una lettera alla volta (come in Pong)
+  local shown = math.min(#title, math.floor(timer * 18))
+  Dot.drawCentered(title:sub(1, shown) .. string.rep(" ", #title - shown),
+    W / 2, 70, 9, Ui.C.ink, Ui.C.ghost)
+
+  local sx, so = string.format("%02d", result.winsX), string.format("%02d", result.winsO)
+  local pitch = 7
+  Dot.draw(sx, W / 2 - 40 - Dot.width(sx, pitch), 170, pitch, w == "X" and Ui.C.accent or Ui.C.ink, Ui.C.ghost)
+  Dot.drawCentered("-", W / 2, 170, pitch, Ui.C.mid)
+  Dot.draw(so, W / 2 + 40, 170, pitch, w == "O" and Ui.C.accent or Ui.C.ink, Ui.C.ghost)
+  Ui.text(string.format("X  ·  PAREGGI %02d  ·  O", result.draws),
+    0, 230, Ui.C.mid, Fonts.tiny, "center", W)
+
+  Ui.text("INVIO  RIGIOCA      ESC  MENU", 0, 280, Ui.C.mid, Fonts.small, "center", W)
+
+  love.graphics.pop()
+
+  local need = math.floor(S.ROUNDS / 2) + 1
+  Ui.footer(
+    { { result.winsX / need, "ink", "X", sx },
+      { result.winsO / need, "mid", "O", so },
+      { result.draws / S.ROUNDS, "white", "PARI", string.format("%02d", result.draws) },
+      Ui.volumeKnob() },
+    { { "INVIO", "RIGIOCA" }, { "-/+", "VOL" }, { "ESC", "MENU" } })
+end
+
+function M.keypressed(key)
+  if Ui.volumeKey(key) then return end
+  if key == "return" or key == "kpenter" or key == "space" then
+    Sfx.play("select")
+    StateManager.switch(Registry.play, { mode = result.mode, level = result.level })
+  elseif key == "escape" then
+    Sfx.play("select", 0.5)
+    StateManager.switch(Registry.menu)
+  end
+end
+
+function M.mousepressed(x, y, button)
+  if button == 1 then M.keypressed("return") end
+end
+
+return M

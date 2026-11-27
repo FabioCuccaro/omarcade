@@ -75,60 +75,91 @@ lo State Manager chiama solo le funzioni presenti.
 
 ---
 
-# Pong
+# Arcade – la piattaforma di mini giochi
 
-Primo gioco completo del percorso, con l'aspetto di un piccolo strumento elettronico:
-corpo grigio chiaro, display bianco a griglia di punti, un solo colore di accento (arancione),
-scritte monospace, numeri a matrice di punti, manopole e suoni da mini synth.
-Avvio dalla cartella del repository:
+Tutti i giochi vivono in un'unica app, **Arcade**, con l'aspetto di un piccolo strumento
+elettronico: corpo grigio chiaro, display bianco a griglia di punti, un solo colore di accento
+(arancione), scritte monospace, numeri a matrice di punti, manopole e suoni da mini synth.
+Si apre su una griglia di "cartucce": scegli il gioco con le frecce (o il mouse) e premi Invio.
 
 ```sh
-love Pong
+love Arcade                 # dalla cartella del repository
+love Arcade --open tris     # apre subito un gioco (pong, tris)
 ```
 
-| Menu | Partita | Fine |
-|------|---------|------|
-| ![menu](Pong/screenshots/menu.png) | ![partita](Pong/screenshots/play.png) | ![fine](Pong/screenshots/gameover.png) |
+| Launcher | Pong | Tris |
+|----------|------|------|
+| ![launcher](Arcade/screenshots/launcher.png) | ![pong](Arcade/screenshots/pong-play.png) | ![tris](Arcade/screenshots/tris-play.png) |
 
-## Comandi
+Giochi disponibili: **Pong** e **Tris** (tic tac toe). Ci sono 6 slot: gli altri sono liberi
+per i prossimi giochi.
+
+## Comandi comuni
 
 | Tasto | Azione |
 |-------|--------|
-| `↑` `↓` + `Invio` (menu) | Scegli la modalità (oppure `1`-`4` direttamente) |
-| `W` `S` | Racchetta sinistra (contro il computer vanno bene anche le frecce) |
-| `↑` `↓` | Racchetta destra (in modalità due giocatori) |
-| `P` | Pausa |
-| `Esc` | Torna al menu (dal menu: esci) |
-| `Invio` (game over) | Rigioca |
+| Frecce / `WASD` + `Invio` | Scegli e conferma (anche col mouse) |
+| `1`-`9` | Scelta diretta (gioco nel launcher, voce nel menu) |
+| `Esc` | Indietro: partita → menu del gioco → launcher → esci |
 | `-` / `+` | Volume (la manopola arancione) |
 | `F11` o `Alt`+`Invio` | Schermo intero |
 
 La finestra parte grande circa l'80% dello schermo e si può ridimensionare: tutto scala in
 proporzione (16:9), con il testo che resta nitido.
 
-Vince chi arriva per primo a 5 punti.
-
 ## Struttura
 
 ```
-Pong/
-├── conf.lua           -- finestra 960x540, console, hook errori per i test
-├── main.lua           -- passo fisso a 60 Hz, registra gli stati, opzioni di test
-├── settings.lua       -- tutti i numeri del gioco (velocità, dimensioni, punti)
-├── registry.lua       -- elenco condiviso degli stati (evita require circolari)
-├── state_manager.lua  -- come in Hello World, ma switch() passa anche dei parametri
-├── fonts.lua          -- font monospace (JetBrains Mono) creati una volta sola
-├── dotfont.lua        -- testo a matrice di punti 5x7, disegnato a mano nel codice
-├── ui.lua             -- palette, display, manopole, oscilloscopio, legenda tasti
-├── sfx.lua            -- mini synth: pluck, campana FM, arpeggi, click di rumore
-├── assets/fonts/      -- font + licenza
-└── states/
-    ├── menu.lua       -- scelta della modalità
-    ├── play.lua       -- la partita: racchette, palla, collisioni, punteggio, AI
-    └── gameover.lua   -- vincitore e rivincita
+Arcade/
+├── conf.lua              -- finestra 960x540, console, hook errori per i test
+├── main.lua              -- passo fisso, scala, mouse, elenco dei giochi, opzioni di test
+├── core/                 -- il "kit" condiviso da tutti i giochi
+│   ├── layout.lua        -- misure della tela e del display (uguali per tutti)
+│   ├── screen.lua        -- scala la tela 960x540 nella finestra, converte il mouse
+│   ├── state_manager.lua -- come in Hello World, + parametri e mouse
+│   ├── registry.lua      -- launcher + lista dei giochi (evita require circolari)
+│   ├── fonts.lua         -- JetBrains Mono, ricreato nitido a ogni scala
+│   ├── dotfont.lua       -- testo a matrice di punti 5x7
+│   ├── ui.lua            -- palette, display, manopole, oscilloscopio, legenda tasti
+│   └── sfx.lua           -- mini synth: strumenti (pluck, campana FM, arpeggi, click)
+├── launcher/launcher.lua -- la griglia dei giochi
+├── games/
+│   ├── pong/             -- init.lua (scheda) + settings + states/ (menu, play, gameover)
+│   └── tris/             -- init.lua + settings + logic.lua + marks.lua + states/
+├── assets/fonts/         -- font + licenza
+└── screenshots/
 ```
 
-## Cosa si impara
+### Come si aggiunge un gioco
+
+Ogni gioco è una cartella in `games/` con un `init.lua` che restituisce una "scheda":
+
+```lua
+local Game = { id = "snake", title = "SNAKE", info = "MANGIA · 1P" }
+function Game.load() ... end          -- una volta all'avvio: stati e suoni
+function Game.start(opts) ... end     -- il launcher lo apre (di solito: vai al menu)
+function Game.icon(x, y, w, h) ... end -- disegna l'icona nella cartuccia
+return Game
+```
+
+Poi si aggiunge `require("games.snake")` alla lista in `main.lua`. Dentro la cartella il gioco
+usa il kit (`core.ui`, `core.sfx`, ...) e i suoi stati; `Esc` dal suo menu torna al launcher
+con `StateManager.switch(require("core.registry").launcher)`.
+
+---
+
+## Pong
+
+Vince chi arriva per primo a 5 punti. Menu: contro il computer, 2 giocatori, demo.
+
+| Tasto | Azione |
+|-------|--------|
+| `W` `S` | Racchetta sinistra (contro il computer vanno bene anche le frecce) |
+| `↑` `↓` | Racchetta destra (in modalità due giocatori) |
+| `P` | Pausa |
+| `Invio` (fine partita) | Rigioca |
+
+### Cosa si impara con Pong
 
 - **Passo fisso**: `main.lua` accumula `dt` e aggiorna il gioco sempre a passi di 1/60 s, così la
   fisica è uguale su ogni PC e la palla non attraversa le racchette se il gioco rallenta.
@@ -148,22 +179,88 @@ Pong/
 - **Risoluzione virtuale**: il gioco disegna sempre su una tela di 960x540; `main.lua` calcola
   `scala = min(larghezza / 960, altezza / 540)` e applica `translate` + `scale`. I font vengono
   ricreati a `dimensione * scala` e disegnati a `1 / scala`, altrimenti ingranditi sarebbero sfocati.
-- **Stile visivo con poche regole**: palette in `ui.lua` (`Ui.C`), griglia di 16 px, un accento.
+- **Stile visivo con poche regole**: palette in `core/ui.lua` (`Ui.C`), griglia di 16 px, un accento.
 
-## Esperimenti da provare
+Esperimenti: cambia i valori in `Arcade/games/pong/settings.lua` (`CPU_SPEED`, `BALL_SPEEDUP`,
+`MAX_BOUNCE_ANGLE`, `WIN_SCORE`) oppure `Ui.C.accent` in `core/ui.lua`: cambia colore a
+tutta la piattaforma.
 
-Cambia i valori in `settings.lua` e rilancia: `CPU_SPEED` per la difficoltà, `BALL_SPEEDUP` per
-partite più frenetiche, `MAX_BOUNCE_ANGLE` per tiri più angolati, `WIN_SCORE` per partite più lunghe.
-Per lo stile: cambia `Ui.C.accent` in `ui.lua` (es. un blu) e tutto il gioco cambia colore;
-in `sfx.lua` prova altre note o un'altra forma d'onda per la racchetta.
+---
+
+## Tris
+
+Tre in fila, a round: vince la partita chi vince per primo 3 round (al meglio di 5).
+Chi inizia si alterna a ogni round. Tu sei **X** (nera), il computer è **O** (arancione).
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](Arcade/screenshots/tris-menu.png) | ![partita](Arcade/screenshots/tris-play.png) | ![fine](Arcade/screenshots/tris-gameover.png) |
+
+| Tasto | Azione |
+|-------|--------|
+| Frecce / `WASD` | Sposta il cursore |
+| `Invio` / `Spazio` / clic | Metti il segno |
+| `1`-`9` | Casella diretta (1 2 3 in alto; il tastierino numerico segue la sua forma) |
+| `←` `→` (menu) | Difficoltà del computer: FACILE, MEDIO, PRO |
+| `Invio` (fine round) | Round successivo |
+
+### Cosa si impara con il Tris
+
+- **Gioco a turni**: niente fisica; lo stato è "di chi è il turno" e "il round è finito?".
+- **Regole separate dalla grafica**: `logic.lua` non usa `love.*`, quindi si prova da sola
+  (`love tests/tris` dalla cartella del repository).
+- **Minimax**: il computer prova ogni mossa e immagina tutte le risposte fino alla fine;
+  sceglie il massimo per sé, supponendo che tu scelga il minimo per lui. Vincere presto vale
+  di più (`10 - profondità`). Il livello PRO è imbattibile: al massimo pareggi.
+- **Difficoltà con una probabilità**: a FACILE e MEDIO a volte sceglie una casella a caso.
+- **Finto "pensiero"**: il calcolo è istantaneo, ma aspetta 0,45 s per sembrare umano.
+- **Animazioni con `progress` da 0 a 1**: X e O si tracciano come con una penna, la linea
+  vincente si allunga, i segni che non contano si sbiadiscono.
+
+Esperimenti: in `Arcade/games/tris/settings.lua` cambia `LEVELS` (es. `best = 0.5`),
+`ROUNDS`, `CPU_DELAY`, oppure `CELL` per una griglia più grande.
+
+---
 
 ## Test automatico
 
 ```sh
-love Pong --demo                          # computer contro computer
-love Pong --frames 600 --demo --shot a.png  # gira 600 frame, salva uno screenshot ed esce
-love Pong --frames 90 --screen gameover --shot b.png  # screenshot della schermata finale
-love Pong --frames 90 --size 1920x1080 --shot c.png   # prova la scala con un'altra finestra
+love Arcade --frames 120 --shot launcher.png                 # apre, salva uno screenshot, esce
+love Arcade --frames 600 --open pong --demo                  # Pong computer contro computer
+love Arcade --frames 1200 --open tris --demo                 # Tris computer contro computer
+love Arcade --frames 90 --open tris --screen gameover --shot fine.png
+love Arcade --frames 60 --size 1920x1080 --shot grande.png   # prova la scala
+love tests/tris                                              # regole e minimax del Tris
 ```
 
-Lo screenshot finisce nella cartella dei salvataggi di LÖVE (`pong-fabio`).
+Gli screenshot finiscono nella cartella dei salvataggi di LÖVE (`arcade-fabio`).
+(Si usa `--open` e non `--game` perché `--game` è già un'opzione di LÖVE.)
+
+---
+
+## Installare su Windows e su Omarchy (Arch Linux)
+
+Un gioco LÖVE si distribuisce come file **`.love`**: uno ZIP della cartella `Arcade`.
+Il codice usa solo percorsi relativi e `love.filesystem`, quindi è uguale su ogni sistema.
+
+```sh
+tools/build.sh love                      # crea build/arcade.love
+```
+
+**Omarchy / Arch** (Hyprland): `sudo pacman -S love`, poi `tools/install-linux.sh`.
+Copia il gioco in `~/.local/share/arcade` e aggiunge "Arcade" al menu delle app
+(Super + Spazio). La finestra è ridimensionabile, quindi funziona anche quando Hyprland la
+affianca alle altre; `F11` la mette a schermo intero. Per togliere: `tools/install-linux.sh --remove`.
+
+**Windows**: scarica `love-11.5-win64.zip` da [love2d.org](https://love2d.org/) e scompattalo,
+poi (da Git Bash, WSL o Linux):
+
+```sh
+tools/build.sh win /percorso/love-11.5-win64   # crea build/arcade-win64.zip con arcade.exe
+```
+
+Dentro lo ZIP c'è `arcade.exe` (LÖVE "fuso" con il gioco) più le DLL: si copia la cartella
+dove si vuole e si avvia con doppio clic, senza installare LÖVE.
+
+Passi futuri, quando i giochi saranno pronti: icona e nome nella finestra, un AppImage per
+Linux, un installer per Windows e una pagina su itch.io.

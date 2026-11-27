@@ -70,6 +70,16 @@ function M.keypressed(key)
 end
 
 -- ---------------------------------------------------------
+-- Scopo: delegare il clic del mouse allo stato corrente.
+-- x, y sono GIÀ in coordinate della tela 960x540 (vedi main.lua).
+-- ---------------------------------------------------------
+function M.mousepressed(x, y, button)
+  if currentState and currentState.mousepressed then
+    currentState.mousepressed(x, y, button)
+  end
+end
+
+-- ---------------------------------------------------------
 -- Scopo: restituire lo stato corrente (utile per debug/log).
 -- Quando viene chiamata: quando vuoi ispezionare lo stato attivo.
 -- Ritorna: tabella stato corrente (o nil)

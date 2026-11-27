@@ -4,17 +4,18 @@
 -- Riceve in params: winner (1 o 2), mode, score1, score2.
 -- =========================================================
 
-local Registry     = require("registry")
-local StateManager = require("state_manager")
-local S            = require("settings")
-local Fonts        = require("fonts")
-local Sfx          = require("sfx")
-local Ui           = require("ui")
-local Dot          = require("dotfont")
+local Registry     = require("games.pong.registry")
+local StateManager = require("core.state_manager")
+local L            = require("core.layout")
+local Fonts        = require("core.fonts")
+local Sfx          = require("core.sfx")
+local Ui           = require("core.ui")
+local Dot          = require("core.dotfont")
+local S            = require("games.pong.settings")
 
 local M = {}
 
-local W, H = S.FIELD_W, S.FIELD_H
+local W, H = L.FIELD_W, L.FIELD_H
 
 local result = nil
 local timer = 0
@@ -53,7 +54,7 @@ function M.draw()
   Ui.panel()
 
   love.graphics.push()
-  love.graphics.translate(S.FIELD_X, S.FIELD_Y)
+  love.graphics.translate(L.FIELD_X, L.FIELD_Y)
 
   -- Il titolo "si accende" una lettera alla volta, come un display
   local shown = math.min(#title, math.floor(timer * 18))

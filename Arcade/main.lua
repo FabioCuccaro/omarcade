@@ -1,0 +1,155 @@
+-- =========================================================
+-- main.lua – ARCADE, una piccola piattaforma di mini giochi
+-- Avvio dalla cartella della repo:  love Arcade
+--
+-- Come è fatta:
+--   core/      il "kit" condiviso: stile (ui, font, display a punti),
+--              suoni (sfx), scala della finestra (screen), stati
+--   launcher/  la prima schermata: la griglia dei giochi
+--   games/     un gioco per cartella (pong, tris, ...)
+--
+-- main.lua fa solo le cose uguali per tutti: passo fisso a 60 Hz,
+-- scala, schermo intero, mouse, opzioni per i test. Il resto lo
+-- fanno gli stati, tramite lo State Manager.
+-- =========================================================
+
+local StateManager = require("core.state_manager")
+local Registry     = require("core.registry")
+local L            = require("core.layout")
+local Screen       = require("core.screen")
+local Sfx          = require("core.sfx")
+local Ui           = require("core.ui")
+
+-- Accumulatore per il passo fisso
+local accumulator = 0
+
+-- Solo per i test automatici:
+--   love Arcade --frames 300 --shot launcher.png
+--   love Arcade --frames 600 --open pong --demo --shot pong.png
+--   love Arcade --frames 90 --open tris --screen gameover --shot fine.png
+--   love Arcade --frames 60 --size 1600x1000 --shot grande.png
+local check = { frames = nil, shot = nil, count = 0 }
+
+-- ---------------------------------------------------------
+-- love.load(args)
+-- Scopo: caricare il kit, registrare i giochi e aprire il launcher.
+-- ---------------------------------------------------------
+function love.load(args)
+  local opts, gameId = {}, nil
+  for i, a in ipairs(args) do
+    if a == "--frames" then check.frames = tonumber(args[i + 1]) end
+    if a == "--shot" then check.shot = args[i + 1] end
+    if a == "--open" then gameId = args[i + 1] end
+    if a == "--demo" then opts.demo = true end
+    if a == "--screen" then opts.screen = args[i + 1] end
+    if a == "--size" then
+      -- es. --size 1600x900: prova la scala con una finestra diversa
+      local w, h = (args[i + 1] or ""):match("(%d+)x(%d+)")
+      if w then
+        local _, _, flags = love.window.getMode()
+        love.window.updateMode(tonumber(w), tonumber(h), flags)
+      end
+    end
+  end
+
+  love.graphics.setLineStyle("smooth")
+  -- Nei test automatici la finestra resta 960x540 (screenshot uguali)
+  if not check.frames then Screen.fitToDesktop() end
+  Screen.update()
+  Sfx.load()
+
+  -- I giochi della piattaforma, nell'ordine della griglia.
+  -- Per aggiungerne uno: crea games/nome/init.lua e mettilo qui.
+  Registry.games = {
+    require("games.pong"),
+    require("games.tris"),
+  }
+  for _, game in ipairs(Registry.games) do
+    game.load()
+  end
+  Registry.launcher = require("launcher.launcher")
+
+  -- --open pong apre subito quel gioco (comodo per provarlo)
+  for _, game in ipairs(Registry.games) do
+    if game.id == gameId then
+      game.start(opts)
+      return
+    end
+  end
+  StateManager.switch(Registry.launcher)
+end
+
+-- ---------------------------------------------------------
+-- love.update(dt)
+-- Scopo: far avanzare la simulazione a passi fissi da STEP secondi.
+-- Perché: con passi sempre uguali le collisioni sono prevedibili
+-- e la palla non "salta" attraverso la racchetta se il PC rallenta.
+-- ---------------------------------------------------------
+function love.update(dt)
+  -- Se il gioco si blocca per un attimo (es. trascini la finestra),
+  -- non recuperiamo più di 0.25 s, altrimenti la palla teletrasporta.
+  accumulator = accumulator + math.min(dt, 0.25)
+
+  -- Animazioni dell'interfaccia (led, oscilloscopio): basta il dt normale
+  Ui.update(dt)
+  Sfx.update(dt)
+
+  while accumulator >= L.STEP do
+    StateManager.update(L.STEP)
+    accumulator = accumulator - L.STEP
+  end
+
+  -- Test automatico: dopo N frame stampa OK ed esce
+  check.count = check.count + 1
+  if check.frames and check.count == check.frames and check.shot then
+    -- Screenshot salvato nella cartella dei salvataggi di LÖVE
+    love.graphics.captureScreenshot(check.shot)
+  elseif check.frames and check.count > check.frames then
+    print("RUN OK frames=" .. check.frames)
+    love.event.quit(0)
+  end
+end
+
+-- ---------------------------------------------------------
+-- love.draw()
+-- ---------------------------------------------------------
+function love.draw()
+  -- Sfondo: il "corpo" grigio dello strumento
+  love.graphics.clear(Ui.C.body)
+  Screen.push()
+  StateManager.draw()
+  Screen.pop()
+end
+
+-- ---------------------------------------------------------
+-- love.keypressed(key)
+-- Scopo: tasti globali, poi delega allo stato corrente.
+-- ---------------------------------------------------------
+function love.keypressed(key)
+  -- F11 oppure Alt+Invio: schermo intero (vale in tutte le schermate)
+  if key == "f11" or (key == "return" and love.keyboard.isDown("lalt", "ralt")) then
+    love.window.setFullscreen(not love.window.getFullscreen(), "desktop")
+    return
+  end
+  StateManager.keypressed(key)
+end
+
+-- ---------------------------------------------------------
+-- love.mousepressed(x, y, button)
+-- Scopo: il clic arriva in pixel della FINESTRA; lo convertiamo in
+-- coordinate della tela 960x540, così gli stati non devono
+-- preoccuparsi della scala.
+-- ---------------------------------------------------------
+function love.mousepressed(x, y, button)
+  local vx, vy = Screen.toVirtual(x, y)
+  StateManager.mousepressed(vx, vy, button)
+end
+
+-- ---------------------------------------------------------
+-- love.resize(w, h)
+-- Scopo: la finestra è cambiata (trascinata, schermo intero...):
+-- ricalcoliamo scala e margini.
+-- ---------------------------------------------------------
+function love.resize(w, h)
+  Screen.update()
+end

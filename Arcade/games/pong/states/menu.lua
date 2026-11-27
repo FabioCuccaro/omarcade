@@ -6,23 +6,25 @@
 -- Dietro al menu una pallina rimbalza da sola: piccolo "attract mode".
 -- =========================================================
 
-local Registry     = require("registry")
-local StateManager = require("state_manager")
-local S            = require("settings")
-local Fonts        = require("fonts")
-local Sfx          = require("sfx")
-local Ui           = require("ui")
-local Dot          = require("dotfont")
+local Registry     = require("games.pong.registry")
+local PlatformRegistry = require("core.registry")   -- per tornare al launcher
+local StateManager = require("core.state_manager")
+local L            = require("core.layout")
+local Fonts        = require("core.fonts")
+local Sfx          = require("core.sfx")
+local Ui           = require("core.ui")
+local Dot          = require("core.dotfont")
+local S            = require("games.pong.settings")
 
 local M = {}
 
-local W, H = S.FIELD_W, S.FIELD_H
+local W, H = L.FIELD_W, L.FIELD_H
 
 local ITEMS = {
   { id = "cpu",  tag = "CPU",  text = "Gioca contro il computer" },
   { id = "2p",   tag = "2P",   text = "Due giocatori, stessa tastiera" },
   { id = "demo", tag = "DEMO", text = "Il computer gioca da solo" },
-  { id = "quit", tag = "EXIT", text = "Esci" },
+  { id = "back", tag = "BACK", text = "Torna alla raccolta di giochi" },
 }
 
 local selected = 1
@@ -39,8 +41,9 @@ end
 
 local function choose(index)
   local item = ITEMS[index]
-  if item.id == "quit" then
-    love.event.quit()
+  if item.id == "back" then
+    Sfx.play("select", 0.5)
+    StateManager.switch(PlatformRegistry.launcher)
   else
     Sfx.play("select")
     StateManager.switch(Registry.play, { mode = item.id })
@@ -67,7 +70,7 @@ function M.draw()
   Ui.panel()
 
   love.graphics.push()
-  love.graphics.translate(S.FIELD_X, S.FIELD_Y)
+  love.graphics.translate(L.FIELD_X, L.FIELD_Y)
 
   love.graphics.setColor(Ui.alpha(Ui.C.accent, 0.35))
   love.graphics.rectangle("fill", bob.x, bob.y, 8, 8, 2)
@@ -98,7 +101,7 @@ function M.draw()
       { S.WIN_SCORE / 10, "mid", "PTS", string.format("%02d", S.WIN_SCORE) },
       { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
       Ui.volumeKnob() },
-    { { "↑/↓", "SCEGLI" }, { "INVIO", "OK" }, { "-/+", "VOL" }, { "ESC", "ESCI" } })
+    { { "↑/↓", "SCEGLI" }, { "INVIO", "OK" }, { "-/+", "VOL" }, { "ESC", "INDIETRO" } })
 end
 
 function M.keypressed(key)
@@ -116,7 +119,7 @@ function M.keypressed(key)
     selected = tonumber(key)
     choose(selected)
   elseif key == "escape" then
-    love.event.quit()
+    choose(#ITEMS)   -- l'ultima voce: torna al launcher
   end
 end
 
