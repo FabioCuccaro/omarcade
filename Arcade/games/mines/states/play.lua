@@ -48,6 +48,8 @@ local previewing = false  -- true mentre si prepara uno screenshot di prova
 local shake = 0
 local demoTimer = 0
 local lastMouse = { x = -1, y = -1 }
+local lastClick = { i = nil, t = -1 }   -- per riconoscere il doppio clic
+local DOUBLE_CLICK = 0.35               -- secondi massimi tra i due clic
 
 -- ---------------------------------------------------------
 -- Casella <-> posizione sullo schermo
@@ -127,6 +129,8 @@ local function openCell(i)
   local opened
   if cell.open then
     opened = Logic.chord(board, i)
+  elseif cell.flag then
+    opened = Logic.chordFlag(board, i)    -- apre intorno alla bandierina
   else
     opened = Logic.open(board, i, love.math.random)
   end
@@ -349,8 +353,8 @@ local function drawSides()
 
   -- Promemoria per il mouse
   if mode ~= "demo" then
-    Ui.text("CLIC  APRI\nTASTO DX  BANDIERA\nCLIC SU N.  ACCORDO\nR  NUOVA PARTITA",
-      left - 72, H - 84, Ui.C.mid, Fonts.tiny, "center", 144)
+    Ui.text("CLIC  APRI\nTASTO DX  BANDIERA\nCLIC SU N.  ACCORDO\n2 CLIC BAND. ACCORDO\nR  NUOVA PARTITA",
+      left - 76, H - 92, Ui.C.mid, Fonts.tiny, "center", 152)
   end
 end
 
@@ -445,10 +449,16 @@ function M.mousepressed(x, y, button)
   if not i then return end
   cursor = i
   if button == 1 then
+    -- Primo clic su una bandierina: non fa nulla (e non suona "nope").
+    -- Il secondo clic entro DOUBLE_CLICK secondi apre intorno a lei.
+    local double = lastClick.i == i and Ui.time - lastClick.t < DOUBLE_CLICK
+    lastClick.i, lastClick.t = i, Ui.time
+    if double then lastClick.i = nil end   -- un terzo clic non conta come doppio
+    if board.cells[i].flag and not double then return end
     openCell(i)                 -- su un numero già aperto fa l'accordo
   elseif button == 2 then
     flagCell(i)
-  elseif button == 3 and board.cells[i].open then
+  elseif button == 3 and (board.cells[i].open or board.cells[i].flag) then
     openCell(i)                 -- tasto centrale: accordo, come nel classico
   end
 end

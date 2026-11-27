@@ -177,6 +177,22 @@ function M.chord(b, i)
 end
 
 -- ---------------------------------------------------------
+-- Accordo "dalla bandierina" (doppio clic su una bandierina):
+-- fa l'accordo su tutti i numeri scoperti intorno a lei.
+-- Così si aprono le caselle che quella bandierina rende sicure.
+-- ---------------------------------------------------------
+function M.chordFlag(b, i)
+  if b.state ~= "play" or not b.cells[i].flag then return {} end
+  local all = {}
+  for _, j in ipairs(M.neighbours(b, i)) do
+    if b.cells[j].open and b.cells[j].n > 0 then
+      for _, item in ipairs(M.chord(b, j)) do all[#all + 1] = item end
+    end
+  end
+  return all
+end
+
+-- ---------------------------------------------------------
 -- Mette o toglie la bandierina. Restituisce true se ora c'è.
 -- ---------------------------------------------------------
 function M.toggleFlag(b, i)
