@@ -60,8 +60,14 @@ function love.load()
   Logic.chord(b, 3)
   check(b.cells[8].open, "l'accordo non ha aperto la 8")
 
+  -- Accordo dalla bandierina: metto la bandierina sulla mina 9 e la uso.
+  -- Intorno alla 9 ci sono i numeri 5 e 6 (aperti): l'accordo apre la 10.
+  Logic.toggleFlag(b, 9)
+  Logic.chordFlag(b, 9)
+  check(b.cells[10].open, "l'accordo dalla bandierina non ha aperto la 10")
+
   -- Apro le ultime caselle sicure: deve essere vittoria
-  Logic.open(b, 10); Logic.open(b, 11); Logic.open(b, 12)
+  Logic.open(b, 11); Logic.open(b, 12)
   check(b.state == "won", "vittoria non riconosciuta (stato " .. b.state .. ")")
 
   -- 3) Sconfitta: clic su una mina dopo il primo clic

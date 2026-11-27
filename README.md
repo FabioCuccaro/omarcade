@@ -239,6 +239,7 @@ campo viene salvato.
 | Clic sinistro / `Spazio` / `Invio` | Scopri la casella |
 | Clic destro / `F` (o `E`) | Metti o togli la bandierina |
 | Clic (o tasto centrale) su un numero | "Accordo": se intorno ci sono già tante bandierine quanto il numero, apre le altre vicine |
+| Doppio clic su una bandierina (o `Spazio` sopra) | Accordo su tutti i numeri intorno alla bandierina: apre le caselle che lei rende sicure |
 | Frecce / `WASD` | Sposta il cursore (si ferma ai bordi) |
 | `R` | Nuova partita sullo stesso campo |
 | `Invio` / clic (a fine partita) | Nuova partita |
