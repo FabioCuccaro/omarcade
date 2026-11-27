@@ -19,14 +19,37 @@ local Dot          = require("core.dotfont")
 
 local M = {}
 
-local W = L.FIELD_W
-
--- Griglia: 3 colonne x 2 righe. Gli slot senza gioco restano "liberi".
+-- Griglia di 6 slot. Gli slot senza gioco restano "liberi".
+-- Di solito 3 colonne x 2 righe; se la finestra è alta e stretta
+-- (es. affiancata ad altre in Hyprland) diventa 2 x 3.
+local SLOTS = 6
 local COLS, ROWS = 3, 2
 local CARD_W, CARD_H = 261, 112
 local GAP = 16
-local GRID_X = (W - (COLS * CARD_W + (COLS - 1) * GAP)) / 2
-local GRID_Y = 100
+local TITLE_H = 100       -- spazio sopra la griglia per il titolo a punti
+
+-- Posizione del blocco titolo + griglia (coordinate del display).
+-- La ricalcola relayout() a ogni frame, così segue la finestra.
+local GRID_X, GRID_Y, GRID_W = 0, TITLE_H, 0
+local TOP = 0
+
+-- ---------------------------------------------------------
+-- Sceglie colonne e righe e centra il blocco nel display allargato.
+-- ---------------------------------------------------------
+local function relayout()
+  local fx, fy, fw, fh = Screen.field()
+  -- Da coordinate della tela a coordinate del display
+  local px, py = fx - L.FIELD_X, fy - L.FIELD_Y
+
+  if fh > fw * 0.75 then COLS = 2 else COLS = 3 end
+  ROWS = SLOTS / COLS
+
+  GRID_W = COLS * CARD_W + (COLS - 1) * GAP
+  local blockH = TITLE_H + ROWS * CARD_H + (ROWS - 1) * GAP + 20
+  GRID_X = px + (fw - GRID_W) / 2
+  TOP = py + math.max(0, (fh - blockH) / 2)
+  GRID_Y = TOP + TITLE_H
+end
 
 local selected = 1
 local cursor = { x = 0, y = 0 }   -- posizione animata della cornice arancione
@@ -42,7 +65,7 @@ end
 -- Quale carta c'è sotto il punto (x, y) della tela? nil se nessuna.
 local function cardAt(x, y)
   x, y = x - L.FIELD_X, y - L.FIELD_Y
-  for i = 1, COLS * ROWS do
+  for i = 1, SLOTS do
     local cx, cy = cardPos(i)
     if x >= cx and x < cx + CARD_W and y >= cy and y < cy + CARD_H then return i end
   end
@@ -62,12 +85,14 @@ end
 
 function M.enter(previousState, params)
   print("Entered state: launcher")
+  relayout()
   cursor.x, cursor.y = cardPos(selected)
   -- Il mouse seleziona solo quando SI MUOVE (non appena si entra)
   lastMouse.x, lastMouse.y = Screen.mouse()
 end
 
 function M.update(dt)
+  relayout()
   -- La cornice "scivola" verso la carta scelta (come il cursore di Pong)
   local tx, ty = cardPos(selected)
   local k = 1 - math.exp(-dt * 18)
@@ -133,20 +158,21 @@ local function drawCard(i, x, y)
 end
 
 function M.draw()
+  relayout()
   Ui.header("ARCADE", { { "GIOCHI", true } },
-    string.format("%02d GIOCHI · %02d SLOT", #Registry.games, COLS * ROWS), true)
+    string.format("%02d GIOCHI · %02d SLOT", #Registry.games, SLOTS), true)
   Ui.panel()
 
   love.graphics.push()
   love.graphics.translate(L.FIELD_X, L.FIELD_Y)
 
-  Dot.draw("ARCADE", GRID_X, 28, 6, Ui.C.ink, Ui.C.ghost)
+  Dot.draw("ARCADE", GRID_X, TOP + 28, 6, Ui.C.ink, Ui.C.ghost)
   local game = Registry.games[selected]
   local label = game and ("> " .. game.title) or "> SLOT LIBERO"
-  Ui.text(label, GRID_X, 40, Ui.C.accent, Fonts.medium, "right", W - 2 * GRID_X)
-  Ui.text("SCEGLI UN GIOCO", GRID_X, 62, Ui.C.mid, Fonts.tiny, "right", W - 2 * GRID_X)
+  Ui.text(label, GRID_X, TOP + 40, Ui.C.accent, Fonts.medium, "right", GRID_W)
+  Ui.text("SCEGLI UN GIOCO", GRID_X, TOP + 62, Ui.C.mid, Fonts.tiny, "right", GRID_W)
 
-  for i = 1, COLS * ROWS do
+  for i = 1, SLOTS do
     local x, y = cardPos(i)
     drawCard(i, x, y)
   end
@@ -160,8 +186,8 @@ function M.draw()
   love.graphics.pop()
 
   Ui.footer(
-    { { selected / (COLS * ROWS), "ink", "SLOT", string.format("%02d", selected) },
-      { #Registry.games / (COLS * ROWS), "mid", "GAMES", string.format("%02d", #Registry.games) },
+    { { selected / (SLOTS), "ink", "SLOT", string.format("%02d", selected) },
+      { #Registry.games / (SLOTS), "mid", "GAMES", string.format("%02d", #Registry.games) },
       { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
       Ui.volumeKnob() },
     { { "FRECCE", "SCEGLI" }, { "INVIO", "GIOCA" }, { "-/+", "VOL" }, { "ESC", "ESCI" } })
@@ -170,7 +196,7 @@ end
 function M.keypressed(key)
   if Ui.volumeKey(key) then return end
 
-  local total = COLS * ROWS
+  local total = SLOTS
   local before = selected
   if key == "left" or key == "a" then
     selected = (selected - 2) % total + 1

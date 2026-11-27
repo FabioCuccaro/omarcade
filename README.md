@@ -102,7 +102,7 @@ slot: gli altri sono liberi per i prossimi giochi.
 | `1`-`9` | Scelta diretta (gioco nel launcher, voce nel menu) |
 | `Esc` | Indietro: partita → menu del gioco → launcher → esci |
 | `-` / `+` | Volume (la manopola arancione) |
-| `F11` o `Alt`+`Invio` | Schermo intero |
+| `F11` o `Alt`+`Invio` | Schermo intero (ricordato al prossimo avvio; la prima volta parte a schermo intero) |
 
 La finestra parte grande circa l'80% dello schermo e si può ridimensionare: tutto scala in
 proporzione (16:9), con il testo che resta nitido.
@@ -181,6 +181,10 @@ Vince chi arriva per primo a 5 punti. Menu: contro il computer, 2 giocatori, dem
 - **Risoluzione virtuale**: il gioco disegna sempre su una tela di 960x540; `main.lua` calcola
   `scala = min(larghezza / 960, altezza / 540)` e applica `translate` + `scale`. I font vengono
   ricreati a `dimensione * scala` e disegnati a `1 / scala`, altrimenti ingranditi sarebbero sfocati.
+- **Tutta la finestra**: se la finestra non è 16:9 avanza spazio; `Screen.mx`/`Screen.my` dicono quanto
+  (in pixel della tela) e `Screen.field()` dà il display allargato. `core/ui.lua` ci disegna display,
+  barra e manopole, così lo strumento arriva ai bordi; i giochi restano centrati e non cambiano.
+  Il launcher passa da 3x2 a 2x3 carte se la finestra è alta e stretta; Pong mostra i bordi del campo.
 - **Stile visivo con poche regole**: palette in `core/ui.lua` (`Ui.C`), griglia di 16 px, un accento.
 
 Esperimenti: cambia i valori in `Arcade/games/pong/settings.lua` (`CPU_SPEED`, `BALL_SPEEDUP`,

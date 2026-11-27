@@ -53,8 +53,9 @@ function love.load(args)
   end
 
   love.graphics.setLineStyle("smooth")
-  -- Nei test automatici la finestra resta 960x540 (screenshot uguali)
-  if not check.frames then Screen.fitToDesktop() end
+  -- Schermo intero come l'ultima volta (la prima volta: sì).
+  -- Nei test automatici la finestra resta quella scelta (screenshot uguali)
+  if not check.frames then Screen.restoreWindow() end
   Screen.update()
   Sfx.load()
 
@@ -130,7 +131,8 @@ end
 function love.keypressed(key)
   -- F11 oppure Alt+Invio: schermo intero (vale in tutte le schermate)
   if key == "f11" or (key == "return" and love.keyboard.isDown("lalt", "ralt")) then
-    love.window.setFullscreen(not love.window.getFullscreen(), "desktop")
+    -- Screen ricorda la scelta per il prossimo avvio
+    Screen.toggleFullscreen()
     return
   end
   StateManager.keypressed(key)
@@ -150,7 +152,7 @@ end
 -- ---------------------------------------------------------
 -- love.resize(w, h)
 -- Scopo: la finestra è cambiata (trascinata, schermo intero...):
--- ricalcoliamo scala e margini.
+-- ricalcoliamo scala e margini; il display si allarga da solo.
 -- ---------------------------------------------------------
 function love.resize(w, h)
   Screen.update()
