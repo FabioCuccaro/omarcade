@@ -64,6 +64,7 @@ function love.load(args)
     require("games.pong"),
     require("games.tris"),
     require("games.mines"),
+    require("games.2048"),
   }
   for _, game in ipairs(Registry.games) do
     game.load()

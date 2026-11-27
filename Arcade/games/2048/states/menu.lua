@@ -1,0 +1,161 @@
+-- =========================================================
+-- Stato: MENU di 2048
+-- Scopo: scegliere tra partita e demo, e vedere il record.
+--   ↑/↓ + Invio  -> scegli (oppure 1-3, oppure clic)
+-- Stesso schema dei menu degli altri giochi.
+-- =========================================================
+
+local Registry         = require("games.2048.registry")
+local PlatformRegistry = require("core.registry")   -- per tornare al launcher
+local StateManager     = require("core.state_manager")
+local L                = require("core.layout")
+local Fonts            = require("core.fonts")
+local Screen           = require("core.screen")
+local Sfx              = require("core.sfx")
+local Ui               = require("core.ui")
+local Dot              = require("core.dotfont")
+local Scores           = require("games.2048.scores")
+local Tiles            = require("games.2048.tiles")
+
+local M = {}
+
+local W, H = L.FIELD_W, L.FIELD_H
+
+local ITEMS = {
+  { id = "play", tag = "GIOCA", text = "Griglia 4x4 · arriva al 2048" },
+  { id = "demo", tag = "DEMO",  text = "Il computer gioca da solo" },
+  { id = "back", tag = "BACK",  text = "Torna alla raccolta di giochi" },
+}
+
+local selected = 1
+local cursorY = 0
+local lastMouse = { x = -1, y = -1 }
+
+local LIST_X = W / 2 - 230
+local LIST_W = 460
+local LIST_Y = 170
+local ROW_H = 34
+
+function M.enter(previousState, params)
+  print("Entered state: 2048 menu")
+  cursorY = LIST_Y + (selected - 1) * ROW_H
+  lastMouse.x, lastMouse.y = Screen.mouse()
+end
+
+local function choose(index)
+  local item = ITEMS[index]
+  if item.id == "back" then
+    Sfx.play("select", 0.5)
+    StateManager.switch(PlatformRegistry.launcher)
+  else
+    Sfx.play("select")
+    StateManager.switch(Registry.play, { mode = item.id })
+  end
+end
+
+-- Quale riga c'è sotto il mouse? (coordinate della tela)
+local function rowAt(x, y)
+  x, y = x - L.FIELD_X, y - L.FIELD_Y
+  if x < LIST_X - 4 or x > LIST_X + LIST_W then return nil end
+  local i = math.floor((y - LIST_Y + 6) / ROW_H) + 1
+  return ITEMS[i] and i or nil
+end
+
+function M.update(dt)
+  local target = LIST_Y + (selected - 1) * ROW_H
+  cursorY = cursorY + (target - cursorY) * (1 - math.exp(-dt * 18))
+
+  local mx, my = Screen.mouse()
+  if mx ~= lastMouse.x or my ~= lastMouse.y then
+    lastMouse.x, lastMouse.y = mx, my
+    local i = rowAt(mx, my)
+    if i and i ~= selected then selected = i; Sfx.play("move") end
+  end
+end
+
+function M.draw()
+  Ui.header("2048", { { "MENU", true } }, "SCEGLI", false)
+  Ui.panel()
+
+  love.graphics.push()
+  love.graphics.translate(L.FIELD_X, L.FIELD_Y)
+
+  -- Titolo: quattro tessere 2 0 4 8, la "8" arancione
+  local s, gap = 56, 8
+  local x0 = W / 2 - (4 * s + 3 * gap) / 2
+  for i, ch in ipairs({ "2", "0", "4", "8" }) do
+    local x = x0 + (i - 1) * (s + gap)
+    -- Una piccola onda: ogni tessera si alza un po' a turno
+    local lift = math.max(0, math.sin(Ui.time * 3 - i * 0.7)) * 4
+    local body = (i == 4) and Ui.C.accent or Ui.C.ink
+    love.graphics.setColor(0, 0, 0, 0.10)
+    love.graphics.rectangle("fill", x, 38 + 2, s, s, 3)
+    love.graphics.setColor(body)
+    love.graphics.rectangle("fill", x, 38 - lift, s, s, 3)
+    Dot.drawCentered(ch, x + s / 2, 38 - lift + (s - Dot.height(5)) / 2, 5, Ui.C.white)
+  end
+
+  Ui.text("UNISCI LE TESSERE UGUALI · OGNI FUSIONE RADDOPPIA · ARRIVA AL 2048",
+    0, 118, Ui.C.mid, Fonts.tiny, "center", W)
+
+  love.graphics.setColor(Ui.C.accent)
+  love.graphics.rectangle("fill", LIST_X - 4, cursorY - 6, LIST_W, ROW_H - 6, 3)
+
+  for i, item in ipairs(ITEMS) do
+    local y = LIST_Y + (i - 1) * ROW_H
+    local active = (i == selected)
+    local main = active and Ui.C.white or Ui.C.ink
+    local soft = active and Ui.C.white or Ui.C.mid
+    Ui.text(string.format("%02d", i), LIST_X + 8, y, soft, Fonts.small)
+    Ui.text(item.tag, LIST_X + 52, y, main, Fonts.small)
+    Ui.text(item.text, LIST_X + 140, y, soft, Fonts.small)
+  end
+
+  -- Record sotto la lista, con la tessera più grande mai fatta
+  local ry = LIST_Y + #ITEMS * ROW_H + 24
+  Ui.text(string.format("RECORD %06d", Scores.best), LIST_X, ry, Ui.C.ink, Fonts.small)
+  Ui.text("TESSERA MIGLIORE", LIST_X, ry, Ui.C.mid, Fonts.small, "right", LIST_W - 52)
+  if Scores.tile > 0 then
+    Tiles.tile(LIST_X + LIST_W - 40, ry - 10, 36, Scores.tile)
+  else
+    Tiles.empty(LIST_X + LIST_W - 40, ry - 10, 36)
+  end
+
+  love.graphics.pop()
+
+  Ui.footer(
+    { { selected / #ITEMS, "ink", "SEL", string.format("%02d", selected) },
+      { math.min(1, Scores.best / 20000), "mid", "REC", string.format("%03d", math.floor(Scores.best / 1000)) .. "K" },
+      { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
+      Ui.volumeKnob() },
+    { { "↑/↓", "SCEGLI" }, { "INVIO", "OK" }, { "-/+", "VOL" }, { "ESC", "INDIETRO" } })
+end
+
+function M.keypressed(key)
+  if Ui.volumeKey(key) then return end
+
+  if key == "up" or key == "w" then
+    selected = (selected - 2) % #ITEMS + 1
+    Sfx.play("move")
+  elseif key == "down" or key == "s" then
+    selected = selected % #ITEMS + 1
+    Sfx.play("move")
+  elseif key == "return" or key == "kpenter" or key == "space" then
+    choose(selected)
+  elseif tonumber(key) and ITEMS[tonumber(key)] then
+    selected = tonumber(key)
+    choose(selected)
+  elseif key == "escape" then
+    choose(#ITEMS)
+  end
+end
+
+function M.mousepressed(x, y, button)
+  local i = rowAt(x, y)
+  if button == 1 and i then
+    selected = i
+    choose(i)
+  end
+end
+
+return M
