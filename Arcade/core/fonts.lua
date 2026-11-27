@@ -26,15 +26,36 @@ M.scale = 1
 -- ---------------------------------------------------------
 -- Da chiamare in love.load() e ogni volta che la finestra cambia.
 -- ---------------------------------------------------------
+-- I gruppi di font già creati, uno per ogni scala usata
+local cache = {}
+
 function M.load(scale)
+  cache = {}          -- finestra cambiata: le vecchie scale non servono più
+  M.use(scale)
+end
+
+-- ---------------------------------------------------------
+-- Usa i font per questa scala (li crea solo la prima volta).
+-- Serve a chi ingrandisce una parte dello schermo, come il
+-- launcher: prima di disegnarla chiama M.use(scala * zoom),
+-- dopo torna a M.use(scala).
+-- ---------------------------------------------------------
+function M.use(scale)
   M.scale = scale or 1
-  local function font(file, size)
-    return love.graphics.newFont(file, math.max(1, math.floor(size * M.scale + 0.5)))
+  local key = math.floor(M.scale * 100 + 0.5)
+  if not cache[key] then
+    local function font(file, size)
+      return love.graphics.newFont(file, math.max(1, math.floor(size * M.scale + 0.5)))
+    end
+    cache[key] = {
+      tiny   = font(REGULAR, 12),
+      small  = font(REGULAR, 15),
+      medium = font(REGULAR, 18),
+      bold   = font(BOLD, 18),
+    }
   end
-  M.tiny   = font(REGULAR, 12)
-  M.small  = font(REGULAR, 15)
-  M.medium = font(REGULAR, 18)
-  M.bold   = font(BOLD, 18)
+  local set = cache[key]
+  M.tiny, M.small, M.medium, M.bold = set.tiny, set.small, set.medium, set.bold
 end
 
 -- ---------------------------------------------------------

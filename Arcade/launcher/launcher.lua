@@ -28,10 +28,14 @@ local CARD_W, CARD_H = 261, 112
 local GAP = 16
 local TITLE_H = 100       -- spazio sopra la griglia per il titolo a punti
 
--- Posizione del blocco titolo + griglia (coordinate del display).
--- La ricalcola relayout() a ogni frame, così segue la finestra.
+-- Il blocco "titolo + griglia" si disegna in coordinate sue, con
+-- l'angolo in alto a sinistra in (0, 0). relayout() decide dove
+-- metterlo nel display (BX, BY) e quanto ingrandirlo (ZOOM), così
+-- con una finestra grande le schede crescono e riempiono il display.
 local GRID_X, GRID_Y, GRID_W = 0, TITLE_H, 0
 local TOP = 0
+local BX, BY, ZOOM = 0, 0, 1
+local MAX_ZOOM = 2
 
 -- ---------------------------------------------------------
 -- Sceglie colonne e righe e centra il blocco nel display allargato.
@@ -46,9 +50,16 @@ local function relayout()
 
   GRID_W = COLS * CARD_W + (COLS - 1) * GAP
   local blockH = TITLE_H + ROWS * CARD_H + (ROWS - 1) * GAP + 20
-  GRID_X = px + (fw - GRID_W) / 2
-  TOP = py + math.max(0, (fh - blockH) / 2)
   GRID_Y = TOP + TITLE_H
+
+  -- Ingrandimento: quanto entra il blocco nel display (con un margine
+  -- di 33 px per lato), mai più piccolo di 1 e mai oltre MAX_ZOOM.
+  ZOOM = math.min(fw / (GRID_W + 66), fh / blockH)
+  ZOOM = math.max(1, math.min(MAX_ZOOM, ZOOM))
+
+  -- Blocco centrato nel display
+  BX = px + (fw - GRID_W * ZOOM) / 2
+  BY = py + (fh - blockH * ZOOM) / 2
 end
 
 local selected = 1
@@ -64,7 +75,10 @@ end
 
 -- Quale carta c'è sotto il punto (x, y) della tela? nil se nessuna.
 local function cardAt(x, y)
-  x, y = x - L.FIELD_X, y - L.FIELD_Y
+  -- Da coordinate della tela a coordinate del blocco (togli
+  -- spostamento e ingrandimento, al contrario di M.draw)
+  x = (x - L.FIELD_X - BX) / ZOOM
+  y = (y - L.FIELD_Y - BY) / ZOOM
   for i = 1, SLOTS do
     local cx, cy = cardPos(i)
     if x >= cx and x < cx + CARD_W and y >= cy and y < cy + CARD_H then return i end
@@ -136,7 +150,9 @@ local function drawCard(i, x, y)
     -- setScissor "ritaglia": niente può uscire dal riquadro.
     -- (lo scissor vuole pixel della finestra, quindi convertiamo)
     local s = Screen.scale
-    love.graphics.setScissor(Screen.ox + (L.FIELD_X + ix) * s, Screen.oy + (L.FIELD_Y + iy) * s, iw * s, ih * s)
+    local wx = Screen.ox + (L.FIELD_X + BX + ix * ZOOM) * s
+    local wy = Screen.oy + (L.FIELD_Y + BY + iy * ZOOM) * s
+    love.graphics.setScissor(wx, wy, iw * ZOOM * s, ih * ZOOM * s)
     game.icon(ix, iy, iw, ih)
     love.graphics.setScissor()
 
@@ -164,7 +180,10 @@ function M.draw()
   Ui.panel()
 
   love.graphics.push()
-  love.graphics.translate(L.FIELD_X, L.FIELD_Y)
+  love.graphics.translate(L.FIELD_X + BX, L.FIELD_Y + BY)
+  love.graphics.scale(ZOOM)
+  -- Font ricreati per l'ingrandimento, così il testo resta nitido
+  Fonts.use(Screen.scale * ZOOM)
 
   Dot.draw("ARCADE", GRID_X, TOP + 28, 6, Ui.C.ink, Ui.C.ghost)
   local game = Registry.games[selected]
@@ -183,6 +202,7 @@ function M.draw()
   love.graphics.rectangle("line", cursor.x - 3, cursor.y - 3, CARD_W + 6, CARD_H + 6, 6)
   love.graphics.setLineWidth(1)
 
+  Fonts.use(Screen.scale)
   love.graphics.pop()
 
   Ui.footer(
