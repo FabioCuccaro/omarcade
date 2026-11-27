@@ -29,6 +29,7 @@ local S            = require("games.2048.settings")
 local Logic        = require("games.2048.logic")
 local Scores       = require("games.2048.scores")
 local Tiles        = require("games.2048.tiles")
+local Arrange      = require("core.arrange")
 
 local M = {}
 
@@ -38,6 +39,9 @@ local W, H = L.FIELD_W, L.FIELD_H
 local GRID = S.SIZE * S.TILE + (S.SIZE + 1) * S.GAP
 local BX = math.floor((W - GRID) / 2)
 local BY = math.floor((H - GRID) / 2)
+-- Per core/arrange.lua: il rettangolo della griglia e le colonne ai lati
+local BOARD_RECT = { x = BX, y = BY, w = GRID, h = GRID }
+local SIDE_W = BX
 
 local mode
 local board
@@ -340,9 +344,10 @@ local function drawCounter(cx, label, value, note)
   Ui.text(note, cx - 90, 100, Ui.C.mid, Fonts.tiny, "center", 180)
 end
 
-local function drawSides()
-  local left, right = BX / 2, W - BX / 2
+-- Colonne ai lati: left e right sono i loro centri (x)
+local left, right = BX / 2, W - BX / 2
 
+local function drawLeft()
   -- Sinistra: punti e mosse, più il "+N" dell'ultima fusione
   drawCounter(left, "PUNTI", string.format("%06d", board.score),
     string.format("MOSSE %04d", board.moves))
@@ -352,14 +357,6 @@ local function drawSides()
       Fonts.medium, "center", 180)
   end
 
-  -- Destra: record (se lo stai battendo, sale con te) e tessera più grande
-  local best = math.max(Scores.best, mode == "play" and board.score or 0)
-  drawCounter(right, "RECORD", string.format("%06d", best),
-    (mode == "play" and board.score > Scores.best and board.score > 0) and "LO STAI BATTENDO!" or "MIGLIOR PUNTEGGIO")
-  local top = Logic.maxTile(board)
-  Ui.text("TESSERA MAX", right - 90, 132, Ui.C.mid, Fonts.tiny, "center", 180)
-  Tiles.tile(right - 24, 152, 48, top)
-
   -- Esito e stato
   if over then
     chipCentered("FINE", left, 160, true)
@@ -367,7 +364,6 @@ local function drawSides()
     chipCentered("DEMO", left, 160, false)
   end
   if goal then chipCentered("2048 FATTO", left, 186, true) end
-  if isRecord then chipCentered("NUOVO RECORD", right, 214, true) end
 
   -- Promemoria
   if mode ~= "demo" then
@@ -375,6 +371,17 @@ local function drawSides()
     Ui.text("FRECCE / WASD  MUOVI\nTRASCINA  MUOVI\nR  NUOVA PARTITA",
       left - 90, H - 66, Ui.C.mid, Fonts.tiny, "center", 180)
   end
+end
+
+local function drawRight()
+  -- Destra: record (se lo stai battendo, sale con te) e tessera più grande
+  local best = math.max(Scores.best, mode == "play" and board.score or 0)
+  drawCounter(right, "RECORD", string.format("%06d", best),
+    (mode == "play" and board.score > Scores.best and board.score > 0) and "LO STAI BATTENDO!" or "MIGLIOR PUNTEGGIO")
+  local top = Logic.maxTile(board)
+  Ui.text("TESSERA MAX", right - 90, 132, Ui.C.mid, Fonts.tiny, "center", 180)
+  Tiles.tile(right - 24, 152, 48, top)
+  if isRecord then chipCentered("NUOVO RECORD", right, 214, true) end
 end
 
 function M.draw()
@@ -392,10 +399,15 @@ function M.draw()
     ox, oy = bump.dx * k, bump.dy * k
   end
   love.graphics.translate(L.FIELD_X, L.FIELD_Y)
-  drawSides()
+  -- I tre pezzi al loro posto nel display (vedi core/arrange.lua)
+  local lay = Arrange.layout(BOARD_RECT, SIDE_W)
+  Arrange.push(lay, "left");  drawLeft();  Arrange.pop()
+  Arrange.push(lay, "right"); drawRight(); Arrange.pop()
   love.graphics.translate(ox, oy)
+  Arrange.push(lay, "board")
   drawGrid()
   drawOverlay()
+  Arrange.pop()
   love.graphics.pop()
 
   local keys

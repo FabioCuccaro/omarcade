@@ -26,6 +26,7 @@ local Dot          = require("core.dotfont")
 local S            = require("games.tris.settings")
 local Logic        = require("games.tris.logic")
 local Marks        = require("games.tris.marks")
+local Arrange      = require("core.arrange")
 
 local M = {}
 
@@ -35,6 +36,14 @@ local W, H = L.FIELD_W, L.FIELD_H
 local BOARD = S.CELL * 3
 local BX = (W - BOARD) / 2
 local BY = (H - BOARD) / 2
+-- Per core/arrange.lua: la colonna centrale (griglia + scritte sopra
+-- e sotto) e le colonne dei due giocatori ai lati
+local BOARD_RECT = { x = BX, y = 0, w = BOARD, h = H }
+local SIDE_W = BX
+
+local function mouseToBoard(x, y)
+  return Arrange.toBoard(Arrange.layout(BOARD_RECT, SIDE_W), x - L.FIELD_X, y - L.FIELD_Y)
+end
 
 -- Chi vince più della metà dei round vince la partita
 local NEED = math.floor(S.ROUNDS / 2) + 1
@@ -193,7 +202,7 @@ function M.update(dt)
   local mx, my = Screen.mouse()
   if mx ~= lastMouse.x or my ~= lastMouse.y then
     lastMouse.x, lastMouse.y = mx, my
-    local i = cellAt(mx - L.FIELD_X, my - L.FIELD_Y)
+    local i = cellAt(mouseToBoard(mx, my))
     if i and i ~= cursor then cursor = i end
   end
 end
@@ -308,13 +317,15 @@ local function drawSide(mark, cx)
 end
 
 local function drawField()
-  Ui.text(string.format("ROUND %02d / %02d", round, S.ROUNDS), 0, 12, Ui.C.mid, Fonts.tiny, "center", W)
+  local lay = Arrange.layout(BOARD_RECT, SIDE_W)
+  Arrange.push(lay, "left");  drawSide("X", BX / 2);     Arrange.pop()
+  Arrange.push(lay, "right"); drawSide("O", W - BX / 2); Arrange.pop()
 
+  Arrange.push(lay, "board")
+  Ui.text(string.format("ROUND %02d / %02d", round, S.ROUNDS), 0, 12, Ui.C.mid, Fonts.tiny, "center", W)
   drawGrid()
   drawMarks()
   drawCursor()
-  drawSide("X", BX / 2)
-  drawSide("O", W - BX / 2)
 
   -- Riga in basso: esito del round
   if result then
@@ -328,6 +339,7 @@ local function drawField()
     if mode ~= "demo" then msg = msg .. "   ·   INVIO PROSSIMO" end
     Ui.text(msg, 0, H - 26, Ui.C.ink, Fonts.small, "center", W)
   end
+  Arrange.pop()
 end
 
 function M.draw()
@@ -386,7 +398,7 @@ end
 
 function M.mousepressed(x, y, button)
   if button ~= 1 then return end
-  local i = cellAt(x - L.FIELD_X, y - L.FIELD_Y)
+  local i = cellAt(mouseToBoard(x, y))
   if result then
     nextRound()
   elseif i then

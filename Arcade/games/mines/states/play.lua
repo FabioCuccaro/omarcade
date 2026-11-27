@@ -29,6 +29,7 @@ local S            = require("games.mines.settings")
 local Logic        = require("games.mines.logic")
 local Scores       = require("games.mines.scores")
 local Tiles        = require("games.mines.tiles")
+local Arrange      = require("core.arrange")
 
 local M = {}
 
@@ -50,6 +51,18 @@ local demoTimer = 0
 local lastMouse = { x = -1, y = -1 }
 local lastClick = { i = nil, t = -1 }   -- per riconoscere il doppio clic
 local DOUBLE_CLICK = 0.35               -- secondi massimi tra i due clic
+
+-- ---------------------------------------------------------
+-- Dove stanno campo e colonne nel display allargato (core/arrange.lua)
+-- ---------------------------------------------------------
+local function layout()
+  return Arrange.layout({ x = BX, y = BY, w = CS * lv.cols, h = CS * lv.rows }, S.SIDE_W)
+end
+
+-- Mouse: da coordinate della tela a coordinate del campo di sempre
+local function mouseToBoard(x, y)
+  return Arrange.toBoard(layout(), x - L.FIELD_X, y - L.FIELD_Y)
+end
 
 -- ---------------------------------------------------------
 -- Casella <-> posizione sullo schermo
@@ -240,7 +253,7 @@ function M.update(dt)
   local mx, my = Screen.mouse()
   if mx ~= lastMouse.x or my ~= lastMouse.y then
     lastMouse.x, lastMouse.y = mx, my
-    local i = cellAt(mx - L.FIELD_X, my - L.FIELD_Y)
+    local i = cellAt(mouseToBoard(mx, my))
     if i then cursor = i end
   end
 end
@@ -324,18 +337,14 @@ local function chipCentered(text, cx, y, active)
   Ui.chip(text, cx - w / 2, y, active)
 end
 
-local function drawSides()
-  local left, right = S.SIDE_W / 2, W - S.SIDE_W / 2
+-- Colonne ai lati: left e right sono i loro centri (x)
+local left, right = S.SIDE_W / 2, W - S.SIDE_W / 2
 
+local function drawLeft()
   -- Sinistra: mine rimaste (mine - bandierine)
   local left_n = Logic.minesLeft(board)
   drawCounter(left, "MINE", three(left_n), left_n < 0 and Ui.C.accent or Ui.C.ink,
     string.format("BANDIERE %02d", board.flags))
-
-  -- Destra: tempo e record
-  local best = Scores.best[lv.id]
-  drawCounter(right, "TEMPO", three(math.floor(time)), Ui.C.ink,
-    best and string.format("REC %.1f S", best) or "REC ---")
 
   -- Esito della partita
   if board.state == "lost" then
@@ -343,12 +352,8 @@ local function drawSides()
   elseif board.state == "won" then
     chipCentered("LIBERO!", left, 160, true)
     Ui.text(string.format("%.1f S", time), left - 70, 186, Ui.C.ink, Fonts.small, "center", 140)
-    if isRecord then chipCentered("NUOVO RECORD", right, 160, true) end
   elseif mode == "demo" then
     chipCentered("DEMO", left, 160, false)
-  end
-  if board.state ~= "play" and mode ~= "demo" then
-    Ui.text("INVIO / CLIC\nNUOVA PARTITA", right - 70, 200, Ui.C.mid, Fonts.tiny, "center", 140)
   end
 
   -- Promemoria per il mouse
@@ -358,10 +363,26 @@ local function drawSides()
   end
 end
 
+local function drawRight()
+  -- Destra: tempo e record
+  local best = Scores.best[lv.id]
+  drawCounter(right, "TEMPO", three(math.floor(time)), Ui.C.ink,
+    best and string.format("REC %.1f S", best) or "REC ---")
+  if board.state == "won" and isRecord then chipCentered("NUOVO RECORD", right, 160, true) end
+  if board.state ~= "play" and mode ~= "demo" then
+    Ui.text("INVIO / CLIC\nNUOVA PARTITA", right - 70, 200, Ui.C.mid, Fonts.tiny, "center", 140)
+  end
+end
+
+-- Campo e colonne, ognuno al suo posto (vedi core/arrange.lua)
 local function drawField()
+  local lay = layout()
+  Arrange.push(lay, "board")
   for i = 1, #board.cells do drawCell(i) end
   drawCursor()
-  drawSides()
+  Arrange.pop()
+  Arrange.push(lay, "left");  drawLeft();  Arrange.pop()
+  Arrange.push(lay, "right"); drawRight(); Arrange.pop()
 end
 
 function M.draw()
@@ -445,7 +466,7 @@ function M.mousepressed(x, y, button)
     return
   end
 
-  local i = cellAt(x - L.FIELD_X, y - L.FIELD_Y)
+  local i = cellAt(mouseToBoard(x, y))
   if not i then return end
   cursor = i
   if button == 1 then
