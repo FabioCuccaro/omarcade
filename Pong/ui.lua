@@ -45,13 +45,16 @@ end
 -- ---------------------------------------------------------
 -- Testo monospace. align: "left" | "center" | "right"
 -- ---------------------------------------------------------
+-- Il font è creato già ingrandito (vedi fonts.lua), quindi lo
+-- disegniamo con scala 1/k: la larghezza per printf va moltiplicata per k.
 function M.text(str, x, y, color, font, align, width)
+  local k = Fonts.scale
   love.graphics.setFont(font or Fonts.small)
   love.graphics.setColor(color or M.C.ink)
   if align then
-    love.graphics.printf(str, x, y, width or 200, align)
+    love.graphics.printf(str, x, y, (width or 200) * k, align, 0, 1 / k, 1 / k)
   else
-    love.graphics.print(str, x, y)
+    love.graphics.print(str, x, y, 0, 1 / k, 1 / k)
   end
 end
 
@@ -61,7 +64,7 @@ end
 -- ---------------------------------------------------------
 function M.chip(str, x, y, active)
   local font = Fonts.tiny
-  local w = font:getWidth(str) + 16
+  local w = Fonts.width(font, str) + 16
   local h = 18
   if active then
     love.graphics.setColor(M.C.accent)
@@ -112,7 +115,7 @@ function M.header(title, chips, status, led)
   local y = 20
   M.text(title, S.FIELD_X, y - 2, M.C.ink, Fonts.bold)
 
-  local x = S.FIELD_X + Fonts.bold:getWidth(title) + 20
+  local x = S.FIELD_X + Fonts.width(Fonts.bold, title) + 20
   for _, c in ipairs(chips or {}) do
     x = x + M.chip(c[1], x, y, c[2]) + 6
   end
@@ -121,7 +124,7 @@ function M.header(title, chips, status, led)
   local right = S.FIELD_X + S.FIELD_W
   local ledOn = led and (M.time % 1 < 0.5)
   love.graphics.setColor(ledOn and M.C.accent or M.C.line)
-  love.graphics.circle("fill", right - 6, y + 9, 5)
+  love.graphics.circle("fill", right - 6, y + 9, 5, 24)
 
   M.scope(right - 170, y - 4, 140, 26)
 
@@ -172,11 +175,11 @@ function M.encoder(cx, cy, r, value, color, label, readout)
 
   -- Ombra e corpo
   love.graphics.setColor(0, 0, 0, 0.08)
-  love.graphics.circle("fill", cx, cy + 2, r)
+  love.graphics.circle("fill", cx, cy + 2, r, 64)
   love.graphics.setColor(color)
-  love.graphics.circle("fill", cx, cy, r)
+  love.graphics.circle("fill", cx, cy, r, 64)
   love.graphics.setColor(1, 1, 1, 0.18)
-  love.graphics.circle("fill", cx, cy, r * 0.62)
+  love.graphics.circle("fill", cx, cy, r * 0.62, 48)
 
   -- Indicatore
   local a = math.rad(-225 + 270 * math.max(0, math.min(1, value)))
@@ -209,8 +212,8 @@ function M.footer(knobs, keys)
   local y = cy - 20
   for i = #keys, 1, -1 do
     local key, action = keys[i][1], keys[i][2]
-    local wa = Fonts.tiny:getWidth(action)
-    local wk = Fonts.tiny:getWidth(key) + 12
+    local wa = Fonts.width(Fonts.tiny, action)
+    local wk = Fonts.width(Fonts.tiny, key) + 12
     x = x - wa
     M.text(action, x, y + 3, M.C.mid, Fonts.tiny)
     x = x - wk - 6
