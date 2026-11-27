@@ -115,7 +115,10 @@ local function drawCard(i, x, y)
     game.icon(ix, iy, iw, ih)
     love.graphics.setScissor()
 
-    Ui.text(game.title, tx, y + 34, Ui.C.ink, Fonts.bold)
+    -- Titolo lungo (es. CAMPO MINATO)? Font più piccolo, così resta nella carta
+    local titleFont = Fonts.bold
+    if Fonts.width(titleFont, game.title) > x + CARD_W - tx - 10 then titleFont = Fonts.small end
+    Ui.text(game.title, tx, y + 34, Ui.C.ink, titleFont)
     Ui.text(game.info, tx, y + 60, Ui.C.mid, Fonts.tiny)
     Ui.chip(active and "INVIO  GIOCA" or "PRONTO", tx, y + CARD_H - 30, active)
   else

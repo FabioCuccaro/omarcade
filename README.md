@@ -84,15 +84,15 @@ Si apre su una griglia di "cartucce": scegli il gioco con le frecce (o il mouse)
 
 ```sh
 love Arcade                 # dalla cartella del repository
-love Arcade --open tris     # apre subito un gioco (pong, tris)
+love Arcade --open tris     # apre subito un gioco (pong, tris, mines)
 ```
 
-| Launcher | Pong | Tris |
-|----------|------|------|
-| ![launcher](Arcade/screenshots/launcher.png) | ![pong](Arcade/screenshots/pong-play.png) | ![tris](Arcade/screenshots/tris-play.png) |
+| Launcher | Pong | Tris | Campo minato |
+|----------|------|------|--------------|
+| ![launcher](Arcade/screenshots/launcher.png) | ![pong](Arcade/screenshots/pong-play.png) | ![tris](Arcade/screenshots/tris-play.png) | ![mine](Arcade/screenshots/mines-play.png) |
 
-Giochi disponibili: **Pong** e **Tris** (tic tac toe). Ci sono 6 slot: gli altri sono liberi
-per i prossimi giochi.
+Giochi disponibili: **Pong**, **Tris** (tic tac toe) e **Campo minato**. Ci sono 6 slot: gli
+altri sono liberi per i prossimi giochi.
 
 ## Comandi comuni
 
@@ -125,7 +125,8 @@ Arcade/
 ├── launcher/launcher.lua -- la griglia dei giochi
 ├── games/
 │   ├── pong/             -- init.lua (scheda) + settings + states/ (menu, play, gameover)
-│   └── tris/             -- init.lua + settings + logic.lua + marks.lua + states/
+│   ├── tris/             -- init.lua + settings + logic.lua + marks.lua + states/
+│   └── mines/            -- init.lua + settings + logic.lua + tiles.lua + scores.lua + states/
 ├── assets/fonts/         -- font + licenza
 └── screenshots/
 ```
@@ -222,6 +223,47 @@ Esperimenti: in `Arcade/games/tris/settings.lua` cambia `LEVELS` (es. `best = 0.
 
 ---
 
+## Campo minato
+
+Scopri tutte le caselle senza mine. Ogni numero dice quante mine ci sono nelle 8 caselle
+intorno. Il primo clic è sempre sicuro e apre una zona vuota. Tre campi: **FACILE** 9x9 con 10
+mine, **MEDIO** 16x16 con 40, **ESPERTO** 30x16 con 99. Il record (tempo migliore) di ogni
+campo viene salvato.
+
+| Menu | Partita | Boom | Vinta |
+|------|---------|------|-------|
+| ![menu](Arcade/screenshots/mines-menu.png) | ![partita](Arcade/screenshots/mines-play.png) | ![boom](Arcade/screenshots/mines-gameover.png) | ![vinta](Arcade/screenshots/mines-won.png) |
+
+| Comando | Azione |
+|---------|--------|
+| Clic sinistro / `Spazio` / `Invio` | Scopri la casella |
+| Clic destro / `F` (o `E`) | Metti o togli la bandierina |
+| Clic (o tasto centrale) su un numero | "Accordo": se intorno ci sono già tante bandierine quanto il numero, apre le altre vicine |
+| Frecce / `WASD` | Sposta il cursore (si ferma ai bordi) |
+| `R` | Nuova partita sullo stesso campo |
+| `Invio` / clic (a fine partita) | Nuova partita |
+
+### Cosa si impara con il Campo minato
+
+- **Griglia in una lista**: le caselle sono una lista semplice; da indice a colonna e riga si
+  passa con `%` e `math.floor` (vedi l'inizio di `logic.lua`), e `neighbours` trova le 8 vicine
+  saltando quelle fuori dal campo.
+- **Primo clic sicuro**: le mine si mettono solo AL primo clic, lontano dalla casella cliccata e
+  dalle sue vicine.
+- **Flood fill con una coda**: una casella con 0 mine intorno apre le vicine, e da ogni nuovo 0
+  si continua. Si usa una lista "da visitare" invece della ricorsione.
+- **Logica e animazione separate**: `logic.lua` apre tutto subito; la grafica mostra le caselle a
+  "onda", ognuna in ritardo in base alla distanza dal clic (`WAVE_STEP`).
+- **Salvare dati**: `scores.lua` scrive un file di testo con `love.filesystem`, che scrive solo
+  nella cartella dei salvataggi del gioco (`arcade-fabio`).
+- **Un piccolo risolutore**: la DEMO applica le due regole di base del gioco (`Logic.hint`) e
+  tira a indovinare quando non basta, come una persona.
+
+Esperimenti: in `Arcade/games/mines/settings.lua` aggiungi un campo a `LEVELS` (es. 20x12 con
+50 mine), oppure cambia `WAVE_STEP` per un'onda più lenta.
+
+---
+
 ## Test automatico
 
 ```sh
@@ -231,6 +273,9 @@ love Arcade --frames 1200 --open tris --demo                 # Tris computer con
 love Arcade --frames 90 --open tris --screen gameover --shot fine.png
 love Arcade --frames 60 --size 1920x1080 --shot grande.png   # prova la scala
 love tests/tris                                              # regole e minimax del Tris
+love Arcade --frames 2400 --open mines --demo                # Campo minato giocato dal computer
+love Arcade --frames 90 --open mines --screen gameover --shot boom.png   # anche: play, won
+love tests/mines                                             # regole del Campo minato
 ```
 
 Gli screenshot finiscono nella cartella dei salvataggi di LÖVE (`arcade-fabio`).

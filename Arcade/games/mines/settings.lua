@@ -1,0 +1,30 @@
+-- =========================================================
+-- games/mines/settings.lua
+-- Scopo: i numeri "di design" del Campo minato in un solo posto.
+-- Le misure del display sono comuni: stanno in core/layout.lua.
+-- =========================================================
+
+local S = {}
+
+-- Le tre difficoltà classiche: colonne, righe, mine.
+-- id serve per salvare il record di ognuna.
+S.LEVELS = {
+  { id = "facile",  name = "FACILE",  cols = 9,  rows = 9,  mines = 10 },
+  { id = "medio",   name = "MEDIO",   cols = 16, rows = 16, mines = 40 },
+  { id = "esperto", name = "ESPERTO", cols = 30, rows = 16, mines = 99 },
+}
+S.DEFAULT_LEVEL = 1
+
+-- Casella: al massimo 36 px; se il campo è grande si rimpicciolisce
+-- per stare nel display (vedi play.lua, cellSize).
+S.MAX_CELL = 36
+S.SIDE_W = 150            -- spazio ai lati per contatore e tempo
+
+-- Animazioni ("juice" sobrio)
+S.WAVE_STEP  = 0.018      -- secondi di ritardo per ogni passo dal clic (onda)
+S.MINE_STEP  = 0.03       -- a partita persa le mine compaiono una dopo l'altra
+S.FLAG_TIME  = 0.12       -- la bandierina "sale" sull'asta
+S.DEMO_DELAY = 0.12       -- in demo, secondi tra una mossa e l'altra
+S.DEMO_PAUSE = 2.0        -- in demo, pausa prima della partita successiva
+
+return S
