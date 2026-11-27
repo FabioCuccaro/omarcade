@@ -186,6 +186,8 @@ Vince chi arriva per primo a 5 punti. Menu: contro il computer, 2 giocatori, dem
   barra e manopole, così lo strumento arriva ai bordi; i giochi restano centrati e non cambiano.
   Il launcher passa da 3x2 a 2x3 carte se la finestra è alta e stretta e ingrandisce le carte (fino a 2x)
   per riempire il display, con font ricreati alla nuova scala (`Fonts.use`); Pong mostra i bordi del campo.
+  Tris, Campo minato e 2048 usano `core/arrange.lua`: colonne ai lati e griglia ingrandita nel mezzo,
+  oppure (finestre alte) griglia in alto e colonne sotto; sceglie il modo con la griglia più grande.
 - **Stile visivo con poche regole**: palette in `core/ui.lua` (`Ui.C`), griglia di 16 px, un accento.
 
 Esperimenti: cambia i valori in `Arcade/games/pong/settings.lua` (`CPU_SPEED`, `BALL_SPEEDUP`,
