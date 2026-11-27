@@ -16,6 +16,7 @@
 local S     = require("core.layout")   -- misure del display
 local Fonts = require("core.fonts")
 local Sfx   = require("core.sfx")
+local Screen = require("core.screen") -- display allargato a tutta finestra
 
 local M = {}
 
@@ -114,16 +115,18 @@ end
 --   led    = true per far lampeggiare il led arancione
 -- ---------------------------------------------------------
 function M.header(title, chips, status, led)
-  local y = 20
-  M.text(title, S.FIELD_X, y - 2, M.C.ink, Fonts.bold)
+  -- La barra segue il display allargato: sta sempre in cima alla finestra
+  local fx, fy, fw = Screen.field()
+  local y = fy - 36
+  M.text(title, fx, y - 2, M.C.ink, Fonts.bold)
 
-  local x = S.FIELD_X + Fonts.width(Fonts.bold, title) + 20
+  local x = fx + Fonts.width(Fonts.bold, title) + 20
   for _, c in ipairs(chips or {}) do
     x = x + M.chip(c[1], x, y, c[2]) + 6
   end
 
   -- Led: lampeggia una volta al secondo
-  local right = S.FIELD_X + S.FIELD_W
+  local right = fx + fw
   local ledOn = led and (M.time % 1 < 0.5)
   love.graphics.setColor(ledOn and M.C.accent or M.C.line)
   love.graphics.circle("fill", right - 6, y + 9, 5, 24)
@@ -140,15 +143,20 @@ end
 -- piccole crocette agli angoli (come i segni di taglio).
 -- ---------------------------------------------------------
 function M.panel()
-  local x, y, w, h = S.FIELD_X, S.FIELD_Y, S.FIELD_W, S.FIELD_H
+  -- Il display riempie tutto lo spazio tra barra e manopole
+  -- (vedi Screen.field): i giochi restano centrati al suo interno.
+  local x, y, w, h = Screen.field()
 
   love.graphics.setColor(M.C.panel)
   love.graphics.rectangle("fill", x, y, w, h, 6)
 
-  -- Griglia a punti ogni 16 px
+  -- Griglia a punti ogni 16 px, allineata alla tela (così i punti
+  -- non "scivolano" sotto il gioco quando la finestra cambia)
   love.graphics.setColor(M.C.ghost)
-  for gx = x + 16, x + w - 16, 16 do
-    for gy = y + 16, y + h - 16, 16 do
+  local startX = S.FIELD_X + 16 * math.ceil((x + 16 - S.FIELD_X) / 16)
+  local startY = S.FIELD_Y + 16 * math.ceil((y + 16 - S.FIELD_Y) / 16)
+  for gx = startX, x + w - 16, 16 do
+    for gy = startY, y + h - 16, 16 do
       love.graphics.rectangle("fill", gx, gy, 2, 2)
     end
   end
@@ -160,6 +168,29 @@ function M.panel()
     love.graphics.line(c[1] - l / 2, c[2], c[1] + l / 2, c[2])
     love.graphics.line(c[1], c[2] - l / 2, c[1], c[2] + l / 2)
   end
+end
+
+-- ---------------------------------------------------------
+-- Cornice del campo: un rettangolo sottile attorno all'area
+-- 880x360 dove si gioca davvero. Serve ai giochi con un campo
+-- dalle misure fisse (Pong): se il display è più grande della
+-- tela, si vede dove sono i bordi. Con finestra 16:9 non disegna nulla.
+-- ---------------------------------------------------------
+function M.court()
+  if Screen.mx < 1 and Screen.my < 1 then return end
+  love.graphics.setColor(M.C.line)
+  love.graphics.setLineWidth(1)
+  love.graphics.rectangle("line", S.FIELD_X + 0.5, S.FIELD_Y + 0.5, S.FIELD_W - 1, S.FIELD_H - 1, 4)
+end
+
+-- ---------------------------------------------------------
+-- Velo semitrasparente su tutto il display (es. pausa).
+-- Va chiamato con l'origine già spostata in L.FIELD_X, L.FIELD_Y.
+-- ---------------------------------------------------------
+function M.veil(alpha)
+  local x, y, w, h = Screen.field()
+  love.graphics.setColor(M.alpha(M.C.panel, alpha or 0.85))
+  love.graphics.rectangle("fill", x - S.FIELD_X, y - S.FIELD_Y, w, h, 6)
 end
 
 -- ---------------------------------------------------------
@@ -204,13 +235,15 @@ end
 --   keys  = lista di { tasto, azione }
 -- ---------------------------------------------------------
 function M.footer(knobs, keys)
-  local cy = S.FIELD_Y + S.FIELD_H + 42
+  -- Le manopole stanno subito sotto il display allargato
+  local fx, fy, fw, fh = Screen.field()
+  local cy = fy + fh + 42
   for i, k in ipairs(knobs) do
-    M.encoder(S.FIELD_X + 30 + (i - 1) * 96, cy, 22, k[1], M.C[k[2]], k[3], k[4])
+    M.encoder(fx + 30 + (i - 1) * 96, cy, 22, k[1], M.C[k[2]], k[3], k[4])
   end
 
   -- Legenda: tasto in un riquadro + azione
-  local x = S.FIELD_X + S.FIELD_W
+  local x = fx + fw
   local y = cy - 20
   for i = #keys, 1, -1 do
     local key, action = keys[i][1], keys[i][2]
@@ -225,7 +258,7 @@ function M.footer(knobs, keys)
     love.graphics.rectangle("line", x + 0.5, y + 0.5, wk - 1, 19, 3)
     M.text(key, x + 6, y + 3, M.C.ink, Fonts.tiny)
     x = x - 22
-    if x < S.FIELD_X + 420 then break end
+    if x < fx + 420 then break end
   end
 end
 

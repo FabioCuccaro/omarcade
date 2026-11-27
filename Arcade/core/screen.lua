@@ -1,18 +1,32 @@
 -- =========================================================
 -- core/screen.lua
--- Scopo: far stare la tela virtuale (960x540) in qualsiasi finestra.
+-- Scopo: far stare la tela (960x540) in qualsiasi finestra
+-- e far RIEMPIRE la finestra allo "strumento".
 --
--- Idea: scala = min(larghezza / 960, altezza / 540).
--- Così la tela si ingrandisce il più possibile SENZA deformarsi
--- (resta 16:9); lo spazio che avanza resta del colore del corpo.
+-- Idea in due passi:
+--   1) scala = min(larghezza / 960, altezza / 540).
+--      La tela 960x540 entra tutta e non si deforma: dentro ci
+--      sono i giochi, che continuano a disegnare come prima.
+--   2) Lo spazio che avanza (sopra/sotto o ai lati) NON resta
+--      vuoto: mx e my dicono quanto ne avanza, in pixel della
+--      tela, e core/ui.lua ci allarga il display e sposta barra
+--      e manopole verso i bordi della finestra.
+--   Con una finestra 16:9 mx = my = 0: tutto come prima.
+--
 -- Serve anche al contrario: il mouse dà coordinate della finestra,
 -- toVirtual() le riporta sulla tela (utile per cliccare nel Tris).
+--
+-- In più ricorda lo schermo intero: se esci a schermo intero,
+-- la volta dopo il gioco riparte a schermo intero.
 -- =========================================================
 
 local L     = require("core.layout")
 local Fonts = require("core.fonts")
 
-local M = { scale = 1, ox = 0, oy = 0 }
+local M = { scale = 1, ox = 0, oy = 0, mx = 0, my = 0 }
+
+-- File (nella cartella dei salvataggi) con la scelta dello schermo
+local FILE = "arcade-window.txt"
 
 -- ---------------------------------------------------------
 -- Ricalcola scala e margini. Da chiamare all'avvio e in love.resize.
@@ -20,8 +34,12 @@ local M = { scale = 1, ox = 0, oy = 0 }
 function M.update()
   local w, h = love.graphics.getDimensions()
   M.scale = math.min(w / L.WIDTH, h / L.HEIGHT)
+  -- ox, oy: dove inizia la tela 960x540, in pixel della finestra
   M.ox = math.floor((w - L.WIDTH * M.scale) / 2)
   M.oy = math.floor((h - L.HEIGHT * M.scale) / 2)
+  -- mx, my: spazio in più a ogni lato, in pixel della TELA
+  M.mx = M.ox / M.scale
+  M.my = M.oy / M.scale
   -- I font si ricreano alla nuova dimensione, così restano nitidi
   Fonts.load(M.scale)
 end
@@ -42,6 +60,36 @@ function M.fitToDesktop()
 end
 
 -- ---------------------------------------------------------
+-- Schermo intero, ricordato tra un avvio e l'altro.
+-- La prima volta (file assente) si parte a schermo intero.
+-- ---------------------------------------------------------
+function M.restoreWindow()
+  local full = true
+  if love.filesystem.getInfo(FILE) then
+    full = love.filesystem.read(FILE):match("fullscreen%s+1") ~= nil
+  end
+  if full then
+    love.window.setFullscreen(true, "desktop")
+  else
+    M.fitToDesktop()
+  end
+end
+
+function M.toggleFullscreen()
+  local full = not love.window.getFullscreen()
+  love.window.setFullscreen(full, "desktop")
+  love.filesystem.write(FILE, "fullscreen " .. (full and 1 or 0) .. "\n")
+end
+
+-- ---------------------------------------------------------
+-- Il display allargato: x, y, larghezza, altezza in pixel della tela.
+-- È il rettangolo L.FIELD_* più lo spazio che avanza nella finestra.
+-- ---------------------------------------------------------
+function M.field()
+  return L.FIELD_X - M.mx, L.FIELD_Y - M.my, L.FIELD_W + 2 * M.mx, L.FIELD_H + 2 * M.my
+end
+
+-- ---------------------------------------------------------
 -- Inizio e fine del disegno "in coordinate virtuali".
 -- ---------------------------------------------------------
 function M.push()
@@ -56,6 +104,7 @@ end
 
 -- ---------------------------------------------------------
 -- Da coordinate della finestra a coordinate della tela.
+-- (fuori dalla tela 960x540 i valori possono essere < 0 o > 960)
 -- ---------------------------------------------------------
 function M.toVirtual(x, y)
   return (x - M.ox) / M.scale, (y - M.oy) / M.scale

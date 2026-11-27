@@ -369,8 +369,7 @@ local function drawField()
 
   -- Pausa: velo bianco e scritta a punti
   if paused then
-    love.graphics.setColor(Ui.alpha(Ui.C.panel, 0.85))
-    love.graphics.rectangle("fill", 0, 0, W, H, 6)
+    Ui.veil(0.85)
     Dot.drawCentered("PAUSA", W / 2, H / 2 - 40, 8, Ui.C.ink, Ui.C.ghost)
     Ui.text("P  RIPRENDI", 0, H / 2 + 36, Ui.C.mid, Fonts.small, "center", W)
   end
@@ -384,6 +383,7 @@ function M.draw()
     string.format("PRIMO A %02d  ·  RALLY %02d", S.WIN_SCORE, rally), not paused)
 
   Ui.panel()
+  Ui.court()   -- bordi del campo, se il display è più grande
   love.graphics.push()
   love.graphics.translate(L.FIELD_X, L.FIELD_Y)
   drawField()
