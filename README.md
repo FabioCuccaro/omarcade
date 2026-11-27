@@ -77,22 +77,30 @@ lo State Manager chiama solo le funzioni presenti.
 
 # Pong
 
-Primo gioco completo del percorso. Avvio dalla cartella del repository:
+Primo gioco completo del percorso, con l'aspetto di un piccolo strumento elettronico:
+corpo grigio chiaro, display bianco a griglia di punti, un solo colore di accento (arancione),
+scritte monospace, numeri a matrice di punti, manopole e suoni da mini synth.
+Avvio dalla cartella del repository:
 
 ```sh
 love Pong
 ```
 
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](Pong/screenshots/menu.png) | ![partita](Pong/screenshots/play.png) | ![fine](Pong/screenshots/gameover.png) |
+
 ## Comandi
 
 | Tasto | Azione |
 |-------|--------|
-| `1` / `2` (menu) | Contro il computer / due giocatori |
+| `↑` `↓` + `Invio` (menu) | Scegli la modalità (oppure `1`-`4` direttamente) |
 | `W` `S` | Racchetta sinistra (contro il computer vanno bene anche le frecce) |
 | `↑` `↓` | Racchetta destra (in modalità due giocatori) |
 | `P` | Pausa |
 | `Esc` | Torna al menu (dal menu: esci) |
 | `Invio` (game over) | Rigioca |
+| `-` / `+` | Volume (la manopola arancione) |
 
 Vince chi arriva per primo a 5 punti.
 
@@ -105,8 +113,11 @@ Pong/
 ├── settings.lua       -- tutti i numeri del gioco (velocità, dimensioni, punti)
 ├── registry.lua       -- elenco condiviso degli stati (evita require circolari)
 ├── state_manager.lua  -- come in Hello World, ma switch() passa anche dei parametri
-├── fonts.lua          -- font creati una volta sola
-├── sfx.lua            -- suoni "beep" generati dal codice, senza file audio
+├── fonts.lua          -- font monospace (JetBrains Mono) creati una volta sola
+├── dotfont.lua        -- testo a matrice di punti 5x7, disegnato a mano nel codice
+├── ui.lua             -- palette, display, manopole, oscilloscopio, legenda tasti
+├── sfx.lua            -- mini synth: pluck, campana FM, arpeggi, click di rumore
+├── assets/fonts/      -- font + licenza
 └── states/
     ├── menu.lua       -- scelta della modalità
     ├── play.lua       -- la partita: racchette, palla, collisioni, punteggio, AI
@@ -123,17 +134,28 @@ Pong/
 - **AI semplice**: il computer insegue la palla quando arriva e torna al centro quando si allontana.
   È più lento del giocatore, quindi è battibile.
 - **Stati con parametri**: `StateManager.switch(Registry.gameover, { winner = 1, ... })`.
+- **Coordinate locali**: la partita ragiona nel sistema del display (0,0 = angolo del rettangolo
+  bianco) e `love.graphics.translate` lo sposta nella finestra.
+- **Sintesi sonora**: ogni suono è una funzione `t -> campione`. Oscillatore + inviluppo
+  esponenziale + pitch che scende = "pluck"; un seno che modula un altro seno = campana FM.
+  La nota della racchetta sale con la velocità della palla.
+- **Juice sobrio**: scia della palla, lampo arancione sulla racchetta, onde quadrate ai rimbalzi,
+  cursore del menu che scivola con `1 - exp(-dt * k)`. Solo grafica: la fisica non cambia.
+- **Stile visivo con poche regole**: palette in `ui.lua` (`Ui.C`), griglia di 16 px, un accento.
 
 ## Esperimenti da provare
 
 Cambia i valori in `settings.lua` e rilancia: `CPU_SPEED` per la difficoltà, `BALL_SPEEDUP` per
 partite più frenetiche, `MAX_BOUNCE_ANGLE` per tiri più angolati, `WIN_SCORE` per partite più lunghe.
+Per lo stile: cambia `Ui.C.accent` in `ui.lua` (es. un blu) e tutto il gioco cambia colore;
+in `sfx.lua` prova altre note o un'altra forma d'onda per la racchetta.
 
 ## Test automatico
 
 ```sh
 love Pong --demo                          # computer contro computer
 love Pong --frames 600 --demo --shot a.png  # gira 600 frame, salva uno screenshot ed esce
+love Pong --frames 90 --screen gameover --shot b.png  # screenshot della schermata finale
 ```
 
 Lo screenshot finisce nella cartella dei salvataggi di LÖVE (`pong-fabio`).

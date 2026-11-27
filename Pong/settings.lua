@@ -6,18 +6,25 @@
 
 local S = {}
 
--- Campo di gioco (uguale alla finestra di conf.lua)
+-- Finestra (uguale a conf.lua)
 S.WIDTH  = 960
 S.HEIGHT = 540
 
+-- Display: il rettangolo bianco dove si gioca.
+-- Sopra c'è la barra con il titolo, sotto le manopole.
+S.FIELD_X = 40
+S.FIELD_Y = 56
+S.FIELD_W = 880
+S.FIELD_H = 360
+
 -- Racchette
-S.PADDLE_W      = 14
-S.PADDLE_H      = 90
+S.PADDLE_W      = 10
+S.PADDLE_H      = 72
 S.PADDLE_SPEED  = 420     -- pixel al secondo
-S.PADDLE_MARGIN = 30      -- distanza dal bordo sinistro/destro
+S.PADDLE_MARGIN = 28      -- distanza dal bordo sinistro/destro
 
 -- Palla
-S.BALL_SIZE       = 14
+S.BALL_SIZE       = 12
 S.BALL_START_SPEED = 360  -- pixel al secondo al servizio
 S.BALL_SPEEDUP     = 1.06 -- moltiplicatore a ogni colpo di racchetta
 S.BALL_MAX_SPEED   = 900
@@ -33,5 +40,10 @@ S.CPU_DEADZONE = 12       -- non si muove se la palla è "abbastanza" centrata
 
 -- Passo fisso della simulazione (60 aggiornamenti al secondo)
 S.STEP = 1 / 60
+
+-- Animazioni ("juice" sobrio)
+S.TRAIL_LENGTH = 10       -- quanti punti lascia dietro di sé la palla
+S.FLASH_TIME   = 0.12     -- secondi in cui la racchetta resta arancione
+S.RIPPLE_TIME  = 0.30     -- durata dell'onda quadrata al rimbalzo
 
 return S

@@ -1,41 +1,120 @@
 -- =========================================================
 -- Stato: MENU
 -- Scopo: schermata iniziale, scelta della modalità.
+-- Si naviga con le frecce + Invio (come sui pulsanti di un synth),
+-- oppure direttamente con i numeri 1-4.
+-- Dietro al menu una pallina rimbalza da sola: piccolo "attract mode".
 -- =========================================================
 
 local Registry     = require("registry")
 local StateManager = require("state_manager")
-local Settings     = require("settings")
+local S            = require("settings")
 local Fonts        = require("fonts")
+local Sfx          = require("sfx")
+local Ui           = require("ui")
+local Dot          = require("dotfont")
 
 local M = {}
 
+local W, H = S.FIELD_W, S.FIELD_H
+
+local ITEMS = {
+  { id = "cpu",  tag = "CPU",  text = "Gioca contro il computer" },
+  { id = "2p",   tag = "2P",   text = "Due giocatori, stessa tastiera" },
+  { id = "demo", tag = "DEMO", text = "Il computer gioca da solo" },
+  { id = "quit", tag = "EXIT", text = "Esci" },
+}
+
+local selected = 1
+local cursorY = 0      -- posizione animata del cursore arancione
+local bob = { x = 120, y = 80, vx = 90, vy = 70 }  -- pallina di sfondo
+
+local LIST_Y = 170
+local ROW_H = 34
+
 function M.enter(previousState, params)
   print("Entered state: menu")
+  cursorY = LIST_Y + (selected - 1) * ROW_H
 end
 
--- ---------------------------------------------------------
--- Disegna una riga di testo centrata orizzontalmente.
--- ---------------------------------------------------------
-local function centered(text, font, y)
-  love.graphics.setFont(font)
-  love.graphics.printf(text, 0, y, Settings.WIDTH, "center")
+local function choose(index)
+  local item = ITEMS[index]
+  if item.id == "quit" then
+    love.event.quit()
+  else
+    Sfx.play("select")
+    StateManager.switch(Registry.play, { mode = item.id })
+  end
+end
+
+function M.update(dt)
+  -- Il cursore "scivola" verso la riga scelta (interpolazione esponenziale:
+  -- ogni frame copre una parte fissa della distanza che manca)
+  local target = LIST_Y + (selected - 1) * ROW_H
+  cursorY = cursorY + (target - cursorY) * (1 - math.exp(-dt * 18))
+
+  -- Pallina di sfondo che rimbalza sui bordi
+  bob.x = bob.x + bob.vx * dt
+  bob.y = bob.y + bob.vy * dt
+  if bob.x < 0 or bob.x > W - 8 then bob.vx = -bob.vx end
+  if bob.y < 0 or bob.y > H - 8 then bob.vy = -bob.vy end
+  bob.x = math.max(0, math.min(W - 8, bob.x))
+  bob.y = math.max(0, math.min(H - 8, bob.y))
 end
 
 function M.draw()
-  love.graphics.setColor(1, 1, 1)
-  centered("PONG", Fonts.large, 120)
-  centered("1  -  Gioca contro il computer", Fonts.medium, 260)
-  centered("2  -  Due giocatori", Fonts.medium, 310)
-  centered("Esc  -  Esci", Fonts.medium, 360)
-  centered("Primo a " .. Settings.WIN_SCORE .. " punti vince", Fonts.small, 460)
+  Ui.header("PONG", { { "MENU", true } }, "SELEZIONA MODALITÀ", false)
+  Ui.panel()
+
+  love.graphics.push()
+  love.graphics.translate(S.FIELD_X, S.FIELD_Y)
+
+  love.graphics.setColor(Ui.alpha(Ui.C.accent, 0.35))
+  love.graphics.rectangle("fill", bob.x, bob.y, 8, 8, 2)
+
+  -- Titolo a punti
+  Dot.drawCentered("PONG", W / 2, 48, 10, Ui.C.ink, Ui.C.ghost)
+  Ui.text("PRIMO A " .. S.WIN_SCORE .. " PUNTI VINCE", 0, 130, Ui.C.mid, Fonts.tiny, "center", W)
+
+  -- Lista: numero, etichetta, descrizione
+  local listX = W / 2 - 200
+  love.graphics.setColor(Ui.C.accent)
+  love.graphics.rectangle("fill", listX - 4, cursorY - 6, 400, ROW_H - 6, 3)
+
+  for i, item in ipairs(ITEMS) do
+    local y = LIST_Y + (i - 1) * ROW_H
+    local active = (i == selected)
+    local main = active and Ui.C.white or Ui.C.ink
+    local soft = active and Ui.C.white or Ui.C.mid
+    Ui.text(string.format("%02d", i), listX + 8, y, soft, Fonts.small)
+    Ui.text(item.tag, listX + 52, y, main, Fonts.small)
+    Ui.text(item.text, listX + 120, y, soft, Fonts.small)
+  end
+
+  love.graphics.pop()
+
+  Ui.footer(
+    { { selected / #ITEMS, "ink", "SEL", string.format("%02d", selected) },
+      { S.WIN_SCORE / 10, "mid", "PTS", string.format("%02d", S.WIN_SCORE) },
+      { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
+      Ui.volumeKnob() },
+    { { "↑/↓", "SCEGLI" }, { "INVIO", "OK" }, { "-/+", "VOL" }, { "ESC", "ESCI" } })
 end
 
 function M.keypressed(key)
-  if key == "1" then
-    StateManager.switch(Registry.play, { mode = "cpu" })
-  elseif key == "2" then
-    StateManager.switch(Registry.play, { mode = "2p" })
+  if Ui.volumeKey(key) then return end
+
+  if key == "up" or key == "w" then
+    selected = (selected - 2) % #ITEMS + 1   -- giro: dalla prima si va all'ultima
+    Sfx.play("move")
+  elseif key == "down" or key == "s" then
+    selected = selected % #ITEMS + 1
+    Sfx.play("move")
+  elseif key == "return" or key == "kpenter" or key == "space" then
+    choose(selected)
+  elseif tonumber(key) and ITEMS[tonumber(key)] then
+    selected = tonumber(key)
+    choose(selected)
   elseif key == "escape" then
     love.event.quit()
   end

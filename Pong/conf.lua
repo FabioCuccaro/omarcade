@@ -7,7 +7,8 @@ function love.conf(t)
   t.version = "11.5"            -- versione di LÖVE per cui è scritto il gioco
   t.identity = "pong-fabio"     -- nome della cartella dei salvataggi
   t.console = true              -- su Windows mostra la console per i print()
-  t.window.title = "Pong"
+  t.window.title = "PONG"
+  t.window.msaa = 4             -- bordi delle manopole più lisci
   t.window.width = 960
   t.window.height = 540
   t.window.vsync = 1

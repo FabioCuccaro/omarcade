@@ -6,55 +6,88 @@
 
 local Registry     = require("registry")
 local StateManager = require("state_manager")
-local Settings     = require("settings")
+local S            = require("settings")
 local Fonts        = require("fonts")
+local Sfx          = require("sfx")
+local Ui           = require("ui")
+local Dot          = require("dotfont")
 
 local M = {}
 
+local W, H = S.FIELD_W, S.FIELD_H
+
 local result = nil
-local demoTimer = 0
+local timer = 0
 
 function M.enter(previousState, params)
   result = params
-  demoTimer = 0
+  timer = 0
   print(string.format("Game over: vince il giocatore %d (%d - %d)",
     params.winner, params.score1, params.score2))
-end
 
-function M.update(dt)
-  -- In modalità demo si ricomincia da soli dopo 2 secondi
-  if result.mode == "demo" then
-    demoTimer = demoTimer + dt
-    if demoTimer > 2 then
-      StateManager.switch(Registry.play, { mode = "demo" })
-    end
+  -- Contro il computer: jingle che sale se vinci, che scende se perdi
+  if params.mode == "cpu" and params.winner == 2 then
+    Sfx.play("lose")
+  else
+    Sfx.play("win")
   end
 end
 
-local function centered(text, font, y)
-  love.graphics.setFont(font)
-  love.graphics.printf(text, 0, y, Settings.WIDTH, "center")
+function M.update(dt)
+  timer = timer + dt
+  -- In modalità demo si ricomincia da soli dopo 2 secondi
+  if result.mode == "demo" and timer > 2 then
+    StateManager.switch(Registry.play, { mode = "demo" })
+  end
 end
 
 function M.draw()
   local title
   if result.mode == "cpu" then
-    title = (result.winner == 1) and "HAI VINTO!" or "HA VINTO IL COMPUTER"
+    title = (result.winner == 1) and "HAI VINTO!" or "VINCE CPU"
   else
-    title = "VINCE IL GIOCATORE " .. result.winner
+    title = "VINCE P" .. result.winner
   end
 
-  love.graphics.setColor(1, 1, 1)
-  centered(title, Fonts.large, 140)
-  centered(result.score1 .. "  -  " .. result.score2, Fonts.medium, 260)
-  centered("Invio  -  Rigioca", Fonts.medium, 340)
-  centered("Esc  -  Menu", Fonts.medium, 390)
+  Ui.header("PONG", { { "FINE", true } }, "PARTITA CONCLUSA", false)
+  Ui.panel()
+
+  love.graphics.push()
+  love.graphics.translate(S.FIELD_X, S.FIELD_Y)
+
+  -- Il titolo "si accende" una lettera alla volta, come un display
+  local shown = math.min(#title, math.floor(timer * 18))
+  Dot.drawCentered(title:sub(1, shown) .. string.rep(" ", #title - shown),
+    W / 2, 70, 9, Ui.C.ink, Ui.C.ghost)
+
+  -- Punteggio finale: il vincitore in arancione
+  local s1, s2 = string.format("%02d", result.score1), string.format("%02d", result.score2)
+  local pitch = 7
+  local c1 = result.winner == 1 and Ui.C.accent or Ui.C.ink
+  local c2 = result.winner == 2 and Ui.C.accent or Ui.C.ink
+  Dot.draw(s1, W / 2 - 40 - Dot.width(s1, pitch), 170, pitch, c1, Ui.C.ghost)
+  Dot.drawCentered("-", W / 2, 170, pitch, Ui.C.mid)
+  Dot.draw(s2, W / 2 + 40, 170, pitch, c2, Ui.C.ghost)
+
+  Ui.text("INVIO  RIGIOCA      ESC  MENU", 0, 270, Ui.C.mid, Fonts.small, "center", W)
+
+  love.graphics.pop()
+
+  Ui.footer(
+    { { result.score1 / S.WIN_SCORE, "ink", "P1", s1 },
+      { result.score2 / S.WIN_SCORE, "mid", result.mode == "2p" and "P2" or "CPU", s2 },
+      { 1, "white", "SET", "END" },
+      Ui.volumeKnob() },
+    { { "INVIO", "RIGIOCA" }, { "-/+", "VOL" }, { "ESC", "MENU" } })
 end
 
 function M.keypressed(key)
-  if key == "return" or key == "kpenter" then
+  if Ui.volumeKey(key) then return end
+  if key == "return" or key == "kpenter" or key == "space" then
+    Sfx.play("select")
     StateManager.switch(Registry.play, { mode = result.mode })
   elseif key == "escape" then
+    Sfx.play("select", 0.5)
     StateManager.switch(Registry.menu)
   end
 end

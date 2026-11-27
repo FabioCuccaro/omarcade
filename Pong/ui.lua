@@ -1,0 +1,250 @@
+-- =========================================================
+-- ui.lua
+-- Scopo: lo "chassis" del gioco, disegnato come un piccolo
+-- strumento elettronico: corpo grigio chiaro, display bianco
+-- con griglia a punti, manopole colorate e scritte monospace.
+--
+-- Regole di stile (tenerle semplici è il trucco):
+--   - pochi colori: grigi + UN accento arancione
+--   - tutto allineato a una griglia di 8 px
+--   - linee sottili, angoli appena arrotondati
+--   - animazioni brevi e "meccaniche", niente esagerazioni
+-- =========================================================
+
+local S     = require("settings")
+local Fonts = require("fonts")
+local Sfx   = require("sfx")
+
+local M = {}
+
+-- ---------------------------------------------------------
+-- Palette (valori 0..1, come vuole LÖVE)
+-- ---------------------------------------------------------
+M.C = {
+  body   = {0.858, 0.858, 0.843, 1},  -- #DBDBD7 corpo dello strumento
+  panel  = {0.957, 0.957, 0.945, 1},  -- #F4F4F1 display
+  ink    = {0.110, 0.110, 0.110, 1},  -- #1C1C1C testo e racchette
+  mid    = {0.560, 0.560, 0.545, 1},  -- #8F8F8B testo secondario
+  line   = {0.760, 0.760, 0.745, 1},  -- #C2C2BE linee sottili
+  ghost  = {0.918, 0.918, 0.905, 1},  -- #EAEAE7 punti spenti del display
+  white  = {0.990, 0.990, 0.985, 1},
+  accent = {1.000, 0.365, 0.090, 1},  -- #FF5D17 arancione
+}
+
+-- Colore con trasparenza: M.alpha(M.C.ink, 0.5)
+function M.alpha(c, a)
+  return {c[1], c[2], c[3], a}
+end
+
+M.time = 0
+
+function M.update(dt)
+  M.time = M.time + dt
+end
+
+-- ---------------------------------------------------------
+-- Testo monospace. align: "left" | "center" | "right"
+-- ---------------------------------------------------------
+function M.text(str, x, y, color, font, align, width)
+  love.graphics.setFont(font or Fonts.small)
+  love.graphics.setColor(color or M.C.ink)
+  if align then
+    love.graphics.printf(str, x, y, width or 200, align)
+  else
+    love.graphics.print(str, x, y)
+  end
+end
+
+-- ---------------------------------------------------------
+-- Etichetta a "pillola": riempita di arancio se attiva.
+-- Restituisce la larghezza, così si possono mettere in fila.
+-- ---------------------------------------------------------
+function M.chip(str, x, y, active)
+  local font = Fonts.tiny
+  local w = font:getWidth(str) + 16
+  local h = 18
+  if active then
+    love.graphics.setColor(M.C.accent)
+    love.graphics.rectangle("fill", x, y, w, h, 9)
+    M.text(str, x + 8, y + 2, M.C.white, font)
+  else
+    love.graphics.setColor(M.C.line)
+    love.graphics.setLineWidth(1)
+    love.graphics.rectangle("line", x + 0.5, y + 0.5, w - 1, h - 1, 9)
+    M.text(str, x + 8, y + 2, M.C.mid, font)
+  end
+  return w
+end
+
+-- ---------------------------------------------------------
+-- Oscilloscopio: disegna la forma d'onda dell'ultimo suono.
+-- ---------------------------------------------------------
+function M.scope(x, y, w, h)
+  love.graphics.setColor(M.C.panel)
+  love.graphics.rectangle("fill", x, y, w, h, 4)
+  love.graphics.setColor(M.C.line)
+  love.graphics.line(x + 4, y + h / 2, x + w - 4, y + h / 2)
+
+  local amp = Sfx.scope.amp
+  -- Più acuto il suono, più periodi vediamo (limitato per leggibilità)
+  local cycles = math.max(1.5, math.min(9, Sfx.scope.freq / 160))
+  local points = {}
+  for i = 0, 64 do
+    local u = i / 64
+    local v = Sfx.shapeAt(u * cycles) * amp * (h / 2 - 4)
+    points[#points + 1] = x + 4 + u * (w - 8)
+    points[#points + 1] = y + h / 2 - v
+  end
+  love.graphics.setColor(amp > 0.02 and M.C.accent or M.C.line)
+  love.graphics.setLineWidth(1.5)
+  love.graphics.line(points)
+  love.graphics.setLineWidth(1)
+end
+
+-- ---------------------------------------------------------
+-- Barra in alto: nome, modalità, oscilloscopio, "led".
+--   title  = testo a sinistra
+--   chips  = lista di { text, active }
+--   status = testo a destra (es. "PRIMO A 05")
+--   led    = true per far lampeggiare il led arancione
+-- ---------------------------------------------------------
+function M.header(title, chips, status, led)
+  local y = 20
+  M.text(title, S.FIELD_X, y - 2, M.C.ink, Fonts.bold)
+
+  local x = S.FIELD_X + Fonts.bold:getWidth(title) + 20
+  for _, c in ipairs(chips or {}) do
+    x = x + M.chip(c[1], x, y, c[2]) + 6
+  end
+
+  -- Led: lampeggia una volta al secondo
+  local right = S.FIELD_X + S.FIELD_W
+  local ledOn = led and (M.time % 1 < 0.5)
+  love.graphics.setColor(ledOn and M.C.accent or M.C.line)
+  love.graphics.circle("fill", right - 6, y + 9, 5)
+
+  M.scope(right - 170, y - 4, 140, 26)
+
+  if status then
+    M.text(status, right - 400, y + 1, M.C.mid, Fonts.tiny, "right", 220)
+  end
+end
+
+-- ---------------------------------------------------------
+-- Il display: pannello bianco con griglia di punti e
+-- piccole crocette agli angoli (come i segni di taglio).
+-- ---------------------------------------------------------
+function M.panel()
+  local x, y, w, h = S.FIELD_X, S.FIELD_Y, S.FIELD_W, S.FIELD_H
+
+  love.graphics.setColor(M.C.panel)
+  love.graphics.rectangle("fill", x, y, w, h, 6)
+
+  -- Griglia a punti ogni 16 px
+  love.graphics.setColor(M.C.ghost)
+  for gx = x + 16, x + w - 16, 16 do
+    for gy = y + 16, y + h - 16, 16 do
+      love.graphics.rectangle("fill", gx, gy, 2, 2)
+    end
+  end
+
+  -- Crocette agli angoli
+  love.graphics.setColor(M.C.mid)
+  local m, l = 8, 6
+  for _, c in ipairs({{x + m, y + m}, {x + w - m, y + m}, {x + m, y + h - m}, {x + w - m, y + h - m}}) do
+    love.graphics.line(c[1] - l / 2, c[2], c[1] + l / 2, c[2])
+    love.graphics.line(c[1], c[2] - l / 2, c[1], c[2] + l / 2)
+  end
+end
+
+-- ---------------------------------------------------------
+-- Manopola (encoder) vista dall'alto.
+--   value = 0..1 -> l'indicatore ruota da -135° a +135°
+-- ---------------------------------------------------------
+function M.encoder(cx, cy, r, value, color, label, readout)
+  -- Tacche intorno
+  love.graphics.setColor(M.C.line)
+  for i = 0, 10 do
+    local a = math.rad(-225 + i * 27)
+    love.graphics.line(cx + math.cos(a) * (r + 5), cy + math.sin(a) * (r + 5),
+                       cx + math.cos(a) * (r + 9), cy + math.sin(a) * (r + 9))
+  end
+
+  -- Ombra e corpo
+  love.graphics.setColor(0, 0, 0, 0.08)
+  love.graphics.circle("fill", cx, cy + 2, r)
+  love.graphics.setColor(color)
+  love.graphics.circle("fill", cx, cy, r)
+  love.graphics.setColor(1, 1, 1, 0.18)
+  love.graphics.circle("fill", cx, cy, r * 0.62)
+
+  -- Indicatore
+  local a = math.rad(-225 + 270 * math.max(0, math.min(1, value)))
+  local light = color[1] + color[2] + color[3] > 2.2
+  love.graphics.setColor(light and M.C.ink or M.C.white)
+  love.graphics.setLineWidth(3)
+  love.graphics.line(cx + math.cos(a) * r * 0.25, cy + math.sin(a) * r * 0.25,
+                     cx + math.cos(a) * r * 0.85, cy + math.sin(a) * r * 0.85)
+  love.graphics.setLineWidth(1)
+
+  M.text(label, cx - 40, cy + r + 12, M.C.ink, Fonts.tiny, "center", 80)
+  if readout then
+    M.text(readout, cx - 40, cy + r + 26, M.C.mid, Fonts.tiny, "center", 80)
+  end
+end
+
+-- ---------------------------------------------------------
+-- Riga di manopole in basso + legenda dei tasti a destra.
+--   knobs = lista di { value, colorName, label, readout }
+--   keys  = lista di { tasto, azione }
+-- ---------------------------------------------------------
+function M.footer(knobs, keys)
+  local cy = S.FIELD_Y + S.FIELD_H + 42
+  for i, k in ipairs(knobs) do
+    M.encoder(S.FIELD_X + 30 + (i - 1) * 96, cy, 22, k[1], M.C[k[2]], k[3], k[4])
+  end
+
+  -- Legenda: tasto in un riquadro + azione
+  local x = S.FIELD_X + S.FIELD_W
+  local y = cy - 20
+  for i = #keys, 1, -1 do
+    local key, action = keys[i][1], keys[i][2]
+    local wa = Fonts.tiny:getWidth(action)
+    local wk = Fonts.tiny:getWidth(key) + 12
+    x = x - wa
+    M.text(action, x, y + 3, M.C.mid, Fonts.tiny)
+    x = x - wk - 6
+    love.graphics.setColor(M.C.white)
+    love.graphics.rectangle("fill", x, y, wk, 20, 3)
+    love.graphics.setColor(M.C.line)
+    love.graphics.rectangle("line", x + 0.5, y + 0.5, wk - 1, 19, 3)
+    M.text(key, x + 6, y + 3, M.C.ink, Fonts.tiny)
+    x = x - 22
+    if x < S.FIELD_X + 420 then break end
+  end
+end
+
+-- ---------------------------------------------------------
+-- Manopola del volume, uguale in tutte le schermate.
+-- ---------------------------------------------------------
+function M.volumeKnob()
+  return { Sfx.volume / 10, "accent", "VOL", string.format("%02d", Sfx.volume) }
+end
+
+-- ---------------------------------------------------------
+-- Tasti del volume, gestiti uguali ovunque.
+-- Restituisce true se il tasto è stato usato.
+-- ---------------------------------------------------------
+function M.volumeKey(key)
+  if key == "-" or key == "kp-" then
+    Sfx.setVolume(Sfx.volume - 1)
+  elseif key == "=" or key == "+" or key == "kp+" then
+    Sfx.setVolume(Sfx.volume + 1)
+  else
+    return false
+  end
+  Sfx.play("move")
+  return true
+end
+
+return M
