@@ -1,0 +1,199 @@
+-- =========================================================
+-- launcher/launcher.lua – la prima schermata della piattaforma
+-- Scopo: mostrare i giochi in una griglia di "cartucce" e aprirli.
+-- Si naviga con le frecce (o col mouse) e si apre con Invio/clic.
+--
+-- Il launcher NON conosce i giochi uno per uno: legge la lista
+-- Registry.games e per ognuno usa solo i campi comuni
+-- (title, info, icon, start). Aggiungere un gioco = una riga in main.lua.
+-- =========================================================
+
+local Registry     = require("core.registry")
+local StateManager = require("core.state_manager")
+local L            = require("core.layout")
+local Fonts        = require("core.fonts")
+local Screen       = require("core.screen")
+local Sfx          = require("core.sfx")
+local Ui           = require("core.ui")
+local Dot          = require("core.dotfont")
+
+local M = {}
+
+local W = L.FIELD_W
+
+-- Griglia: 3 colonne x 2 righe. Gli slot senza gioco restano "liberi".
+local COLS, ROWS = 3, 2
+local CARD_W, CARD_H = 261, 112
+local GAP = 16
+local GRID_X = (W - (COLS * CARD_W + (COLS - 1) * GAP)) / 2
+local GRID_Y = 100
+
+local selected = 1
+local cursor = { x = 0, y = 0 }   -- posizione animata della cornice arancione
+local lastMouse = { x = -1, y = -1 }
+
+-- Angolo in alto a sinistra della carta numero i (coordinate del display)
+local function cardPos(i)
+  local col = (i - 1) % COLS
+  local row = math.floor((i - 1) / COLS)
+  return GRID_X + col * (CARD_W + GAP), GRID_Y + row * (CARD_H + GAP)
+end
+
+-- Quale carta c'è sotto il punto (x, y) della tela? nil se nessuna.
+local function cardAt(x, y)
+  x, y = x - L.FIELD_X, y - L.FIELD_Y
+  for i = 1, COLS * ROWS do
+    local cx, cy = cardPos(i)
+    if x >= cx and x < cx + CARD_W and y >= cy and y < cy + CARD_H then return i end
+  end
+  return nil
+end
+
+local function open(index)
+  local game = Registry.games[index]
+  if game then
+    Sfx.play("select")
+    print("Launcher: apro " .. game.title)
+    game.start()
+  else
+    Sfx.play("select", 0.5)   -- slot vuoto: nota più bassa, non succede nulla
+  end
+end
+
+function M.enter(previousState, params)
+  print("Entered state: launcher")
+  cursor.x, cursor.y = cardPos(selected)
+  -- Il mouse seleziona solo quando SI MUOVE (non appena si entra)
+  lastMouse.x, lastMouse.y = Screen.mouse()
+end
+
+function M.update(dt)
+  -- La cornice "scivola" verso la carta scelta (come il cursore di Pong)
+  local tx, ty = cardPos(selected)
+  local k = 1 - math.exp(-dt * 18)
+  cursor.x = cursor.x + (tx - cursor.x) * k
+  cursor.y = cursor.y + (ty - cursor.y) * k
+
+  -- Mouse: se si muove sopra una carta, la seleziona
+  local mx, my = Screen.mouse()
+  if mx ~= lastMouse.x or my ~= lastMouse.y then
+    lastMouse.x, lastMouse.y = mx, my
+    local i = cardAt(mx, my)
+    if i and i ~= selected then
+      selected = i
+      Sfx.play("move")
+    end
+  end
+end
+
+-- ---------------------------------------------------------
+-- Una carta: riquadro icona a sinistra, testi a destra.
+-- ---------------------------------------------------------
+local function drawCard(i, x, y)
+  local game = Registry.games[i]
+  local active = (i == selected)
+
+  love.graphics.setColor(Ui.C.white)
+  love.graphics.rectangle("fill", x, y, CARD_W, CARD_H, 4)
+  love.graphics.setColor(Ui.C.line)
+  love.graphics.rectangle("line", x + 0.5, y + 0.5, CARD_W - 1, CARD_H - 1, 4)
+
+  -- Riquadro dell'icona
+  local ix, iy, iw, ih = x + 10, y + 10, 104, CARD_H - 20
+  love.graphics.setColor(Ui.C.panel)
+  love.graphics.rectangle("fill", ix, iy, iw, ih, 3)
+
+  local tx = ix + iw + 14
+  Ui.text(string.format("%02d", i), tx, y + 12, active and Ui.C.accent or Ui.C.mid, Fonts.tiny)
+
+  if game then
+    -- L'icona la disegna il gioco stesso, dentro il suo riquadro.
+    -- setScissor "ritaglia": niente può uscire dal riquadro.
+    -- (lo scissor vuole pixel della finestra, quindi convertiamo)
+    local s = Screen.scale
+    love.graphics.setScissor(Screen.ox + (L.FIELD_X + ix) * s, Screen.oy + (L.FIELD_Y + iy) * s, iw * s, ih * s)
+    game.icon(ix, iy, iw, ih)
+    love.graphics.setScissor()
+
+    Ui.text(game.title, tx, y + 34, Ui.C.ink, Fonts.bold)
+    Ui.text(game.info, tx, y + 60, Ui.C.mid, Fonts.tiny)
+    Ui.chip(active and "INVIO  GIOCA" or "PRONTO", tx, y + CARD_H - 30, active)
+  else
+    -- Slot libero: una crocetta al centro e la scritta
+    love.graphics.setColor(Ui.C.line)
+    local cx, cy = ix + iw / 2, iy + ih / 2
+    love.graphics.line(cx - 6, cy, cx + 6, cy)
+    love.graphics.line(cx, cy - 6, cx, cy + 6)
+    Ui.text("- - -", tx, y + 34, Ui.C.line, Fonts.bold)
+    Ui.text("SLOT LIBERO", tx, y + 60, Ui.C.line, Fonts.tiny)
+  end
+end
+
+function M.draw()
+  Ui.header("ARCADE", { { "GIOCHI", true } },
+    string.format("%02d GIOCHI · %02d SLOT", #Registry.games, COLS * ROWS), true)
+  Ui.panel()
+
+  love.graphics.push()
+  love.graphics.translate(L.FIELD_X, L.FIELD_Y)
+
+  Dot.draw("ARCADE", GRID_X, 28, 6, Ui.C.ink, Ui.C.ghost)
+  local game = Registry.games[selected]
+  local label = game and ("> " .. game.title) or "> SLOT LIBERO"
+  Ui.text(label, GRID_X, 40, Ui.C.accent, Fonts.medium, "right", W - 2 * GRID_X)
+  Ui.text("SCEGLI UN GIOCO", GRID_X, 62, Ui.C.mid, Fonts.tiny, "right", W - 2 * GRID_X)
+
+  for i = 1, COLS * ROWS do
+    local x, y = cardPos(i)
+    drawCard(i, x, y)
+  end
+
+  -- Cornice arancione della selezione
+  love.graphics.setColor(Ui.C.accent)
+  love.graphics.setLineWidth(2)
+  love.graphics.rectangle("line", cursor.x - 3, cursor.y - 3, CARD_W + 6, CARD_H + 6, 6)
+  love.graphics.setLineWidth(1)
+
+  love.graphics.pop()
+
+  Ui.footer(
+    { { selected / (COLS * ROWS), "ink", "SLOT", string.format("%02d", selected) },
+      { #Registry.games / (COLS * ROWS), "mid", "GAMES", string.format("%02d", #Registry.games) },
+      { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
+      Ui.volumeKnob() },
+    { { "FRECCE", "SCEGLI" }, { "INVIO", "GIOCA" }, { "-/+", "VOL" }, { "ESC", "ESCI" } })
+end
+
+function M.keypressed(key)
+  if Ui.volumeKey(key) then return end
+
+  local total = COLS * ROWS
+  local before = selected
+  if key == "left" or key == "a" then
+    selected = (selected - 2) % total + 1
+  elseif key == "right" or key == "d" then
+    selected = selected % total + 1
+  elseif key == "up" or key == "w" then
+    selected = (selected - 1 - COLS) % total + 1
+  elseif key == "down" or key == "s" then
+    selected = (selected - 1 + COLS) % total + 1
+  elseif key == "return" or key == "kpenter" or key == "space" then
+    open(selected)
+  elseif tonumber(key) and tonumber(key) >= 1 and tonumber(key) <= total then
+    selected = tonumber(key)
+    open(selected)
+  elseif key == "escape" then
+    love.event.quit()
+  end
+  if selected ~= before then Sfx.play("move") end
+end
+
+function M.mousepressed(x, y, button)
+  local i = cardAt(x, y)
+  if button == 1 and i then
+    selected = i
+    open(i)
+  end
+end
+
+return M

@@ -1,21 +1,13 @@
 -- =========================================================
--- settings.lua
+-- games/pong/settings.lua
 -- Scopo: tutti i numeri "di design" in un solo posto.
 -- Prova a cambiarli per sentire come cambia il gioco!
 -- =========================================================
 
 local S = {}
 
--- Finestra (uguale a conf.lua)
-S.WIDTH  = 960
-S.HEIGHT = 540
-
--- Display: il rettangolo bianco dove si gioca.
--- Sopra c'è la barra con il titolo, sotto le manopole.
-S.FIELD_X = 40
-S.FIELD_Y = 56
-S.FIELD_W = 880
-S.FIELD_H = 360
+-- Le misure della finestra e del display sono comuni a tutti i
+-- giochi: stanno in core/layout.lua.
 
 -- Racchette
 S.PADDLE_W      = 10
@@ -37,9 +29,6 @@ S.WIN_SCORE = 5
 -- Avversario controllato dal computer
 S.CPU_SPEED    = 330      -- più lento del giocatore, così è battibile
 S.CPU_DEADZONE = 12       -- non si muove se la palla è "abbastanza" centrata
-
--- Passo fisso della simulazione (60 aggiornamenti al secondo)
-S.STEP = 1 / 60
 
 -- Animazioni ("juice" sobrio)
 S.TRAIL_LENGTH = 10       -- quanti punti lascia dietro di sé la palla
