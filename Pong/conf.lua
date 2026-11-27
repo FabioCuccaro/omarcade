@@ -12,6 +12,10 @@ function love.conf(t)
   t.window.width = 960
   t.window.height = 540
   t.window.vsync = 1
+  t.window.resizable = true     -- la grafica si adatta (vedi main.lua)
+  t.window.minwidth = 480
+  t.window.minheight = 270
+  t.window.highdpi = true       -- nitido anche sugli schermi Retina
 end
 
 -- ---------------------------------------------------------

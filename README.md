@@ -101,6 +101,10 @@ love Pong
 | `Esc` | Torna al menu (dal menu: esci) |
 | `Invio` (game over) | Rigioca |
 | `-` / `+` | Volume (la manopola arancione) |
+| `F11` o `Alt`+`Invio` | Schermo intero |
+
+La finestra parte grande circa l'80% dello schermo e si può ridimensionare: tutto scala in
+proporzione (16:9), con il testo che resta nitido.
 
 Vince chi arriva per primo a 5 punti.
 
@@ -141,6 +145,9 @@ Pong/
   La nota della racchetta sale con la velocità della palla.
 - **Juice sobrio**: scia della palla, lampo arancione sulla racchetta, onde quadrate ai rimbalzi,
   cursore del menu che scivola con `1 - exp(-dt * k)`. Solo grafica: la fisica non cambia.
+- **Risoluzione virtuale**: il gioco disegna sempre su una tela di 960x540; `main.lua` calcola
+  `scala = min(larghezza / 960, altezza / 540)` e applica `translate` + `scale`. I font vengono
+  ricreati a `dimensione * scala` e disegnati a `1 / scala`, altrimenti ingranditi sarebbero sfocati.
 - **Stile visivo con poche regole**: palette in `ui.lua` (`Ui.C`), griglia di 16 px, un accento.
 
 ## Esperimenti da provare
@@ -156,6 +163,7 @@ in `sfx.lua` prova altre note o un'altra forma d'onda per la racchetta.
 love Pong --demo                          # computer contro computer
 love Pong --frames 600 --demo --shot a.png  # gira 600 frame, salva uno screenshot ed esce
 love Pong --frames 90 --screen gameover --shot b.png  # screenshot della schermata finale
+love Pong --frames 90 --size 1920x1080 --shot c.png   # prova la scala con un'altra finestra
 ```
 
 Lo screenshot finisce nella cartella dei salvataggi di LÖVE (`pong-fabio`).
