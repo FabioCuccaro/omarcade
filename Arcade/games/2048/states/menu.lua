@@ -81,7 +81,7 @@ function M.draw()
   love.graphics.translate(L.FIELD_X, L.FIELD_Y)
 
   -- Titolo: quattro tessere 2 0 4 8, con i colori di alcune tessere
-  local TITLE_VALUES = { 8, 32, 128, 16 }   -- giallo, rosso, blu, arancione
+  local TITLE_VALUES = { 64, 8, 64, 32 }    -- nero, grigio, nero, arancione
   local s, gap = 56, 8
   local x0 = W / 2 - (4 * s + 3 * gap) / 2
   for i, ch in ipairs({ "2", "0", "4", "8" }) do

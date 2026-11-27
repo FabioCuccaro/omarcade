@@ -2,10 +2,10 @@
 -- games/2048/tiles.lua – come si disegnano le tessere
 -- Usato dalla partita, dal menu e dall'icona del launcher.
 --
--- Stile: ogni valore ha il SUO colore, come i tasti e le manopole
--- colorate dei piccoli synth. Si parte dal bianco e grigio (2, 4),
--- poi giallo, arancione, rosso, rosa, blu, azzurro, verde, viola.
--- Il 2048 è nero con il numero arancione: la tessera "speciale".
+-- Stile: solo i colori della piattaforma (grigi, arancioni, nero),
+-- ma ALTERNATI: due valori vicini non hanno mai colori simili,
+-- così 8 e 16 si distinguono a colpo d'occhio. Il 2048 è nero
+-- con il numero arancione: la tessera "speciale".
 -- I numeri sono a matrice di punti, come sul display.
 -- =========================================================
 
@@ -16,22 +16,22 @@ local M = {}
 
 -- valore -> { colore della tessera, colore del numero }
 -- (colori in 0..1; accanto il valore esadecimale, comodo da cercare)
-local INK, WHITE = Ui.C.ink, Ui.C.white
+local INK, WHITE, ORANGE = Ui.C.ink, Ui.C.white, Ui.C.accent
 local COLORS = {
-  [2]    = { Ui.C.white,               INK },    -- bianco
-  [4]    = { {0.880, 0.880, 0.865, 1}, INK },    -- #E0E0DD grigio chiaro
-  [8]    = { {1.000, 0.780, 0.180, 1}, INK },    -- #FFC72E giallo
-  [16]   = { Ui.C.accent,              WHITE },  -- #FF5D17 arancione
-  [32]   = { {0.900, 0.200, 0.180, 1}, WHITE },  -- #E6332E rosso
-  [64]   = { {0.940, 0.420, 0.640, 1}, WHITE },  -- #F06BA3 rosa
-  [128]  = { {0.180, 0.400, 0.950, 1}, WHITE },  -- #2E66F2 blu
-  [256]  = { {0.130, 0.690, 0.800, 1}, WHITE },  -- #21B0CC azzurro
-  [512]  = { {0.220, 0.720, 0.420, 1}, WHITE },  -- #38B86B verde
-  [1024] = { {0.470, 0.360, 0.950, 1}, WHITE },  -- #785CF2 viola
-  [2048] = { Ui.C.ink,                 Ui.C.accent },  -- nero, numero arancione
+  [2]    = { Ui.C.white,               INK },     -- bianco
+  [4]    = { {0.880, 0.880, 0.865, 1}, INK },     -- #E0E0DD grigio chiaro
+  [8]    = { Ui.C.mid,                 WHITE },   -- #8F8F8B grigio
+  [16]   = { {1.000, 0.800, 0.680, 1}, INK },     -- #FFCCAD arancio chiaro
+  [32]   = { ORANGE,                   WHITE },   -- #FF5D17 arancione
+  [64]   = { INK,                      WHITE },   -- #1C1C1C nero
+  [128]  = { {0.360, 0.360, 0.350, 1}, WHITE },   -- #5C5C59 grigio scuro
+  [256]  = { {1.000, 0.620, 0.420, 1}, INK },     -- #FF9E6B arancio medio
+  [512]  = { {0.780, 0.270, 0.050, 1}, WHITE },   -- #C7450D arancio bruciato
+  [1024] = { {0.360, 0.360, 0.350, 1}, ORANGE },  -- grigio scuro, numero arancione
+  [2048] = { INK,                      ORANGE },  -- nero, numero arancione
 }
--- Oltre il 2048: nero con il numero bianco
-local BEYOND = { Ui.C.ink, WHITE }
+-- Oltre il 2048: arancione con il numero nero
+local BEYOND = { ORANGE, INK }
 
 function M.colors(value)
   local c = COLORS[value] or BEYOND

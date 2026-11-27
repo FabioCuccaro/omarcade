@@ -273,8 +273,8 @@ fondono in una sola, che vale il doppio (e quel valore va nei punti). Dopo ogni 
 compare una tessera nuova (un 2, a volte un 4). Obiettivo: arrivare alla tessera **2048**,
 poi si può continuare. La partita finisce quando la griglia è piena e non ci sono più fusioni.
 Il record (punteggio migliore e tessera più grande) viene salvato.
-Ogni valore ha il suo colore (bianco, grigio, giallo, arancione, rosso, rosa, blu, azzurro,
-verde, viola); il 2048 è nero con il numero arancione. La palette è in `tiles.lua`.
+Le tessere usano solo i colori della piattaforma (grigi, arancioni, nero), alternati così che
+valori vicini non si confondano; il 2048 è nero con il numero arancione. La palette è in `tiles.lua`.
 
 | Menu | Partita | Fine |
 |------|---------|------|
