@@ -80,19 +80,20 @@ function M.draw()
   love.graphics.push()
   love.graphics.translate(L.FIELD_X, L.FIELD_Y)
 
-  -- Titolo: quattro tessere 2 0 4 8, la "8" arancione
+  -- Titolo: quattro tessere 2 0 4 8, con i colori di alcune tessere
+  local TITLE_VALUES = { 64, 8, 64, 32 }    -- nero, grigio, nero, arancione
   local s, gap = 56, 8
   local x0 = W / 2 - (4 * s + 3 * gap) / 2
   for i, ch in ipairs({ "2", "0", "4", "8" }) do
     local x = x0 + (i - 1) * (s + gap)
     -- Una piccola onda: ogni tessera si alza un po' a turno
     local lift = math.max(0, math.sin(Ui.time * 3 - i * 0.7)) * 4
-    local body = (i == 4) and Ui.C.accent or Ui.C.ink
+    local body, ink = Tiles.colors(TITLE_VALUES[i])
     love.graphics.setColor(0, 0, 0, 0.10)
     love.graphics.rectangle("fill", x, 38 + 2, s, s, 3)
     love.graphics.setColor(body)
     love.graphics.rectangle("fill", x, 38 - lift, s, s, 3)
-    Dot.drawCentered(ch, x + s / 2, 38 - lift + (s - Dot.height(5)) / 2, 5, Ui.C.white)
+    Dot.drawCentered(ch, x + s / 2, 38 - lift + (s - Dot.height(5)) / 2, 5, ink)
   end
 
   Ui.text("UNISCI LE TESSERE UGUALI · OGNI FUSIONE RADDOPPIA · ARRIVA AL 2048",
