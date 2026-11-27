@@ -84,15 +84,15 @@ Si apre su una griglia di "cartucce": scegli il gioco con le frecce (o il mouse)
 
 ```sh
 love Arcade                 # dalla cartella del repository
-love Arcade --open tris     # apre subito un gioco (pong, tris, mines)
+love Arcade --open tris     # apre subito un gioco (pong, tris, mines, 2048)
 ```
 
-| Launcher | Pong | Tris | Campo minato |
-|----------|------|------|--------------|
-| ![launcher](Arcade/screenshots/launcher.png) | ![pong](Arcade/screenshots/pong-play.png) | ![tris](Arcade/screenshots/tris-play.png) | ![mine](Arcade/screenshots/mines-play.png) |
+| Launcher | Pong | Tris | Campo minato | 2048 |
+|----------|------|------|--------------|------|
+| ![launcher](Arcade/screenshots/launcher.png) | ![pong](Arcade/screenshots/pong-play.png) | ![tris](Arcade/screenshots/tris-play.png) | ![mine](Arcade/screenshots/mines-play.png) | ![2048](Arcade/screenshots/2048-play.png) |
 
-Giochi disponibili: **Pong**, **Tris** (tic tac toe) e **Campo minato**. Ci sono 6 slot: gli
-altri sono liberi per i prossimi giochi.
+Giochi disponibili: **Pong**, **Tris** (tic tac toe), **Campo minato** e **2048**. Ci sono 6
+slot: gli altri sono liberi per i prossimi giochi.
 
 ## Comandi comuni
 
@@ -126,7 +126,8 @@ Arcade/
 ├── games/
 │   ├── pong/             -- init.lua (scheda) + settings + states/ (menu, play, gameover)
 │   ├── tris/             -- init.lua + settings + logic.lua + marks.lua + states/
-│   └── mines/            -- init.lua + settings + logic.lua + tiles.lua + scores.lua + states/
+│   ├── mines/            -- init.lua + settings + logic.lua + tiles.lua + scores.lua + states/
+│   └── 2048/             -- init.lua + settings + logic.lua + tiles.lua + scores.lua + states/
 ├── assets/fonts/         -- font + licenza
 └── screenshots/
 ```
@@ -265,6 +266,53 @@ Esperimenti: in `Arcade/games/mines/settings.lua` aggiungi un campo a `LEVELS` (
 
 ---
 
+## 2048
+
+Fai scivolare tutte le tessere in una direzione: due tessere uguali che si toccano si
+fondono in una sola, che vale il doppio (e quel valore va nei punti). Dopo ogni mossa
+compare una tessera nuova (un 2, a volte un 4). Obiettivo: arrivare alla tessera **2048**,
+poi si può continuare. La partita finisce quando la griglia è piena e non ci sono più fusioni.
+Il record (punteggio migliore e tessera più grande) viene salvato.
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](Arcade/screenshots/2048-menu.png) | ![partita](Arcade/screenshots/2048-play.png) | ![fine](Arcade/screenshots/2048-gameover.png) |
+
+| Comando | Azione |
+|---------|--------|
+| Frecce / `WASD` | Muovi le tessere |
+| Trascina col mouse (o col dito) | Muovi nella direzione del trascinamento |
+| `U` / `Z` / `Backspace` | Annulla l'ultima mossa (una sola) |
+| `R` | Nuova partita |
+| `Invio` / clic (a fine partita) | Nuova partita |
+
+### Cosa si impara con 2048
+
+- **Una funzione per 4 direzioni**: ogni mossa lavora su 4 "linee" di caselle, elencate dal
+  bordo verso cui le tessere scivolano (`Logic.lines`). Così sinistra, destra, su e giù usano
+  lo stesso codice che compatta una linea.
+- **Una fusione per mossa**: con `2 2 4` verso sinistra esce `4 4`, non `8`. Basta ricordare se
+  l'ultima tessera messa si è già fusa (`last.merged` in `Logic.move`).
+- **Annulla con una copia**: prima di ogni mossa si salva `Logic.copy(board)`; annullare vuol
+  dire rimettere la copia. Attenzione a copiare la lista, non solo il riferimento!
+- **Animazione dai dati**: `Logic.move` restituisce l'elenco dei movimenti (da quale casella a
+  quale). La grafica fa scivolare le tessere lungo quell'elenco, poi gonfia le fusioni e fa
+  crescere la tessera nuova. Le regole non aspettano l'animazione.
+- **Swipe senza eventi nuovi**: il clic segna il punto di partenza; in `update` si guarda quanto
+  si è spostato il mouse mentre il tasto è giù, e oltre 30 px è una mossa.
+- **Note che salgono**: la fusione suona una nota su una scala pentatonica, più alta per valori
+  più grandi. Il pitch di LÖVE è un moltiplicatore: un semitono vale `2^(1/12)`.
+- **Una demo che "pensa avanti"** (expectimax): il computer prova ogni direzione su una copia,
+  immagina la tessera nuova in ogni casella vuota (media) e la sua mossa migliore dopo
+  (massimo). Dà un voto alle griglie che tengono le tessere grandi in un angolo "a serpente".
+  Arriva spesso a 1024 e a volte a 2048.
+
+Esperimenti: in `Arcade/games/2048/settings.lua` cambia `SLIDE_TIME` (animazioni più lente),
+`GOAL` (es. 256 per una partita breve) o `DEMO_DELAY`; in `logic.lua` cambia la probabilità
+del 4 in `addRandom`, oppure i pesi `WEIGHTS` della demo e guarda come gioca.
+
+---
+
 ## Test automatico
 
 ```sh
@@ -277,6 +325,9 @@ love tests/tris                                              # regole e minimax 
 love Arcade --frames 2400 --open mines --demo                # Campo minato giocato dal computer
 love Arcade --frames 90 --open mines --screen gameover --shot boom.png   # anche: play, won
 love tests/mines                                             # regole del Campo minato
+love Arcade --frames 1500 --open 2048 --demo                 # 2048 giocato dal computer
+love Arcade --frames 60 --open 2048 --screen gameover --shot fine.png    # anche: play
+love tests/2048                                              # regole di 2048 e demo
 ```
 
 Gli screenshot finiscono nella cartella dei salvataggi di LÖVE (`arcade-fabio`).
