@@ -10,6 +10,10 @@
 --   - collisione AABB (rettangolo contro rettangolo)
 --   - angolo di rimbalzo che dipende da DOVE la palla tocca la racchetta
 --   - una piccola "AI" che insegue la palla
+--   - coordinate del CAMPO: (0, 0) è l'angolo del display bianco,
+--     non della finestra. In draw() spostiamo tutto con translate().
+--   - "juice": scia, lampo sulla racchetta, onde ai rimbalzi.
+--     Sono solo effetti grafici: non toccano la fisica.
 -- =========================================================
 
 local Registry     = require("registry")
@@ -17,8 +21,13 @@ local StateManager = require("state_manager")
 local S            = require("settings")
 local Fonts        = require("fonts")
 local Sfx          = require("sfx")
+local Ui           = require("ui")
+local Dot          = require("dotfont")
 
 local M = {}
+
+-- Dimensioni del campo (il display)
+local W, H = S.FIELD_W, S.FIELD_H
 
 local mode
 local left, right    -- le due racchette
@@ -28,15 +37,23 @@ local serveTimer     -- secondi che mancano al servizio
 local serveDir       -- 1 = la palla parte verso destra, -1 verso sinistra
 local paused
 
+-- Effetti grafici
+local trail = {}     -- ultime posizioni della palla
+local ripples = {}   -- onde quadrate che si allargano
+local scoreFlash = { 0, 0 }  -- timer del lampo sul punteggio
+local rally = 0      -- colpi consecutivi nello scambio
+
 -- ---------------------------------------------------------
 -- Crea una racchetta alla coordinata x data, centrata in verticale.
 -- ---------------------------------------------------------
 local function newPaddle(x)
   return {
     x = x,
-    y = (S.HEIGHT - S.PADDLE_H) / 2,
+    y = (H - S.PADDLE_H) / 2,
     w = S.PADDLE_W,
     h = S.PADDLE_H,
+    flash = 0,       -- > 0 subito dopo un colpo
+    aim = 0,         -- errore di mira del computer (solo demo)
   }
 end
 
@@ -45,8 +62,8 @@ end
 -- ---------------------------------------------------------
 local function resetBall()
   ball = {
-    x = (S.WIDTH - S.BALL_SIZE) / 2,
-    y = (S.HEIGHT - S.BALL_SIZE) / 2,
+    x = (W - S.BALL_SIZE) / 2,
+    y = (H - S.BALL_SIZE) / 2,
     w = S.BALL_SIZE,
     h = S.BALL_SIZE,
     vx = 0,
@@ -54,6 +71,15 @@ local function resetBall()
     speed = S.BALL_START_SPEED,
   }
   serveTimer = S.SERVE_DELAY
+  trail = {}
+  rally = 0
+end
+
+-- ---------------------------------------------------------
+-- Aggiunge un'onda quadrata nel punto (x, y).
+-- ---------------------------------------------------------
+local function addRipple(x, y, color)
+  ripples[#ripples + 1] = { x = x, y = y, t = 0, color = color }
 end
 
 -- ---------------------------------------------------------
@@ -64,6 +90,7 @@ local function serve()
   local angle = (love.math.random() * 2 - 1) * math.rad(30)
   ball.vx = serveDir * ball.speed * math.cos(angle)
   ball.vy = ball.speed * math.sin(angle)
+  Sfx.play("serve")
 end
 
 -- ---------------------------------------------------------
@@ -80,8 +107,8 @@ end
 -- ---------------------------------------------------------
 local function movePaddle(p, dir, speed, dt)
   p.y = p.y + dir * speed * dt
-  -- Resta dentro lo schermo
-  p.y = math.max(0, math.min(S.HEIGHT - p.h, p.y))
+  -- Resta dentro il campo
+  p.y = math.max(0, math.min(H - p.h, p.y))
 end
 
 -- ---------------------------------------------------------
@@ -102,9 +129,9 @@ end
 local function cpuDir(p, side)
   local targetY
   if ball.vx * side > 0 then
-    targetY = ball.y + ball.h / 2           -- la palla arriva: inseguila
+    targetY = ball.y + ball.h / 2 + p.aim   -- la palla arriva: inseguila
   else
-    targetY = S.HEIGHT / 2                  -- la palla si allontana: torna al centro
+    targetY = H / 2                         -- la palla si allontana: torna al centro
   end
 
   local center = p.y + p.h / 2
@@ -137,7 +164,20 @@ local function bounceOff(p, dir)
     ball.x = p.x - ball.w
   end
 
-  Sfx.play("paddle")
+  -- In demo i due computer sbagliano un po' la mira, altrimenti
+  -- non segnerebbe mai nessuno. Ogni colpo scegliamo un nuovo errore.
+  if mode == "demo" then
+    left.aim = (love.math.random() * 2 - 1) * S.PADDLE_H * 0.9
+    right.aim = (love.math.random() * 2 - 1) * S.PADDLE_H * 0.9
+  end
+
+  p.flash = S.FLASH_TIME
+  rally = rally + 1
+  addRipple(ball.x + ball.w / 2, ball.y + ball.h / 2, Ui.C.accent)
+
+  -- Più veloce va la palla, più acuta la nota: si "sente" la tensione
+  local t = (ball.speed - S.BALL_START_SPEED) / (S.BALL_MAX_SPEED - S.BALL_START_SPEED)
+  Sfx.play("paddle", 1 + t * 0.8)
 end
 
 -- ---------------------------------------------------------
@@ -147,7 +187,7 @@ end
 local function pointTo(scorer)
   if scorer == 1 then score1 = score1 + 1 else score2 = score2 + 1 end
   print(string.format("Punto al giocatore %d (%d - %d)", scorer, score1, score2))
-  Sfx.play("score")
+  scoreFlash[scorer] = 0.6
 
   if score1 >= S.WIN_SCORE or score2 >= S.WIN_SCORE then
     StateManager.switch(Registry.gameover, {
@@ -156,9 +196,33 @@ local function pointTo(scorer)
     return
   end
 
+  Sfx.play("score")
   -- Il servizio va verso chi ha appena subito il punto
   serveDir = (scorer == 1) and 1 or -1
   resetBall()
+end
+
+-- ---------------------------------------------------------
+-- Aggiorna gli effetti (scia, onde, lampi).
+-- ---------------------------------------------------------
+local function updateEffects(dt)
+  left.flash = math.max(0, left.flash - dt)
+  right.flash = math.max(0, right.flash - dt)
+  scoreFlash[1] = math.max(0, scoreFlash[1] - dt)
+  scoreFlash[2] = math.max(0, scoreFlash[2] - dt)
+
+  -- Le onde invecchiano; quelle finite si tolgono (dal fondo, così
+  -- table.remove non salta elementi)
+  for i = #ripples, 1, -1 do
+    ripples[i].t = ripples[i].t + dt
+    if ripples[i].t > S.RIPPLE_TIME then table.remove(ripples, i) end
+  end
+
+  -- Scia: aggiungo la posizione attuale, tengo solo le ultime N
+  if ball.vx ~= 0 then
+    table.insert(trail, 1, { x = ball.x, y = ball.y })
+    if #trail > S.TRAIL_LENGTH then trail[#trail] = nil end
+  end
 end
 
 -- =========================================================
@@ -170,15 +234,19 @@ function M.enter(previousState, params)
   print("Entered state: play (" .. mode .. ")")
 
   left = newPaddle(S.PADDLE_MARGIN)
-  right = newPaddle(S.WIDTH - S.PADDLE_MARGIN - S.PADDLE_W)
+  right = newPaddle(W - S.PADDLE_MARGIN - S.PADDLE_W)
   score1, score2 = 0, 0
   serveDir = (love.math.random() < 0.5) and -1 or 1
   paused = false
+  ripples = {}
+  scoreFlash = { 0, 0 }
   resetBall()
 end
 
 function M.update(dt)
   if paused then return end
+
+  updateEffects(dt)
 
   -- 1) Racchette ---------------------------------------
   if mode == "demo" then
@@ -213,10 +281,12 @@ function M.update(dt)
   if ball.y < 0 then
     ball.y = 0
     ball.vy = math.abs(ball.vy)
+    addRipple(ball.x + ball.w / 2, 0, Ui.C.mid)
     Sfx.play("wall")
-  elseif ball.y + ball.h > S.HEIGHT then
-    ball.y = S.HEIGHT - ball.h
+  elseif ball.y + ball.h > H then
+    ball.y = H - ball.h
     ball.vy = -math.abs(ball.vy)
+    addRipple(ball.x + ball.w / 2, H, Ui.C.mid)
     Sfx.play("wall")
   end
 
@@ -230,54 +300,123 @@ function M.update(dt)
   -- 6) Punto: la palla è uscita a sinistra o a destra --
   if ball.x + ball.w < 0 then
     pointTo(2)
-  elseif ball.x > S.WIDTH then
+  elseif ball.x > W then
     pointTo(1)
   end
 end
 
-function M.draw()
-  love.graphics.setColor(1, 1, 1)
-
-  -- Linea tratteggiata centrale
-  for y = 0, S.HEIGHT, 30 do
-    love.graphics.rectangle("fill", S.WIDTH / 2 - 2, y + 5, 4, 15)
+-- ---------------------------------------------------------
+-- Disegno del campo (coordinate del campo, già traslate).
+-- ---------------------------------------------------------
+local function drawField()
+  -- Linea centrale a punti
+  love.graphics.setColor(Ui.C.line)
+  for y = 8, H - 8, 16 do
+    love.graphics.rectangle("fill", W / 2 - 2, y, 4, 4)
   end
 
-  -- Punteggio
-  love.graphics.setFont(Fonts.large)
-  love.graphics.printf(tostring(score1), 0, 30, S.WIDTH / 2 - 40, "right")
-  love.graphics.printf(tostring(score2), S.WIDTH / 2 + 40, 30, S.WIDTH / 2, "left")
-
-  -- Racchette e palla
-  love.graphics.rectangle("fill", left.x, left.y, left.w, left.h)
-  love.graphics.rectangle("fill", right.x, right.y, right.w, right.h)
-  love.graphics.rectangle("fill", ball.x, ball.y, ball.w, ball.h)
-
-  -- Suggerimenti in basso
-  love.graphics.setFont(Fonts.small)
-  love.graphics.setColor(1, 1, 1, 0.5)
-  local hint
-  if mode == "2p" then
-    hint = "Sinistra: W/S    Destra: frecce    P: pausa    Esc: menu"
-  elseif mode == "cpu" then
-    hint = "W/S o frecce per muoverti    P: pausa    Esc: menu"
-  else
-    hint = "DEMO    Esc: menu"
+  -- Punteggio a matrice di punti: "03" a sinistra, "02" a destra
+  local pitch = 7
+  local function scoreColor(i)
+    -- Lampeggia arancione appena segnato
+    if scoreFlash[i] > 0 and (scoreFlash[i] * 10) % 2 > 1 then return Ui.C.accent end
+    return Ui.C.ink
   end
-  love.graphics.printf(hint, 0, S.HEIGHT - 30, S.WIDTH, "center")
-  love.graphics.setColor(1, 1, 1)
+  local s1, s2 = string.format("%02d", score1), string.format("%02d", score2)
+  Dot.draw(s1, W / 2 - 40 - Dot.width(s1, pitch), 24, pitch, scoreColor(1), Ui.C.ghost)
+  Dot.draw(s2, W / 2 + 40, 24, pitch, scoreColor(2), Ui.C.ghost)
 
+  -- Onde: un quadrato che si allarga e sparisce
+  for _, r in ipairs(ripples) do
+    local k = r.t / S.RIPPLE_TIME
+    local size = 8 + k * 40
+    love.graphics.setColor(Ui.alpha(r.color, (1 - k) * 0.8))
+    love.graphics.setLineWidth(1.5)
+    love.graphics.rectangle("line", r.x - size / 2, r.y - size / 2, size, size, 2)
+  end
+  love.graphics.setLineWidth(1)
+
+  -- Scia: quadratini grigi che si rimpiccioliscono
+  for i, p in ipairs(trail) do
+    local k = 1 - i / (#trail + 1)
+    local size = ball.w * k * 0.8
+    love.graphics.setColor(Ui.alpha(Ui.C.mid, k * 0.5))
+    love.graphics.rectangle("fill", p.x + (ball.w - size) / 2, p.y + (ball.h - size) / 2, size, size, 1)
+  end
+
+  -- Racchette: nere, arancioni per un attimo dopo il colpo
+  for _, p in ipairs({ left, right }) do
+    love.graphics.setColor(p.flash > 0 and Ui.C.accent or Ui.C.ink)
+    love.graphics.rectangle("fill", p.x, p.y, p.w, p.h, 2)
+  end
+
+  -- Palla arancione
+  love.graphics.setColor(Ui.C.accent)
+  love.graphics.rectangle("fill", ball.x, ball.y, ball.w, ball.h, 2)
+
+  -- Servizio: barra che si riempie sotto la palla
+  if serveTimer > 0 and not paused then
+    local k = 1 - serveTimer / S.SERVE_DELAY
+    local bw = 60
+    local bx, by = W / 2 - bw / 2, H / 2 + 22
+    love.graphics.setColor(Ui.C.line)
+    love.graphics.rectangle("fill", bx, by, bw, 3)
+    love.graphics.setColor(Ui.C.ink)
+    love.graphics.rectangle("fill", bx, by, bw * k, 3)
+    Ui.text("SERVE", bx, by + 8, Ui.C.mid, Fonts.tiny, "center", bw)
+  end
+
+  -- Pausa: velo bianco e scritta a punti
   if paused then
-    love.graphics.setFont(Fonts.medium)
-    love.graphics.printf("PAUSA", 0, S.HEIGHT / 2 - 60, S.WIDTH, "center")
+    love.graphics.setColor(Ui.alpha(Ui.C.panel, 0.85))
+    love.graphics.rectangle("fill", 0, 0, W, H, 6)
+    Dot.drawCentered("PAUSA", W / 2, H / 2 - 40, 8, Ui.C.ink, Ui.C.ghost)
+    Ui.text("P  RIPRENDI", 0, H / 2 + 36, Ui.C.mid, Fonts.small, "center", W)
   end
 end
 
+function M.draw()
+  local modeChips = {
+    { "CPU", mode == "cpu" }, { "2P", mode == "2p" }, { "DEMO", mode == "demo" },
+  }
+  Ui.header("PONG", modeChips,
+    string.format("PRIMO A %02d  ·  RALLY %02d", S.WIN_SCORE, rally), not paused)
+
+  Ui.panel()
+  love.graphics.push()
+  love.graphics.translate(S.FIELD_X, S.FIELD_Y)
+  drawField()
+  love.graphics.pop()
+
+  -- Manopole: seguono le racchette e la velocità della palla
+  local speedK = (ball.speed - S.BALL_START_SPEED) / (S.BALL_MAX_SPEED - S.BALL_START_SPEED)
+  local knobs = {
+    { 1 - left.y / (H - left.h),  "ink",   "P1",  string.format("%03d", math.floor(H - left.y - left.h)) },
+    { 1 - right.y / (H - right.h), "mid",  mode == "2p" and "P2" or "CPU",
+      string.format("%03d", math.floor(H - right.y - right.h)) },
+    { speedK, "white", "SPD", string.format("%03d", math.floor(ball.speed)) },
+    Ui.volumeKnob(),
+  }
+
+  local keys
+  if mode == "2p" then
+    keys = { { "W/S", "P1" }, { "↑/↓", "P2" }, { "P", "PAUSA" }, { "ESC", "MENU" } }
+  elseif mode == "cpu" then
+    keys = { { "W/S ↑/↓", "MUOVI" }, { "P", "PAUSA" }, { "-/+", "VOL" }, { "ESC", "MENU" } }
+  else
+    keys = { { "-/+", "VOL" }, { "ESC", "MENU" } }
+  end
+  Ui.footer(knobs, keys)
+end
+
 function M.keypressed(key)
+  if Ui.volumeKey(key) then return end
   if key == "escape" then
+    Sfx.play("select", 0.5)
     StateManager.switch(Registry.menu)
   elseif key == "p" and mode ~= "demo" then
     paused = not paused
+    Sfx.play("select", paused and 0.75 or 1)
   end
 end
 
