@@ -174,6 +174,12 @@ local function openUpdates()
   StateManager.switch(require("launcher.updates"))
 end
 
+-- La schermata GRAPHICS (impostazioni grafiche), vedi launcher/graphics.lua
+local function openGraphics()
+  Sfx.play("select")
+  StateManager.switch(require("launcher.graphics"))
+end
+
 -- Per gli screenshot: love game --page 2
 function M.showPage(n)
   n = math.max(1, math.min(pageCount(), n))
@@ -320,7 +326,7 @@ function M.draw()
   local status = string.format("%02d GAMES · %02d SLOTS", #Registry.games, totalSlots())
   if Update.status == "available" then status = "UPDATE AVAILABLE · PRESS U" end
   if Update.status == "updated" then status = "UPDATED · PRESS U TO RESTART" end
-  Ui.header("OMARCADE", { { "GAMES", true }, { "UPDATES", Update.status == "available" } }, status, true)
+  Ui.header("OMARCADE", { { "GAMES", true }, { "UPDATES", Update.status == "available" }, { "GRAPHICS", false } }, status, true)
   Ui.panel()
 
   love.graphics.push()
@@ -426,6 +432,8 @@ function M.keypressed(key)
     open(selected)
   elseif key == "u" or key == "tab" then
     openUpdates()
+  elseif key == "g" then
+    openGraphics()
   elseif key == "escape" then
     love.event.quit()
   end
@@ -436,6 +444,7 @@ function M.mousepressed(x, y, button)
   if button ~= 1 then return end
   -- La pillola UPDATES in alto apre la schermata degli aggiornamenti
   if Ui.chipAt(x, y) == 2 then openUpdates() return end
+  if Ui.chipAt(x, y) == 3 then openGraphics() return end
   local d = arrowAt(x, y)
   if d and pageCount() > 1 then turnPage(d) return end
   -- La carta si apre quando si alza il dito (vedi update), così un
