@@ -329,10 +329,36 @@ local function touchLegend(keys, taps)
   local list = {}
   for _, t in ipairs(taps or {}) do list[#list + 1] = t end
   for _, k in ipairs(keys) do
-    if k[1] == "ESC" then list[#list + 1] = { "BACK", k[2] } end
+    -- ESC diventa il pulsante BACK (toccabile, fa come il gesto indietro)
+    if k[1] == "ESC" then list[#list + 1] = { "BACK", k[2], back = true } end
   end
   return list
 end
+
+-- ---------------------------------------------------------
+-- Il pulsante BACK sul telefono: scuro, più alto della legenda,
+-- con freccia. Toccarlo è come il gesto "indietro" di Android.
+-- Restituisce la larghezza (anche senza disegnare).
+-- ---------------------------------------------------------
+M.BACK_H = 32
+local function backButton(action, x, y, draw)
+  local label = "< BACK"
+  if action == "BACK" then action = "" end   -- niente "BACK BACK" nei menu
+  local wl = Fonts.width(Fonts.tiny, label)
+  local wa = Fonts.width(Fonts.tiny, action)
+  local w = 14 + wl + (wa > 0 and 10 + wa or 0) + 14
+  if draw then
+    local h = M.BACK_H
+    love.graphics.setColor(M.C.ink)
+    love.graphics.rectangle("fill", x, y, w, h, h / 2)
+    M.text(label, x + 14, y + (h - 12) / 2, M.C.white, Fonts.tiny)
+    M.text(action, x + 14 + wl + 10, y + (h - 12) / 2, M.C.accent, Fonts.tiny)
+    -- area di tocco più generosa del disegno
+    M.backRect = { x = x - 8, y = y - 10, w = w + 16, h = h + 20 }
+  end
+  return w
+end
+M.backButtonWidth = function(action) return backButton(action, 0, 0, false) end
 
 -- ---------------------------------------------------------
 -- Riga di manopole in basso + legenda dei tasti a destra.
@@ -357,8 +383,14 @@ function M.footer(knobs, keys, taps)
   -- Legenda: tasto in un riquadro + azione
   local x = fx + fw
   local y = cy - 20
+  M.backRect = nil
   for i = #keys, 1, -1 do
     local key, action = keys[i][1], keys[i][2]
+    if keys[i].back then
+      x = x - backButton(action, 0, 0, false)
+      backButton(action, x, y - (M.BACK_H - 20) / 2, true)
+      x = x - 22
+    else
     local wa = Fonts.width(Fonts.tiny, action)
     local wk = Fonts.width(Fonts.tiny, key) + 12
     x = x - wa
@@ -370,13 +402,15 @@ function M.footer(knobs, keys, taps)
     love.graphics.rectangle("line", x + 0.5, y + 0.5, wk - 1, 19, 3)
     M.text(key, x + 6, y + 3, M.C.ink, Fonts.tiny)
     x = x - 22
+    end
     if x < fx + 420 then break end
   end
 end
 
 -- Un tasto della legenda: riquadro con il tasto + azione.
 -- Restituisce la larghezza (anche senza disegnare, con draw = false).
-local function legendItem(key, action, x, y, draw)
+local function legendItem(key, action, x, y, draw, back)
+  if back then return backButton(action, x, y - (M.BACK_H - 20) / 2, draw) end
   local wk = Fonts.width(Fonts.tiny, key) + 12
   local wa = Fonts.width(Fonts.tiny, action)
   if draw then
@@ -398,6 +432,7 @@ function M.footerTall(knobs, keys)
   local fx, fy, fw, fh = Screen.field()
   local cy = fy + fh + 40
   M.volumeRect = nil
+  M.backRect = nil
   local n = #knobs
   for i, k in ipairs(knobs) do
     local cx = fx + fw * (i - 0.5) / n
@@ -409,7 +444,7 @@ function M.footerTall(knobs, keys)
   local GAP = 16
   local lines, line, lw = {}, {}, 0
   for _, k in ipairs(keys) do
-    local w = legendItem(k[1], k[2], 0, 0, false)
+    local w = legendItem(k[1], k[2], 0, 0, false, k.back)
     if #line > 0 and lw + GAP + w > fw then
       lines[#lines + 1] = { items = line, w = lw }
       line, lw = {}, 0
@@ -424,7 +459,7 @@ function M.footerTall(knobs, keys)
     local l = lines[li]
     local x = fx + (fw - l.w) / 2
     for _, it in ipairs(l.items) do
-      legendItem(it.k[1], it.k[2], x, y, true)
+      legendItem(it.k[1], it.k[2], x, y, true, it.k.back)
       x = x + it.w + GAP
     end
     y = y + 26
@@ -458,6 +493,11 @@ end
 -- metà destra alza. Restituisce true se il tocco era lì.
 -- (main.lua la chiama prima di passare il clic allo stato)
 -- ---------------------------------------------------------
+function M.backTap(x, y)
+  local r = M.backRect
+  return r and x >= r.x and x <= r.x + r.w and y >= r.y and y <= r.y + r.h
+end
+
 function M.volumeTap(x, y)
   local r = M.volumeRect
   if not r or x < r.x or x > r.x + r.w or y < r.y or y > r.y + r.h then return false end
