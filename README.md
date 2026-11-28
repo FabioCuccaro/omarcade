@@ -84,16 +84,16 @@ Si apre su una griglia di "cartucce": scegli il gioco con le frecce (o il mouse)
 
 ```sh
 love Arcade                 # dalla cartella del repository
-love Arcade --open tris     # apre subito un gioco (pong, tris, mines, 2048)
+love Arcade --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake)
 ```
 
-| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 |
-|----------|------|------|--------------|------|
-| ![launcher](Arcade/screenshots/launcher.png) | ![pong](Arcade/screenshots/pong-play.png) | ![tris](Arcade/screenshots/tris-play.png) | ![mine](Arcade/screenshots/mines-play.png) | ![2048](Arcade/screenshots/2048-play.png) |
+| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake |
+|----------|------|------|--------------|------|-------|
+| ![launcher](Arcade/screenshots/launcher.png) | ![pong](Arcade/screenshots/pong-play.png) | ![tris](Arcade/screenshots/tris-play.png) | ![mine](Arcade/screenshots/mines-play.png) | ![2048](Arcade/screenshots/2048-play.png) | ![snake](Arcade/screenshots/snake-play.png) |
 
-Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il campo minato) e **2048**. Ci sono 6
-slot: gli altri sono liberi per i prossimi giochi. Gli id per `--open` (e le cartelle in `games/`)
-restano `pong`, `tris`, `mines`, `2048`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
+Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il campo minato), **2048** e **Snake**.
+Ci sono 6 slot: l'ultimo è libero per il prossimo gioco. Gli id per `--open` (e le cartelle in `games/`)
+sono `pong`, `tris`, `mines`, `2048`, `snake`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
 
 ## Comandi comuni
 
@@ -128,7 +128,8 @@ Arcade/
 │   ├── pong/             -- init.lua (scheda) + settings + states/ (menu, play, gameover)
 │   ├── tris/             -- init.lua + settings + logic.lua + marks.lua + states/
 │   ├── mines/            -- init.lua + settings + logic.lua + tiles.lua + scores.lua + states/
-│   └── 2048/             -- init.lua + settings + logic.lua + tiles.lua + scores.lua + states/
+│   ├── 2048/             -- init.lua + settings + logic.lua + tiles.lua + scores.lua + states/
+│   └── snake/            -- init.lua + settings + logic.lua + scores.lua + states/ (menu, play)
 ├── assets/fonts/         -- font + licenza
 └── screenshots/
 ```
@@ -323,6 +324,55 @@ del 4 in `addRandom`, oppure i pesi `WEIGHTS` della demo e guarda come gioca.
 
 ---
 
+## Snake
+
+Guida il serpente verso il cibo arancione: ogni boccone lo allunga di una casella. Non sbattere
+contro i bordi e non morderti. Ogni 5 cibi si sale di livello: il serpente accelera (da 6,7 a
+18 passi al secondo) e ogni cibo vale di più (10 punti per il livello). Due modalità:
+**WALLS** (i bordi sono muri, il classico) e **WRAP** (esci da un lato e rientri da quello
+opposto; il bordo a trattini lo ricorda). Ognuna ha il suo record (punti e lunghezza massima).
+La partita parte alla prima direzione.
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](Arcade/screenshots/snake-menu.png) | ![partita](Arcade/screenshots/snake-play.png) | ![fine](Arcade/screenshots/snake-gameover.png) |
+
+| Comando | Azione |
+|---------|--------|
+| Frecce / `WASD` | Gira (anche per partire) |
+| Trascina col mouse (o col dito) | Gira nella direzione del trascinamento; senza staccare si fanno più svolte di fila |
+| `P` / `Spazio` | Pausa (un clic o un tocco riprende) |
+| `R` | Nuova partita |
+| `Invio` / clic (a fine partita) | Nuova partita |
+
+### Cosa si impara con Snake
+
+- **Tempo a passi**: il serpente non si muove a pixel ma a caselle. `play.lua` accumula `dt` e,
+  quando supera l'intervallo del livello, fa UN passo (`Logic.interval`): è lo stesso trucco del
+  passo fisso di `main.lua`, con un passo più lungo che si accorcia giocando.
+- **Il serpente è una lista**: `snake[1]` è la testa. A ogni passo si aggiunge una testa nuova e
+  si toglie la coda; per crescere basta NON togliere la coda per un passo (`grow`).
+- **Collisioni con una tabella**: `occ[y * colonne + x]` dice subito se una casella è occupata.
+  La coda si sposta nello stesso passo, quindi inseguirla è permesso (tranne mentre si cresce).
+- **Svolte in coda**: se premi su e poi sinistra velocissimo, le due svolte vanno in una coda
+  (massimo 2) e si fanno nei due passi successivi, invece di perderne una o di girarti addosso.
+  La retromarcia viene rifiutata confrontando con l'ULTIMA svolta in coda, non con la direzione attuale.
+- **Wrap con `%`**: `x % colonne` riporta -1 a destra e `colonne` a sinistra, in Lua anche con i negativi.
+- **Note che salgono**: ogni cibo suona la nota successiva di una scala pentatonica (due ottave,
+  poi ricomincia); salire di livello suona un arpeggio.
+- **Swipe a catena**: come in 2048 il trascinamento oltre 24 px è una svolta, ma qui il punto di
+  partenza si sposta dove sei arrivato, così col dito si può guidare senza staccarlo
+  (LÖVE trasforma i tocchi in eventi del mouse: è già pronto per Android).
+- **Una demo prudente**: il computer cerca la strada più corta verso il cibo (BFS, una "macchia
+  d'olio" che si allarga di una casella alla volta), la percorre PER FINTA su una copia e la
+  segue solo se dopo aver mangiato vede ancora la propria coda (cioè non si è chiuso in trappola).
+  Altrimenti prende la mossa sicura con più spazio libero. Arriva spesso a 70-100 cibi.
+
+Esperimenti: in `Arcade/games/snake/settings.lua` cambia `COLS`/`ROWS` (campo più grande o più
+piccolo), `BASE_STEP` e `MIN_STEP` (velocità), `FOOD_PER_LEVEL` o `START_LEN`.
+
+---
+
 ## Test automatico
 
 ```sh
@@ -338,6 +388,9 @@ love tests/mines                                             # regole di Mineswe
 love Arcade --frames 1500 --open 2048 --demo                 # 2048 giocato dal computer
 love Arcade --frames 60 --open 2048 --screen gameover --shot fine.png    # anche: play
 love tests/2048                                              # regole di 2048 e demo
+love Arcade --frames 3000 --open snake --demo                # Snake giocato dal computer
+love Arcade --frames 60 --open snake --screen gameover --shot fine.png   # anche: play, pause
+love tests/snake                                             # regole di Snake e demo
 ```
 
 Gli screenshot finiscono nella cartella dei salvataggi di LÖVE (`arcade-fabio`).
