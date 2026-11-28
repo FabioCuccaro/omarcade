@@ -6,7 +6,7 @@ Il launcher mostra i giochi in **pagine da 6 slot** e ne aggiunge una da solo qu
 quindi non c'è un limite: con 6 giochi la prima pagina è piena e la seconda aspetta i prossimi.
 Si sfoglia con `PgUp`/`PgDn` (o `Q`/`E`), con la rotella, con le frecce ai lati o trascinando
 di lato; `←`/`→` oltre il bordo passano alla pagina vicina.
-Gli id (usati da `--open` e come nomi delle cartelle in `Arcade/games/`) sono rimasti
+Gli id (usati da `--open` e come nomi delle cartelle in `game/games/`) sono rimasti
 quelli originali, così i record già salvati non si perdono.
 
 | Gioco | id | Cartella | Record salvato |
@@ -18,11 +18,11 @@ quelli originali, così i record già salvati non si perdono.
 | Snake | `snake` | `games/snake/` | punti e lunghezza massima, per WALLS e per WRAP |
 | Quatris | `quatris` | `games/quatris/` | punti, righe e livello più alto |
 
-I comandi completi e "cosa si impara" con ogni gioco sono nel [README](../README.md).
+I comandi completi e "cosa si impara" con ogni gioco sono nel [Manuale](manuale.md).
 
 ## Pong
 
-![Pong](../Arcade/screenshots/pong-play.png)
+![Pong](screenshots/pong-play.png)
 
 Vince chi arriva per primo a 5 punti. Modalità: contro il computer, 2 giocatori, demo.
 `W` `S` muovono la racchetta sinistra (contro il computer vanno bene anche le frecce),
@@ -35,7 +35,7 @@ battibile, suoni sintetizzati (pluck e campana FM), risoluzione virtuale 960x540
 
 | Menu | Partita | Fine |
 |------|---------|------|
-| ![menu](../Arcade/screenshots/tris-menu.png) | ![partita](../Arcade/screenshots/tris-play.png) | ![fine](../Arcade/screenshots/tris-gameover.png) |
+| ![menu](screenshots/tris-menu.png) | ![partita](screenshots/tris-play.png) | ![fine](screenshots/tris-gameover.png) |
 
 Tre in fila, al meglio di 5 round; chi inizia si alterna. Tu sei **X** (nera), il computer
 è **O** (arancione). Difficoltà EASY, MEDIUM, PRO (imbattibile). Frecce o `1`-`9` per la
@@ -48,7 +48,7 @@ minimax, difficoltà con una probabilità, animazioni con `progress` da 0 a 1.
 
 | Menu | Partita | Boom | Vinta |
 |------|---------|------|-------|
-| ![menu](../Arcade/screenshots/mines-menu.png) | ![partita](../Arcade/screenshots/mines-play.png) | ![boom](../Arcade/screenshots/mines-gameover.png) | ![vinta](../Arcade/screenshots/mines-won.png) |
+| ![menu](screenshots/mines-menu.png) | ![partita](screenshots/mines-play.png) | ![boom](screenshots/mines-gameover.png) | ![vinta](screenshots/mines-won.png) |
 
 Tre campi: **EASY** 9x9 con 10 mine, **MEDIUM** 16x16 con 40, **EXPERT** 30x16 con 99.
 Il primo clic è sempre sicuro. Clic sinistro scopre, clic destro (o `F`) mette la
@@ -61,7 +61,7 @@ bandierina, clic su un numero fa l'"accordo", `R` ricomincia.
 
 | Menu | Partita | Fine |
 |------|---------|------|
-| ![menu](../Arcade/screenshots/2048-menu.png) | ![partita](../Arcade/screenshots/2048-play.png) | ![fine](../Arcade/screenshots/2048-gameover.png) |
+| ![menu](screenshots/2048-menu.png) | ![partita](screenshots/2048-play.png) | ![fine](screenshots/2048-gameover.png) |
 
 Frecce, `WASD` o trascinamento col mouse per far scivolare le tessere; `U`/`Z`/`Backspace`
 annulla l'ultima mossa, `R` ricomincia. Le tessere usano solo grigi, arancioni e nero,
@@ -74,7 +74,7 @@ animazione dai dati, swipe senza eventi nuovi, note su scala pentatonica, demo e
 
 | Menu | Partita | Fine |
 |------|---------|------|
-| ![menu](../Arcade/screenshots/snake-menu.png) | ![partita](../Arcade/screenshots/snake-play.png) | ![fine](../Arcade/screenshots/snake-gameover.png) |
+| ![menu](screenshots/snake-menu.png) | ![partita](screenshots/snake-play.png) | ![fine](screenshots/snake-gameover.png) |
 
 Frecce, `WASD` o trascinamento (anche più svolte senza staccare il dito) per girare; parte alla
 prima direzione. `P`/`Spazio` pausa, `R` ricomincia. Due modalità: **WALLS** (i bordi sono muri)
@@ -88,7 +88,7 @@ che controlla di poter ancora raggiungere la propria coda.
 
 | Menu | Partita | Fine |
 |------|---------|------|
-| ![menu](../Arcade/screenshots/quatris-menu.png) | ![partita](../Arcade/screenshots/quatris-play.png) | ![fine](../Arcade/screenshots/quatris-gameover.png) |
+| ![menu](screenshots/quatris-menu.png) | ![partita](screenshots/quatris-play.png) | ![fine](screenshots/quatris-gameover.png) |
 
 Il nostro Tetris: pozzo 10 x 20, 7 pezzi, righe piene che spariscono, 4 in un colpo è un
 **QUATRIS**. `←`/`→` sposta, `↑`/`X` ruota (`Z` al contrario), `↓` caduta veloce, `Spazio`

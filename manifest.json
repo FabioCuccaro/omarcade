@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.fabiocuccaro.omarcade",
+  "name": "OmArcade",
+  "version": "0.1.0",
+  "author": "Fabio Cuccaro",
+  "license": "MIT",
+  "description": "A pocket game console for Omarchy: Pong, Tic Tac Toe, Minesweeper, 2048, Snake and Quatris in one LÖVE app, styled like a grey synth with a dot-matrix display.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "OmArcade",
+    "description": "Starts OmArcade, or focuses it if it is already open.",
+    "category": "Games",
+    "aliases": [
+      "omarcade",
+      "arcade",
+      "games"
+    ],
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

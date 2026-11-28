@@ -2,14 +2,14 @@
 
 [← Wiki](README.md)
 
-Arcade deve sembrare **un solo oggetto con tante app**, nello stile di Teenage Engineering.
+OmArcade deve sembrare **un solo oggetto con tante app**, nello stile di Teenage Engineering.
 Ogni gioco nuovo segue queste regole.
 
 ![La palette](img/palette.png)
 
 ## Colori: solo grigi, arancioni, nero e bianco
 
-La palette è in `Arcade/core/ui.lua` (`Ui.C`): cambi un colore lì e cambia ovunque.
+La palette è in `game/core/ui.lua` (`Ui.C`): cambi un colore lì e cambia ovunque.
 
 | Nome | Hex | Uso |
 |------|-----|-----|

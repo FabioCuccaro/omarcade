@@ -1,6 +1,6 @@
 -- =========================================================
--- main.lua – ARCADE, una piccola piattaforma di mini giochi
--- Avvio dalla cartella della repo:  love Arcade
+-- main.lua – OMARCADE, una piccola piattaforma di mini giochi
+-- Avvio dalla cartella della repo:  love game
 --
 -- Come è fatta:
 --   core/      il "kit" condiviso: stile (ui, font, display a punti),
@@ -25,12 +25,12 @@ local Update       = require("core.update")
 local accumulator = 0
 
 -- Solo per i test automatici:
---   love Arcade --frames 300 --shot launcher.png
---   love Arcade --frames 600 --open pong --demo --shot pong.png
---   love Arcade --frames 90 --open tris --screen gameover --shot fine.png
---   love Arcade --frames 60 --size 1600x1000 --shot grande.png
---   love Arcade --frames 60 --page 2 --shot pagina2.png
---   love Arcade --frames 90 --press pagedown@20,right@40 --shot tasti.png
+--   love game --frames 300 --shot launcher.png
+--   love game --frames 600 --open pong --demo --shot pong.png
+--   love game --frames 90 --open tris --screen gameover --shot fine.png
+--   love game --frames 60 --size 1600x1000 --shot grande.png
+--   love game --frames 60 --page 2 --shot pagina2.png
+--   love game --frames 90 --press pagedown@20,right@40 --shot tasti.png
 local check = { frames = nil, shot = nil, count = 0, presses = {} }
 
 -- ---------------------------------------------------------
@@ -38,6 +38,10 @@ local check = { frames = nil, shot = nil, count = 0, presses = {} }
 -- Scopo: caricare il kit, registrare i giochi e aprire il launcher.
 -- ---------------------------------------------------------
 function love.load(args)
+  -- Prima di leggere qualsiasi record: porta i salvataggi del vecchio
+  -- nome ("arcade-fabio") nella cartella nuova, se è ancora vuota
+  require("core.migrate").run()
+
   local opts, gameId, winMode = {}, nil, nil
   for i, a in ipairs(args) do
     if a == "--frames" then check.frames = tonumber(args[i + 1]) end
@@ -55,9 +59,9 @@ function love.load(args)
     if a == "--page" then opts.page = tonumber(args[i + 1]) end
     -- solo per gli screenshot: --open updates --update-status available
     if a == "--update-status" then Update.demo(args[i + 1]) end
-    -- controlla gli aggiornamenti appena parte (es. arcade --check-updates)
+    -- controlla gli aggiornamenti appena parte (es. omarcade --check-updates)
     if a == "--check-updates" then opts.checkUpdates = true end
-    -- comando "arcade --fullscreen" / "arcade --windowed" (vedi tools/install-linux.sh)
+    -- comando "omarcade --fullscreen" / "omarcade --windowed" (vedi tools/install-linux.sh)
     if a == "--fullscreen" then winMode = "full" end
     if a == "--windowed" then winMode = "window" end
     if a == "--size" then

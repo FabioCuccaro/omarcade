@@ -6,7 +6,7 @@
 -- quella su GitHub, e una lista di azioni come i menu dei giochi:
 --   CHECK    controlla adesso (solo quando lo chiedi tu)
 --   UPDATE   installa la versione nuova (se c'è e si può)
---   RESTART  riavvia Arcade dopo l'aggiornamento
+--   RESTART  riavvia OmArcade dopo l'aggiornamento
 --   BACK     torna ai giochi
 -- Il lavoro vero lo fa core/update.lua, in un thread.
 -- =========================================================
@@ -68,9 +68,9 @@ local function sentence()
     return "SOMETHING WENT WRONG:", (info.message or "?")
   elseif s == "updating" then
     return "DOWNLOADING AND INSTALLING" .. string.rep(".", math.floor(Ui.time * 3) % 4),
-      "DON'T CLOSE ARCADE."
+      "DON'T CLOSE OMARCADE."
   elseif s == "updated" then
-    return "UPDATE INSTALLED.", "PRESS ENTER TO RESTART ARCADE."
+    return "UPDATE INSTALLED.", "PRESS ENTER TO RESTART OMARCADE."
   elseif s == "failed" then
     return (info.message or "THE UPDATE DID NOT WORK."), Update.manualHint(ctx)
   end
@@ -82,7 +82,7 @@ local function items()
   local s = Update.status
   local list = {}
   if s == "updated" then
-    list[#list + 1] = { id = "restart", tag = "RESTART", text = "Reload Arcade with the new version" }
+    list[#list + 1] = { id = "restart", tag = "RESTART", text = "Reload OmArcade with the new version" }
   end
   if Update.canApply(Update.ctx, s, Update.info) then
     list[#list + 1] = { id = "apply", tag = "UPDATE", text = "Download and install it now" }
@@ -187,7 +187,7 @@ function M.draw()
   local s, info = Update.status, Update.info
   local status = "MANUAL CHECK"
   if s == "available" then status = "UPDATE AVAILABLE" end
-  Ui.header("ARCADE", { { "GAMES", false }, { "UPDATES", true } }, status, Update.busy() or s == "available")
+  Ui.header("OMARCADE", { { "GAMES", false }, { "UPDATES", true } }, status, Update.busy() or s == "available")
   Ui.panel()
 
   local bx, by = block()

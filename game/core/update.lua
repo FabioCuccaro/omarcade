@@ -4,7 +4,7 @@
 -- di quella che stai usando e, se vuoi, installarla.
 --
 -- Come funziona, in breve:
---   * LÖVE non sa parlare HTTPS. Ma Arcade viene sempre da una copia
+--   * LÖVE non sa parlare HTTPS. Ma OmArcade viene sempre da una copia
 --     della repo (git clone), e git sa già parlare con GitHub, anche
 --     con la repo privata (usa le credenziali di gh / git).
 --     Quindi chiediamo a git: "git fetch origin main" e poi
@@ -18,9 +18,13 @@
 -- Da dove sappiamo quale versione stai usando?
 --   * Installato con tools/install-linux.sh: lo script scrive il file
 --     VERSION nella copia del gioco (sha del commit + percorso della repo).
---   * Avviato dalla repo (love Arcade): la repo è la cartella sopra
---     Arcade, e la versione è il suo HEAD.
---   * Altrimenti (es. arcade.exe o .love scaricato): non c'è una repo,
+--   * Avviato dalla repo (love game): la repo è la cartella sopra
+--     game/, e la versione è il suo HEAD.
+--   * Installato come plugin di Omarchy (omarchy plugin add): il plugin
+--     è una copia git della repo, in ~/.config/omarchy/plugins/<id>/.
+--     Si controlla come dalla repo, ma si aggiorna con
+--     "omarchy plugin update <id>", che poi rivalida il plugin.
+--   * Altrimenti (es. omarcade.exe o .love scaricato): non c'è una repo,
 --     mostriamo solo dove scaricare la versione nuova.
 --
 -- Le funzioni "pure" (comandi, lettura dei risultati) non toccano
@@ -31,7 +35,11 @@ local M = {}
 
 M.REMOTE = "origin"
 M.BRANCH = "main"
-M.PAGE   = "github.com/FabioCuccaro/LUA"
+-- La repo su GitHub. Se cambia nome GitHub fa il redirect, e il
+-- controllo usa comunque il remote "origin" della copia locale.
+M.PAGE   = "github.com/FabioCuccaro/omarcade"
+-- L'id del plugin nel catalogo di Omarchy (manifest.json alla radice)
+M.PLUGIN_ID = "io.github.fabiocuccaro.omarcade"
 
 -- Stato attuale, letto dalla schermata UPDATES e dal launcher:
 --   idle, checking, uptodate, available, offline, auth, nogit,
@@ -95,6 +103,9 @@ end
 --   dalla repo          -> git pull (solo avanti veloce: non tocca il tuo lavoro)
 -- ---------------------------------------------------------
 function M.applySteps(ctx)
+  if ctx.installer == "omarchy" then
+    return { { id = "apply", cmd = "omarchy plugin update " .. M.quote(ctx.plugin or M.PLUGIN_ID, ctx.os) .. " --yes" } }
+  end
   if ctx.installer == "linux" then
     local script = ctx.repo .. "/tools/install-linux.sh"
     return { { id = "apply", cmd = "bash " .. M.quote(script, ctx.os) .. " --update --yes" } }
@@ -105,7 +116,8 @@ end
 -- Cosa scrivere per aggiornare a mano
 function M.manualHint(ctx)
   if not ctx or not ctx.repo then return "DOWNLOAD IT FROM " .. M.PAGE:upper() end
-  if ctx.installer == "linux" then return "RUN IN A TERMINAL: arcade --update" end
+  if ctx.installer == "linux" then return "RUN IN A TERMINAL: omarcade --update" end
+  if ctx.installer == "omarchy" then return "RUN IN A TERMINAL: omarchy plugin update " .. (ctx.plugin or M.PLUGIN_ID) end
   return "RUN IN THE REPO: git pull"
 end
 
@@ -125,8 +137,15 @@ function M.parseVersionFile(text)
 end
 
 -- ---------------------------------------------------------
--- Da dove gira Arcade? Restituisce il "contesto":
---   { os, repo, ref, installer }   (repo = nil se non c'è)
+-- La repo è un plugin installato da Omarchy? Restituisce il suo id.
+-- (~/.config/omarchy/plugins/<id>/game -> <id>)
+function M.pluginId(repo)
+  local path = (repo or ""):gsub("\\", "/"):gsub("/+$", ""):gsub("/%.%.$", "")
+  return path:match("/omarchy/plugins/([%w._-]+)/game$") or path:match("/omarchy/plugins/([%w._-]+)$")
+end
+
+-- Da dove gira OmArcade? Restituisce il "contesto":
+--   { os, repo, ref, installer, plugin }   (repo = nil se non c'è)
 -- ---------------------------------------------------------
 function M.detect()
   local ctx = { os = love.system.getOS() }
@@ -136,11 +155,13 @@ function M.detect()
     ctx.repo, ctx.ref, ctx.installer = v.repo, v.sha, v.installer
   elseif not love.filesystem.isFused() then
     local source = love.filesystem.getSource()
-    -- love Arcade (cartella): la repo è la cartella sopra. Con un
+    -- love game (cartella): la repo è la cartella sopra. Con un
     -- file .love, git dirà che non è una repo: va bene lo stesso.
     if source and source ~= "" and not source:match("%.love$") then
       ctx.repo = source:gsub("[/\\]+$", "") .. "/.."
       ctx.ref = "HEAD"
+      ctx.plugin = M.pluginId(ctx.repo)
+      if ctx.plugin then ctx.installer = "omarchy" end
     end
   end
   if ctx.repo == "" then ctx.repo = nil end
@@ -234,7 +255,7 @@ end
 -- (su un altro ramo stai sviluppando: git pull lo fai tu)
 function M.canApply(ctx, status, info)
   if status ~= "available" or not ctx or not ctx.repo then return false end
-  if ctx.installer == "linux" then return ctx.os == "Linux" end
+  if ctx.installer == "linux" or ctx.installer == "omarchy" then return ctx.os == "Linux" end
   return info.branch == nil or info.branch == M.BRANCH
 end
 
@@ -319,7 +340,7 @@ function M.demo(status)
   end
 end
 
--- Riavvia Arcade (dopo l'aggiornamento): LÖVE ricarica tutti i file
+-- Riavvia OmArcade (dopo l'aggiornamento): LÖVE ricarica tutti i file
 function M.restart()
   love.event.quit("restart")
 end

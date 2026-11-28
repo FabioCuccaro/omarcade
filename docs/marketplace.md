@@ -1,0 +1,115 @@
+# Catalogo dei plugin di Omarchy
+
+[← Wiki](README.md)
+
+Cosa serve per pubblicare OmArcade su [plugins.omarchy.org](https://plugins.omarchy.org/)
+(categoria/tag *games*). Ricerca del 28/11/2026. **Letto** = scritto nelle fonti;
+**dedotto** = conclusione nostra, da verificare.
+
+## Cos'è il catalogo
+
+- **Letto.** È un "community registry" di plugin per la shell di Omarchy (Quattro, basata
+  su Quickshell/QML). Il codice e il registro stanno in
+  [omacom/omarchy-plugin-marketplace](https://github.com/omacom/omarchy-plugin-marketplace)
+  (pubblica, MIT); il sito lo cura HANCORE.
+- **Letto.** Un plugin si installa con `omarchy plugin add <url-git> --enable`: Omarchy fa
+  `git clone` in `~/.config/omarchy/plugins/<id>/`, controlla `manifest.json`
+  (`omarchy plugin validate`) e lo abilita. `omarchy plugin update <id>` fa `git fetch` +
+  avanti veloce e rivalida; `omarchy plugin remove <id>` lo toglie.
+  Fonte: `bin/omarchy-plugin-add`, `bin/omarchy-plugin-update`,
+  `bin/omarchy-plugin-validate` nella repo [omacom/omarchy](https://github.com/omacom/omarchy)
+  (ramo `quattro`).
+- **Letto.** `omarchy plugin add` non esegue codice del plugin (lo dice anche il README di
+  Monitor Manager, già nel catalogo).
+
+## Requisiti per entrare
+
+Fonti: [SUBMISSION.md](https://github.com/omacom/omarchy-plugin-marketplace/blob/main/SUBMISSION.md),
+[publish.html](https://plugins.omarchy.org/publish.html),
+[develop.html](https://plugins.omarchy.org/develop.html),
+[SECURITY.md](https://github.com/omacom/omarchy-plugin-marketplace/blob/main/SECURITY.md).
+
+| Requisito | Letto | OmArcade |
+|-----------|-------|----------|
+| Repo GitHub **pubblica**, un plugin per repo | sì | ❌ la repo è privata (azione di Fabio) |
+| `manifest.json` alla radice | sì | ✅ |
+| Campi: `schemaVersion` (=1), `id`, `name`, `version`, `author`, `description`, `kinds`, `entryPoints` | sì | ✅ |
+| `id` unico, fuori da `omarchy.*`, meglio `io.github.<utente>.<nome>` | sì | ✅ `io.github.fabiocuccaro.omarcade` |
+| Un file QML per ogni `kind` (`bar-widget` → `entryPoints.barWidget`) | sì (validate) | ✅ `BarWidget.qml` |
+| Niente link simbolici nella cartella | sì (validate) | ✅ (controllato da `tests/plugin/check.sh`) |
+| README alla radice con installazione **e** rimozione | sì | ✅ |
+| File di licenza alla radice | sì (nessuna licenza imposta; gli esempi usano MIT) | ✅ MIT, da confermare (Fabio) |
+| Dipendenze esterne documentate | sì | ✅ LÖVE 11.5 nel README |
+| Anteprima `preview.png/jpg/webp/avif` alla radice (facoltativa, max 50 MB / 40 MP) | sì | ✅ `preview.png` 1920x1080 |
+| Una categoria + da 1 a 3 tag | sì | proposta: categoria **Other**, tag **games** |
+
+**Come si invia (letto).** Non con una PR: si apre una issue con il modulo
+[Submit plugin](https://github.com/omacom/omarchy-plugin-marketplace/issues/new?template=submit-plugin.yml)
+(URL della repo, categoria, tag), oppure `gh issue create` con il titolo `[Plugin]: ...` come
+spiega SUBMISSION.md. Poi parte una validazione automatica e un "Automated Security
+Baseline"; un maintainer deve mettere l'etichetta `approved-and-verified`. Per le versioni
+nuove c'è il modulo "Plugin verification". È lo stesso percorso fatto per Monitor Manager
+(nel registro: `io.github.fabiocuccaro.monitor-manager`, baseline `passed`).
+
+## I giochi già nel catalogo
+
+**Letto** (dal `registry.json` del catalogo): ci sono già giochi con tag `games`, tutti
+plugin della barra (`bar-widget`), per esempio
+[omarchy-my-tetris](https://github.com/Ycaro-Oleg/omarchy-my-tetris) (icona nella barra che
+apre un gioco esterno in un terminale, baseline `passed`),
+[omarchy-snake](https://github.com/Sebasgl23/omarchy-snake) (gioco tutto in QML) e
+[Quattrolitaire](https://github.com/28allday/Quattrolitaire) (in QML, con un `install.sh`:
+baseline `review-required` per la capacità `installer`, poi approvato).
+
+**Dedotto.** Il catalogo è fatto per plugin QML della shell; un'app LÖVE non è un tipo di
+plugin. Il modo accettato (come Tetris) è un plugin `bar-widget` che **lancia** il gioco:
+per questo OmArcade ha `BarWidget.qml` (icona) + `bin/omarcade` (avvia `love game/`).
+
+## Il controllo di sicurezza
+
+**Letto** (SECURITY.md). Lo scanner guarda i file di codice (anche `.lua`, `.sh`, `.qml`, i
+file senza estensione in `bin/`, e i file con `install`/`setup` nel nome; salta `docs/` e
+`tests/`). Alcune cose sono "capacità" che chiedono una revisione a mano (non sono errori):
+`installer` (file con install/setup nel nome), `privilege` (`sudo`/`pkexec`),
+`package-manager` (es. `pacman -S`), `remote-build` (`git clone/fetch/pull` della propria
+repo seguito da esecuzione).
+
+**Dedotto, non provato.** OmArcade probabilmente uscirà `review-required`, non `passed`:
+`tools/install-linux.sh` ha "install" nel nome, usa `sudo pacman -S love` (chiedendo
+prima) e fa `git pull`; anche il "CHECK FOR UPDATES" del gioco usa `git fetch`. Non sono
+errori bloccanti, ma servirà che un maintainer approvi a mano (come Quattrolitaire).
+Non ho fatto girare lo scanner del catalogo sulla nostra repo. Se si vuole puntare a
+`passed`, una strada è togliere `sudo pacman` dallo script (dire solo di installare
+`love`) e valutare cosa fare dell'aggiornamento via git: decisione di Fabio.
+
+## Cosa manca per pubblicare (azioni di Fabio)
+
+1. **Rinominare la repo** in `omarcade` (vedi sotto).
+2. **Renderla pubblica.** Prima controlla che non ci sia niente di privato nella storia di git
+   (la storia resta visibile).
+3. **Confermare la licenza** MIT (il font JetBrains Mono ha già la sua licenza OFL in
+   `game/assets/fonts/`).
+4. Provare su Omarchy: `omarchy plugin validate ~/omarcade`, poi
+   `omarchy plugin add https://github.com/FabioCuccaro/omarcade.git --enable`, clic
+   sull'icona, UPDATES.
+5. Inviare la issue "Submit plugin" (categoria Other, tag games).
+
+## Rinominare la repo (passo manuale)
+
+1. GitHub → repo `LUA` → **Settings** → **General** → *Repository name*: `omarcade` → Rename.
+   GitHub reindirizza il vecchio indirizzo (web, `git clone`, `git fetch`, `git pull`)
+   finché non crei un'altra repo chiamata `LUA`.
+2. Nella copia locale (es. `~/LUA`):
+
+   ```sh
+   git -C ~/LUA remote set-url origin https://github.com/FabioCuccaro/omarcade.git
+   git -C ~/LUA remote -v
+   ```
+
+   (Non è obbligatorio grazie al redirect, ma è più pulito. Rinominare la cartella `~/LUA`
+   non serve; se lo fai, rilancia `tools/install-linux.sh` dalla cartella nuova, perché il
+   comando `omarcade` ricorda il percorso della repo.)
+3. "CHECK FOR UPDATES" usa `git fetch origin main` con il remote della copia locale, quindi
+   funziona con il vecchio nome (redirect) e con il nuovo. L'unico testo con l'indirizzo è
+   `M.PAGE` in `game/core/update.lua` (mostrato solo per i `.love`/`.exe` senza repo), già
+   impostato a `github.com/FabioCuccaro/omarcade`.

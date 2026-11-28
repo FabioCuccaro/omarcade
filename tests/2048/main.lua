@@ -7,7 +7,7 @@
 -- che la demo arrivi abbastanza lontano.
 -- =========================================================
 -- Avvio dalla cartella della repo:  love tests/2048
-package.path = "./Arcade/?.lua;" .. package.path
+package.path = "./game/?.lua;" .. package.path
 local Logic = require("games.2048.logic")
 
 function love.load()

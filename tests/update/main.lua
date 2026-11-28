@@ -8,7 +8,7 @@
 --    (Solo su Linux/macOS: servono git e una shell sh.)
 -- =========================================================
 -- Avvio dalla cartella della repo:  love tests/update
-package.path = "./Arcade/?.lua;" .. package.path
+package.path = "./game/?.lua;" .. package.path
 local Update = require("core.update")
 
 local ok = true
@@ -84,7 +84,18 @@ local function unit()
   s, info = Update.interpret("apply", { apply = ko("\nfatal: Not possible to fast-forward, aborting.\n") }, ctx)
   check(s == "failed" and info.message == "fatal: Not possible to fast-forward, aborting.", "pull fallito")
   check(Update.interpret("apply", { apply = ok_("Updating a..b\n") }, ctx) == "updated", "pull riuscito")
-  check(Update.manualHint(inst):find("arcade --update", 1, true), "suggerimento per l'installato")
+  check(Update.manualHint(inst):find("omarcade --update", 1, true), "suggerimento per l'installato")
+
+  -- Installato come plugin di Omarchy: la repo è la cartella del plugin
+  local id = "io.github.fabiocuccaro.omarcade"
+  check(Update.pluginId("/home/me/.config/omarchy/plugins/" .. id .. "/game/..") == id, "id del plugin da game/..")
+  check(Update.pluginId("/home/me/.config/omarchy/plugins/" .. id) == id, "id del plugin dalla cartella")
+  check(Update.pluginId("/home/me/LUA/game/..") == nil, "una repo normale non è un plugin")
+  local plug = { os = "Linux", repo = "/p", ref = "HEAD", installer = "omarchy", plugin = id }
+  check(Update.applySteps(plug)[1].cmd == "omarchy plugin update '" .. id .. "' --yes",
+    "plugin: serve omarchy plugin update")
+  check(Update.manualHint(plug):find("omarchy plugin update " .. id, 1, true), "suggerimento per il plugin")
+  check(Update.canApply(plug, "available", {}), "plugin: l'aggiornamento si può fare")
   check(Update.manualHint({}):find("GITHUB", 1, true), "suggerimento senza repo")
 end
 
@@ -123,7 +134,7 @@ local function integration()
   sh("git init -q --bare -b main '" .. origin .. "' && git clone -q '" .. origin .. "' '" .. repo .. "'")
   commit(repo, "first")
   sh("git clone -q '" .. origin .. "' '" .. other .. "'")
-  local fd = love.filesystem.newFileData(sh("cat Arcade/core/update_thread.lua"), "update_thread.lua")
+  local fd = love.filesystem.newFileData(sh("cat game/core/update_thread.lua"), "update_thread.lua")
   Update.threadSource = fd
 
   local ctx = { os = love.system.getOS(), repo = repo, ref = "HEAD" }

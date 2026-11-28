@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# =========================================================
+# bin/omarcade – avvia OmArcade da questa cartella
+# (il plugin di Omarchy in ~/.config/omarchy/plugins/<id>/, oppure
+# una copia della repo). Lo usa l'icona nella barra (BarWidget.qml).
+#
+#   bin/omarcade                 gioca (anche: --open snake, --fullscreen, --windowed)
+#
+# Se OmArcade è già aperto, su Omarchy porta in primo piano quella
+# finestra invece di aprirne un'altra.
+# =========================================================
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+
+# Classe / app_id della finestra: per le regole di Hyprland e l'icona giusta
+export SDL_VIDEO_X11_WMCLASS=omarcade SDL_VIDEO_WAYLAND_WMCLASS=omarcade SDL_APP_ID=omarcade
+
+if ! command -v love >/dev/null; then
+  msg="OmArcade needs LÖVE 11.5 (the 'love' package). Install it, then try again."
+  command -v notify-send >/dev/null && notify-send "OmArcade" "$msg" || true
+  echo "$msg" >&2
+  exit 1
+fi
+
+if [ $# -eq 0 ] && command -v omarchy-launch-or-focus >/dev/null && command -v hyprctl >/dev/null; then
+  exec omarchy-launch-or-focus omarcade -- love "$ROOT/game"
+fi
+exec love "$ROOT/game" "$@"
