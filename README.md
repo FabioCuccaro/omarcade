@@ -344,21 +344,52 @@ Gli screenshot finiscono nella cartella dei salvataggi di LÖVE (`arcade-fabio`)
 
 ---
 
-## Installare su Windows e su Omarchy (Arch Linux)
+## Installare su Omarchy e su Windows
 
-Un gioco LÖVE si distribuisce come file **`.love`**: uno ZIP della cartella `Arcade`.
 Il codice usa solo percorsi relativi e `love.filesystem`, quindi è uguale su ogni sistema.
 
+### Omarchy (Arch + Hyprland)
+
 ```sh
-tools/build.sh love                      # crea build/arcade.love
+gh auth login                          # la repo è privata: una volta sola
+gh repo clone FabioCuccaro/LUA ~/LUA   # (se manca gh: sudo pacman -S github-cli)
+~/LUA/tools/install-linux.sh
 ```
 
-**Omarchy / Arch** (Hyprland): `sudo pacman -S love`, poi `tools/install-linux.sh`.
-Copia il gioco in `~/.local/share/arcade` e aggiunge "Arcade" al menu delle app
-(Super + Spazio). La finestra è ridimensionabile, quindi funziona anche quando Hyprland la
-affianca alle altre; `F11` la mette a schermo intero. Per togliere: `tools/install-linux.sh --remove`.
+Se LÖVE manca, lo script propone `sudo pacman -S --needed love` (è l'unico passo con sudo).
+Poi trovi **Arcade** con la sua icona nel menu delle app (Super + Spazio), oppure scrivi
+`arcade` nel terminale. Tutto il resto resta nella tua home:
 
-**Windows**: scarica `love-11.5-win64.zip` da [love2d.org](https://love2d.org/) e scompattalo,
+| Cosa | Dove |
+|------|------|
+| Il gioco | `~/.local/share/arcade/game/` |
+| Il comando `arcade` | `~/.local/bin/arcade` |
+| Voce del menu e icona | `~/.local/share/applications/arcade.desktop`, `~/.local/share/icons/hicolor/512x512/apps/arcade.png` |
+| Record e impostazioni | `~/.local/share/love/arcade-fabio/` (li crea il gioco) |
+
+| Comando | Cosa fa |
+|---------|---------|
+| `arcade` | Gioca (anche `arcade --open tris`) |
+| `arcade --fullscreen` / `arcade --windowed` | Questa volta a schermo intero / in finestra |
+| `arcade --update` | `git pull` nella repo e reinstalla (i record restano) |
+| `arcade --version` | Versione installata |
+| `arcade --uninstall` | Disinstalla; i record restano (`--uninstall --purge` cancella anche quelli) |
+
+**La finestra su Hyprland.** Di default Hyprland affianca Arcade alle altre finestre (tiling):
+va benissimo, la grafica riempie qualunque forma. `F11` passa a schermo intero e lo ricorda.
+Se vuoi che parta sempre in un modo, installa con `tools/install-linux.sh --fullscreen`
+(oppure `--windowed`; `--auto` torna al default). Nel menu, sulla voce Arcade, ci sono anche le
+azioni "Schermo intero" e "In finestra". Per una regola di Hyprland (es. finestra flottante) la
+classe della finestra è `arcade`: copia la sintassi da un file in
+`~/.local/share/omarchy/default/hypr/apps/`, perché cambia tra le versioni di Hyprland.
+
+Rilanciare `tools/install-linux.sh` equivale ad aggiornare. Funziona anche su altre distribuzioni
+Linux, basta installare LÖVE 11.5 prima.
+
+### Windows
+
+Un gioco LÖVE si distribuisce come file **`.love`**: uno ZIP della cartella `Arcade`
+(`tools/build.sh love` crea `build/arcade.love`). Per Windows scarica `love-11.5-win64.zip` da [love2d.org](https://love2d.org/) e scompattalo,
 poi (da Git Bash, WSL o Linux):
 
 ```sh
@@ -368,5 +399,6 @@ tools/build.sh win /percorso/love-11.5-win64   # crea build/arcade-win64.zip con
 Dentro lo ZIP c'è `arcade.exe` (LÖVE "fuso" con il gioco) più le DLL: si copia la cartella
 dove si vuole e si avvia con doppio clic, senza installare LÖVE.
 
-Passi futuri, quando i giochi saranno pronti: icona e nome nella finestra, un AppImage per
-Linux, un installer per Windows e una pagina su itch.io.
+Passi futuri, quando i giochi saranno pronti: un installer per Windows, un pacchetto per Linux
+(PKGBUILD o AppImage, utile per chi non ha la repo) e una pagina su itch.io.
+L'icona si rigenera con `python3 tools/make-icon.py Arcade/assets/icon/arcade.png`.

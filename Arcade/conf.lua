@@ -8,6 +8,7 @@ function love.conf(t)
   t.identity = "arcade-fabio"     -- nome della cartella dei salvataggi
   t.console = true              -- su Windows mostra la console per i print()
   t.window.title = "ARCADE"
+  t.window.icon = "assets/icon/arcade.png"  -- icona della finestra (e nel launcher di Linux)
   t.window.msaa = 4             -- bordi delle manopole più lisci
   t.window.width = 960
   t.window.height = 540
