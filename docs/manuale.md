@@ -7,16 +7,16 @@ Si apre su una griglia di "cartucce": scegli il gioco con le frecce (o il mouse)
 
 ```sh
 love game                 # dalla cartella del repository
-love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon)
+love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi)
 ```
 
-| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris | Checkers | Connect 4 | Simon |
-|----------|------|------|--------------|------|-------|---------|----------|
-| ![launcher](screenshots/launcher.png) | ![pong](screenshots/pong-play.png) | ![tris](screenshots/tris-play.png) | ![mine](screenshots/mines-play.png) | ![2048](screenshots/2048-play.png) | ![snake](screenshots/snake-play.png) | ![quatris](screenshots/quatris-play.png) | ![checkers](screenshots/checkers-play.png) | ![connect4](screenshots/connect4-play.png) | ![simon](screenshots/simon-play.png) |
+| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris | Checkers | Connect 4 | Simon | Reversi |
+|----------|------|------|--------------|------|-------|---------|----------|----------|-------|------|
+| ![launcher](screenshots/launcher.png) | ![pong](screenshots/pong-play.png) | ![tris](screenshots/tris-play.png) | ![mine](screenshots/mines-play.png) | ![2048](screenshots/2048-play.png) | ![snake](screenshots/snake-play.png) | ![quatris](screenshots/quatris-play.png) | ![checkers](screenshots/checkers-play.png) | ![connect4](screenshots/connect4-play.png) | ![simon](screenshots/simon-play.png) | ![reversi](screenshots/reversi-play.png) |
 
 Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il campo minato), **2048**, **Snake**,
-**Quatris** (il nostro Tetris), **Checkers** (la dama) **Connect 4** (il Forza 4) e **Simon** (memoria di suoni). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
-`mines`, `2048`, `snake`, `quatris`, `checkers`, `connect4`, `simon`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
+**Quatris** (il nostro Tetris), **Checkers** (la dama) **Connect 4** (il Forza 4), **Simon** (memoria di suoni) e **Reversi** (l'Othello). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
+`mines`, `2048`, `snake`, `quatris`, `checkers`, `connect4`, `simon`, `reversi`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
 
 ### Le pagine del launcher
 
@@ -88,7 +88,8 @@ game/
 │   ├── quatris/          -- init.lua + settings + logic.lua + tiles.lua + scores.lua + states/ (menu, play)
 │   ├── checkers/         -- init.lua + settings + logic.lua + pieces.lua + scores.lua + states/ (menu, play)
 │   ├── connect4/         -- init.lua + settings + logic.lua + discs.lua + scores.lua + states/ (menu, play)
-│   └── simon/            -- init.lua + settings + logic.lua + pads.lua + scores.lua + states/ (menu, play)
+│   ├── simon/            -- init.lua + settings + logic.lua + pads.lua + scores.lua + states/ (menu, play)
+│   └── reversi/          -- init.lua + settings + logic.lua + discs.lua + scores.lua + states/ (menu, play)
 ├── assets/fonts/         -- font + licenza
 └── screenshots/
 ```
@@ -587,6 +588,58 @@ Esperimenti: in `game/games/simon/settings.lua` cambia `NOTES` (prova una pentat
 
 ---
 
+## Reversi
+
+L'**Othello**: scacchiera 8x8, all'inizio 4 dischi a croce al centro. A turno si mette un disco
+in una casella vuota, ma solo se **chiude** in linea retta (orizzontale, verticale o diagonale)
+uno o più dischi avversari fra il nuovo e un disco proprio: tutti i dischi chiusi si **girano**.
+Chi non ha mosse legali **passa** (lo fa il gioco da solo: compare PASS per un attimo); quando
+nessuno dei due può muovere la partita è finita e vince chi ha più dischi.
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/reversi-menu.png) | ![partita](screenshots/reversi-play.png) | ![fine](screenshots/reversi-gameover.png) |
+
+Tu hai i dischi **neri pieni** e muovi per primo; il computer (o P2) quelli **bianchi ad anello**,
+come in Checkers e Connect 4. Le mosse legali sono **puntini grigi** discreti. Sul puntino sotto
+il cursore si vede il disco in trasparenza e un **punto arancione** sui dischi che girerebbe. I
+dischi girati fanno un'onda che parte dal disco nuovo, con un tic che sale di tono; un angolo
+preso suona una campana. Ai lati: dischi di ognuno, una barra con la quota della scacchiera e le
+mosse possibili (la "mobilità").
+
+| Comando | Azione |
+|---------|--------|
+| Clic su un puntino | Mette il disco |
+| Tocco su un puntino | Primo tocco: anteprima; secondo tocco: lo mette |
+| Frecce / WASD + `Invio` | Cursore e disco |
+| `Tab` (`Shift+Tab`) | Il cursore salta alla prossima (precedente) mossa legale |
+| `P` (o la pillola PAUSE) | Pausa: RESUME / RESTART / MENU |
+| `Invio` / tocco a fine partita | Nuova partita |
+
+Computer: **EASY** (guarda 1 mossa avanti e si distrae spesso, ma non regala mai un angolo che
+può prendere), **MEDIUM** (3 mezze mosse, finale perfetto da 6 caselle vuote), **HARD** (5 mezze
+mosse, finale perfetto da 10). La demo è MEDIUM contro MEDIUM, lenta. I record
+(`reversi-record.txt`) tengono per livello vinte, perse, patte e la **vittoria più larga** (dischi
+di scarto). Anche in verticale: scacchiera in alto, le due colonne sotto.
+
+### Cosa si impara con Reversi
+
+- **Raggi precalcolati**: per ogni casella, una volta sola, le 8 liste di caselle fino al bordo.
+  Trovare le mosse diventa scorrere liste, abbastanza veloce per il minimax in Lua.
+- **La mossa "passo"** dentro il minimax: `moves` restituisce `{ PASS }` quando chi muove è
+  bloccato ma l'altro no, e una lista vuota solo a partita finita.
+- **Un voto con due idee**: la tabella del valore delle caselle (gli angoli non si girano più,
+  le caselle accanto li regalano) e la **mobilità** (chi ha più mosse costringe l'altro a
+  sceglierne di brutte). Se un angolo è già preso, le sue caselle vicine non contano più.
+- **Il finale perfetto**: con poche caselle vuote il computer non dà più un voto alla posizione,
+  conta i dischi fino all'ultima mossa (`exactRules`).
+- **Ordine delle mosse**: si provano prima angoli e bordi, e alpha-beta taglia molto di più.
+
+Esperimenti: in `game/games/reversi/settings.lua` cambia `LEVELS` (`depth`, `blunder`, `exact`),
+`FLIP_TIME` e `FLIP_STEP` (l'onda), `PASS_TIME`; in `logic.lua` la tabella `W8` e il peso `MOB`.
+
+---
+
 ## Test automatico
 
 ```sh
@@ -617,6 +670,9 @@ love tests/connect4                                          # regole di Connect
 love game --frames 6000 --open simon --demo                # Simon giocato dal computer (lento)
 love game --frames 60 --open simon --screen gameover --shot fine.png  # anche: play, pause, free
 love tests/simon                                             # regole di Simon, tempi e pattern del free play
+love game --frames 3000 --open reversi --demo              # Reversi computer contro computer (lento)
+love game --frames 60 --open reversi --screen gameover --shot fine.png # anche: play, pause
+love tests/reversi                                           # regole di Reversi, pass, finale e livelli del computer
 love game --frames 60 --page 2 --shot pagina2.png          # il launcher sulla seconda pagina
 love game --frames 90 --press pagedown@20,right@40 --shot t.png        # "preme" tasti a certi frame
 love tests/update                                            # check for updates (con una repo git finta, senza rete)

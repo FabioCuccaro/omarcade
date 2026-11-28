@@ -3,7 +3,7 @@
 [← Wiki](README.md)
 
 Il launcher mostra i giochi in **pagine da 6 slot** e ne aggiunge una da solo quando servono,
-quindi non c'è un limite: con 9 giochi la prima pagina è piena e la seconda ha Checkers, Connect 4, Simon e 3 slot liberi.
+quindi non c'è un limite: con 10 giochi la prima pagina è piena e la seconda ha Checkers, Connect 4, Simon, Reversi e 2 slot liberi.
 Si sfoglia con `PgUp`/`PgDn` (o `Q`/`E`), con la rotella, con le frecce ai lati o trascinando
 di lato; `←`/`→` oltre il bordo passano alla pagina vicina.
 Gli id (usati da `--open` e come nomi delle cartelle in `game/games/`) sono rimasti
@@ -20,6 +20,7 @@ quelli originali, così i record già salvati non si perdono.
 | Checkers | `checkers` | `games/checkers/` | vinte, perse, patte e vittoria più veloce, per livello |
 | Connect 4 | `connect4` | `games/connect4/` | vinte, perse, patte e vittoria più veloce, per livello |
 | Simon | `simon` | `games/simon/` | sequenza più lunga e partite giocate, per velocità |
+| Reversi | `reversi` | `games/reversi/` | vinte, perse, patte e vittoria più larga, per livello |
 
 I comandi completi e "cosa si impara" con ogni gioco sono nel [Manuale](manuale.md).
 
@@ -155,10 +156,28 @@ a 120 BPM. Tasti `1`-`4` o frecce, clic o tocco sui pad. `P` pausa.
 **Si impara**: un gioco a fasi (mostra, ascolta, ripeti) guidato dal tempo, suoni sintetizzati
 come strumenti, un passo di sequencer, colori sostituiti da posizione, tono e segno.
 
+## Reversi
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/reversi-menu.png) | ![partita](screenshots/reversi-play.png) | ![fine](screenshots/reversi-gameover.png) |
+
+L'Othello: scacchiera 8x8, si mette un disco in modo da chiudere in linea retta (anche in
+diagonale) uno o più dischi avversari tra il nuovo e uno proprio, e quelli chiusi si girano.
+Chi non ha mosse passa da solo (compare **PASS**); quando nessuno può muovere vince chi ha più
+dischi. Tu hai i dischi **neri pieni** e muovi per primo, il computer quelli **bianchi ad
+anello**. Le mosse legali sono **puntini grigi**; sopra un puntino si vede il disco in
+trasparenza e un punto arancione sui dischi che girerebbe. Computer EASY, MEDIUM o HARD,
+2 giocatori o demo. Clic sul puntino (col dito: un tocco per l'anteprima, un altro per
+mettere), oppure frecce + `Invio`, `Tab` salta alla prossima mossa legale. `P` pausa.
+
+**Si impara**: i "raggi" precalcolati delle 8 direzioni per trovare le mosse, una tabella di
+valore delle caselle (angoli sì, caselle accanto agli angoli no) più la mobilità, la stessa
+`core/minimax.lua` di Checkers e Connect 4 con la mossa "passo", e il finale perfetto: quando
+restano poche caselle il computer conta i dischi fino all'ultima mossa.
+
 ## In arrivo
 
-In ordine: **Reversi**, **Breakout**, **Solitaire**. Reversi userà la
-stessa scacchiera (`core/board.lua`, `core/boardview.lua`) e lo stesso cervello (`core/minimax.lua`)
-di Checkers.
+In ordine: **Breakout**, **Solitaire**.
 
 Per aggiungerne uno vedi [Aggiungere un gioco](nuovo-gioco.md).
