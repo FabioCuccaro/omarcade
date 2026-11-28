@@ -632,6 +632,8 @@ function M.draw()
   local chips = { { mode == "demo" and "DEMO" or (mode == "2p" and "2P" or "CPU"), true } }
   if mode ~= "2p" then chips[#chips + 1] = { cpuLevel().name, false } end
   chips[#chips + 1] = { "PAUSE", phase == "pause" }
+  -- In pausa compare MENU: col dito si esce anche senza il tasto indietro
+  if phase == "pause" then chips[#chips + 1] = { "MENU", false } end
   local status = phase == "over" and "GAME OVER"
     or string.format("MOVE %02d  ·  %s TO PLAY", math.floor(game.ply / 2) + 1, game.turn == DARK and "DARK" or "LIGHT")
   Ui.header("CHECKERS", chips, status, phase == "play")
@@ -718,6 +720,12 @@ function M.keypressed(key)
 end
 
 function M.mousepressed(x, y, button)
+  -- pillola MENU (solo in pausa): come il secondo "indietro"
+  if button == 1 and Ui.chipTextAt(x, y) == "MENU" then
+    Sfx.play("select", 0.5)
+    StateManager.switch(Registry.menu)
+    return
+  end
   -- La pillola PAUSE in alto mette e toglie la pausa
   if button == 1 and Ui.chipAt(x, y) == pauseChipIndex() then togglePause() return end
   if phase == "pause" then

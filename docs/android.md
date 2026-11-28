@@ -123,7 +123,8 @@ Due regole valgono ovunque, per non far partire niente per sbaglio:
   seleziona la cartuccia o la riga (si illumina d'arancio), il secondo la apre. Col mouse basta
   un clic, come prima;
 - **indietro a metà partita non butta via la partita**: nei giochi con la pausa (Pong, Snake,
-  Quatris, Checkers, Connect 4) il primo *indietro* mette in pausa, il secondo torna al menu;
+  Quatris, Checkers, Connect 4) il primo *indietro* mette in pausa, il secondo torna al menu
+  (in pausa c'è anche la pillola **MENU** in alto);
   negli altri (Tic Tac Toe, Minesweeper, 2048) compare *BACK AGAIN TO LEAVE* e serve un
   secondo *indietro* entro 2 secondi.
 

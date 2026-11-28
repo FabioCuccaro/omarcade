@@ -457,6 +457,8 @@ function M.draw()
   if mode == "demo" then chips[#chips + 1] = { "DEMO", true } end
   -- PAUSE sempre in alto (arancione in pausa): si tocca col dito
   if mode ~= "demo" then chips[#chips + 1] = { "PAUSE", phase == "pause" } end
+  -- In pausa compare MENU: col dito si esce anche senza il tasto indietro
+  if phase == "pause" then chips[#chips + 1] = { "MENU", false } end
   Ui.header("SNAKE", chips,
     string.format("LEVEL %02d · %d POINTS", level(), game.score), phase == "run")
 
@@ -540,6 +542,12 @@ function M.keypressed(key)
 end
 
 function M.mousepressed(x, y, button)
+  -- pillola MENU (solo in pausa): come il secondo "indietro"
+  if button == 1 and Ui.chipTextAt(x, y) == "MENU" then
+    Sfx.play("select", 0.5)
+    StateManager.switch(Registry.menu)
+    return
+  end
   if mode == "demo" or button ~= 1 then return end
   -- La pillola PAUSE in alto (la seconda) mette e toglie la pausa
   if Ui.chipAt(x, y) == 2 then togglePause() return end

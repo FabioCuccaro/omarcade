@@ -45,6 +45,13 @@ local check = { frames = nil, shot = nil, count = 0, presses = {}, touches = {} 
 -- Scopo: caricare il kit, registrare i giochi e aprire il launcher.
 -- ---------------------------------------------------------
 function love.load(args)
+  -- Telefono: il tasto/gesto INDIETRO a volte non manda il "rilascio".
+  -- Per LÖVE allora il tasto resta giù e i "indietro" successivi sono
+  -- ripetizioni, che senza key repeat vengono buttate via: il secondo
+  -- indietro non faceva nulla. Con il repeat acceso le riceviamo e le
+  -- filtriamo noi in love.keypressed.
+  if Platform.mobile then love.keyboard.setKeyRepeat(true) end
+
   -- Prima di leggere qualsiasi record: porta i salvataggi del vecchio
   -- nome ("arcade-fabio") nella cartella nuova, se è ancora vuota
   require("core.migrate").run()
@@ -207,7 +214,19 @@ end
 -- love.keypressed(key)
 -- Scopo: tasti globali, poi delega allo stato corrente.
 -- ---------------------------------------------------------
-function love.keypressed(key)
+local lastBack = -1   -- quando è arrivato l'ultimo "indietro" (telefono)
+
+function love.keypressed(key, scancode, isrepeat)
+  -- Ripetizioni (tasto tenuto giù): sul PC non arrivano proprio; sul
+  -- telefono le scartiamo, tranne INDIETRO se è passato abbastanza tempo
+  -- dal precedente (allora è un indietro nuovo, vedi love.load).
+  if isrepeat then
+    if key ~= "escape" or love.timer.getTime() - lastBack < 0.35 then
+      if key == "escape" then lastBack = love.timer.getTime() end
+      return
+    end
+  end
+  if key == "escape" then lastBack = love.timer.getTime() end
   -- F11 oppure Alt+Invio: schermo intero (vale in tutte le schermate)
   if key == "f11" or (key == "return" and love.keyboard.isDown("lalt", "ralt")) then
     -- Screen ricorda la scelta per il prossimo avvio

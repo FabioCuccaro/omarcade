@@ -621,6 +621,8 @@ end
 function M.draw()
   local chips = { { mode == "demo" and "DEMO" or "MARATHON", true },
                   { "PAUSE", phase == "pause" } }
+  -- In pausa compare MENU: col dito si esce anche senza il tasto indietro
+  if phase == "pause" then chips[#chips + 1] = { "MENU", false } end
   Ui.header("QUATRIS", chips,
     string.format("LEVEL %02d · %03d LINES", game.level, game.lines), phase == "run")
 
@@ -709,6 +711,12 @@ function M.keypressed(key)
 end
 
 function M.mousepressed(x, y, button)
+  -- pillola MENU (solo in pausa): come il secondo "indietro"
+  if button == 1 and Ui.chipTextAt(x, y) == "MENU" then
+    Sfx.play("select", 0.5)
+    StateManager.switch(Registry.menu)
+    return
+  end
   if button ~= 1 then return end
   -- La pillola PAUSE in alto mette e toglie la pausa
   if Ui.chipAt(x, y) == 2 and mode ~= "demo" then togglePause() return end

@@ -125,7 +125,7 @@ function M.header(title, chips, status, led)
   M.chipRects = {}
   for _, c in ipairs(chips or {}) do
     local w = M.chip(c[1], x, y, c[2])
-    M.chipRects[#M.chipRects + 1] = { x = x, y = y, w = w, h = 18 }
+    M.chipRects[#M.chipRects + 1] = { x = x, y = y, w = w, h = 18, text = c[1] }
     x = x + w + 6
   end
 
@@ -178,6 +178,12 @@ function M.chipAt(x, y)
     if x >= r.x - 2 and x < r.x + r.w + 2 and y >= r.y - 4 and y < r.y + r.h + 4 then return i end
   end
   return nil
+end
+
+-- Il testo della pillola sotto il punto (x, y), o nil
+function M.chipTextAt(x, y)
+  local i = M.chipAt(x, y)
+  return i and M.chipRects[i].text or nil
 end
 
 -- ---------------------------------------------------------

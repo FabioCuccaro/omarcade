@@ -421,6 +421,8 @@ function M.draw()
   }
   -- La quarta pillola mette in pausa (si tocca col dito)
   if mode ~= "demo" then modeChips[4] = { "PAUSE", paused } end
+  -- In pausa compare MENU: col dito si esce anche senza il tasto indietro
+  if paused then modeChips[#modeChips + 1] = { "MENU", false } end
   Ui.header("PONG", modeChips,
     string.format("FIRST TO %02d  ·  RALLY %02d", S.WIN_SCORE, rally), not paused)
 
@@ -474,6 +476,12 @@ end
 -- Tocco: la pillola PAUSE in alto, oppure (in pausa) ovunque per riprendere.
 -- Il resto del tocco lo legge update() con touchTarget().
 function M.mousepressed(x, y, button)
+  -- pillola MENU (solo in pausa): come il secondo "indietro"
+  if button == 1 and Ui.chipTextAt(x, y) == "MENU" then
+    Sfx.play("select", 0.5)
+    StateManager.switch(Registry.menu)
+    return
+  end
   if button ~= 1 or mode == "demo" then return end
   if Ui.chipAt(x, y) == 4 or paused then M.keypressed("p") end
 end
