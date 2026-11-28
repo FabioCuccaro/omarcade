@@ -14,6 +14,14 @@
 --     non della finestra. In draw() spostiamo tutto con translate().
 --   - "juice": scia, lampo sulla racchetta, onde ai rimbalzi.
 --     Sono solo effetti grafici: non toccano la fisica.
+--
+-- In verticale (telefono dritto) il campo è GIRATO: la fisica è
+-- sempre la stessa, "da sinistra a destra" (x lungo il campo, y di
+-- traverso), ma si disegna ruotata di 90 gradi: P1 in basso, il
+-- computer o P2 in alto. Così con il telefono sul tavolo i due
+-- giocatori stanno uno di fronte all'altro. Le scritte invece si
+-- disegnano dritte (non ruotate), tranne quelle di P2 che guardano
+-- verso di lui.
 -- =========================================================
 
 local Registry     = require("games.pong.registry")
@@ -30,8 +38,18 @@ local Platform     = require("core.platform")
 
 local M = {}
 
--- Dimensioni del campo (il display)
+-- Questa schermata ha anche il disegno verticale
+M.portrait = true
+
+-- Dimensioni del campo nelle coordinate della FISICA:
+-- W = lunghezza (da P1 all'avversario), H = larghezza.
+-- In orizzontale sono il display di sempre (880x360); in verticale
+-- il display alto e stretto, girato. Vedi syncCourt().
 local W, H = L.FIELD_W, L.FIELD_H
+-- Dove inizia il campo sulla tela (angolo in alto a sinistra)
+local OX, OY = L.FIELD_X, L.FIELD_Y
+-- In verticale il campo lascia un po' di bordo dentro il display
+local PAD = 10
 
 local mode
 local left, right    -- le due racchette
@@ -50,12 +68,17 @@ local rally = 0      -- colpi consecutivi nello scambio
 -- ---------------------------------------------------------
 -- Crea una racchetta alla coordinata x data, centrata in verticale.
 -- ---------------------------------------------------------
+-- La racchetta è lunga il 20% della larghezza del campo: 72 px nel
+-- campo orizzontale (alto 360), un po' di più in quello verticale.
+local function paddleLen() return math.floor(S.PADDLE_H * H / 360) end
+
 local function newPaddle(x)
+  local len = paddleLen()
   return {
     x = x,
-    y = (H - S.PADDLE_H) / 2,
+    y = (H - len) / 2,
     w = S.PADDLE_W,
-    h = S.PADDLE_H,
+    h = len,
     flash = 0,       -- > 0 subito dopo un colpo
     aim = 0,         -- errore di mira del computer (solo demo)
   }
@@ -125,12 +148,52 @@ local function keyDir(upKey, downKey)
   return dir
 end
 
+-- In verticale le racchette vanno a destra e sinistra: A/D e le
+-- frecce laterali (in 2P: A/D per P1 in basso, frecce per P2).
+local function playerKeys(who)
+  if Screen.portrait then
+    if who == "p1" then return keyDir("a", "d") end
+    if who == "p2" then return keyDir("left", "right") end
+    return math.max(-1, math.min(1, keyDir("a", "d") + keyDir("left", "right")))
+  end
+  if who == "p1" then return keyDir("w", "s") end
+  if who == "p2" then return keyDir("up", "down") end
+  return math.max(-1, math.min(1, keyDir("w", "s") + keyDir("up", "down")))
+end
+
+-- ---------------------------------------------------------
+-- Da coordinate della tela a quelle della fisica, e ritorno.
+-- In verticale: P1 (x = 0) sta in basso, l'avversario in alto;
+-- y (la larghezza) va da sinistra a destra come lo schermo.
+-- ---------------------------------------------------------
+local function toCourt(cx, cy)
+  cx, cy = cx - OX, cy - OY
+  if Screen.portrait then return W - cy, cx end
+  return cx, cy
+end
+
+-- Punto della fisica -> punto da disegnare (origine già in OX, OY)
+local function toShown(x, y)
+  if Screen.portrait then return y, W - x end
+  return x, y
+end
+
+-- Rettangolo della fisica disegnato al posto giusto
+local function rect(how, x, y, w, h, r)
+  if Screen.portrait then
+    love.graphics.rectangle(how, y, W - x - w, h, w, r)
+  else
+    love.graphics.rectangle(how, x, y, w, h, r)
+  end
+end
+
 -- ---------------------------------------------------------
 -- Touch / mouse: la racchetta va verso il dito (o il puntatore
 -- premuto), non più veloce di S.TOUCH_SPEED: chi usa le dita non
 -- deve battere il computer solo perché "teletrasporta" la racchetta.
 --   side = "left" o "right": in 2P ogni giocatore usa la sua metà
---   dello schermo; contro il computer va bene qualsiasi punto.
+--   dello schermo (in verticale: sotto P1, sopra P2); contro il
+--   computer va bene qualsiasi punto.
 -- Restituisce la y (del campo) a cui puntare, o nil se nessun dito.
 -- ---------------------------------------------------------
 local function touchTarget(side)
@@ -140,9 +203,9 @@ local function touchTarget(side)
     fingers = { { x = mx, y = my } }
   end
   for _, f in ipairs(fingers) do
-    local fx, fy = f.x - L.FIELD_X, f.y - L.FIELD_Y
     -- niente racchetta se tocchi la barra in alto (la pillola PAUSE)
-    if fy > -12 then
+    if f.y > OY - 12 then
+      local fx, fy = toCourt(f.x, f.y)
       if mode ~= "2p" or (side == "left") == (fx < W / 2) then return fy end
     end
   end
@@ -202,8 +265,8 @@ local function bounceOff(p, dir)
   -- In demo i due computer sbagliano un po' la mira, altrimenti
   -- non segnerebbe mai nessuno. Ogni colpo scegliamo un nuovo errore.
   if mode == "demo" then
-    left.aim = (love.math.random() * 2 - 1) * S.PADDLE_H * 0.9
-    right.aim = (love.math.random() * 2 - 1) * S.PADDLE_H * 0.9
+    left.aim = (love.math.random() * 2 - 1) * left.h * 0.9
+    right.aim = (love.math.random() * 2 - 1) * right.h * 0.9
   end
 
   p.flash = S.FLASH_TIME
@@ -260,6 +323,36 @@ local function updateEffects(dt)
   end
 end
 
+-- ---------------------------------------------------------
+-- Misure del campo per la forma attuale della tela. Se il telefono
+-- gira a metà partita il campo cambia: racchette e palla restano
+-- "allo stesso punto" in proporzione, e la partita continua.
+-- ---------------------------------------------------------
+local function syncCourt()
+  local nW, nH
+  if Screen.portrait then
+    local fx, fy, fw, fh = Screen.field()
+    OX, OY = fx + PAD, fy + PAD
+    nW, nH = fh - 2 * PAD, fw - 2 * PAD
+  else
+    OX, OY = L.FIELD_X, L.FIELD_Y
+    nW, nH = L.FIELD_W, L.FIELD_H
+  end
+  if nW == W and nH == H then return end
+  local kx, ky = nW / W, nH / H
+  W, H = nW, nH
+  if not left then return end
+  local len = paddleLen()
+  for _, p in ipairs({ left, right }) do
+    p.y = math.max(0, math.min(H - len, (p.y + p.h / 2) * ky - len / 2))
+    p.h = len
+  end
+  right.x = W - S.PADDLE_MARGIN - S.PADDLE_W
+  ball.x = (ball.x + ball.w / 2) * kx - ball.w / 2
+  ball.y = math.max(0, math.min(H - ball.h, (ball.y + ball.h / 2) * ky - ball.h / 2))
+  trail, ripples = {}, {}
+end
+
 -- =========================================================
 -- Callback dello stato
 -- =========================================================
@@ -268,6 +361,8 @@ function M.enter(previousState, params)
   mode = params.mode or "cpu"
   print("Entered state: play (" .. mode .. ")")
 
+  left = nil
+  syncCourt()
   left = newPaddle(S.PADDLE_MARGIN)
   right = newPaddle(W - S.PADDLE_MARGIN - S.PADDLE_W)
   score1, score2 = 0, 0
@@ -279,6 +374,7 @@ function M.enter(previousState, params)
 end
 
 function M.update(dt)
+  syncCourt()
   if paused then return end
 
   updateEffects(dt)
@@ -290,11 +386,9 @@ function M.update(dt)
     movePaddleTo(left, touchTarget("left"), dt)
   elseif mode == "cpu" then
     -- Contro il computer puoi usare sia W/S sia le frecce
-    local dir = keyDir("w", "s") + keyDir("up", "down")
-    dir = math.max(-1, math.min(1, dir))
-    movePaddle(left, dir, S.PADDLE_SPEED, dt)
+    movePaddle(left, playerKeys("any"), S.PADDLE_SPEED, dt)
   else
-    movePaddle(left, keyDir("w", "s"), S.PADDLE_SPEED, dt)
+    movePaddle(left, playerKeys("p1"), S.PADDLE_SPEED, dt)
   end
 
   if mode == "2p" then
@@ -302,7 +396,7 @@ function M.update(dt)
     if ty then
       movePaddleTo(right, ty, dt)
     else
-      movePaddle(right, keyDir("up", "down"), S.PADDLE_SPEED, dt)
+      movePaddle(right, playerKeys("p2"), S.PADDLE_SPEED, dt)
     end
   else
     movePaddle(right, cpuDir(right, 1), S.CPU_SPEED, dt)
@@ -348,16 +442,13 @@ function M.update(dt)
 end
 
 -- ---------------------------------------------------------
--- Disegno del campo (coordinate del campo, già traslate).
+-- Punteggio a matrice di punti.
+-- Orizzontale: "03" a sinistra e "02" a destra della linea.
+-- Verticale: a destra, sopra la linea l'avversario, sotto P1; in 2P
+-- il numero di P2 sta a sinistra e capovolto, così lo legge lui.
+-- (SW, SH: larghezza e altezza del campo come si vede)
 -- ---------------------------------------------------------
-local function drawField()
-  -- Linea centrale a punti
-  love.graphics.setColor(Ui.C.line)
-  for y = 8, H - 8, 16 do
-    love.graphics.rectangle("fill", W / 2 - 2, y, 4, 4)
-  end
-
-  -- Punteggio a matrice di punti: "03" a sinistra, "02" a destra
+local function drawScores(SW, SH)
   local pitch = 7
   local function scoreColor(i)
     -- Lampeggia arancione appena segnato
@@ -365,16 +456,82 @@ local function drawField()
     return Ui.C.ink
   end
   local s1, s2 = string.format("%02d", score1), string.format("%02d", score2)
-  Dot.draw(s1, W / 2 - 40 - Dot.width(s1, pitch), 24, pitch, scoreColor(1), Ui.C.ghost)
-  Dot.draw(s2, W / 2 + 40, 24, pitch, scoreColor(2), Ui.C.ghost)
+  if not Screen.portrait then
+    Dot.draw(s1, W / 2 - 40 - Dot.width(s1, pitch), 24, pitch, scoreColor(1), Ui.C.ghost)
+    Dot.draw(s2, W / 2 + 40, 24, pitch, scoreColor(2), Ui.C.ghost)
+    return
+  end
+  local dw, dh = Dot.width(s1, pitch), Dot.height(pitch)
+  Dot.draw(s1, SW - 16 - dw, SH / 2 + 16, pitch, scoreColor(1), Ui.C.ghost)
+  if mode == "2p" then
+    love.graphics.push()
+    love.graphics.translate(16 + dw / 2, SH / 2 - 16 - dh / 2)
+    love.graphics.rotate(math.pi)
+    Dot.draw(s2, -dw / 2, -dh / 2, pitch, scoreColor(2), Ui.C.ghost)
+    love.graphics.pop()
+  else
+    Dot.draw(s2, SW - 16 - dw, SH / 2 - 16 - dh, pitch, scoreColor(2), Ui.C.ghost)
+  end
+end
+
+-- Scritta piccola capovolta (per P2, che sta dall'altra parte)
+local function textUpsideDown(str, cx, cy, color)
+  love.graphics.push()
+  love.graphics.translate(cx, cy)
+  love.graphics.rotate(math.pi)
+  Ui.text(str, -150, -6, color, Fonts.tiny, "center", 300)
+  love.graphics.pop()
+end
+
+-- ---------------------------------------------------------
+-- In verticale: il bordo del campo, le due metà in 2P e chi sta
+-- da che parte (CPU / YOU, P1 / P2).
+-- ---------------------------------------------------------
+local function drawSides(SW, SH)
+  if mode == "2p" then
+    love.graphics.setColor(Ui.alpha(Ui.C.ink, 0.035))
+    love.graphics.rectangle("fill", 0, 0, SW, SH / 2)
+    love.graphics.setColor(Ui.alpha(Ui.C.accent, 0.05))
+    love.graphics.rectangle("fill", 0, SH / 2, SW, SH / 2)
+    -- prima del servizio: dove trascinare (solo col dito)
+    local hint = Platform.touch and serveTimer > 0 and " · DRAG IN THIS HALF" or ""
+    textUpsideDown("P2" .. hint, SW / 2, SH * 0.25, Ui.C.mid)
+    Ui.text("P1" .. hint, 0, SH * 0.75 - 6, Ui.C.mid, Fonts.tiny, "center", SW)
+  else
+    Ui.text("CPU", 10, 8, Ui.C.mid, Fonts.tiny)
+    Ui.text(mode == "demo" and "CPU" or "YOU", 10, SH - 20, Ui.C.mid, Fonts.tiny)
+  end
+  love.graphics.setColor(Ui.C.ink)
+  love.graphics.setLineWidth(2)
+  love.graphics.rectangle("line", -1, -1, SW + 2, SH + 2, 4)
+  love.graphics.setLineWidth(1)
+end
+
+-- ---------------------------------------------------------
+-- Disegno del campo (origine già spostata in OX, OY).
+-- Le forme passano da rect() / toShown(): in verticale si girano.
+-- ---------------------------------------------------------
+local function drawField()
+  local SW, SH = W, H
+  if Screen.portrait then SW, SH = H, W end
+  if Screen.portrait then drawSides(SW, SH) end
+
+  -- Linea centrale a punti
+  love.graphics.setColor(Ui.C.line)
+  for y = 8, H - 8, 16 do
+    rect("fill", W / 2 - 2, y, 4, 4)
+  end
+
+  drawScores(SW, SH)
 
   -- Onde: un quadrato che si allarga e sparisce
   for _, r in ipairs(ripples) do
     local k = r.t / S.RIPPLE_TIME
     local size = 8 + k * 40
+    local rx, ry = toShown(r.x, r.y)
     love.graphics.setColor(Ui.alpha(r.color, (1 - k) * 0.8))
     love.graphics.setLineWidth(1.5)
-    love.graphics.rectangle("line", r.x - size / 2, r.y - size / 2, size, size, 2)
+    love.graphics.rectangle("line", rx - size / 2, ry - size / 2, size, size, 2)
   end
   love.graphics.setLineWidth(1)
 
@@ -383,24 +540,24 @@ local function drawField()
     local k = 1 - i / (#trail + 1)
     local size = ball.w * k * 0.8
     love.graphics.setColor(Ui.alpha(Ui.C.mid, k * 0.5))
-    love.graphics.rectangle("fill", p.x + (ball.w - size) / 2, p.y + (ball.h - size) / 2, size, size, 1)
+    rect("fill", p.x + (ball.w - size) / 2, p.y + (ball.h - size) / 2, size, size, 1)
   end
 
   -- Racchette: nere, arancioni per un attimo dopo il colpo
   for _, p in ipairs({ left, right }) do
     love.graphics.setColor(p.flash > 0 and Ui.C.accent or Ui.C.ink)
-    love.graphics.rectangle("fill", p.x, p.y, p.w, p.h, 2)
+    rect("fill", p.x, p.y, p.w, p.h, 2)
   end
 
   -- Palla arancione
   love.graphics.setColor(Ui.C.accent)
-  love.graphics.rectangle("fill", ball.x, ball.y, ball.w, ball.h, 2)
+  rect("fill", ball.x, ball.y, ball.w, ball.h, 2)
 
   -- Servizio: barra che si riempie sotto la palla
   if serveTimer > 0 and not paused then
     local k = 1 - serveTimer / S.SERVE_DELAY
     local bw = 60
-    local bx, by = W / 2 - bw / 2, H / 2 + 22
+    local bx, by = SW / 2 - bw / 2, SH / 2 + 22
     love.graphics.setColor(Ui.C.line)
     love.graphics.rectangle("fill", bx, by, bw, 3)
     love.graphics.setColor(Ui.C.ink)
@@ -411,6 +568,7 @@ local function drawField()
 end
 
 function M.draw()
+  syncCourt()
   local modeChips = {
     { "CPU", mode == "cpu" }, { "2P", mode == "2p" }, { "DEMO", mode == "demo" },
   }
@@ -420,9 +578,9 @@ function M.draw()
     string.format("FIRST TO %02d  ·  RALLY %02d", S.WIN_SCORE, rally), not paused)
 
   Ui.panel()
-  Ui.court()   -- bordi del campo, se il display è più grande
+  if not Screen.portrait then Ui.court() end  -- bordi del campo, se il display è più grande
   love.graphics.push()
-  love.graphics.translate(L.FIELD_X, L.FIELD_Y)
+  love.graphics.translate(OX, OY)
   drawField()
   love.graphics.pop()
   -- Pausa comune (core/pause.lua)
@@ -438,19 +596,25 @@ function M.draw()
     Ui.volumeKnob(),
   }
 
+  local tall = Screen.portrait
   local keys
   if mode == "2p" then
-    keys = { { "W/S", "P1" }, { "↑/↓", "P2" }, { "P", "PAUSE" }, { "ESC", "MENU" } }
+    keys = { { tall and "A/D" or "W/S", "P1" }, { tall and "←/→" or "↑/↓", "P2" },
+      { "P", "PAUSE" }, { "ESC", "MENU" } }
   elseif mode == "cpu" then
-    keys = { { "W/S ↑/↓", "MOVE" }, { "P", "PAUSE" }, { "-/+", "VOL" }, { "ESC", "MENU" } }
+    keys = { { tall and "A/D ←/→" or "W/S ↑/↓", "MOVE" }, { "P", "PAUSE" }, { "-/+", "VOL" }, { "ESC", "MENU" } }
   else
     keys = { { "-/+", "VOL" }, { "ESC", "MENU" } }
   end
   local taps = {}
   if mode == "2p" then
-    taps = { { "DRAG LEFT", "P1" }, { "DRAG RIGHT", "P2" } }
+    if tall then
+      taps = { { "DRAG", "YOUR HALF" }, { "PHONE", "FLAT ON TABLE" } }
+    else
+      taps = { { "DRAG LEFT", "P1" }, { "DRAG RIGHT", "P2" } }
+    end
   elseif mode == "cpu" then
-    taps = { { "DRAG", "MOVE" } }
+    taps = { { tall and "DRAG ← →" or "DRAG", "MOVE" } }
   end
   Ui.footer(knobs, keys, taps)
 end

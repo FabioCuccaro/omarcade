@@ -13,8 +13,12 @@ local Ui           = require("core.ui")
 local Dot          = require("core.dotfont")
 local S            = require("games.pong.settings")
 local Platform     = require("core.platform")
+local Arrange      = require("core.arrange")
+local Screen       = require("core.screen")
 
 local M = {}
+M.portrait = true
+local FRAME_W = 440
 
 local W, H = L.FIELD_W, L.FIELD_H
 
@@ -54,13 +58,12 @@ function M.draw()
   Ui.header("PONG", { { "END", true } }, "GAME OVER", false)
   Ui.panel()
 
-  love.graphics.push()
-  love.graphics.translate(L.FIELD_X, L.FIELD_Y)
+  Arrange.pushFrame(FRAME_W)
 
   -- Il titolo "si accende" una lettera alla volta, come un display
   local shown = math.min(#title, math.floor(timer * 18))
   Dot.drawCentered(title:sub(1, shown) .. string.rep(" ", #title - shown),
-    W / 2, 70, 9, Ui.C.ink, Ui.C.ghost)
+    W / 2, 70, Screen.portrait and 7 or 9, Ui.C.ink, Ui.C.ghost)
 
   -- Punteggio finale: il vincitore in arancione
   local s1, s2 = string.format("%02d", result.score1), string.format("%02d", result.score2)
@@ -74,7 +77,7 @@ function M.draw()
   Ui.text(Platform.touch and "TAP  PLAY AGAIN      BACK  MENU" or "ENTER  PLAY AGAIN      ESC  MENU",
     0, 270, Ui.C.mid, Fonts.small, "center", W)
 
-  love.graphics.pop()
+  Arrange.pop()
 
   Ui.footer(
     { { result.score1 / S.WIN_SCORE, "ink", "P1", s1 },

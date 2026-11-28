@@ -47,6 +47,8 @@ function Game.start(opts)
     StateManager.switch(Registry.gameover, { winner = 1, mode = "cpu", score1 = 5, score2 = 3 })
   elseif opts.screen == "play" then
     StateManager.switch(Registry.play, { mode = "cpu" })
+  elseif opts.screen == "2p" then
+    StateManager.switch(Registry.play, { mode = "2p" })
   else
     StateManager.switch(Registry.menu)
   end
