@@ -1,0 +1,82 @@
+# Struttura
+
+[← Wiki](README.md)
+
+## La repo
+
+```
+LUA/
+├── README.md             -- manuale completo: comandi e "cosa si impara"
+├── docs/                 -- questa wiki
+├── Hello World/          -- primo esercizio: stati, timer, movimento
+├── Arcade/               -- la piattaforma di mini giochi (si avvia con: love Arcade)
+│   ├── conf.lua          -- finestra 960x540 ridimensionabile, cartella salvataggi, icona
+│   ├── main.lua          -- passo fisso, scala, mouse, elenco dei giochi, opzioni di test
+│   ├── core/             -- il "kit" condiviso da tutti i giochi
+│   ├── launcher/         -- la griglia delle cartucce
+│   ├── games/<id>/       -- un gioco per cartella
+│   ├── assets/           -- font JetBrains Mono (+ licenza), icona
+│   └── screenshots/      -- immagini per README e wiki
+├── tests/<id>/           -- test delle regole, senza grafica (love tests/tris)
+└── tools/
+    ├── install-linux.sh  -- installazione su Omarchy / Linux
+    ├── build.sh          -- crea arcade.love e il pacchetto Windows
+    └── make-icon.py      -- rigenera l'icona
+```
+
+## Il kit `core/`
+
+| File | Cosa fa |
+|------|---------|
+| `layout.lua` | Misure della tela (960x540) e del display, uguali per tutti; passo fisso `STEP = 1/60` |
+| `screen.lua` | Scala la tela nella finestra, converte il mouse, `Screen.field()` dà il display allargato, ricorda lo schermo intero |
+| `state_manager.lua` | Lo stato corrente: `switch(stato, parametri)` chiama `leave` / `enter` e delega `update`, `draw`, tasti e mouse |
+| `registry.lua` | `Registry.launcher` e `Registry.games`, riempiti da `main.lua` (evita i `require` circolari) |
+| `ui.lua` | Palette `Ui.C`, barra in alto (`Ui.header`), display (`Ui.panel`), manopole e legenda tasti (`Ui.footer`), oscilloscopio |
+| `fonts.lua` | JetBrains Mono, ricreato nitido a ogni scala |
+| `dotfont.lua` | Testo e numeri a matrice di punti 5x7 |
+| `arrange.lua` | Per i giochi a griglia: colonne ai lati e griglia ingrandita, oppure griglia sopra e colonne sotto |
+| `sfx.lua` | Mini synth: `pluck`, `bell` (FM), `arp`, `click`; suoni comuni `move`, `select`, `win`, `lose` |
+
+## Come gira
+
+1. `conf.lua` apre la finestra; `main.lua` carica il kit, mette i giochi in
+   `Registry.games` e chiama `load()` di ognuno.
+2. Si apre il launcher (oppure il gioco di `--open`).
+3. Ogni frame `main.lua` accumula `dt` e aggiorna lo stato corrente **a passi fissi di 1/60 s**:
+   la fisica è uguale su ogni PC.
+4. Si disegna sempre su una **tela virtuale di 960x540**; `Screen` calcola la scala e la
+   sposta nella finestra. Se la finestra non è 16:9, lo spazio in più lo riempiono
+   barra, display e manopole, così lo strumento arriva ai bordi.
+5. Il gioco ragiona in **coordinate locali** del display (0,0 = angolo del rettangolo bianco).
+
+## Dentro un gioco
+
+Tutti i giochi seguono lo stesso schema, così chi ne conosce uno conosce gli altri:
+
+```
+games/<id>/
+├── init.lua       -- la "scheda" per il launcher (id, title, info, load, start, icon)
+├── registry.lua   -- tabella vuota che conterrà gli stati del gioco
+├── settings.lua   -- numeri da sperimentare (velocità, livelli, tempi)
+├── logic.lua      -- le regole, SENZA love.*: si provano da sole
+├── tiles.lua ...  -- disegno di pezzi specifici (caselle, segni)
+├── scores.lua     -- record su file (love.filesystem)
+└── states/        -- menu.lua, play.lua, gameover.lua
+```
+
+`Esc` dal menu del gioco torna al launcher con
+`StateManager.switch(require("core.registry").launcher)`.
+
+## Salvataggi
+
+`love.filesystem` scrive solo nella cartella dei salvataggi del gioco (`arcade-fabio`):
+
+| File | Contenuto |
+|------|-----------|
+| `arcade-window.txt` | Schermo intero sì/no |
+| `mines-records.txt` | Tempo migliore per campo (chiavi `facile`, `medio`, `esperto`) |
+| `2048-record.txt` | `best` (punteggio) e `tile` (tessera più grande) |
+
+Gli id delle cartelle e le chiavi dei record restano in italiano apposta: cambiarli
+farebbe perdere i record già salvati.
