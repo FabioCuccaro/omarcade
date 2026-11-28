@@ -2,7 +2,7 @@
 
 [← Wiki](README.md)
 
-Ci sono 6 slot nel launcher: 4 sono occupati, gli altri aspettano i prossimi giochi.
+Ci sono 6 slot nel launcher: 5 sono occupati, l'ultimo aspetta il prossimo gioco.
 Gli id (usati da `--open` e come nomi delle cartelle in `Arcade/games/`) sono rimasti
 quelli originali, così i record già salvati non si perdono.
 
@@ -12,7 +12,7 @@ quelli originali, così i record già salvati non si perdono.
 | Tic Tac Toe | `tris` | `games/tris/` | – |
 | Minesweeper | `mines` | `games/mines/` | tempo migliore per campo |
 | 2048 | `2048` | `games/2048/` | punteggio e tessera più grande |
-| Snake | – | in arrivo | – |
+| Snake | `snake` | `games/snake/` | punti e lunghezza massima, per WALLS e per WRAP |
 
 I comandi completi e "cosa si impara" con ogni gioco sono nel [README](../README.md).
 
@@ -66,9 +66,22 @@ alternati; il 2048 è nero con il numero arancione.
 **Si impara**: una funzione per 4 direzioni, una fusione per mossa, annulla con una copia,
 animazione dai dati, swipe senza eventi nuovi, note su scala pentatonica, demo expectimax.
 
+## Snake
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](../Arcade/screenshots/snake-menu.png) | ![partita](../Arcade/screenshots/snake-play.png) | ![fine](../Arcade/screenshots/snake-gameover.png) |
+
+Frecce, `WASD` o trascinamento (anche più svolte senza staccare il dito) per girare; parte alla
+prima direzione. `P`/`Spazio` pausa, `R` ricomincia. Due modalità: **WALLS** (i bordi sono muri)
+e **WRAP** (si rientra dal lato opposto). Ogni 5 cibi si sale di livello e si accelera.
+
+**Si impara**: tempo a passi, il serpente come lista (crescere = non togliere la coda),
+collisioni con una tabella di caselle occupate, coda delle svolte, wrap con `%`, demo con BFS
+che controlla di poter ancora raggiungere la propria coda.
+
 ## In arrivo
 
-- **Snake**: il prossimo gioco.
-- Candidati dopo: **Simon/Memory**, **Breakout**, **Forza 4**.
+- Candidati: **Simon/Memory**, **Breakout**, **Forza 4**.
 
 Per aggiungerne uno vedi [Aggiungere un gioco](nuovo-gioco.md).

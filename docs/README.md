@@ -38,7 +38,7 @@ animazioni guidate dai dati...), e tutto quello che è comune finisce nel "kit" 
 
 ```sh
 love Arcade                 # dalla cartella del repository
-love Arcade --open tris     # apre subito un gioco: pong, tris, mines, 2048
+love Arcade --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake
 ```
 
 | Tasto | Azione |
@@ -51,11 +51,11 @@ love Arcade --open tris     # apre subito un gioco: pong, tris, mines, 2048
 
 ## A che punto siamo
 
-- **Fatti**: Pong, Tic Tac Toe, Minesweeper, 2048. Interfaccia in inglese, finestra che si
+- **Fatti**: Pong, Tic Tac Toe, Minesweeper, 2048, Snake. Interfaccia in inglese, finestra che si
   riempie a qualunque forma, schermo intero ricordato, record salvati.
 - **Installazione**: un comando su Omarchy (`tools/install-linux.sh`, poi `arcade`);
   pacchetto `.exe` per Windows con `tools/build.sh win`.
-- **In arrivo**: Snake. Altri candidati: Simon/Memory, Breakout, Forza 4.
+- **Candidati per il prossimo gioco**: Simon/Memory, Breakout, Forza 4.
 - **Più avanti**: un platformer o uno sparatutto dall'alto (tilemap, AI, camera, pixel art),
   poi un gioco nostro con design doc, build giocabile e pagina su itch.io. Android come idea
   futura (APK per uso personale).

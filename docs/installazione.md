@@ -10,7 +10,7 @@ LÖVE, sotto il nome `arcade-fabio` (vedi `t.identity` in `Arcade/conf.lua`).
 
 ```sh
 love Arcade                         # launcher
-love Arcade --open 2048             # apre subito un gioco: pong, tris, mines, 2048
+love Arcade --open 2048             # apre subito un gioco: pong, tris, mines, 2048, snake
 love Arcade --fullscreen            # questa volta a schermo intero (anche --windowed)
 ```
 
@@ -89,7 +89,7 @@ Per ora è solo un'idea: un **APK per uso personale** con
 [love-android](https://github.com/love2d/love-android), eventualmente il Play Store in
 futuro. Cosa servirà:
 
-- **controlli touch**: 2048 si gioca già trascinando (il mouse fa da dito); per gli altri
+- **controlli touch**: 2048 e Snake si giocano già trascinando (il mouse fa da dito); per gli altri
   giochi servono tocchi sulle caselle o pulsanti a schermo;
 - **finestre alte**: la grafica gestisce già le finestre strette e alte (launcher 2x3,
   griglia in alto e colonne sotto), quindi il telefono in verticale è un buon punto di partenza;
