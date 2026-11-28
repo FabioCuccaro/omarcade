@@ -91,7 +91,6 @@ function M.draw(pad, x, y, size, level, label, font)
   M.sign(pad, x + size / 2, y + size / 2 + press, size * 0.22, st.sign)
 
   if label and font then
-    love.graphics.setColor(Ui.alpha(st.sign, 0.7))
     Ui.text(label, x + size * 0.09, y + size * 0.06 + press, Ui.alpha(st.sign, 0.75), font)
   end
 end

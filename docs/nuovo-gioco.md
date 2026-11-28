@@ -76,6 +76,7 @@ Registry.games = {
   require("games.quatris"),
   require("games.checkers"),
   require("games.connect4"),
+  require("games.simon"),
 }
 ```
 

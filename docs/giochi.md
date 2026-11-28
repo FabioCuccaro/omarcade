@@ -3,7 +3,7 @@
 [← Wiki](README.md)
 
 Il launcher mostra i giochi in **pagine da 6 slot** e ne aggiunge una da solo quando servono,
-quindi non c'è un limite: con 8 giochi la prima pagina è piena e la seconda ha Checkers, Connect 4 e 4 slot liberi.
+quindi non c'è un limite: con 9 giochi la prima pagina è piena e la seconda ha Checkers, Connect 4, Simon e 3 slot liberi.
 Si sfoglia con `PgUp`/`PgDn` (o `Q`/`E`), con la rotella, con le frecce ai lati o trascinando
 di lato; `←`/`→` oltre il bordo passano alla pagina vicina.
 Gli id (usati da `--open` e come nomi delle cartelle in `game/games/`) sono rimasti
@@ -19,6 +19,7 @@ quelli originali, così i record già salvati non si perdono.
 | Quatris | `quatris` | `games/quatris/` | punti, righe e livello più alto |
 | Checkers | `checkers` | `games/checkers/` | vinte, perse, patte e vittoria più veloce, per livello |
 | Connect 4 | `connect4` | `games/connect4/` | vinte, perse, patte e vittoria più veloce, per livello |
+| Simon | `simon` | `games/simon/` | sequenza più lunga e partite giocate, per velocità |
 
 I comandi completi e "cosa si impara" con ogni gioco sono nel [Manuale](manuale.md).
 
@@ -138,9 +139,25 @@ disco; da tastiera `←`/`→` e `Invio` (o `↓`), oppure `1`-`7` per far cader
 file e dare il voto, la stessa `core/minimax.lua` di Checkers con le colonne centrali provate per
 prime, una caduta con accelerazione e rimbalzo che suona una nota diversa per ogni riga.
 
+## Simon
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/simon-menu.png) | ![partita](screenshots/simon-play.png) | ![fine](screenshots/simon-gameover.png) |
+
+Quattro pad a croce, ognuno con la sua nota (sol, mi, do, sol basso) e il suo segno: arancione col
+punto, nero con l'anello, grigio chiaro con la barra, grigio con la croce. Il gioco suona una
+sequenza, tu la ripeti; a ogni round si allunga di un pad. Velocità SLOW, NORMAL o FAST (la
+sequenza accelera anche da sola mentre cresce), e un tempo per ogni pad: l'arco attorno al
+numero si consuma. **FREE** è un piccolo sequencer: suoni i pad, gli ultimi 16 passi vanno in loop
+a 120 BPM. Tasti `1`-`4` o frecce, clic o tocco sui pad. `P` pausa.
+
+**Si impara**: un gioco a fasi (mostra, ascolta, ripeti) guidato dal tempo, suoni sintetizzati
+come strumenti, un passo di sequencer, colori sostituiti da posizione, tono e segno.
+
 ## In arrivo
 
-In ordine: **Simon**, **Reversi**, **Breakout**, **Solitaire**. Reversi userà la
+In ordine: **Reversi**, **Breakout**, **Solitaire**. Reversi userà la
 stessa scacchiera (`core/board.lua`, `core/boardview.lua`) e lo stesso cervello (`core/minimax.lua`)
 di Checkers.
 
