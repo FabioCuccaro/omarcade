@@ -24,13 +24,34 @@ local BOLD    = "assets/fonts/JetBrainsMono-Bold.ttf"
 M.scale = 1
 
 -- ---------------------------------------------------------
--- Da chiamare in love.load() e ogni volta che la finestra cambia.
+-- Cache per DIMENSIONE IN PIXEL, non per scala.
+-- Mentre trascini il bordo della finestra la scala cambia a ogni
+-- frame: prima ogni volta si buttavano tutti i font e se ne
+-- creavano 4 nuovi (rileggendo il file .ttf), e il ridimensionamento
+-- scattava. Ora un font di N pixel si crea una volta sola e resta:
+-- scale vicine usano gli stessi font, e i file .ttf si leggono una
+-- volta sola all'avvio.
 -- ---------------------------------------------------------
--- I gruppi di font già creati, uno per ogni scala usata
-local cache = {}
+local data = {}       -- contenuto dei file .ttf, letto una volta
+local bySize = {}     -- bySize["file|pixel"] = font
+local count = 0
 
+local function font(file, size)
+  local px = math.max(1, math.floor(size * M.scale + 0.5))
+  local key = file .. "|" .. px
+  local f = bySize[key]
+  if not f then
+    if count > 120 then bySize, count = {}, 0 end   -- tetto alla memoria
+    data[file] = data[file] or love.filesystem.newFileData(file)
+    f = love.graphics.newFont(data[file], px)
+    bySize[key] = f
+    count = count + 1
+  end
+  return f
+end
+
+-- Da chiamare in love.load() e ogni volta che la finestra cambia.
 function M.load(scale)
-  cache = {}          -- finestra cambiata: le vecchie scale non servono più
   M.use(scale)
 end
 
@@ -42,20 +63,10 @@ end
 -- ---------------------------------------------------------
 function M.use(scale)
   M.scale = scale or 1
-  local key = math.floor(M.scale * 100 + 0.5)
-  if not cache[key] then
-    local function font(file, size)
-      return love.graphics.newFont(file, math.max(1, math.floor(size * M.scale + 0.5)))
-    end
-    cache[key] = {
-      tiny   = font(REGULAR, 12),
-      small  = font(REGULAR, 15),
-      medium = font(REGULAR, 18),
-      bold   = font(BOLD, 18),
-    }
-  end
-  local set = cache[key]
-  M.tiny, M.small, M.medium, M.bold = set.tiny, set.small, set.medium, set.bold
+  M.tiny   = font(REGULAR, 12)
+  M.small  = font(REGULAR, 15)
+  M.medium = font(REGULAR, 18)
+  M.bold   = font(BOLD, 18)
 end
 
 -- ---------------------------------------------------------

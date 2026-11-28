@@ -187,7 +187,7 @@ function M.draw()
   local s, info = Update.status, Update.info
   local status = "MANUAL CHECK"
   if s == "available" then status = "UPDATE AVAILABLE" end
-  Ui.header("OMARCADE", { { "GAMES", false }, { "UPDATES", true } }, status, Update.busy() or s == "available")
+  Ui.header("OMARCADE", { { "GAMES", false }, { "UPDATES", true }, { "GRAPHICS", false } }, status, Update.busy() or s == "available")
   Ui.panel()
 
   local bx, by = block()
@@ -256,6 +256,7 @@ end
 function M.mousepressed(x, y, button)
   if button ~= 1 then return end
   if Ui.chipAt(x, y) == 1 then back() return end
+  if Ui.chipAt(x, y) == 3 then Sfx.play("select"); StateManager.switch(require("launcher.graphics")) return end
   local i = rowAt(x, y)
   if i then
     selected = i

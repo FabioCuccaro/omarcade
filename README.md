@@ -80,6 +80,7 @@ The window class is `omarcade`, for Hyprland window rules.
 | `-` / `+` | Volume (the orange knob) |
 | F11 or Alt+Enter | Fullscreen (remembered) |
 | `U` (launcher) | Updates |
+| `G` (launcher) | Graphics settings (vsync, FPS limit, antialias) |
 
 ## Development
 
