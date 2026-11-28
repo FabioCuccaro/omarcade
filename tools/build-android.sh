@@ -19,10 +19,13 @@
 #   * Android SDK con "Android SDK Platform 34" e "NDK (Side by side)
 #     25.2.9519653" (Android Studio > Settings > Languages & Frameworks >
 #     Android SDK > SDK Tools > Show Package Details)
-#   * JDK 17: va bene quello dentro Android Studio (cartella jbr)
+#   * JDK 17 (anche 18-19, non oltre): love-android usa Gradle 8.1, che con
+#     Java più nuovi si rompe ("Unsupported class file major version").
+#     ATTENZIONE: il Java dentro Android Studio (cartella jbr) oggi è 21 o
+#     più, quindi NON va bene. Su Omarchy/Arch: sudo pacman -S jdk17-openjdk
 #   * git e zip
 # Lo script li cerca da solo nei posti soliti; altrimenti:
-#   ANDROID_HOME=~/Android/Sdk JAVA_HOME=/opt/android-studio/jbr tools/build-android.sh
+#   ANDROID_HOME=~/Android/Sdk JAVA_HOME=/usr/lib/jvm/java-17-openjdk tools/build-android.sh
 #
 # Due APK, due app separate sul telefono (non si pestano i piedi):
 #   dev      id io.github.fabiocuccaro.omarcade.dev, nome "OmArcade dev",
@@ -84,14 +87,30 @@ if [ ! -d "$SDK/ndk/$NDK_VERSION" ]; then
 fi
 
 java_major() { "$1" -version 2>&1 | sed -n 's/.*version "\([0-9]*\).*/\1/p' | head -n1; }
-if [ -z "${JAVA_HOME:-}" ] || [ "$(java_major "$JAVA_HOME/bin/java" 2>/dev/null)" != "17" ]; then
-  for d in /opt/android-studio/jbr "$HOME/android-studio/jbr" \
-           "$HOME"/.local/share/JetBrains/Toolbox/apps/android-studio*/jbr \
-           /usr/lib/jvm/java-17-openjdk* /usr/lib/jvm/temurin-17*; do
-    if [ -x "$d/bin/java" ] && [ "$(java_major "$d/bin/java")" = "17" ]; then JAVA_HOME="$d"; break; fi
+# Gradle 8.1 (quello di love-android 11.5a) gira con Java 17, 18 o 19
+java_ok() {
+  [ -x "$1/bin/java" ] || return 1
+  local v; v="$(java_major "$1/bin/java")"
+  [ -n "$v" ] && [ "$v" -ge 17 ] && [ "$v" -le 19 ]
+}
+if [ -n "${JAVA_HOME:-}" ] && ! java_ok "$JAVA_HOME"; then
+  say "JAVA_HOME=$JAVA_HOME è Java $(java_major "$JAVA_HOME/bin/java" 2>/dev/null || echo ?): troppo nuovo o vecchio per Gradle 8.1, cerco un Java 17"
+  JAVA_HOME=""
+fi
+if [ -z "${JAVA_HOME:-}" ]; then
+  for d in /usr/lib/jvm/java-17-openjdk /usr/lib/jvm/java-17-openjdk-* /usr/lib/jvm/temurin-17* \
+           /usr/lib/jvm/java-1[89]-openjdk* "$HOME"/.sdkman/candidates/java/17* \
+           "$HOME"/.jdks/*17* /opt/android-studio/jbr "$HOME/android-studio/jbr"; do
+    if java_ok "$d"; then JAVA_HOME="$d"; break; fi
   done
 fi
-[ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ] || die "Serve Java 17 (quello di Android Studio va bene): JAVA_HOME=/opt/android-studio/jbr $0"
+if [ -z "${JAVA_HOME:-}" ]; then
+  die "Serve Java 17 (Gradle 8.1 non funziona con Java 20 o più, nemmeno quello di Android Studio).
+  Su Omarchy/Arch:  sudo pacman -S jdk17-openjdk
+  poi rilancia:     tools/build-android.sh   (lo trova da solo in /usr/lib/jvm/java-17-openjdk)
+  Non serve cambiare il Java di sistema (archlinux-java): lo script usa il 17 solo per questa build."
+fi
+say "Java: $JAVA_HOME (versione $(java_major "$JAVA_HOME/bin/java"))"
 export JAVA_HOME
 command -v zip >/dev/null || die "Manca zip (sudo pacman -S zip)"
 
