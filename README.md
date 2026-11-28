@@ -87,12 +87,13 @@ love Arcade                 # dalla cartella del repository
 love Arcade --open tris     # apre subito un gioco (pong, tris, mines, 2048)
 ```
 
-| Launcher | Pong | Tris | Campo minato | 2048 |
+| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 |
 |----------|------|------|--------------|------|
 | ![launcher](Arcade/screenshots/launcher.png) | ![pong](Arcade/screenshots/pong-play.png) | ![tris](Arcade/screenshots/tris-play.png) | ![mine](Arcade/screenshots/mines-play.png) | ![2048](Arcade/screenshots/2048-play.png) |
 
-Giochi disponibili: **Pong**, **Tris** (tic tac toe), **Campo minato** e **2048**. Ci sono 6
-slot: gli altri sono liberi per i prossimi giochi.
+Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il campo minato) e **2048**. Ci sono 6
+slot: gli altri sono liberi per i prossimi giochi. Gli id per `--open` (e le cartelle in `games/`)
+restano `pong`, `tris`, `mines`, `2048`, così i record già salvati non si perdono.
 
 ## Comandi comuni
 
@@ -186,7 +187,7 @@ Vince chi arriva per primo a 5 punti. Menu: contro il computer, 2 giocatori, dem
   barra e manopole, così lo strumento arriva ai bordi; i giochi restano centrati e non cambiano.
   Il launcher passa da 3x2 a 2x3 carte se la finestra è alta e stretta e ingrandisce le carte (fino a 2x)
   per riempire il display, con font ricreati alla nuova scala (`Fonts.use`); Pong mostra i bordi del campo.
-  Tris, Campo minato e 2048 usano `core/arrange.lua`: colonne ai lati e griglia ingrandita nel mezzo,
+  Tic Tac Toe, Minesweeper e 2048 usano `core/arrange.lua`: colonne ai lati e griglia ingrandita nel mezzo,
   oppure (finestre alte) griglia in alto e colonne sotto; sceglie il modo con la griglia più grande.
 - **Stile visivo con poche regole**: palette in `core/ui.lua` (`Ui.C`), griglia di 16 px, un accento.
 
@@ -196,7 +197,7 @@ tutta la piattaforma.
 
 ---
 
-## Tris
+## Tic Tac Toe
 
 Tre in fila, a round: vince la partita chi vince per primo 3 round (al meglio di 5).
 Chi inizia si alterna a ogni round. Tu sei **X** (nera), il computer è **O** (arancione).
@@ -213,7 +214,7 @@ Chi inizia si alterna a ogni round. Tu sei **X** (nera), il computer è **O** (a
 | `←` `→` (menu) | Difficoltà del computer: FACILE, MEDIO, PRO |
 | `Invio` (fine round) | Round successivo |
 
-### Cosa si impara con il Tris
+### Cosa si impara con Tic Tac Toe
 
 - **Gioco a turni**: niente fisica; lo stato è "di chi è il turno" e "il round è finito?".
 - **Regole separate dalla grafica**: `logic.lua` non usa `love.*`, quindi si prova da sola
@@ -231,7 +232,7 @@ Esperimenti: in `Arcade/games/tris/settings.lua` cambia `LEVELS` (es. `best = 0.
 
 ---
 
-## Campo minato
+## Minesweeper
 
 Scopri tutte le caselle senza mine. Ogni numero dice quante mine ci sono nelle 8 caselle
 intorno. Il primo clic è sempre sicuro e apre una zona vuota. Tre campi: **FACILE** 9x9 con 10
@@ -252,7 +253,7 @@ campo viene salvato.
 | `R` | Nuova partita sullo stesso campo |
 | `Invio` / clic (a fine partita) | Nuova partita |
 
-### Cosa si impara con il Campo minato
+### Cosa si impara con Minesweeper
 
 - **Griglia in una lista**: le caselle sono una lista semplice; da indice a colonna e riga si
   passa con `%` e `math.floor` (vedi l'inizio di `logic.lua`), e `neighbours` trova le 8 vicine
@@ -327,13 +328,13 @@ del 4 in `addRandom`, oppure i pesi `WEIGHTS` della demo e guarda come gioca.
 ```sh
 love Arcade --frames 120 --shot launcher.png                 # apre, salva uno screenshot, esce
 love Arcade --frames 600 --open pong --demo                  # Pong computer contro computer
-love Arcade --frames 1200 --open tris --demo                 # Tris computer contro computer
+love Arcade --frames 1200 --open tris --demo                 # Tic Tac Toe computer contro computer
 love Arcade --frames 90 --open tris --screen gameover --shot fine.png
 love Arcade --frames 60 --size 1920x1080 --shot grande.png   # prova la scala
-love tests/tris                                              # regole e minimax del Tris
-love Arcade --frames 2400 --open mines --demo                # Campo minato giocato dal computer
+love tests/tris                                              # regole e minimax di Tic Tac Toe
+love Arcade --frames 2400 --open mines --demo                # Minesweeper giocato dal computer
 love Arcade --frames 90 --open mines --screen gameover --shot boom.png   # anche: play, won
-love tests/mines                                             # regole del Campo minato
+love tests/mines                                             # regole di Minesweeper
 love Arcade --frames 1500 --open 2048 --demo                 # 2048 giocato dal computer
 love Arcade --frames 60 --open 2048 --screen gameover --shot fine.png    # anche: play
 love tests/2048                                              # regole di 2048 e demo

@@ -96,7 +96,7 @@ local function newGame()
   endTimer = 0
   isRecord = false
   demoTimer = 0.6
-  print(string.format("Campo minato: nuova partita %s (%dx%d, %d mine)", lv.name, lv.cols, lv.rows, lv.mines))
+  print(string.format("Minesweeper: nuova partita %s (%dx%d, %d mine)", lv.name, lv.cols, lv.rows, lv.mines))
 end
 
 -- ---------------------------------------------------------
@@ -115,7 +115,7 @@ local function checkEnd()
         mineDelay[i] = math.sqrt((c - bc) ^ 2 + (r - br) ^ 2) * S.MINE_STEP
       end
     end
-    print(string.format("Campo minato: BOOM dopo %.1f s", time))
+    print(string.format("Minesweeper: BOOM dopo %.1f s", time))
   elseif board.state == "won" then
     -- Le mine rimaste si coprono da sole con la bandierina
     for i, cell in ipairs(board.cells) do
@@ -130,7 +130,7 @@ local function checkEnd()
       isRecord = Scores.submit(lv.id, time)
       if isRecord then Sfx.play("record") end
     end
-    print(string.format("Campo minato: LIBERO in %.1f s%s", time, isRecord and " (record!)" or ""))
+    print(string.format("Minesweeper: LIBERO in %.1f s%s", time, isRecord and " (record!)" or ""))
   end
 end
 
@@ -389,7 +389,7 @@ function M.draw()
   local chips = {}
   for i, l in ipairs(S.LEVELS) do chips[i] = { l.name, i == level } end
   if mode == "demo" then chips[#chips + 1] = { "DEMO", true } end
-  Ui.header("CAMPO MINATO", chips,
+  Ui.header("MINESWEEPER", chips,
     string.format("%dX%d · %d MINE", lv.cols, lv.rows, lv.mines),
     board.state == "play" and board.placed)
 

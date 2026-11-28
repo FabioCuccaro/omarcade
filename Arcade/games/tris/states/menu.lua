@@ -57,18 +57,18 @@ function M.update(dt)
 end
 
 function M.draw()
-  Ui.header("TRIS", { { "MENU", true } }, "SELEZIONA MODALITÀ", false)
+  Ui.header("TIC TAC TOE", { { "MENU", true } }, "SELEZIONA MODALITÀ", false)
   Ui.panel()
 
   love.graphics.push()
   love.graphics.translate(L.FIELD_X, L.FIELD_Y)
 
   -- Decorazione: una X e una O ai lati del titolo
-  local titleW = Dot.width("TRIS", 10)
+  local titleW = Dot.width("TIC TAC TOE", 8)
   Marks.x(W / 2 - titleW / 2 - 60, 83, 20, 7, Ui.C.ink)
   Marks.o(W / 2 + titleW / 2 + 60, 83, 20, 7, Ui.C.accent, math.min(1, (Ui.time % 3) * 1.5))
 
-  Dot.drawCentered("TRIS", W / 2, 48, 10, Ui.C.ink, Ui.C.ghost)
+  Dot.drawCentered("TIC TAC TOE", W / 2, 55, 8, Ui.C.ink, Ui.C.ghost)
   local wins = math.floor(S.ROUNDS / 2) + 1
   Ui.text(string.format("TRE IN FILA · CHI VINCE %d ROUND VINCE LA PARTITA", wins),
     0, 130, Ui.C.mid, Fonts.tiny, "center", W)

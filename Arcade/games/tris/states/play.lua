@@ -345,7 +345,7 @@ end
 function M.draw()
   local chips = { { "CPU", mode == "cpu" }, { "2P", mode == "2p" }, { "DEMO", mode == "demo" } }
   if mode ~= "2p" then chips[#chips + 1] = { S.LEVELS[level].name, false } end
-  Ui.header("TRIS", chips,
+  Ui.header("TIC TAC TOE", chips,
     string.format("PRIMO A %02d  ·  PARI %02d", NEED, draws), not result)
 
   Ui.panel()

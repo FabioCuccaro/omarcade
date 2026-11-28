@@ -84,15 +84,15 @@ local function recordText(level)
 end
 
 function M.draw()
-  Ui.header("CAMPO MINATO", { { "MENU", true } }, "SCEGLI IL CAMPO", false)
+  Ui.header("MINESWEEPER", { { "MENU", true } }, "SCEGLI IL CAMPO", false)
   Ui.panel()
 
   love.graphics.push()
   love.graphics.translate(L.FIELD_X, L.FIELD_Y)
 
   -- Titolo a punti, con una bandierina e una mina ai lati
-  Dot.drawCentered("CAMPO MINATO", W / 2, 44, 7, Ui.C.ink, Ui.C.ghost)
-  local titleW = Dot.width("CAMPO MINATO", 7)
+  Dot.drawCentered("MINESWEEPER", W / 2, 44, 7, Ui.C.ink, Ui.C.ghost)
+  local titleW = Dot.width("MINESWEEPER", 7)
   local s = 40
   local lx, rx = W / 2 - titleW / 2 - 40 - s, W / 2 + titleW / 2 + 40
   Tiles.closed(lx, 48, s)

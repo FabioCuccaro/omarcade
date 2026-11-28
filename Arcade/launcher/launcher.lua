@@ -156,7 +156,7 @@ local function drawCard(i, x, y)
     game.icon(ix, iy, iw, ih)
     love.graphics.setScissor()
 
-    -- Titolo lungo (es. CAMPO MINATO)? Font più piccolo, così resta nella carta
+    -- Titolo lungo (es. MINESWEEPER)? Font più piccolo, così resta nella carta
     local titleFont = Fonts.bold
     if Fonts.width(titleFont, game.title) > x + CARD_W - tx - 10 then titleFont = Fonts.small end
     Ui.text(game.title, tx, y + 34, Ui.C.ink, titleFont)

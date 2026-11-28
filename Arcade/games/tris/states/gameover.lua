@@ -29,7 +29,7 @@ end
 function M.enter(previousState, params)
   result = params
   timer = 0
-  print(string.format("Tris finito: X %d - O %d (pari %d)", params.winsX, params.winsO, params.draws))
+  print(string.format("Tic Tac Toe finito: X %d - O %d (pari %d)", params.winsX, params.winsO, params.draws))
   if params.mode == "cpu" and winner() ~= "X" then
     Sfx.play("lose")
   else
@@ -57,7 +57,7 @@ function M.draw()
     title = "VINCE " .. w
   end
 
-  Ui.header("TRIS", { { "FINE", true } }, "PARTITA CONCLUSA", false)
+  Ui.header("TIC TAC TOE", { { "FINE", true } }, "PARTITA CONCLUSA", false)
   Ui.panel()
 
   love.graphics.push()
