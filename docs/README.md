@@ -41,7 +41,7 @@ animazioni guidate dai dati...), e tutto quello che è comune finisce nel "kit" 
 
 ```sh
 love game                 # dalla cartella del repository
-love game --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake, quatris
+love game --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake, quatris, checkers
 ```
 
 | Tasto | Azione |

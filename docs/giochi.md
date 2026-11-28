@@ -3,7 +3,7 @@
 [← Wiki](README.md)
 
 Il launcher mostra i giochi in **pagine da 6 slot** e ne aggiunge una da solo quando servono,
-quindi non c'è un limite: con 6 giochi la prima pagina è piena e la seconda aspetta i prossimi.
+quindi non c'è un limite: con 7 giochi la prima pagina è piena e la seconda ha Checkers e 5 slot liberi.
 Si sfoglia con `PgUp`/`PgDn` (o `Q`/`E`), con la rotella, con le frecce ai lati o trascinando
 di lato; `←`/`→` oltre il bordo passano alla pagina vicina.
 Gli id (usati da `--open` e come nomi delle cartelle in `game/games/`) sono rimasti
@@ -17,6 +17,7 @@ quelli originali, così i record già salvati non si perdono.
 | 2048 | `2048` | `games/2048/` | punteggio e tessera più grande |
 | Snake | `snake` | `games/snake/` | punti e lunghezza massima, per WALLS e per WRAP |
 | Quatris | `quatris` | `games/quatris/` | punti, righe e livello più alto |
+| Checkers | `checkers` | `games/checkers/` | vinte, perse, patte e vittoria più veloce, per livello |
 
 I comandi completi e "cosa si impara" con ogni gioco sono nel [Manuale](manuale.md).
 
@@ -101,8 +102,26 @@ i 3 pezzi successivi (NEXT) e il "fantasma" di dove cadrà il pezzo.
 (Fisher-Yates), gravità e lock delay dentro le regole (si provano nei test), DAS/ARR per i tasti
 tenuti premuti, righe tolte in due tempi per animarle, una demo che dà un voto a ogni posizione.
 
+## Checkers
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/checkers-menu.png) | ![partita](screenshots/checkers-play.png) | ![fine](screenshots/checkers-gameover.png) |
+
+La dama inglese/americana 8x8: catture obbligatorie, prese multiple, promozione a dama (king).
+Tu hai le **nere** (dischi pieni, in basso, muovi per primo), il computer le **bianche** (dischi
+ad anello); la dama ha un punto arancione. Computer EASY, MEDIUM o HARD, 2 giocatori o demo.
+Tocca una pedina e poi un puntino arancione (anche col dito), oppure frecce e `Invio`; `Tab`
+passa alla prossima pedina che può muovere, `Backspace` annulla, `P` pausa.
+
+**Si impara**: una scacchiera riusabile (`core/board.lua`, `core/boardview.lua`), prese multiple
+con una ricerca in profondità, minimax con profondità limitata e voto della posizione,
+alpha-beta (`core/minimax.lua`), un computer che pensa in una coroutine senza bloccare la finestra.
+
 ## In arrivo
 
-- Candidati: **Simon/Memory**, **Breakout**, **Forza 4**.
+In ordine: **Connect 4**, **Breakout**, **Simon**, **Reversi**, **Solitaire**. Reversi userà la
+stessa scacchiera (`core/board.lua`, `core/boardview.lua`) e lo stesso cervello (`core/minimax.lua`)
+di Checkers.
 
 Per aggiungerne uno vedi [Aggiungere un gioco](nuovo-gioco.md).

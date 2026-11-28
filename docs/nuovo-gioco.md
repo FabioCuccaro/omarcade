@@ -74,6 +74,7 @@ Registry.games = {
   require("games.2048"),
   require("games.snake"),
   require("games.quatris"),
+  require("games.checkers"),
 }
 ```
 
@@ -86,6 +87,8 @@ chiama solo quelle presenti; `update` riceve sempre il passo fisso di 1/60 s.
 - Disegna con la carrozzeria comune: `Ui.header(...)`, `Ui.panel()`, poi il gioco, poi
   `Ui.footer(manopole, tasti)`. Guarda `games/pong/states/menu.lua` come modello.
 - Per un gioco a griglia usa `core/arrange.lua`: sceglie da solo il modo con la griglia più grande.
+- Per un gioco da tavolo (dama, Reversi...) parti da Checkers: `core/board.lua` (le caselle),
+  `core/boardview.lua` (disegno e tocco) e `core/minimax.lua` (il computer, con alpha-beta).
 - `Esc` dal menu torna al launcher:
   `StateManager.switch(require("core.registry").launcher)`.
 - Rispetta lo [stile](stile.md): palette `Ui.C`, testi in inglese, suoni da `core/sfx.lua`.
