@@ -16,6 +16,7 @@ local Screen       = require("core.screen")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
 local Dot          = require("core.dotfont")
+local Update       = require("core.update")
 
 local M = {}
 
@@ -97,6 +98,12 @@ local function open(index)
   end
 end
 
+-- La schermata UPDATES ("check for updates"), vedi launcher/updates.lua
+local function openUpdates()
+  Sfx.play("select")
+  StateManager.switch(require("launcher.updates"))
+end
+
 function M.enter(previousState, params)
   print("Entered state: launcher")
   relayout()
@@ -175,8 +182,11 @@ end
 
 function M.draw()
   relayout()
-  Ui.header("ARCADE", { { "GAMES", true } },
-    string.format("%02d GAMES · %02d SLOTS", #Registry.games, SLOTS), true)
+  -- Se un controllo ha trovato una versione nuova, lo diciamo anche qui
+  local status = string.format("%02d GAMES · %02d SLOTS", #Registry.games, SLOTS)
+  if Update.status == "available" then status = "UPDATE AVAILABLE · PRESS U" end
+  if Update.status == "updated" then status = "UPDATED · PRESS U TO RESTART" end
+  Ui.header("ARCADE", { { "GAMES", true }, { "UPDATES", Update.status == "available" } }, status, true)
   Ui.panel()
 
   love.graphics.push()
@@ -210,7 +220,7 @@ function M.draw()
       { #Registry.games / (SLOTS), "mid", "GAMES", string.format("%02d", #Registry.games) },
       { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
       Ui.volumeKnob() },
-    { { "ARROWS", "SELECT" }, { "ENTER", "PLAY" }, { "-/+", "VOL" }, { "ESC", "QUIT" } })
+    { { "ARROWS", "SELECT" }, { "ENTER", "PLAY" }, { "U", "UPDATES" }, { "-/+", "VOL" }, { "ESC", "QUIT" } })
 end
 
 function M.keypressed(key)
@@ -231,6 +241,8 @@ function M.keypressed(key)
   elseif tonumber(key) and tonumber(key) >= 1 and tonumber(key) <= total then
     selected = tonumber(key)
     open(selected)
+  elseif key == "u" or key == "tab" then
+    openUpdates()
   elseif key == "escape" then
     love.event.quit()
   end
@@ -238,6 +250,8 @@ function M.keypressed(key)
 end
 
 function M.mousepressed(x, y, button)
+  -- La pillola UPDATES in alto apre la schermata degli aggiornamenti
+  if button == 1 and Ui.chipAt(x, y) == 2 then openUpdates() return end
   local i = cardAt(x, y)
   if button == 1 and i then
     selected = i

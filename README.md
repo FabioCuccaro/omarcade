@@ -103,6 +103,7 @@ restano `pong`, `tris`, `mines`, `2048`, così i record già salvati non si perd
 | `1`-`9` | Scelta diretta (gioco nel launcher, voce nel menu) |
 | `Esc` | Indietro: partita → menu del gioco → launcher → esci |
 | `-` / `+` | Volume (la manopola arancione) |
+| `U` | Nel launcher: schermata **UPDATES** ("check for updates", anche clic sulla pillola in alto) |
 | `F11` o `Alt`+`Invio` | Schermo intero (ricordato al prossimo avvio) |
 
 La finestra parte grande circa l'80% dello schermo e si può ridimensionare: tutto scala in
@@ -122,8 +123,11 @@ Arcade/
 │   ├── fonts.lua         -- JetBrains Mono, ricreato nitido a ogni scala
 │   ├── dotfont.lua       -- testo a matrice di punti 5x7
 │   ├── ui.lua            -- palette, display, manopole, oscilloscopio, legenda tasti
-│   └── sfx.lua           -- mini synth: strumenti (pluck, campana FM, arpeggi, click)
+│   ├── sfx.lua           -- mini synth: strumenti (pluck, campana FM, arpeggi, click)
+│   ├── update.lua        -- controlla e installa gli aggiornamenti (via git)
+│   └── update_thread.lua -- ...in un thread, così la finestra non si blocca
 ├── launcher/launcher.lua -- la griglia dei giochi
+├── launcher/updates.lua  -- la schermata UPDATES ("check for updates")
 ├── games/
 │   ├── pong/             -- init.lua (scheda) + settings + states/ (menu, play, gameover)
 │   ├── tris/             -- init.lua + settings + logic.lua + marks.lua + states/
@@ -338,6 +342,8 @@ love tests/mines                                             # regole di Mineswe
 love Arcade --frames 1500 --open 2048 --demo                 # 2048 giocato dal computer
 love Arcade --frames 60 --open 2048 --screen gameover --shot fine.png    # anche: play
 love tests/2048                                              # regole di 2048 e demo
+love tests/update                                            # check for updates (con una repo git finta, senza rete)
+love Arcade --frames 30 --open updates --update-status available --shot upd.png   # anche: idle, uptodate, offline, updated, failed
 ```
 
 Gli screenshot finiscono nella cartella dei salvataggi di LÖVE (`arcade-fabio`).
@@ -384,8 +390,35 @@ azioni "Schermo intero" e "In finestra". Per una regola di Hyprland (es. finestr
 classe della finestra è `arcade`: copia la sintassi da un file in
 `~/.local/share/omarchy/default/hypr/apps/`, perché cambia tra le versioni di Hyprland.
 
-Rilanciare `tools/install-linux.sh` equivale ad aggiornare. Funziona anche su altre distribuzioni
+Rilanciare `tools/install-linux.sh` equivale ad aggiornare. Lo stesso aggiornamento si fa
+anche dentro il gioco, dalla schermata UPDATES (vedi sotto). Funziona anche su altre distribuzioni
 Linux, basta installare LÖVE 11.5 prima.
+
+### Check for updates (dentro il gioco)
+
+![updates](Arcade/screenshots/updates.png)
+
+Nel launcher premi `U` (o clicca **UPDATES** in alto), poi `Invio` su **CHECK**. Arcade chiede
+a GitHub se sul ramo `main` ci sono commit che non hai e risponde **UP TO DATE**,
+**NEW VERSION** (quanti cambiamenti, ultimo commit), **OFFLINE** o **SIGN IN**. Non controlla
+niente da solo: solo quando lo chiedi (oppure `arcade --check-updates` per controllare all'avvio).
+Se c'è una versione nuova, **UPDATE** la installa e **RESTART** riavvia Arcade già aggiornato.
+
+Come funziona: LÖVE non sa fare richieste HTTPS, e la repo è privata (l'API pubblica di GitHub
+non la vede). Ma Arcade viene sempre da un `git clone`, e git sa già entrare con le tue
+credenziali di `gh`. Quindi il gioco esegue, in un thread, `git fetch origin main` e conta i
+commit nuovi (`git rev-list`). Niente librerie in più, la finestra non si blocca, e git non
+chiede mai la password (se manca il login dice **SIGN IN**: `gh auth login`).
+
+| Da dove giochi | Versione che hai | UPDATE fa |
+|----------------|------------------|-----------|
+| Installato con `tools/install-linux.sh` | il file `VERSION` nella copia del gioco (sha + percorso della repo) | `arcade --update` (git pull + reinstalla) |
+| `love Arcade` dalla repo (anche Windows) | `HEAD` della repo | `git pull --ff-only origin main`, solo se sei sul ramo `main` |
+| `arcade.exe` / `.love` (niente repo) | non si sa | niente: dice dove scaricare la versione nuova |
+
+Se l'aggiornamento non riesce (es. modifiche locali nella repo) mostra **FAILED** con il
+messaggio di git e il comando da lanciare a mano. Il ramo controllato e la pagina del progetto
+sono `Update.BRANCH` e `Update.PAGE` in `Arcade/core/update.lua`.
 
 ### Windows
 
