@@ -21,6 +21,7 @@ local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
 local Update       = require("core.update")
 local Platform     = require("core.platform")
+local pressAt          -- un tocco in coordinate della tela (vedi love.mousepressed)
 local Display      = require("core.display")
 
 -- Accumulatore per il passo fisso
@@ -205,7 +206,7 @@ function love.update(dt)
     if t.from == check.count then
       Screen.fakeFinger = { x = t.x, y = t.y }
       Screen.lastFinger = Screen.fakeFinger
-      StateManager.mousepressed(t.x, t.y, 1, true)
+      pressAt(t.x, t.y, 1, true)
     elseif t.to == check.count then
       Screen.fakeFinger = nil
     end
@@ -264,10 +265,19 @@ end
 -- Sul telefono anche un tocco arriva qui (button 1, istouch = true):
 -- chi vuole distinguerli (es. tocco lungo in Minesweeper) guarda istouch.
 -- ---------------------------------------------------------
+pressAt = function(vx, vy, button, istouch)
+  if button == 1 and Ui.volumeTap(vx, vy) then return end
+  -- Il pulsante BACK (solo touch) fa esattamente come il gesto indietro
+  if button == 1 and Platform.touch and Ui.backTap(vx, vy) then
+    StateManager.keypressed("escape")
+    return
+  end
+  StateManager.mousepressed(vx, vy, button, istouch)
+end
+
 function love.mousepressed(x, y, button, istouch)
   local vx, vy = Screen.toVirtual(x, y)
-  if button == 1 and Ui.volumeTap(vx, vy) then return end
-  StateManager.mousepressed(vx, vy, button, istouch)
+  pressAt(vx, vy, button, istouch)
 end
 
 -- Un dito vero sullo schermo: da qui in poi la legenda parla di tocchi
