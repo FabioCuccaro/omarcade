@@ -19,6 +19,7 @@ local L            = require("core.layout")
 local Screen       = require("core.screen")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
+local Update       = require("core.update")
 
 -- Accumulatore per il passo fisso
 local accumulator = 0
@@ -42,6 +43,10 @@ function love.load(args)
     if a == "--open" then gameId = args[i + 1] end
     if a == "--demo" then opts.demo = true end
     if a == "--screen" then opts.screen = args[i + 1] end
+    -- solo per gli screenshot: --open updates --update-status available
+    if a == "--update-status" then Update.demo(args[i + 1]) end
+    -- controlla gli aggiornamenti appena parte (es. arcade --check-updates)
+    if a == "--check-updates" then opts.checkUpdates = true end
     -- comando "arcade --fullscreen" / "arcade --windowed" (vedi tools/install-linux.sh)
     if a == "--fullscreen" then winMode = "full" end
     if a == "--windowed" then winMode = "window" end
@@ -77,6 +82,12 @@ function love.load(args)
   end
   Registry.launcher = require("launcher.launcher")
 
+  if opts.checkUpdates then Update.check() end
+  -- --open updates apre la schermata "check for updates"
+  if gameId == "updates" then
+    StateManager.switch(require("launcher.updates"))
+    return
+  end
   -- --open pong apre subito quel gioco (comodo per provarlo)
   for _, game in ipairs(Registry.games) do
     if game.id == gameId then
@@ -101,6 +112,8 @@ function love.update(dt)
   -- Animazioni dell'interfaccia (led, oscilloscopio): basta il dt normale
   Ui.update(dt)
   Sfx.update(dt)
+  -- Risultati del controllo aggiornamenti (se ne è partito uno)
+  Update.poll()
 
   while accumulator >= L.STEP do
     StateManager.update(L.STEP)

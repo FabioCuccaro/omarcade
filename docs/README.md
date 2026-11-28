@@ -1,0 +1,64 @@
+# Wiki di ARCADE
+
+Benvenuto nella documentazione del progetto. Qui trovi cos'è Arcade, come si installa,
+come è fatto dentro e come aggiungere un gioco nuovo. Il [README](../README.md) principale
+resta il "manuale" completo dei comandi e di cosa si impara con ogni gioco.
+
+![Il launcher di Arcade](../Arcade/screenshots/launcher.png)
+
+## Cos'è
+
+**Arcade** è una piccola piattaforma di mini giochi scritta in **Lua** con
+**[LÖVE](https://love2d.org/) 11.5**. Ha l'aspetto di uno strumento elettronico in stile
+Teenage Engineering: corpo grigio chiaro, display bianco a griglia di punti, un solo colore
+di accento (arancione), scritte monospace, numeri a matrice di punti, manopole e suoni
+sintetizzati nel codice. Si apre su una griglia di "cartucce": scegli il gioco con le frecce
+(o il mouse) e premi Invio.
+
+Lo scopo del progetto è doppio:
+
+1. **imparare** a fare giochi, partendo da quelli semplici e salendo di difficoltà;
+2. arrivare a **pubblicare** un gioco vero (build per Windows e Linux, pagina su itch.io).
+
+Ogni gioco serve a imparare qualcosa di nuovo (fisica a passo fisso, minimax, flood fill,
+animazioni guidate dai dati...), e tutto quello che è comune finisce nel "kit" condiviso
+`core/`, così il gioco successivo costa meno.
+
+## Le pagine
+
+| Pagina | Di cosa parla |
+|--------|---------------|
+| [Giochi](giochi.md) | I giochi disponibili, i comandi principali e quelli in arrivo |
+| [Installazione](installazione.md) | Avvio dalla repo, Omarchy (Linux), Windows, Android in futuro |
+| [Struttura](struttura.md) | Come è organizzata la repo e come gira il motore |
+| [Stile](stile.md) | Le regole visive e sonore: palette TE, testi, suoni |
+| [Aggiungere un gioco](nuovo-gioco.md) | Passo per passo, dalla cartella al launcher, con i test |
+
+## Avvio veloce
+
+```sh
+love Arcade                 # dalla cartella del repository
+love Arcade --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake
+```
+
+| Tasto | Azione |
+|-------|--------|
+| Frecce / `WASD` + `Invio` | Scegli e conferma (anche col mouse) |
+| `1`-`9` | Scelta diretta |
+| `Esc` | Indietro: partita → menu del gioco → launcher → esci |
+| `-` / `+` | Volume (la manopola arancione) |
+| `F11` o `Alt`+`Invio` | Schermo intero (ricordato al prossimo avvio) |
+
+## A che punto siamo
+
+- **Fatti**: Pong, Tic Tac Toe, Minesweeper, 2048, Snake. Interfaccia in inglese, finestra che si
+  riempie a qualunque forma, schermo intero ricordato, record salvati.
+- **Installazione**: un comando su Omarchy (`tools/install-linux.sh`, poi `arcade`);
+  pacchetto `.exe` per Windows con `tools/build.sh win`.
+- **Candidati per il prossimo gioco**: Simon/Memory, Breakout, Forza 4.
+- **Più avanti**: un platformer o uno sparatutto dall'alto (tilemap, AI, camera, pixel art),
+  poi un gioco nostro con design doc, build giocabile e pagina su itch.io. Android come idea
+  futura (APK per uso personale).
+
+La cartella `Hello World/` è il primo esercizio del progetto (stati, timer, movimento con
+accelerazione e attrito): è da lì che viene lo State Manager usato da Arcade.

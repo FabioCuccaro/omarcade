@@ -121,8 +121,11 @@ function M.header(title, chips, status, led)
   M.text(title, fx, y - 2, M.C.ink, Fonts.bold)
 
   local x = fx + Fonts.width(Fonts.bold, title) + 20
+  M.chipRects = {}
   for _, c in ipairs(chips or {}) do
-    x = x + M.chip(c[1], x, y, c[2]) + 6
+    local w = M.chip(c[1], x, y, c[2])
+    M.chipRects[#M.chipRects + 1] = { x = x, y = y, w = w, h = 18 }
+    x = x + w + 6
   end
 
   -- Led: lampeggia una volta al secondo
@@ -136,6 +139,18 @@ function M.header(title, chips, status, led)
   if status then
     M.text(status, right - 400, y + 1, M.C.mid, Fonts.tiny, "right", 220)
   end
+end
+
+-- ---------------------------------------------------------
+-- Quale pillola della barra in alto c'è sotto il punto (x, y)?
+-- Restituisce il suo numero (1, 2, ...) o nil. Vale per l'ultima
+-- barra disegnata: serve a rendere cliccabili GAMES / UPDATES.
+-- ---------------------------------------------------------
+function M.chipAt(x, y)
+  for i, r in ipairs(M.chipRects or {}) do
+    if x >= r.x - 2 and x < r.x + r.w + 2 and y >= r.y - 4 and y < r.y + r.h + 4 then return i end
+  end
+  return nil
 end
 
 -- ---------------------------------------------------------
