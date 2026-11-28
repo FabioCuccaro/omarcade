@@ -14,12 +14,18 @@ local Fonts            = require("core.fonts")
 local Screen           = require("core.screen")
 local Sfx              = require("core.sfx")
 local Ui               = require("core.ui")
+local Arrange = require("core.arrange")
 local Dot              = require("core.dotfont")
 local S                = require("games.checkers.settings")
 local Scores           = require("games.checkers.scores")
 local Pieces           = require("games.checkers.pieces")
 
 local M = {}
+
+-- Anche in verticale: il blocco centrale si sposta e si ingrandisce
+-- nel display stretto (core/arrange.lua, pushFrame)
+M.portrait = true
+local FRAME_W = 480
 
 local W, H = L.FIELD_W, L.FIELD_H
 
@@ -66,7 +72,7 @@ end
 
 -- Quale riga c'è sotto il mouse? (coordinate della tela)
 local function rowAt(x, y)
-  x, y = x - L.FIELD_X, y - L.FIELD_Y
+  x, y = Arrange.toFrame(FRAME_W, x, y)
   if x < LIST_X - 4 or x > LIST_X + LIST_W then return nil end
   local i = math.floor((y - LIST_Y + 6) / ROW_H) + 1
   return ITEMS[i] and i or nil
@@ -95,14 +101,15 @@ function M.draw()
   Ui.header("CHECKERS", { { "MENU", true } }, "SELECT MODE", false)
   Ui.panel()
 
-  love.graphics.push()
-  love.graphics.translate(L.FIELD_X, L.FIELD_Y)
+  Arrange.pushFrame(FRAME_W)
 
   local titleW = Dot.width("CHECKERS", 7)
   Dot.drawCentered("CHECKERS", W / 2, 24, 7, Ui.C.ink, Ui.C.ghost)
   drawDecor(titleW)
   Ui.text("CAPTURES ARE MANDATORY · JUMP AGAIN IF YOU CAN · REACH THE LAST ROW TO CROWN A KING",
-    0, 90, Ui.C.mid, Fonts.tiny, "center", W)
+    -- (in verticale va a capo dentro il blocco centrale)
+    Screen.portrait and (W / 2 - FRAME_W / 2) or 0, Screen.portrait and 84 or 90,
+    Ui.C.mid, Fonts.tiny, "center", Screen.portrait and FRAME_W or W)
 
   love.graphics.setColor(Ui.C.accent)
   love.graphics.rectangle("fill", LIST_X - 4, cursorY - 6, LIST_W, ROW_H - 6, 3)
@@ -141,7 +148,7 @@ function M.draw()
   Ui.text(played > 0 and ("YOUR RECORD VS " .. S.LEVELS[level].name) or ("NO GAMES VS " .. S.LEVELS[level].name .. " YET"),
     0, 324, Ui.C.mid, Fonts.tiny, "center", W)
 
-  love.graphics.pop()
+  Arrange.pop()
 
   Ui.footer(
     { { selected / #ITEMS, "ink", "SEL", string.format("%02d", selected) },
@@ -178,7 +185,7 @@ end
 
 function M.mousepressed(x, y, button, istouch)
   if button ~= 1 then return end
-  local lx, ly = x - L.FIELD_X, y - L.FIELD_Y
+  local lx, ly = Arrange.toFrame(FRAME_W, x, y)
   if ly >= CHIP_Y - 6 and ly <= CHIP_Y + 24 then
     for i, b in ipairs(chipBoxes) do
       if lx >= b.x - 3 and lx <= b.x + b.w + 3 then setLevel(i) return end

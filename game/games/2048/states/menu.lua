@@ -13,11 +13,17 @@ local Fonts            = require("core.fonts")
 local Screen           = require("core.screen")
 local Sfx              = require("core.sfx")
 local Ui               = require("core.ui")
+local Arrange = require("core.arrange")
 local Dot              = require("core.dotfont")
 local Scores           = require("games.2048.scores")
 local Tiles            = require("games.2048.tiles")
 
 local M = {}
+
+-- Anche in verticale: il blocco centrale si sposta e si ingrandisce
+-- nel display stretto (core/arrange.lua, pushFrame)
+M.portrait = true
+local FRAME_W = 480
 
 local W, H = L.FIELD_W, L.FIELD_H
 
@@ -55,7 +61,7 @@ end
 
 -- Quale riga c'è sotto il mouse? (coordinate della tela)
 local function rowAt(x, y)
-  x, y = x - L.FIELD_X, y - L.FIELD_Y
+  x, y = Arrange.toFrame(FRAME_W, x, y)
   if x < LIST_X - 4 or x > LIST_X + LIST_W then return nil end
   local i = math.floor((y - LIST_Y + 6) / ROW_H) + 1
   return ITEMS[i] and i or nil
@@ -77,8 +83,7 @@ function M.draw()
   Ui.header("2048", { { "MENU", true } }, "SELECT", false)
   Ui.panel()
 
-  love.graphics.push()
-  love.graphics.translate(L.FIELD_X, L.FIELD_Y)
+  Arrange.pushFrame(FRAME_W)
 
   -- Titolo: quattro tessere 2 0 4 8, con i colori di alcune tessere
   local TITLE_VALUES = { 64, 8, 64, 32 }    -- nero, grigio, nero, arancione
@@ -122,7 +127,7 @@ function M.draw()
     Tiles.empty(LIST_X + LIST_W - 40, ry - 10, 36)
   end
 
-  love.graphics.pop()
+  Arrange.pop()
 
   Ui.footer(
     { { selected / #ITEMS, "ink", "SEL", string.format("%02d", selected) },

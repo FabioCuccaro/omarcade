@@ -16,6 +16,12 @@
 -- Sceglie il modo che dà la griglia più grande. Con una finestra
 -- 16:9 lo zoom è 1 e tutto resta dove stava.
 --
+-- Sulla tela VERTICALE (telefono dritto, vedi core/layout.lua) è
+-- sempre "alto": griglia in cima, larga quasi quanto il display, e
+-- le due colonne affiancate sotto, rimpicciolite se non ci stanno
+-- (lay.k). Un gioco che usa Arrange per tutto il disegno può quindi
+-- mettere portrait = true nei suoi stati senza altro lavoro.
+--
 -- Uso tipico in draw():
 --   local lay = Arrange.layout(boardRect, SIDE_W)
 --   Arrange.push(lay, "left");  drawLeft();  Arrange.pop()
@@ -39,7 +45,31 @@ M.PAD = 18         -- margine attorno alla griglia (pixel della tela)
 --         x = 0 a sideW, la destra da 880 - sideW a 880; alte 360)
 -- Restituisce una tabella con zoom e spostamenti dei tre pezzi.
 -- ---------------------------------------------------------
+-- Altezza delle colonne laterali (sono disegnate per la tela 880x360)
+M.SIDE_H = 360
+
+-- In verticale: griglia in alto, colonne sotto (vedi sopra)
+local function layoutTall(board, sideW)
+  local fx, fy, fw, fh = Screen.field()
+  local px, py = fx - L.FIELD_X, fy - L.FIELD_Y
+  local k = math.min(1, (fw / 2 - 6) / sideW)       -- colonne rimpicciolite?
+  local colH = M.SIDE_H * k
+  local bw, bh = board.w + 2 * M.PAD, board.h + 2 * M.PAD
+  local areaH = fh - colH
+  local z = math.min(fw / bw, areaH / bh, 3)
+  if z < 1 and z > 0.9 then z = 1 end
+  local lay = { board = board, zoom = z, mode = "alto", tall = true, k = k }
+  lay.bx = px + (fw - board.w * z) / 2
+  lay.by = py + (areaH - board.h * z) / 2
+  local sy = py + fh - colH
+  lay.left  = { x = px + fw / 4 - sideW * k / 2, y = sy, k = k }
+  -- la colonna destra è disegnata da x = 880 - sideW: la riportiamo a 0
+  lay.right = { x = px + 3 * fw / 4 - sideW * k / 2 - (880 - sideW) * k, y = sy, k = k }
+  return lay
+end
+
 function M.layout(board, sideW)
+  if Screen.portrait then return layoutTall(board, sideW) end
   local W, H = L.FIELD_W, L.FIELD_H
   local fx, fy, fw, fh = Screen.field()
   -- Il display allargato in coordinate del display (0, 0 = angolo
@@ -101,6 +131,11 @@ function M.push(lay, part)
     Fonts.use(Screen.scale * z)   -- testo nitido anche ingrandito
   else
     love.graphics.translate(lay[part].x, lay[part].y)
+    local k = lay[part].k
+    if k and k ~= 1 then
+      love.graphics.scale(k)
+      Fonts.use(Screen.scale * k)   -- testo nitido anche rimpicciolito
+    end
   end
 end
 
@@ -116,6 +151,38 @@ end
 function M.toBoard(lay, x, y)
   local b, z = lay.board, lay.zoom
   return b.x + (x - lay.bx) / z, b.y + (y - lay.by) / z
+end
+
+-- =========================================================
+-- Schermate "da menu" (lista al centro, disegnate per 880x360):
+-- in verticale si spostano e si ingrandiscono come un blocco solo,
+-- così la parte centrale (larga contentW) riempie il display stretto.
+-- In orizzontale non cambia nulla (solo lo spostamento di sempre).
+--   Arrange.pushFrame(480) ... disegno come prima ... Arrange.pop()
+--   local x, y = Arrange.toFrame(480, x, y)   -- per mouse e dita
+-- =========================================================
+local function frame(contentW)
+  if not Screen.portrait then return L.FIELD_X, L.FIELD_Y, 1 end
+  local fx, fy, fw, fh = Screen.field()
+  local k = math.min(1.25, (fw - 24) / contentW, fh / (M.SIDE_H + 40))
+  local ox = fx + fw / 2 - 440 * k
+  local oy = fy + math.max(0, (fh - M.SIDE_H * k) * 0.4)
+  return ox, oy, k
+end
+
+function M.pushFrame(contentW)
+  local ox, oy, k = frame(contentW)
+  love.graphics.push()
+  love.graphics.translate(ox, oy)
+  if k ~= 1 then
+    love.graphics.scale(k)
+    Fonts.use(Screen.scale * k)
+  end
+end
+
+function M.toFrame(contentW, x, y)
+  local ox, oy, k = frame(contentW)
+  return (x - ox) / k, (y - oy) / k
 end
 
 return M
