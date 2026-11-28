@@ -330,7 +330,8 @@ local function touchLegend(keys, taps)
   for _, t in ipairs(taps or {}) do list[#list + 1] = t end
   for _, k in ipairs(keys) do
     -- ESC diventa il pulsante BACK (toccabile, fa come il gesto indietro)
-    if k[1] == "ESC" then list[#list + 1] = { "BACK", k[2], back = true } end
+    -- (nel launcher ESC chiude l'app: lì niente pulsante, basta il gesto)
+    if k[1] == "ESC" and k[2] ~= "QUIT" then list[#list + 1] = { "BACK", k[2], back = true } end
   end
   return list
 end
@@ -391,17 +392,17 @@ function M.footer(knobs, keys, taps)
       backButton(action, x, y - (M.BACK_H - 20) / 2, true)
       x = x - 22
     else
-    local wa = Fonts.width(Fonts.tiny, action)
-    local wk = Fonts.width(Fonts.tiny, key) + 12
-    x = x - wa
-    M.text(action, x, y + 3, M.C.mid, Fonts.tiny)
-    x = x - wk - 6
-    love.graphics.setColor(M.C.white)
-    love.graphics.rectangle("fill", x, y, wk, 20, 3)
-    love.graphics.setColor(M.C.line)
-    love.graphics.rectangle("line", x + 0.5, y + 0.5, wk - 1, 19, 3)
-    M.text(key, x + 6, y + 3, M.C.ink, Fonts.tiny)
-    x = x - 22
+      local wa = Fonts.width(Fonts.tiny, action)
+      local wk = Fonts.width(Fonts.tiny, key) + 12
+      x = x - wa
+      M.text(action, x, y + 3, M.C.mid, Fonts.tiny)
+      x = x - wk - 6
+      love.graphics.setColor(M.C.white)
+      love.graphics.rectangle("fill", x, y, wk, 20, 3)
+      love.graphics.setColor(M.C.line)
+      love.graphics.rectangle("line", x + 0.5, y + 0.5, wk - 1, 19, 3)
+      M.text(key, x + 6, y + 3, M.C.ink, Fonts.tiny)
+      x = x - 22
     end
     if x < fx + 420 then break end
   end
