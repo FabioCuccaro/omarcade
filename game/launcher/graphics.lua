@@ -6,6 +6,10 @@
 --   ENTER / ← → / clic / tocco  cambiano il valore
 --   ESC o BACK                  tornano ai giochi
 -- Le scelte vengono salvate subito (core/display.lua).
+--
+-- In verticale (telefono dritto) il blocco prende la larghezza del
+-- display: righe più alte da toccare, valore a destra, e la
+-- spiegazione della riga scelta sotto la lista.
 -- =========================================================
 
 local Registry     = require("core.registry")
@@ -16,22 +20,29 @@ local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
 local Dot          = require("core.dotfont")
 local Display      = require("core.display")
+local Platform     = require("core.platform")
 
 local M = {}
+M.portrait = true
 
 local BLOCK_W = 560
-local ROW_H = 34
+local function rowH() return Screen.portrait and 48 or 34 end
 
 local selected = 1
 local cursorY = nil
 local lastMouse = { x = -1, y = -1 }
 
-local mobile = love.system.getOS() == "Android" or love.system.getOS() == "iOS"
+local mobile = Platform.mobile
 
 -- Le righe: id, etichetta, valore attuale, spiegazione breve
 local function items()
   local V = Display.values
   local list = {}
+  -- Il verso dello schermo conta solo col dito (telefono, tablet)
+  if Platform.touch then
+    list[#list + 1] = { id = "orientation", tag = "ORIENTATION", value = Display.label("orientation"),
+      text = "Follow the phone, or lock it" }
+  end
   if not mobile then
     list[#list + 1] = { id = "display", tag = "DISPLAY",
       value = love.window.getFullscreen() and "FULLSCREEN" or "WINDOW",
@@ -48,15 +59,17 @@ local function items()
   return list
 end
 
+-- x, y e larghezza del blocco centrale
 local function block()
   local fx, fy, fw, fh = Screen.field()
+  if Screen.portrait then return fx + 16, fy + 24, fw - 32 end
   local bh = 330
-  return fx + (fw - BLOCK_W) / 2, fy + math.max(16, (fh - bh) / 2)
+  return fx + (fw - BLOCK_W) / 2, fy + math.max(16, (fh - bh) / 2), BLOCK_W
 end
 
 local function listY()
   local _, by = block()
-  return by + 112
+  return by + (Screen.portrait and 150 or 112)
 end
 
 function M.enter()
@@ -83,25 +96,28 @@ local function choose(index, d)
     for k, v in pairs(Display.DEFAULTS) do Display.values[k] = v end
     Display.save()
     Display.apply()
+    Screen.update()
   elseif item.id == "fps" and Display.values.vsync then
     -- il limite conta solo senza vsync: lo spegniamo noi
     Display.cycle("vsync", 1)
   else
     Display.cycle(item.id, d or 1)
+    -- il verso può cambiare la forma della tela subito
+    if item.id == "orientation" then Screen.update() end
   end
 end
 
 local function rowAt(x, y)
-  local bx = block()
-  if x < bx - 4 or x > bx + BLOCK_W then return nil end
-  local i = math.floor((y - listY() + 6) / ROW_H) + 1
+  local bx, _, bw = block()
+  if x < bx - 4 or x > bx + bw then return nil end
+  local i = math.floor((y - listY() + 6) / rowH()) + 1
   return items()[i] and i or nil
 end
 
 function M.update(dt)
   local list = items()
   if selected > #list then selected = #list end
-  local target = listY() + (selected - 1) * ROW_H
+  local target = listY() + (selected - 1) * rowH()
   cursorY = cursorY and cursorY + (target - cursorY) * (1 - math.exp(-dt * 18)) or target
 
   local mx, my = Screen.mouse()
@@ -118,25 +134,51 @@ function M.draw()
     string.format("%dx%d PX", pw, ph), false)
   Ui.panel()
 
-  local bx, by = block()
-  Dot.draw("GRAPHICS", bx, by, 6, Ui.C.ink, Ui.C.ghost)
-  Ui.text("DRAWN AT THE REAL PIXELS OF YOUR SCREEN: SHARP AT ANY SIZE.", bx, by + 58, Ui.C.ink, Fonts.small)
-  Ui.text(string.format("FPS %d · DPI SCALE %.2g", love.timer.getFPS(), love.window.getDPIScale()),
-    bx, by + 80, Ui.C.mid, Fonts.small)
+  local bx, by, bw = block()
+  local fps = string.format("FPS %d · DPI SCALE %.2g", love.timer.getFPS(), love.window.getDPIScale())
+  if Screen.portrait then
+    Dot.drawCentered("GRAPHICS", bx + bw / 2, by, 6, Ui.C.ink, Ui.C.ghost)
+    Ui.text("DRAWN AT THE REAL PIXELS OF YOUR SCREEN: SHARP AT ANY SIZE.",
+      bx, by + 60, Ui.C.ink, Fonts.small, "center", bw)
+    Ui.text(fps, bx, by + 106, Ui.C.mid, Fonts.small, "center", bw)
+  else
+    Dot.draw("GRAPHICS", bx, by, 6, Ui.C.ink, Ui.C.ghost)
+    Ui.text("DRAWN AT THE REAL PIXELS OF YOUR SCREEN: SHARP AT ANY SIZE.", bx, by + 58, Ui.C.ink, Fonts.small)
+    Ui.text(fps, bx, by + 80, Ui.C.mid, Fonts.small)
+  end
 
   local list = items()
   local ly = listY()
-  love.graphics.setColor(Ui.C.accent)
-  love.graphics.rectangle("fill", bx - 4, (cursorY or ly) - 6, BLOCK_W, ROW_H - 6, 3)
-  for i, item in ipairs(list) do
-    local iy = ly + (i - 1) * ROW_H
-    local active = (i == selected)
-    local main = active and Ui.C.white or Ui.C.ink
-    local soft = active and Ui.C.white or Ui.C.mid
-    Ui.text(string.format("%02d", i), bx + 8, iy, soft, Fonts.small)
-    Ui.text(item.tag, bx + 52, iy, main, Fonts.small)
-    Ui.text(item.value, bx + 160, iy, active and Ui.C.white or Ui.C.accent, Fonts.small)
-    Ui.text(item.text, bx + 270, iy + 2, soft, Fonts.tiny)
+  if Screen.portrait then
+    -- Righe alte: etichetta a sinistra, valore a destra
+    local rh = rowH()
+    love.graphics.setColor(Ui.C.accent)
+    love.graphics.rectangle("fill", bx, (cursorY or ly) - 12, bw, rh - 4, 4)
+    for i, item in ipairs(list) do
+      local iy = ly + (i - 1) * rh
+      local active = (i == selected)
+      Ui.text(item.tag, bx + 12, iy, active and Ui.C.white or Ui.C.ink, Fonts.small)
+      local value = item.value
+      if active and item.id ~= "back" and item.id ~= "reset" then value = "< " .. value .. " >" end
+      Ui.text(value, bx, iy, active and Ui.C.white or Ui.C.accent, Fonts.small, "right", bw - 12)
+    end
+    local item = list[selected]
+    if item then
+      Ui.text(item.text:upper(), bx, ly + #list * rh + 4, Ui.C.mid, Fonts.tiny, "center", bw)
+    end
+  else
+    love.graphics.setColor(Ui.C.accent)
+    love.graphics.rectangle("fill", bx - 4, (cursorY or ly) - 6, BLOCK_W, rowH() - 6, 3)
+    for i, item in ipairs(list) do
+      local iy = ly + (i - 1) * rowH()
+      local active = (i == selected)
+      local main = active and Ui.C.white or Ui.C.ink
+      local soft = active and Ui.C.white or Ui.C.mid
+      Ui.text(string.format("%02d", i), bx + 8, iy, soft, Fonts.small)
+      Ui.text(item.tag, bx + 52, iy, main, Fonts.small)
+      Ui.text(item.value, bx + 176, iy, active and Ui.C.white or Ui.C.accent, Fonts.small)
+      Ui.text(item.text, bx + 290, iy + 2, soft, Fonts.tiny)
+    end
   end
 
   Ui.footer(

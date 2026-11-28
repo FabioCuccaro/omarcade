@@ -29,6 +29,7 @@ local L        = require("core.layout")
 local Fonts    = require("core.fonts")
 local Platform = require("core.platform")
 local StateManager = require("core.state_manager")
+local Display  = require("core.display")
 
 -- portrait: la tela è verticale adesso; tall: la finestra è alta
 local M = { scale = 1, ox = 0, oy = 0, mx = 0, my = 0, portrait = false, tall = false }
@@ -66,7 +67,9 @@ function M.update()
   -- schermata attuale ha un disegno verticale (state.portrait)
   local state = StateManager.current()
   M.tall = h > w
-  L.use((M.tall and state and state.portrait) and "portrait" or "landscape")
+  -- GRAPHICS > ORIENTATION = LANDSCAPE: mai la tela verticale
+  local upright = M.tall and state and state.portrait and Display.values.orientation ~= "landscape"
+  L.use(upright and "portrait" or "landscape")
   M.portrait = L.PORTRAIT
   M.scale = math.min(w / L.WIDTH, h / L.HEIGHT)
   -- ox, oy: dove inizia la tela 960x540, in pixel della finestra

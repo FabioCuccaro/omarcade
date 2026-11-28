@@ -17,6 +17,13 @@
 -- (vedi screen.lua e fonts.lua), quindi non c'è niente da stirare né
 -- da filtrare: a qualunque dimensione l'immagine è già nitida.
 -- Lo schermo intero resta F11 (o la riga DISPLAY della schermata).
+--
+--   orientation AUTO / PORTRAIT / LANDSCAPE  (riga visibile sul telefono)
+--                           AUTO segue il telefono (e il suo blocco
+--                           rotazione); PORTRAIT e LANDSCAPE chiedono
+--                           ad Android di tenerlo in quel verso. In più
+--                           LANDSCAPE non usa mai la tela verticale,
+--                           anche se lo schermo è più alto che largo.
 -- =========================================================
 
 local M = {}
@@ -28,10 +35,11 @@ M.CHOICES = {
   vsync     = { true, false },
   fps       = { 60, 120, 144, 240, 0 },      -- 0 = nessun limite
   antialias = { 0, 2, 4, 8 },
+  orientation = { "auto", "portrait", "landscape" },
 }
 
 -- Valori di partenza: buoni per tutti, anche per un 4K
-M.DEFAULTS = { vsync = true, fps = 0, antialias = 2 }
+M.DEFAULTS = { vsync = true, fps = 0, antialias = 2, orientation = "auto" }
 
 M.values = {}
 for k, v in pairs(M.DEFAULTS) do M.values[k] = v end
@@ -42,6 +50,7 @@ function M.label(key, value)
   if key == "vsync" then return value and "ON" or "OFF" end
   if key == "fps" then return value == 0 and "OFF" or tostring(value) end
   if key == "antialias" then return value == 0 and "OFF" or (value .. "X") end
+  if key == "orientation" then return value:upper() end
   return tostring(value)
 end
 
@@ -68,7 +77,7 @@ end
 
 function M.save()
   local lines = {}
-  for _, key in ipairs({ "vsync", "fps", "antialias" }) do
+  for _, key in ipairs({ "vsync", "fps", "antialias", "orientation" }) do
     lines[#lines + 1] = key .. " " .. M.label(key)
   end
   love.filesystem.write(FILE, table.concat(lines, "\n") .. "\n")
@@ -87,6 +96,29 @@ function M.apply()
     love.window.updateMode(w, h, flags)
   end
   love.window.setVSync(M.values.vsync and 1 or 0)
+  M.applyOrientation()
+end
+
+-- ---------------------------------------------------------
+-- Orientamento (solo telefono). Per SDL una finestra
+-- "ridimensionabile" può girare in tutti i versi (AUTO, come in
+-- conf.lua); una fissa resta nel verso delle sue misure: più larga
+-- che alta = orizzontale, più alta che larga = verticale.
+-- All'avvio la finestra è già AUTO: si cambia solo se serve.
+-- ---------------------------------------------------------
+local appliedOrientation = "auto"
+
+function M.applyOrientation()
+  local os = love.system and love.system.getOS()
+  if os ~= "Android" and os ~= "iOS" then return end
+  local o = M.values.orientation
+  if o == appliedOrientation then return end
+  local w, h, flags = love.window.getMode()
+  local lo, hi = math.min(w, h), math.max(w, h)
+  if o == "portrait" then w, h = lo, hi elseif o == "landscape" then w, h = hi, lo end
+  flags.resizable = (o == "auto")
+  love.window.updateMode(w, h, flags)
+  appliedOrientation = o
 end
 
 -- Passa al valore dopo (d = 1) o prima (d = -1), salva e applica
