@@ -62,10 +62,11 @@ end
 -- ---------------------------------------------------------
 -- Schermo intero, ricordato tra un avvio e l'altro.
 -- La prima volta (file assente) si parte in finestra.
+-- force: "full" o "window" (da --fullscreen / --windowed) vince sul file.
 -- ---------------------------------------------------------
-function M.restoreWindow()
-  local full = false
-  if love.filesystem.getInfo(FILE) then
+function M.restoreWindow(force)
+  local full = force == "full"
+  if not force and love.filesystem.getInfo(FILE) then
     full = love.filesystem.read(FILE):match("fullscreen%s+1") ~= nil
   end
   if full then

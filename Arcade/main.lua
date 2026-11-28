@@ -35,13 +35,16 @@ local check = { frames = nil, shot = nil, count = 0 }
 -- Scopo: caricare il kit, registrare i giochi e aprire il launcher.
 -- ---------------------------------------------------------
 function love.load(args)
-  local opts, gameId = {}, nil
+  local opts, gameId, winMode = {}, nil, nil
   for i, a in ipairs(args) do
     if a == "--frames" then check.frames = tonumber(args[i + 1]) end
     if a == "--shot" then check.shot = args[i + 1] end
     if a == "--open" then gameId = args[i + 1] end
     if a == "--demo" then opts.demo = true end
     if a == "--screen" then opts.screen = args[i + 1] end
+    -- comando "arcade --fullscreen" / "arcade --windowed" (vedi tools/install-linux.sh)
+    if a == "--fullscreen" then winMode = "full" end
+    if a == "--windowed" then winMode = "window" end
     if a == "--size" then
       -- es. --size 1600x900: prova la scala con una finestra diversa
       local w, h = (args[i + 1] or ""):match("(%d+)x(%d+)")
@@ -53,9 +56,10 @@ function love.load(args)
   end
 
   love.graphics.setLineStyle("smooth")
-  -- Schermo intero come l'ultima volta (la prima volta: sì).
+  -- Schermo intero come l'ultima volta (la prima volta in finestra),
+  -- a meno che il comando non dica --fullscreen o --windowed.
   -- Nei test automatici la finestra resta quella scelta (screenshot uguali)
-  if not check.frames then Screen.restoreWindow() end
+  if not check.frames then Screen.restoreWindow(winMode) end
   Screen.update()
   Sfx.load()
 
