@@ -320,7 +320,7 @@ local function updateDemo(dt)
       plan = Logic.plan(game)
     elseif act == "drop" then
       hardDrop()
-      demoClock = -S.DEMO_STEP * 2     -- una piccola pausa dopo ogni pezzo
+      demoClock = -S.DEMO_REST         -- una pausa dopo ogni pezzo
     end
   end
 end

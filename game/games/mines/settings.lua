@@ -24,7 +24,7 @@ S.SIDE_W = 150            -- spazio ai lati per contatore e tempo
 S.WAVE_STEP  = 0.018      -- secondi di ritardo per ogni passo dal clic (onda)
 S.MINE_STEP  = 0.03       -- a partita persa le mine compaiono una dopo l'altra
 S.FLAG_TIME  = 0.12       -- la bandierina "sale" sull'asta
-S.DEMO_DELAY = 0.12       -- in demo, secondi tra una mossa e l'altra
+S.DEMO_DELAY = 0.45       -- in demo, secondi tra una mossa e l'altra (leggibile a occhio)
 S.DEMO_PAUSE = 2.0        -- in demo, pausa prima della partita successiva
 
 return S

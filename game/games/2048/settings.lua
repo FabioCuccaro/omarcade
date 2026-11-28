@@ -18,7 +18,7 @@ S.SPAWN_TIME = 0.12       -- la tessera nuova cresce da zero
 S.SWIPE_MIN  = 30         -- px di trascinamento col mouse per una mossa
 
 -- Demo
-S.DEMO_DELAY = 0.12       -- secondi tra una mossa e l'altra
+S.DEMO_DELAY = 0.5        -- secondi tra una mossa e l'altra (leggibile a occhio)
 S.DEMO_PAUSE = 2.5        -- pausa a partita finita prima della successiva
 
 return S
