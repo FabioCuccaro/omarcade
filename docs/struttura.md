@@ -93,6 +93,7 @@ games/<id>/
 | `checkers-record.txt` | Per `easy`, `medium`, `hard`: vinte, perse, patte, vittoria più veloce (mosse) |
 | `connect4-record.txt` | Per `easy`, `medium`, `hard`: vinte, perse, patte, vittoria più veloce (dischi) |
 | `simon-record.txt` | Per `slow`, `normal`, `fast`: sequenza più lunga e partite giocate |
+| `reversi-record.txt` | Per `easy`, `medium`, `hard`: vinte, perse, patte, vittoria più larga (dischi di scarto) |
 
 Gli id delle cartelle e le chiavi dei record restano in italiano apposta: cambiarli
 farebbe perdere i record già salvati.
