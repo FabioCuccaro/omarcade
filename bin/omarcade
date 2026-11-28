@@ -23,7 +23,17 @@ if ! command -v love >/dev/null; then
   exit 1
 fi
 
-if [ $# -eq 0 ] && command -v omarchy-launch-or-focus >/dev/null && command -v hyprctl >/dev/null; then
-  exec omarchy-launch-or-focus omarcade -- love "$ROOT/game"
+# Già aperto? Porta in primo piano la finestra con classe ESATTAMENTE "omarcade".
+# (Non usare omarchy-launch-or-focus: cerca anche nei titoli, quindi un terminale
+# o una scheda del browser che contengono "omarcade" venivano messi a fuoco al
+# posto di avviare il gioco; inoltre prende solo $2 come comando di lancio.)
+if [ $# -eq 0 ] && command -v hyprctl >/dev/null && command -v jq >/dev/null; then
+  addr=$(hyprctl clients -j 2>/dev/null | jq -r '[.[] | select(.class == "omarcade")][0].address // empty') || addr=""
+  if [ -n "$addr" ]; then
+    # Hyprland recente: dispatcher Lua; versioni vecchie: focuswindow.
+    hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })" >/dev/null 2>&1 \
+      || hyprctl dispatch focuswindow "address:$addr" >/dev/null 2>&1
+    exit 0
+  fi
 fi
-exec love "$ROOT/game" "$@"
+exec setsid love "$ROOT/game" "$@"
