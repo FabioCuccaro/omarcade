@@ -1,9 +1,10 @@
 # =========================================================
 # APK di OmArcade per Android (uso personale, niente Play Store).
-# Gira su ogni push su main che tocca il gioco e a mano
-# (Actions > Android APK > Run workflow). Niente build sulle pull request:
-# la repo è privata e i minuti di Actions sono limitati. Per provare una PR,
-# Run workflow scegliendo il suo branch.
+# Gira su ogni push su main che tocca il gioco, su ogni pull request che lo
+# tocca (la repo è pubblica: i minuti di Actions sono gratis) e a mano
+# (Actions > Android APK > Run workflow).
+# Le PR che arrivano da un fork non vedono i secret (lo fa GitHub da solo):
+# producono sempre e solo l'APK "OmArcade dev".
 # L'APK si scarica dalla pagina del run, sezione "Artifacts".
 # Guida: docs/android.md
 #
@@ -20,6 +21,13 @@ name: Android APK
 on:
   push:
     branches: [main]
+    paths:
+      - "game/**"
+      - "android/**"
+      - "manifest.json"
+      - "tools/build-android.sh"
+      - ".github/workflows/android.yml"
+  pull_request:
     paths:
       - "game/**"
       - "android/**"
