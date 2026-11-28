@@ -34,7 +34,8 @@ S.FLICK_TIME = 0.25
 S.CLEAR_TIME = 0.32        -- le righe piene si spengono dal centro ai lati
 S.READY_TIME = 1.1         -- "READY" prima della partita
 S.OVER_TIME  = 1.0         -- il pozzo si "spegne" dal basso verso l'alto
-S.DEMO_STEP  = 0.055       -- la demo fa una mossa ogni DEMO_STEP secondi
+S.DEMO_STEP  = 0.14        -- la demo fa una mossa (sposta/ruota) ogni DEMO_STEP secondi
+S.DEMO_REST  = 0.45        -- pausa della demo dopo aver piazzato un pezzo
 S.DEMO_PAUSE = 2.5         -- pausa a partita finita prima della successiva
 
 S.NEXT_COUNT = 3           -- quanti pezzi si vedono in NEXT
