@@ -13,7 +13,7 @@ local Marks        = require("games.tris.marks")
 local Game = {
   id    = "tris",
   title = "TIC TAC TOE",
-  info  = "3 IN FILA · 1-2P",
+  info  = "3 IN A ROW · 1-2P",
 }
 
 function Game.load()

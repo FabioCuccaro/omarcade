@@ -343,14 +343,14 @@ local left, right = S.SIDE_W / 2, W - S.SIDE_W / 2
 local function drawLeft()
   -- Sinistra: mine rimaste (mine - bandierine)
   local left_n = Logic.minesLeft(board)
-  drawCounter(left, "MINE", three(left_n), left_n < 0 and Ui.C.accent or Ui.C.ink,
-    string.format("BANDIERE %02d", board.flags))
+  drawCounter(left, "MINES", three(left_n), left_n < 0 and Ui.C.accent or Ui.C.ink,
+    string.format("FLAGS %02d", board.flags))
 
   -- Esito della partita
   if board.state == "lost" then
     chipCentered("BOOM!", left, 160, true)
   elseif board.state == "won" then
-    chipCentered("LIBERO!", left, 160, true)
+    chipCentered("CLEARED!", left, 160, true)
     Ui.text(string.format("%.1f S", time), left - 70, 186, Ui.C.ink, Fonts.small, "center", 140)
   elseif mode == "demo" then
     chipCentered("DEMO", left, 160, false)
@@ -358,7 +358,7 @@ local function drawLeft()
 
   -- Promemoria per il mouse
   if mode ~= "demo" then
-    Ui.text("CLIC  APRI\nTASTO DX  BANDIERA\nCLIC SU N.  ACCORDO\n2 CLIC BAND. ACCORDO\nR  NUOVA PARTITA",
+    Ui.text("CLICK  OPEN\nRIGHT CLICK  FLAG\nCLICK ON N.  CHORD\n2-CLICK FLAG  CHORD\nR  NEW GAME",
       left - 76, H - 92, Ui.C.mid, Fonts.tiny, "center", 152)
   end
 end
@@ -366,11 +366,11 @@ end
 local function drawRight()
   -- Destra: tempo e record
   local best = Scores.best[lv.id]
-  drawCounter(right, "TEMPO", three(math.floor(time)), Ui.C.ink,
+  drawCounter(right, "TIME", three(math.floor(time)), Ui.C.ink,
     best and string.format("REC %.1f S", best) or "REC ---")
-  if board.state == "won" and isRecord then chipCentered("NUOVO RECORD", right, 160, true) end
+  if board.state == "won" and isRecord then chipCentered("NEW RECORD", right, 160, true) end
   if board.state ~= "play" and mode ~= "demo" then
-    Ui.text("INVIO / CLIC\nNUOVA PARTITA", right - 70, 200, Ui.C.mid, Fonts.tiny, "center", 140)
+    Ui.text("ENTER / CLICK\nNEW GAME", right - 70, 200, Ui.C.mid, Fonts.tiny, "center", 140)
   end
 end
 
@@ -390,7 +390,7 @@ function M.draw()
   for i, l in ipairs(S.LEVELS) do chips[i] = { l.name, i == level } end
   if mode == "demo" then chips[#chips + 1] = { "DEMO", true } end
   Ui.header("MINESWEEPER", chips,
-    string.format("%dX%d · %d MINE", lv.cols, lv.rows, lv.mines),
+    string.format("%dX%d · %d MINES", lv.cols, lv.rows, lv.mines),
     board.state == "play" and board.placed)
 
   Ui.panel()
@@ -409,13 +409,13 @@ function M.draw()
   if mode == "demo" then
     keys = { { "-/+", "VOL" }, { "ESC", "MENU" } }
   else
-    keys = { { "FRECCE", "SPOSTA" }, { "SPAZIO", "APRI" }, { "F", "BANDIERA" }, { "ESC", "MENU" } }
+    keys = { { "ARROWS", "MOVE" }, { "SPACE", "OPEN" }, { "F", "FLAG" }, { "ESC", "MENU" } }
   end
   local left_n = Logic.minesLeft(board)
   Ui.footer(
-    { { math.max(0, left_n) / lv.mines, "ink", "MINE", three(left_n) },
-      { (time % 60) / 60, "mid", "TEMPO", three(math.floor(time)) },
-      { (level - 1) / (#S.LEVELS - 1), "white", "LIV", lv.name:sub(1, 3) },
+    { { math.max(0, left_n) / lv.mines, "ink", "MINES", three(left_n) },
+      { (time % 60) / 60, "mid", "TIME", three(math.floor(time)) },
+      { (level - 1) / (#S.LEVELS - 1), "white", "LVL", lv.name:sub(1, 3) },
       Ui.volumeKnob() },
     keys)
 end

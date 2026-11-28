@@ -20,8 +20,8 @@ S.CPU_DELAY = 0.45        -- secondi di "pensiero" prima di muovere (solo scena!
 -- best = probabilità di scegliere la mossa migliore (minimax).
 -- Altrimenti sceglie una casella libera a caso: così è battibile.
 S.LEVELS = {
-  { name = "FACILE", best = 0.35 },
-  { name = "MEDIO",  best = 0.75 },
+  { name = "EASY", best = 0.35 },
+  { name = "MEDIUM",  best = 0.75 },
   { name = "PRO",    best = 1.00 },  -- imbattibile: al massimo pareggi
 }
 S.DEFAULT_LEVEL = 2

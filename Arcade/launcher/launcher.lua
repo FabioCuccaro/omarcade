@@ -161,7 +161,7 @@ local function drawCard(i, x, y)
     if Fonts.width(titleFont, game.title) > x + CARD_W - tx - 10 then titleFont = Fonts.small end
     Ui.text(game.title, tx, y + 34, Ui.C.ink, titleFont)
     Ui.text(game.info, tx, y + 60, Ui.C.mid, Fonts.tiny)
-    Ui.chip(active and "INVIO  GIOCA" or "PRONTO", tx, y + CARD_H - 30, active)
+    Ui.chip(active and "ENTER  PLAY" or "READY", tx, y + CARD_H - 30, active)
   else
     -- Slot libero: una crocetta al centro e la scritta
     love.graphics.setColor(Ui.C.line)
@@ -169,14 +169,14 @@ local function drawCard(i, x, y)
     love.graphics.line(cx - 6, cy, cx + 6, cy)
     love.graphics.line(cx, cy - 6, cx, cy + 6)
     Ui.text("- - -", tx, y + 34, Ui.C.line, Fonts.bold)
-    Ui.text("SLOT LIBERO", tx, y + 60, Ui.C.line, Fonts.tiny)
+    Ui.text("EMPTY SLOT", tx, y + 60, Ui.C.line, Fonts.tiny)
   end
 end
 
 function M.draw()
   relayout()
-  Ui.header("ARCADE", { { "GIOCHI", true } },
-    string.format("%02d GIOCHI · %02d SLOT", #Registry.games, SLOTS), true)
+  Ui.header("ARCADE", { { "GAMES", true } },
+    string.format("%02d GAMES · %02d SLOTS", #Registry.games, SLOTS), true)
   Ui.panel()
 
   love.graphics.push()
@@ -187,9 +187,9 @@ function M.draw()
 
   Dot.draw("ARCADE", GRID_X, TOP + 28, 6, Ui.C.ink, Ui.C.ghost)
   local game = Registry.games[selected]
-  local label = game and ("> " .. game.title) or "> SLOT LIBERO"
+  local label = game and ("> " .. game.title) or "> EMPTY SLOT"
   Ui.text(label, GRID_X, TOP + 40, Ui.C.accent, Fonts.medium, "right", GRID_W)
-  Ui.text("SCEGLI UN GIOCO", GRID_X, TOP + 62, Ui.C.mid, Fonts.tiny, "right", GRID_W)
+  Ui.text("CHOOSE A GAME", GRID_X, TOP + 62, Ui.C.mid, Fonts.tiny, "right", GRID_W)
 
   for i = 1, SLOTS do
     local x, y = cardPos(i)
@@ -210,7 +210,7 @@ function M.draw()
       { #Registry.games / (SLOTS), "mid", "GAMES", string.format("%02d", #Registry.games) },
       { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
       Ui.volumeKnob() },
-    { { "FRECCE", "SCEGLI" }, { "INVIO", "GIOCA" }, { "-/+", "VOL" }, { "ESC", "ESCI" } })
+    { { "ARROWS", "SELECT" }, { "ENTER", "PLAY" }, { "-/+", "VOL" }, { "ESC", "QUIT" } })
 end
 
 function M.keypressed(key)

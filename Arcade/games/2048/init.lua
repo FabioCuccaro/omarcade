@@ -18,7 +18,7 @@ local Tiles        = require("games.2048.tiles")
 local Game = {
   id    = "2048",
   title = "2048",
-  info  = "SOMMA · 1P",
+  info  = "MERGE · 1P",
 }
 
 function Game.load()

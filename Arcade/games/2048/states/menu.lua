@@ -22,9 +22,9 @@ local M = {}
 local W, H = L.FIELD_W, L.FIELD_H
 
 local ITEMS = {
-  { id = "play", tag = "GIOCA", text = "Griglia 4x4 · arriva al 2048" },
-  { id = "demo", tag = "DEMO",  text = "Il computer gioca da solo" },
-  { id = "back", tag = "BACK",  text = "Torna alla raccolta di giochi" },
+  { id = "play", tag = "PLAY", text = "4x4 grid · reach 2048" },
+  { id = "demo", tag = "DEMO",  text = "The computer plays by itself" },
+  { id = "back", tag = "BACK",  text = "Back to the game collection" },
 }
 
 local selected = 1
@@ -74,7 +74,7 @@ function M.update(dt)
 end
 
 function M.draw()
-  Ui.header("2048", { { "MENU", true } }, "SCEGLI", false)
+  Ui.header("2048", { { "MENU", true } }, "SELECT", false)
   Ui.panel()
 
   love.graphics.push()
@@ -96,7 +96,7 @@ function M.draw()
     Dot.drawCentered(ch, x + s / 2, 38 - lift + (s - Dot.height(5)) / 2, 5, ink)
   end
 
-  Ui.text("UNISCI LE TESSERE UGUALI · OGNI FUSIONE RADDOPPIA · ARRIVA AL 2048",
+  Ui.text("MERGE EQUAL TILES · EACH MERGE DOUBLES · REACH 2048",
     0, 118, Ui.C.mid, Fonts.tiny, "center", W)
 
   love.graphics.setColor(Ui.C.accent)
@@ -115,7 +115,7 @@ function M.draw()
   -- Record sotto la lista, con la tessera più grande mai fatta
   local ry = LIST_Y + #ITEMS * ROW_H + 24
   Ui.text(string.format("RECORD %06d", Scores.best), LIST_X, ry, Ui.C.ink, Fonts.small)
-  Ui.text("TESSERA MIGLIORE", LIST_X, ry, Ui.C.mid, Fonts.small, "right", LIST_W - 52)
+  Ui.text("BEST TILE", LIST_X, ry, Ui.C.mid, Fonts.small, "right", LIST_W - 52)
   if Scores.tile > 0 then
     Tiles.tile(LIST_X + LIST_W - 40, ry - 10, 36, Scores.tile)
   else
@@ -129,7 +129,7 @@ function M.draw()
       { math.min(1, Scores.best / 20000), "mid", "REC", string.format("%03d", math.floor(Scores.best / 1000)) .. "K" },
       { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
       Ui.volumeKnob() },
-    { { "↑/↓", "SCEGLI" }, { "INVIO", "OK" }, { "-/+", "VOL" }, { "ESC", "INDIETRO" } })
+    { { "↑/↓", "SELECT" }, { "ENTER", "OK" }, { "-/+", "VOL" }, { "ESC", "BACK" } })
 end
 
 function M.keypressed(key)

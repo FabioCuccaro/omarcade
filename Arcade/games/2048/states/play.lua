@@ -313,7 +313,7 @@ end
 local function drawOverlay()
   local text, alpha, color
   if over then
-    text, alpha, color = "FINE", math.min(1, endTimer / 0.4), Ui.C.ink
+    text, alpha, color = "END", math.min(1, endTimer / 0.4), Ui.C.ink
   elseif goalFlash > 0 then
     text, alpha, color = "2048!", math.min(1, goalFlash / 0.4), Ui.C.accent
   else
@@ -323,10 +323,10 @@ local function drawOverlay()
   love.graphics.rectangle("fill", BX, BY, GRID, GRID, 5)
   Dot.drawCentered(text, BX + GRID / 2, BY + GRID / 2 - 40, 7, Ui.alpha(color, alpha))
   if over then
-    Ui.text(string.format("%d PUNTI · %d MOSSE", board.score, board.moves),
+    Ui.text(string.format("%d POINTS · %d MOVES", board.score, board.moves),
       BX, BY + GRID / 2 + 30, Ui.alpha(Ui.C.ink, alpha), Fonts.small, "center", GRID)
     if mode ~= "demo" then
-      Ui.text(undo and "INVIO NUOVA PARTITA · U ANNULLA" or "INVIO NUOVA PARTITA",
+      Ui.text(undo and "ENTER NEW GAME · U UNDO" or "ENTER NEW GAME",
         BX, BY + GRID / 2 + 56, Ui.alpha(Ui.C.mid, alpha), Fonts.tiny, "center", GRID)
     end
   end
@@ -349,8 +349,8 @@ local left, right = BX / 2, W - BX / 2
 
 local function drawLeft()
   -- Sinistra: punti e mosse, più il "+N" dell'ultima fusione
-  drawCounter(left, "PUNTI", string.format("%06d", board.score),
-    string.format("MOSSE %04d", board.moves))
+  drawCounter(left, "SCORE", string.format("%06d", board.score),
+    string.format("MOVES %04d", board.moves))
   if gain and gain.t < 0.8 then
     local a = 1 - gain.t / 0.8
     Ui.text("+" .. gain.value, left - 90, 120 - gain.t * 20, Ui.alpha(Ui.C.accent, a),
@@ -359,16 +359,16 @@ local function drawLeft()
 
   -- Esito e stato
   if over then
-    chipCentered("FINE", left, 160, true)
+    chipCentered("END", left, 160, true)
   elseif mode == "demo" then
     chipCentered("DEMO", left, 160, false)
   end
-  if goal then chipCentered("2048 FATTO", left, 186, true) end
+  if goal then chipCentered("2048 DONE", left, 186, true) end
 
   -- Promemoria
   if mode ~= "demo" then
-    chipCentered(undo and "U  ANNULLA" or "ANNULLA ---", left, H - 96, undo ~= nil)
-    Ui.text("FRECCE / WASD  MUOVI\nTRASCINA  MUOVI\nR  NUOVA PARTITA",
+    chipCentered(undo and "U  UNDO" or "UNDO ---", left, H - 96, undo ~= nil)
+    Ui.text("ARROWS / WASD  MOVE\nDRAG  MOVE\nR  NEW GAME",
       left - 90, H - 66, Ui.C.mid, Fonts.tiny, "center", 180)
   end
 end
@@ -377,18 +377,18 @@ local function drawRight()
   -- Destra: record (se lo stai battendo, sale con te) e tessera più grande
   local best = math.max(Scores.best, mode == "play" and board.score or 0)
   drawCounter(right, "RECORD", string.format("%06d", best),
-    (mode == "play" and board.score > Scores.best and board.score > 0) and "LO STAI BATTENDO!" or "MIGLIOR PUNTEGGIO")
+    (mode == "play" and board.score > Scores.best and board.score > 0) and "BEATING IT!" or "BEST SCORE")
   local top = Logic.maxTile(board)
-  Ui.text("TESSERA MAX", right - 90, 132, Ui.C.mid, Fonts.tiny, "center", 180)
+  Ui.text("MAX TILE", right - 90, 132, Ui.C.mid, Fonts.tiny, "center", 180)
   Tiles.tile(right - 24, 152, 48, top)
-  if isRecord then chipCentered("NUOVO RECORD", right, 214, true) end
+  if isRecord then chipCentered("NEW RECORD", right, 214, true) end
 end
 
 function M.draw()
   local chips = { { "4X4", true } }
   if mode == "demo" then chips[#chips + 1] = { "DEMO", true } end
   if goal then chips[#chips + 1] = { "2048", true } end
-  Ui.header("2048", chips, string.format("%d PUNTI", board.score), not over)
+  Ui.header("2048", chips, string.format("%d POINTS", board.score), not over)
 
   Ui.panel()
   love.graphics.push()
@@ -414,12 +414,12 @@ function M.draw()
   if mode == "demo" then
     keys = { { "-/+", "VOL" }, { "ESC", "MENU" } }
   else
-    keys = { { "FRECCE", "MUOVI" }, { "U", "ANNULLA" }, { "R", "NUOVA" }, { "ESC", "MENU" } }
+    keys = { { "ARROWS", "MOVE" }, { "U", "UNDO" }, { "R", "NEW" }, { "ESC", "MENU" } }
   end
   local top = Logic.maxTile(board)
   Ui.footer(
     { { math.log(math.max(2, top)) / math.log(S.GOAL), "ink", "MAX", tostring(top) },
-      { (board.moves % 100) / 100, "mid", "MOSSE", string.format("%03d", math.min(999, board.moves)) },
+      { (board.moves % 100) / 100, "mid", "MOVES", string.format("%03d", math.min(999, board.moves)) },
       { undo and 1 or 0, "white", "UNDO", undo and "01" or "00" },
       Ui.volumeKnob() },
     keys)

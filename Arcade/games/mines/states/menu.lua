@@ -26,10 +26,10 @@ local W, H = L.FIELD_W, L.FIELD_H
 local ITEMS = {}
 for i, lv in ipairs(S.LEVELS) do
   ITEMS[i] = { id = "play", level = i, tag = lv.name,
-    text = string.format("%dx%d · %d MINE", lv.cols, lv.rows, lv.mines) }
+    text = string.format("%dx%d · %d MINES", lv.cols, lv.rows, lv.mines) }
 end
-ITEMS[#ITEMS + 1] = { id = "demo", tag = "DEMO", text = "Il computer gioca da solo" }
-ITEMS[#ITEMS + 1] = { id = "back", tag = "BACK", text = "Torna alla raccolta di giochi" }
+ITEMS[#ITEMS + 1] = { id = "demo", tag = "DEMO", text = "The computer plays by itself" }
+ITEMS[#ITEMS + 1] = { id = "back", tag = "BACK", text = "Back to the game collection" }
 
 local selected = S.DEFAULT_LEVEL
 local cursorY = 0
@@ -84,7 +84,7 @@ local function recordText(level)
 end
 
 function M.draw()
-  Ui.header("MINESWEEPER", { { "MENU", true } }, "SCEGLI IL CAMPO", false)
+  Ui.header("MINESWEEPER", { { "MENU", true } }, "CHOOSE A FIELD", false)
   Ui.panel()
 
   love.graphics.push()
@@ -100,7 +100,7 @@ function M.draw()
   Tiles.open(rx, 48, s, Ui.C.accent)
   Tiles.mine(rx, 48, s)
 
-  Ui.text("SCOPRI TUTTE LE CASELLE SENZA MINE · IL PRIMO CLIC È SEMPRE SICURO",
+  Ui.text("CLEAR EVERY CELL WITHOUT MINES · THE FIRST CLICK IS ALWAYS SAFE",
     0, 116, Ui.C.mid, Fonts.tiny, "center", W)
 
   love.graphics.setColor(Ui.C.accent)
@@ -124,10 +124,10 @@ function M.draw()
   local lv = S.LEVELS[ITEMS[selected].level or 1]
   Ui.footer(
     { { selected / #ITEMS, "ink", "SEL", string.format("%02d", selected) },
-      { lv.mines / 99, "mid", "MINE", string.format("%02d", lv.mines) },
+      { lv.mines / 99, "mid", "MINES", string.format("%02d", lv.mines) },
       { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
       Ui.volumeKnob() },
-    { { "↑/↓", "SCEGLI" }, { "INVIO", "OK" }, { "-/+", "VOL" }, { "ESC", "INDIETRO" } })
+    { { "↑/↓", "SELECT" }, { "ENTER", "OK" }, { "-/+", "VOL" }, { "ESC", "BACK" } })
 end
 
 function M.keypressed(key)

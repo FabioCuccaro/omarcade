@@ -21,10 +21,10 @@ local M = {}
 local W, H = L.FIELD_W, L.FIELD_H
 
 local ITEMS = {
-  { id = "cpu",  tag = "CPU",  text = "Gioca contro il computer" },
-  { id = "2p",   tag = "2P",   text = "Due giocatori, stessa tastiera" },
-  { id = "demo", tag = "DEMO", text = "Il computer gioca da solo" },
-  { id = "back", tag = "BACK", text = "Torna alla raccolta di giochi" },
+  { id = "cpu",  tag = "CPU",  text = "Play against the computer" },
+  { id = "2p",   tag = "2P",   text = "Two players, one keyboard" },
+  { id = "demo", tag = "DEMO", text = "The computer plays by itself" },
+  { id = "back", tag = "BACK", text = "Back to the game collection" },
 }
 
 local selected = 1
@@ -66,7 +66,7 @@ function M.update(dt)
 end
 
 function M.draw()
-  Ui.header("PONG", { { "MENU", true } }, "SELEZIONA MODALITÀ", false)
+  Ui.header("PONG", { { "MENU", true } }, "SELECT MODE", false)
   Ui.panel()
 
   love.graphics.push()
@@ -77,7 +77,7 @@ function M.draw()
 
   -- Titolo a punti
   Dot.drawCentered("PONG", W / 2, 48, 10, Ui.C.ink, Ui.C.ghost)
-  Ui.text("PRIMO A " .. S.WIN_SCORE .. " PUNTI VINCE", 0, 130, Ui.C.mid, Fonts.tiny, "center", W)
+  Ui.text("FIRST TO " .. S.WIN_SCORE .. " POINTS WINS", 0, 130, Ui.C.mid, Fonts.tiny, "center", W)
 
   -- Lista: numero, etichetta, descrizione
   local listX = W / 2 - 200
@@ -101,7 +101,7 @@ function M.draw()
       { S.WIN_SCORE / 10, "mid", "PTS", string.format("%02d", S.WIN_SCORE) },
       { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
       Ui.volumeKnob() },
-    { { "↑/↓", "SCEGLI" }, { "INVIO", "OK" }, { "-/+", "VOL" }, { "ESC", "INDIETRO" } })
+    { { "↑/↓", "SELECT" }, { "ENTER", "OK" }, { "-/+", "VOL" }, { "ESC", "BACK" } })
 end
 
 function M.keypressed(key)

@@ -19,7 +19,7 @@ local Registry     = require("games.pong.registry")
 local Game = {
   id    = "pong",
   title = "PONG",
-  info  = "RACCHETTE · 1-2P",
+  info  = "PADDLES · 1-2P",
 }
 
 function Game.load()

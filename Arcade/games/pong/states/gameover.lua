@@ -45,12 +45,12 @@ end
 function M.draw()
   local title
   if result.mode == "cpu" then
-    title = (result.winner == 1) and "HAI VINTO!" or "VINCE CPU"
+    title = (result.winner == 1) and "YOU WIN!" or "CPU WINS"
   else
-    title = "VINCE P" .. result.winner
+    title = "P" .. result.winner .. " WINS"
   end
 
-  Ui.header("PONG", { { "FINE", true } }, "PARTITA CONCLUSA", false)
+  Ui.header("PONG", { { "END", true } }, "GAME OVER", false)
   Ui.panel()
 
   love.graphics.push()
@@ -70,7 +70,7 @@ function M.draw()
   Dot.drawCentered("-", W / 2, 170, pitch, Ui.C.mid)
   Dot.draw(s2, W / 2 + 40, 170, pitch, c2, Ui.C.ghost)
 
-  Ui.text("INVIO  RIGIOCA      ESC  MENU", 0, 270, Ui.C.mid, Fonts.small, "center", W)
+  Ui.text("ENTER  PLAY AGAIN      ESC  MENU", 0, 270, Ui.C.mid, Fonts.small, "center", W)
 
   love.graphics.pop()
 
@@ -79,7 +79,7 @@ function M.draw()
       { result.score2 / S.WIN_SCORE, "mid", result.mode == "2p" and "P2" or "CPU", s2 },
       { 1, "white", "SET", "END" },
       Ui.volumeKnob() },
-    { { "INVIO", "RIGIOCA" }, { "-/+", "VOL" }, { "ESC", "MENU" } })
+    { { "ENTER", "REPLAY" }, { "-/+", "VOL" }, { "ESC", "MENU" } })
 end
 
 function M.keypressed(key)

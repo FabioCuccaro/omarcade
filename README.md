@@ -93,7 +93,7 @@ love Arcade --open tris     # apre subito un gioco (pong, tris, mines, 2048)
 
 Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il campo minato) e **2048**. Ci sono 6
 slot: gli altri sono liberi per i prossimi giochi. Gli id per `--open` (e le cartelle in `games/`)
-restano `pong`, `tris`, `mines`, `2048`, così i record già salvati non si perdono.
+restano `pong`, `tris`, `mines`, `2048`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
 
 ## Comandi comuni
 
@@ -211,7 +211,7 @@ Chi inizia si alterna a ogni round. Tu sei **X** (nera), il computer è **O** (a
 | Frecce / `WASD` | Sposta il cursore |
 | `Invio` / `Spazio` / clic | Metti il segno |
 | `1`-`9` | Casella diretta (1 2 3 in alto; il tastierino numerico segue la sua forma) |
-| `←` `→` (menu) | Difficoltà del computer: FACILE, MEDIO, PRO |
+| `←` `→` (menu) | Difficoltà del computer: EASY, MEDIUM, PRO |
 | `Invio` (fine round) | Round successivo |
 
 ### Cosa si impara con Tic Tac Toe
@@ -222,7 +222,7 @@ Chi inizia si alterna a ogni round. Tu sei **X** (nera), il computer è **O** (a
 - **Minimax**: il computer prova ogni mossa e immagina tutte le risposte fino alla fine;
   sceglie il massimo per sé, supponendo che tu scelga il minimo per lui. Vincere presto vale
   di più (`10 - profondità`). Il livello PRO è imbattibile: al massimo pareggi.
-- **Difficoltà con una probabilità**: a FACILE e MEDIO a volte sceglie una casella a caso.
+- **Difficoltà con una probabilità**: a EASY e MEDIUM a volte sceglie una casella a caso.
 - **Finto "pensiero"**: il calcolo è istantaneo, ma aspetta 0,45 s per sembrare umano.
 - **Animazioni con `progress` da 0 a 1**: X e O si tracciano come con una penna, la linea
   vincente si allunga, i segni che non contano si sbiadiscono.
@@ -235,8 +235,8 @@ Esperimenti: in `Arcade/games/tris/settings.lua` cambia `LEVELS` (es. `best = 0.
 ## Minesweeper
 
 Scopri tutte le caselle senza mine. Ogni numero dice quante mine ci sono nelle 8 caselle
-intorno. Il primo clic è sempre sicuro e apre una zona vuota. Tre campi: **FACILE** 9x9 con 10
-mine, **MEDIO** 16x16 con 40, **ESPERTO** 30x16 con 99. Il record (tempo migliore) di ogni
+intorno. Il primo clic è sempre sicuro e apre una zona vuota. Tre campi: **EASY** 9x9 con 10
+mine, **MEDIUM** 16x16 con 40, **EXPERT** 30x16 con 99. Il record (tempo migliore) di ogni
 campo viene salvato.
 
 | Menu | Partita | Boom | Vinta |
