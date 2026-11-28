@@ -31,6 +31,7 @@ local Platform     = require("core.platform")
 local Screen       = require("core.screen")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
+local Pause        = require("core.pause")
 local Dot          = require("core.dotfont")
 local Arrange      = require("core.arrange")
 local Board        = require("core.board")
@@ -295,8 +296,28 @@ local function togglePause()
   else
     return
   end
+  if phase == "pause" then Pause.open() end
   Sfx.play("select", phase == "pause" and 0.7 or 1)
 end
+
+-- ---------------------------------------------------------
+-- Pausa comune (core/pause.lua): RESUME / RESTART / MENU.
+-- Si sceglie solo toccando un pulsante: un tocco altrove (per
+-- esempio lo swipe dal bordo che fa "indietro") non riprende.
+-- RESTART rientra nella partita con le stesse scelte del menu.
+-- ---------------------------------------------------------
+local function pauseAction(a)
+  if a == "resume" then
+    togglePause()
+  elseif a == "restart" then
+    Sfx.play("select")
+    StateManager.switch(M, { mode = mode, level = level })
+  elseif a == "menu" then
+    Sfx.play("select", 0.5)
+    StateManager.switch(Registry.menu)
+  end
+end
+
 
 -- =========================================================
 -- Solo per gli screenshot: posizioni preparate
@@ -528,12 +549,7 @@ end
 
 local function drawOverlay()
   local cx = BX + BOARD_PX / 2
-  if phase == "pause" then
-    love.graphics.setColor(Ui.alpha(Ui.C.panel, 0.96))
-    love.graphics.rectangle("fill", BX, BY, BOARD_PX, BOARD_PX)
-    Dot.drawCentered("PAUSE", cx, BY + 110, 5, Ui.C.ink, Ui.C.ghost)
-    Ui.text("P / TAP TO RESUME\n\nESC MENU", BX, BY + 170, Ui.C.mid, Fonts.tiny, "center", BOARD_PX)
-  elseif phase == "over" then
+  if phase == "over" then
     local a = math.min(1, phaseTime / 0.4)
     love.graphics.setColor(Ui.alpha(Ui.C.panel, 0.94 * a))
     love.graphics.rectangle("fill", BX, BY + 92, BOARD_PX, 140)
@@ -632,8 +648,6 @@ function M.draw()
   local chips = { { mode == "demo" and "DEMO" or (mode == "2p" and "2P" or "CPU"), true } }
   if mode ~= "2p" then chips[#chips + 1] = { cpuLevel().name, false } end
   chips[#chips + 1] = { "PAUSE", phase == "pause" }
-  -- In pausa compare MENU: col dito si esce anche senza il tasto indietro
-  if phase == "pause" then chips[#chips + 1] = { "MENU", false } end
   local status = phase == "over" and "GAME OVER"
     or string.format("MOVE %02d  ·  %s TO PLAY", math.floor(game.ply / 2) + 1, game.turn == DARK and "DARK" or "LIGHT")
   Ui.header("CHECKERS", chips, status, phase == "play")
@@ -653,6 +667,7 @@ function M.draw()
   drawOverlay()
   Arrange.pop()
   love.graphics.pop()
+  if phase == "pause" then Pause.draw(string.format("CHECKERS · MOVE %02d", math.floor(game.ply / 2) + 1)) end
 
   local keys
   if mode == "demo" then
@@ -696,7 +711,7 @@ function M.keypressed(key)
   end
   if key == "p" then togglePause() return end
   if phase == "pause" then
-    if key == "return" or key == "kpenter" or key == "space" then togglePause() end
+    pauseAction(Pause.keypressed(key))
     return
   end
   if phase == "over" then
@@ -729,7 +744,7 @@ function M.mousepressed(x, y, button)
   -- La pillola PAUSE in alto mette e toglie la pausa
   if button == 1 and Ui.chipAt(x, y) == pauseChipIndex() then togglePause() return end
   if phase == "pause" then
-    if button == 1 then togglePause() end
+    if button == 1 then pauseAction(Pause.mousepressed(x, y)) end
     return
   end
   if phase == "over" then

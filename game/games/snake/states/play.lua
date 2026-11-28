@@ -24,6 +24,7 @@ local Platform     = require("core.platform")
 local Screen       = require("core.screen")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
+local Pause        = require("core.pause")
 local Dot          = require("core.dotfont")
 local Arrange      = require("core.arrange")
 local S            = require("games.snake.settings")
@@ -364,10 +365,6 @@ local function drawOverlay()
   if phase == "ready" then
     Dot.drawCentered("READY", cx, cy - 70, 5, Ui.C.ink, Ui.C.ghost)
     Ui.text("ARROWS / WASD / SWIPE TO START", BX, cy + 44, Ui.C.mid, Fonts.tiny, "center", BW)
-  elseif phase == "pause" then
-    veil(0.8)
-    Dot.drawCentered("PAUSE", cx, cy - 40, 7, Ui.C.ink, Ui.C.ghost)
-    Ui.text("P / SPACE RESUME · ESC MENU", BX, cy + 28, Ui.C.mid, Fonts.tiny, "center", BW)
   elseif phase == "over" then
     local a = math.min(1, math.max(0, (phaseTime - S.DEATH_TIME * 0.6) / 0.4))
     if a <= 0 then return end
@@ -457,8 +454,6 @@ function M.draw()
   if mode == "demo" then chips[#chips + 1] = { "DEMO", true } end
   -- PAUSE sempre in alto (arancione in pausa): si tocca col dito
   if mode ~= "demo" then chips[#chips + 1] = { "PAUSE", phase == "pause" } end
-  -- In pausa compare MENU: col dito si esce anche senza il tasto indietro
-  if phase == "pause" then chips[#chips + 1] = { "MENU", false } end
   Ui.header("SNAKE", chips,
     string.format("LEVEL %02d · %d POINTS", level(), game.score), phase == "run")
 
@@ -477,6 +472,9 @@ function M.draw()
   drawOverlay()
   Arrange.pop()
   love.graphics.pop()
+  if phase == "pause" then
+    Pause.draw(string.format("SNAKE · LEVEL %02d · %d POINTS", level(), game.score))
+  end
 
   local keys
   if mode == "demo" then
@@ -503,10 +501,29 @@ local KEY_DIR = {
 local function togglePause()
   if phase == "run" then
     setPhase("pause")
+    Pause.open()
     Sfx.play("select", 0.75)
   elseif phase == "pause" then
     setPhase("run")
     Sfx.play("select")
+  end
+end
+
+-- ---------------------------------------------------------
+-- Pausa comune (core/pause.lua): RESUME / RESTART / MENU.
+-- Si sceglie solo toccando un pulsante: un tocco altrove (per
+-- esempio lo swipe dal bordo che fa "indietro") non riprende.
+-- RESTART rientra nella partita con le stesse scelte del menu.
+-- ---------------------------------------------------------
+local function pauseAction(a)
+  if a == "resume" then
+    togglePause()
+  elseif a == "restart" then
+    Sfx.play("select")
+    StateManager.switch(M, { mode = mode })
+  elseif a == "menu" then
+    Sfx.play("select", 0.5)
+    StateManager.switch(Registry.menu)
   end
 end
 
@@ -522,6 +539,10 @@ function M.keypressed(key)
     return
   end
   if mode == "demo" then return end
+  if phase == "pause" and key ~= "p" then
+    pauseAction(Pause.keypressed(key))
+    return
+  end
 
   if KEY_DIR[key] then
     steer(KEY_DIR[key])
@@ -559,7 +580,7 @@ function M.mousepressed(x, y, button)
     return
   end
   if phase == "pause" then
-    togglePause()      -- un tocco riprende la partita
+    pauseAction(Pause.mousepressed(x, y))   -- RESUME / RESTART / MENU
     return
   end
   swipe = { x = x, y = y }   -- la svolta la decide update() mentre trascini

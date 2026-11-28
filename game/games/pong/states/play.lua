@@ -22,6 +22,7 @@ local L            = require("core.layout")
 local Fonts        = require("core.fonts")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
+local Pause        = require("core.pause")
 local Dot          = require("core.dotfont")
 local S            = require("games.pong.settings")
 local Screen       = require("core.screen")
@@ -407,12 +408,6 @@ local function drawField()
     Ui.text("SERVE", bx, by + 8, Ui.C.mid, Fonts.tiny, "center", bw)
   end
 
-  -- Pausa: velo bianco e scritta a punti
-  if paused then
-    Ui.veil(0.85)
-    Dot.drawCentered("PAUSE", W / 2, H / 2 - 40, 8, Ui.C.ink, Ui.C.ghost)
-    Ui.text(Platform.touch and "TAP TO RESUME" or "P  RESUME", 0, H / 2 + 36, Ui.C.mid, Fonts.small, "center", W)
-  end
 end
 
 function M.draw()
@@ -421,8 +416,6 @@ function M.draw()
   }
   -- La quarta pillola mette in pausa (si tocca col dito)
   if mode ~= "demo" then modeChips[4] = { "PAUSE", paused } end
-  -- In pausa compare MENU: col dito si esce anche senza il tasto indietro
-  if paused then modeChips[#modeChips + 1] = { "MENU", false } end
   Ui.header("PONG", modeChips,
     string.format("FIRST TO %02d  ·  RALLY %02d", S.WIN_SCORE, rally), not paused)
 
@@ -432,6 +425,8 @@ function M.draw()
   love.graphics.translate(L.FIELD_X, L.FIELD_Y)
   drawField()
   love.graphics.pop()
+  -- Pausa comune (core/pause.lua)
+  if paused then Pause.draw(string.format("PONG · %02d - %02d", score1, score2)) end
 
   -- Manopole: seguono le racchette e la velocità della palla
   local speedK = (ball.speed - S.BALL_START_SPEED) / (S.BALL_MAX_SPEED - S.BALL_START_SPEED)
@@ -460,6 +455,24 @@ function M.draw()
   Ui.footer(knobs, keys, taps)
 end
 
+-- ---------------------------------------------------------
+-- Pausa comune (core/pause.lua): RESUME / RESTART / MENU.
+-- Si sceglie solo toccando un pulsante: un tocco altrove (per
+-- esempio lo swipe dal bordo che fa "indietro") non riprende.
+-- RESTART rientra nella partita con le stesse scelte del menu.
+-- ---------------------------------------------------------
+local function pauseAction(a)
+  if a == "resume" then
+    M.keypressed("p")
+  elseif a == "restart" then
+    Sfx.play("select")
+    StateManager.switch(M, { mode = mode })
+  elseif a == "menu" then
+    Sfx.play("select", 0.5)
+    StateManager.switch(Registry.menu)
+  end
+end
+
 function M.keypressed(key)
   if Ui.volumeKey(key) then return end
   if key == "escape" then
@@ -469,7 +482,10 @@ function M.keypressed(key)
     StateManager.switch(Registry.menu)
   elseif key == "p" and mode ~= "demo" then
     paused = not paused
+    if paused then Pause.open() end
     Sfx.play("select", paused and 0.75 or 1)
+  elseif paused then
+    pauseAction(Pause.keypressed(key))
   end
 end
 
@@ -483,7 +499,9 @@ function M.mousepressed(x, y, button)
     return
   end
   if button ~= 1 or mode == "demo" then return end
-  if Ui.chipAt(x, y) == 4 or paused then M.keypressed("p") end
+  if Ui.chipAt(x, y) == 4 then M.keypressed("p") return end
+  -- in pausa contano solo i pulsanti RESUME / RESTART / MENU
+  if paused then pauseAction(Pause.mousepressed(x, y)) end
 end
 
 return M
