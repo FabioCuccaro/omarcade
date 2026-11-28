@@ -48,7 +48,8 @@ della build) e ricorda di installare l'APK nuovo.
 Android installa solo APK firmati, e aggiorna un'app solo con un APK firmato **dalla stessa
 chiave**. La chiave è un file tuo: **non va mai nella repo**. GitHub la tiene nei *secret*.
 
-1. Crea la chiave sul PC (keytool c'è in Android Studio, cartella `jbr/bin`):
+1. Crea la chiave sul PC (keytool c'è in ogni JDK, per esempio
+   `/usr/lib/jvm/java-17-openjdk/bin/keytool` dopo `sudo pacman -S jdk17-openjdk`):
 
    ```bash
    keytool -genkeypair -v -keystore ~/omarcade.jks -alias omarcade \
@@ -87,6 +88,17 @@ Una volta sola, in Android Studio: **Settings → Languages & Frameworks → And
 - scheda *SDK Tools*, con *Show Package Details*: **NDK (Side by side) 25.2.9519653**,
   **Android SDK Build-Tools 34**, **Android SDK Platform-Tools**.
 
+E serve **Java 17**: love-android usa Gradle 8.1, che con Java 20 o più si rompe subito
+(*Unsupported class file major version*). Il Java dentro Android Studio (`jbr`) oggi è più
+nuovo, quindi non va bene. Su Omarchy:
+
+```bash
+sudo pacman -S jdk17-openjdk     # finisce in /usr/lib/jvm/java-17-openjdk
+```
+
+Non serve cambiarlo come Java di sistema (`archlinux-java`): lo script lo trova e lo usa solo
+per la build.
+
 Poi dalla cartella della repo:
 
 ```bash
@@ -96,8 +108,8 @@ tools/build-android.sh --install      # ... e lo installa sul telefono collegato
 
 La prima volta scarica love-android (~300 MB, in `build/love-android`) e compila LÖVE in C++:
 ci vogliono una decina di minuti; dopo è molto più veloce. Lo script trova da solo l'SDK
-(`~/Android/Sdk`) e il Java di Android Studio; se non li trova:
-`ANDROID_HOME=~/Android/Sdk JAVA_HOME=/opt/android-studio/jbr tools/build-android.sh`.
+(`~/Android/Sdk`) e il Java 17; se non li trova:
+`ANDROID_HOME=~/Android/Sdk JAVA_HOME=/usr/lib/jvm/java-17-openjdk tools/build-android.sh`.
 
 Per `--install` sul telefono: Impostazioni → Info sul telefono → tocca 7 volte *Numero build*
 (sblocca le Opzioni sviluppatore) → Opzioni sviluppatore → **Debug USB**. Attacca il cavo e
