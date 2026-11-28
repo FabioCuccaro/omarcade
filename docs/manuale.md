@@ -7,16 +7,16 @@ Si apre su una griglia di "cartucce": scegli il gioco con le frecce (o il mouse)
 
 ```sh
 love game                 # dalla cartella del repository
-love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers, connect4)
+love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon)
 ```
 
-| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris | Checkers | Connect 4 |
+| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris | Checkers | Connect 4 | Simon |
 |----------|------|------|--------------|------|-------|---------|----------|
-| ![launcher](screenshots/launcher.png) | ![pong](screenshots/pong-play.png) | ![tris](screenshots/tris-play.png) | ![mine](screenshots/mines-play.png) | ![2048](screenshots/2048-play.png) | ![snake](screenshots/snake-play.png) | ![quatris](screenshots/quatris-play.png) | ![checkers](screenshots/checkers-play.png) | ![connect4](screenshots/connect4-play.png) |
+| ![launcher](screenshots/launcher.png) | ![pong](screenshots/pong-play.png) | ![tris](screenshots/tris-play.png) | ![mine](screenshots/mines-play.png) | ![2048](screenshots/2048-play.png) | ![snake](screenshots/snake-play.png) | ![quatris](screenshots/quatris-play.png) | ![checkers](screenshots/checkers-play.png) | ![connect4](screenshots/connect4-play.png) | ![simon](screenshots/simon-play.png) |
 
 Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il campo minato), **2048**, **Snake**,
-**Quatris** (il nostro Tetris), **Checkers** (la dama) e **Connect 4** (il Forza 4). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
-`mines`, `2048`, `snake`, `quatris`, `checkers`, `connect4`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
+**Quatris** (il nostro Tetris), **Checkers** (la dama) **Connect 4** (il Forza 4) e **Simon** (memoria di suoni). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
+`mines`, `2048`, `snake`, `quatris`, `checkers`, `connect4`, `simon`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
 
 ### Le pagine del launcher
 
@@ -87,7 +87,8 @@ game/
 │   ├── snake/            -- init.lua + settings + logic.lua + scores.lua + states/ (menu, play)
 │   ├── quatris/          -- init.lua + settings + logic.lua + tiles.lua + scores.lua + states/ (menu, play)
 │   ├── checkers/         -- init.lua + settings + logic.lua + pieces.lua + scores.lua + states/ (menu, play)
-│   └── connect4/         -- init.lua + settings + logic.lua + discs.lua + scores.lua + states/ (menu, play)
+│   ├── connect4/         -- init.lua + settings + logic.lua + discs.lua + scores.lua + states/ (menu, play)
+│   └── simon/            -- init.lua + settings + logic.lua + pads.lua + scores.lua + states/ (menu, play)
 ├── assets/fonts/         -- font + licenza
 └── screenshots/
 ```
@@ -516,6 +517,76 @@ Esperimenti: in `game/games/connect4/settings.lua` cambia `depth` e `blunder` de
 
 ---
 
+## Simon
+
+Il gioco di memoria con i suoni: quattro **pad** a croce, ognuno con la sua nota. Il gioco
+accende e suona una sequenza, tu la ripeti nello stesso ordine; se è giusta si aggiunge un pad e
+si ricomincia. Un pad sbagliato (o troppo tempo) chiude la partita: il pad giusto lampeggia,
+quello sbagliato ha una croce arancione. Il punteggio è la **sequenza più lunga** ripetuta.
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/simon-menu.png) | ![partita](screenshots/simon-play.png) | ![fine](screenshots/simon-gameover.png) |
+
+I pad non hanno colori arcobaleno: si riconoscono dalla **posizione**, dalla **nota** e dal
+**segno**.
+
+| Pad | Tasti | Aspetto | Nota |
+|-----|-------|---------|------|
+| Su | `1`, `↑`, `W` | arancione, punto pieno | SOL4 (392 Hz) |
+| Destra | `2`, `→`, `D` | nero, anello | MI4 (330 Hz) |
+| Giù | `3`, `↓`, `S` | grigio chiaro, barra | DO4 (262 Hz) |
+| Sinistra | `4`, `←`, `A` | grigio, croce | SOL3 (196 Hz) |
+
+Acceso, un pad diventa più chiaro, si abbassa di 2 px e prende un alone arancione.
+
+Modalità:
+
+- **CLASSIC**, a tre velocità: SLOW, NORMAL, FAST. Cambiano quanto resta acceso ogni pad e il
+  tempo per rispondere (5, 4 e 3 secondi per pad). Come nel Simon originale la sequenza
+  accelera da sola dopo 6, 10 e 14 pad. Al centro c'è la lunghezza, e mentre tocca a te un arco
+  si consuma (diventa arancione quando manca poco). A sinistra la sequenza come una fila di led da
+  sequencer: fatti, quello da premere (arancione), da fare.
+- **FREE**: un piccolo sequencer. I pad suonano e si registrano, gli ultimi 16 passi vanno in
+  loop a 120 BPM (un passo = un ottavo). `Invio` (o un tocco al centro, o la pillola PLAY) fa
+  partire e fermare il loop, `C` (o la pillola CLEAR) cancella.
+- **DEMO**: il computer gioca piano, a velocità SLOW, e prima o poi sbaglia apposta, così si vede
+  anche la fine.
+
+| Comando | Azione |
+|---------|--------|
+| `1`-`4`, frecce o WASD | Premono i pad |
+| Clic / tocco su un pad | Lo preme |
+| `Invio` / tocco al centro all'inizio | Parte la prima sequenza (va bene anche un pad) |
+| `P` / `Spazio` (o la pillola PAUSE) | Pausa: RESUME / RESTART / MENU; riprendendo, la sequenza si rivede da capo |
+| `R` | Nuova partita |
+| `Invio` / tocco a fine partita | Nuova partita |
+
+I record (`simon-record.txt`) tengono, per ogni velocità, la sequenza più lunga e le partite
+giocate; FREE e demo non contano. Anche in verticale: i pad in alto, ingranditi, sotto
+lunghezza e record.
+
+### Cosa si impara con Simon
+
+- **Un gioco a fasi guidato dal tempo**: `ready` → `show` (il gioco suona la sequenza) →
+  `input` (la ripeti) → `good` → `show`... finché sbagli (`over`). Ogni fase ha il suo pezzo di
+  `update(dt)`; le regole pure (sequenza, pad giusto o sbagliato) stanno in `logic.lua`.
+- **Un timer che conta a passi**: mentre mostra la sequenza, `showTime` cresce e ogni
+  `on + gap` secondi si passa alla nota dopo; la nota si accende quando `showTime` passa lo zero
+  (un `LEAD` negativo fa da silenzio iniziale).
+- **Note di un accordo**: sol, mi, do e sol basso sono un accordo di do maggiore, quindi qualsiasi
+  sequenza suona bene. Sono dei `pluck` con onda triangolare di `core/sfx.lua`, come gli altri suoni.
+- **Il passo di un sequencer**: in FREE un orologio avanza di `60 / BPM / 2` secondi per passo e
+  `Logic.nextStep` gira in tondo sul pattern.
+- **Accessibilità senza colori**: posizione, tono e segno dicono quale pad è, anche a chi non
+  distingue i colori (e nello stile OmArcade c'è un solo arancione).
+
+Esperimenti: in `game/games/simon/settings.lua` cambia `NOTES` (prova una pentatonica),
+`SPEEDS` (`on`, `gap`, `answer`), `SPEEDUP`, `MAX_REPEAT`, `BPM` e `PATTERN`; `DEMO_PRESS` e
+`DEMO_FAIL` per la demo.
+
+---
+
 ## Test automatico
 
 ```sh
@@ -543,6 +614,9 @@ love tests/checkers                                          # regole di Checker
 love game --frames 1500 --open connect4 --demo             # Connect 4 computer contro computer
 love game --frames 120 --open connect4 --screen gameover --shot fine.png # anche: play, pause
 love tests/connect4                                          # regole di Connect 4 e livelli del computer
+love game --frames 6000 --open simon --demo                # Simon giocato dal computer (lento)
+love game --frames 60 --open simon --screen gameover --shot fine.png  # anche: play, pause, free
+love tests/simon                                             # regole di Simon, tempi e pattern del free play
 love game --frames 60 --page 2 --shot pagina2.png          # il launcher sulla seconda pagina
 love game --frames 90 --press pagedown@20,right@40 --shot t.png        # "preme" tasti a certi frame
 love tests/update                                            # check for updates (con una repo git finta, senza rete)
