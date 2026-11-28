@@ -118,6 +118,13 @@ install() {
   local version
   version="$(git -C "$ROOT" describe --always --dirty --tags 2>/dev/null || echo "sconosciuta")"
   printf '%s %s\n' "$version" "$(date +%F)" > "$APPDIR/version"
+  # Per "CHECK FOR UPDATES" dentro il gioco (Arcade/core/update.lua):
+  # quale commit è installato e dov'è la repo da cui aggiornare
+  {
+    printf 'sha=%s\n' "$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || true)"
+    printf 'repo=%s\n' "$ROOT"
+    printf 'installer=linux\n'
+  } > "$GAME/VERSION"
   printf '%s\n' "$mode" > "$APPDIR/mode"
 
   cp "$SRC/assets/icon/arcade.png" "$ICON"
