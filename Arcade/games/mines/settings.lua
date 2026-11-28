@@ -9,9 +9,9 @@ local S = {}
 -- Le tre difficoltà classiche: colonne, righe, mine.
 -- id serve per salvare il record di ognuna.
 S.LEVELS = {
-  { id = "facile",  name = "FACILE",  cols = 9,  rows = 9,  mines = 10 },
-  { id = "medio",   name = "MEDIO",   cols = 16, rows = 16, mines = 40 },
-  { id = "esperto", name = "ESPERTO", cols = 30, rows = 16, mines = 99 },
+  { id = "facile",  name = "EASY",  cols = 9,  rows = 9,  mines = 10 },
+  { id = "medio",   name = "MEDIUM",   cols = 16, rows = 16, mines = 40 },
+  { id = "esperto", name = "EXPERT", cols = 30, rows = 16, mines = 99 },
 }
 S.DEFAULT_LEVEL = 1
 

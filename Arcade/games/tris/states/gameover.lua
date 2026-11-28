@@ -29,7 +29,7 @@ end
 function M.enter(previousState, params)
   result = params
   timer = 0
-  print(string.format("Tris finito: X %d - O %d (pari %d)", params.winsX, params.winsO, params.draws))
+  print(string.format("Tic Tac Toe finito: X %d - O %d (pari %d)", params.winsX, params.winsO, params.draws))
   if params.mode == "cpu" and winner() ~= "X" then
     Sfx.play("lose")
   else
@@ -48,16 +48,16 @@ function M.draw()
   local w = winner()
   local title
   if not w then
-    title = "PAREGGIO"
+    title = "DRAW"
   elseif result.mode == "cpu" then
-    title = (w == "X") and "HAI VINTO!" or "VINCE CPU"
+    title = (w == "X") and "YOU WIN!" or "CPU WINS"
   elseif result.mode == "2p" then
-    title = "VINCE " .. (w == "X" and "P1" or "P2")
+    title = (w == "X" and "P1" or "P2") .. " WINS"
   else
-    title = "VINCE " .. w
+    title = w .. " WINS"
   end
 
-  Ui.header("TRIS", { { "FINE", true } }, "PARTITA CONCLUSA", false)
+  Ui.header("TIC TAC TOE", { { "END", true } }, "GAME OVER", false)
   Ui.panel()
 
   love.graphics.push()
@@ -73,10 +73,10 @@ function M.draw()
   Dot.draw(sx, W / 2 - 40 - Dot.width(sx, pitch), 170, pitch, w == "X" and Ui.C.accent or Ui.C.ink, Ui.C.ghost)
   Dot.drawCentered("-", W / 2, 170, pitch, Ui.C.mid)
   Dot.draw(so, W / 2 + 40, 170, pitch, w == "O" and Ui.C.accent or Ui.C.ink, Ui.C.ghost)
-  Ui.text(string.format("X  ·  PAREGGI %02d  ·  O", result.draws),
+  Ui.text(string.format("X  ·  DRAWS %02d  ·  O", result.draws),
     0, 230, Ui.C.mid, Fonts.tiny, "center", W)
 
-  Ui.text("INVIO  RIGIOCA      ESC  MENU", 0, 280, Ui.C.mid, Fonts.small, "center", W)
+  Ui.text("ENTER  PLAY AGAIN      ESC  MENU", 0, 280, Ui.C.mid, Fonts.small, "center", W)
 
   love.graphics.pop()
 
@@ -84,9 +84,9 @@ function M.draw()
   Ui.footer(
     { { result.winsX / need, "ink", "X", sx },
       { result.winsO / need, "mid", "O", so },
-      { result.draws / S.ROUNDS, "white", "PARI", string.format("%02d", result.draws) },
+      { result.draws / S.ROUNDS, "white", "DRAW", string.format("%02d", result.draws) },
       Ui.volumeKnob() },
-    { { "INVIO", "RIGIOCA" }, { "-/+", "VOL" }, { "ESC", "MENU" } })
+    { { "ENTER", "REPLAY" }, { "-/+", "VOL" }, { "ESC", "MENU" } })
 end
 
 function M.keypressed(key)

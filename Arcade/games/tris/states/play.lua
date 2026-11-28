@@ -82,7 +82,7 @@ end
 
 local function sideName(mark)
   if mode == "2p" then return mark == "X" and "P1" or "P2" end
-  if mode == "cpu" then return mark == "X" and "TU" or "CPU" end
+  if mode == "cpu" then return mark == "X" and "YOU" or "CPU" end
   return "CPU " .. mark
 end
 
@@ -302,7 +302,7 @@ local function drawSide(mark, cx)
 
   if active then
     if isHuman(mark) then
-      local label = "TOCCA A TE"
+      local label = "YOUR TURN"
       local w = Fonts.width(Fonts.tiny, label) + 16
       Ui.chip(label, cx - w / 2, 262, true)
     else
@@ -331,12 +331,12 @@ local function drawField()
   if result then
     local msg
     if result.winner then
-      msg = sideName(result.winner) == "TU" and "TRE IN FILA! HAI VINTO IL ROUND"
-        or ("ROUND A " .. sideName(result.winner))
+      msg = sideName(result.winner) == "YOU" and "THREE IN A ROW! YOU WIN THE ROUND"
+        or ("ROUND TO " .. sideName(result.winner))
     else
-      msg = "PAREGGIO"
+      msg = "DRAW"
     end
-    if mode ~= "demo" then msg = msg .. "   ·   INVIO PROSSIMO" end
+    if mode ~= "demo" then msg = msg .. "   ·   ENTER NEXT" end
     Ui.text(msg, 0, H - 26, Ui.C.ink, Fonts.small, "center", W)
   end
   Arrange.pop()
@@ -345,8 +345,8 @@ end
 function M.draw()
   local chips = { { "CPU", mode == "cpu" }, { "2P", mode == "2p" }, { "DEMO", mode == "demo" } }
   if mode ~= "2p" then chips[#chips + 1] = { S.LEVELS[level].name, false } end
-  Ui.header("TRIS", chips,
-    string.format("PRIMO A %02d  ·  PARI %02d", NEED, draws), not result)
+  Ui.header("TIC TAC TOE", chips,
+    string.format("FIRST TO %02d  ·  DRAWS %02d", NEED, draws), not result)
 
   Ui.panel()
   love.graphics.push()
@@ -358,12 +358,12 @@ function M.draw()
   if mode == "demo" then
     keys = { { "-/+", "VOL" }, { "ESC", "MENU" } }
   else
-    keys = { { "FRECCE", "SPOSTA" }, { "INVIO", "SEGNA" }, { "1-9", "CASELLA" }, { "ESC", "MENU" } }
+    keys = { { "ARROWS", "MOVE" }, { "ENTER", "MARK" }, { "1-9", "CELL" }, { "ESC", "MENU" } }
   end
   Ui.footer(
     { { wins.X / NEED, "ink", sideName("X"), string.format("%02d", wins.X) },
       { wins.O / NEED, "mid", sideName("O"), string.format("%02d", wins.O) },
-      { (level - 1) / (#S.LEVELS - 1), "white", "LIV", S.LEVELS[level].name:sub(1, 3) },
+      { (level - 1) / (#S.LEVELS - 1), "white", "LVL", S.LEVELS[level].name:sub(1, 3) },
       Ui.volumeKnob() },
     keys)
 end

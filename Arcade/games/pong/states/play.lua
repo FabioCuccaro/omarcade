@@ -370,8 +370,8 @@ local function drawField()
   -- Pausa: velo bianco e scritta a punti
   if paused then
     Ui.veil(0.85)
-    Dot.drawCentered("PAUSA", W / 2, H / 2 - 40, 8, Ui.C.ink, Ui.C.ghost)
-    Ui.text("P  RIPRENDI", 0, H / 2 + 36, Ui.C.mid, Fonts.small, "center", W)
+    Dot.drawCentered("PAUSE", W / 2, H / 2 - 40, 8, Ui.C.ink, Ui.C.ghost)
+    Ui.text("P  RESUME", 0, H / 2 + 36, Ui.C.mid, Fonts.small, "center", W)
   end
 end
 
@@ -380,7 +380,7 @@ function M.draw()
     { "CPU", mode == "cpu" }, { "2P", mode == "2p" }, { "DEMO", mode == "demo" },
   }
   Ui.header("PONG", modeChips,
-    string.format("PRIMO A %02d  ·  RALLY %02d", S.WIN_SCORE, rally), not paused)
+    string.format("FIRST TO %02d  ·  RALLY %02d", S.WIN_SCORE, rally), not paused)
 
   Ui.panel()
   Ui.court()   -- bordi del campo, se il display è più grande
@@ -401,9 +401,9 @@ function M.draw()
 
   local keys
   if mode == "2p" then
-    keys = { { "W/S", "P1" }, { "↑/↓", "P2" }, { "P", "PAUSA" }, { "ESC", "MENU" } }
+    keys = { { "W/S", "P1" }, { "↑/↓", "P2" }, { "P", "PAUSE" }, { "ESC", "MENU" } }
   elseif mode == "cpu" then
-    keys = { { "W/S ↑/↓", "MUOVI" }, { "P", "PAUSA" }, { "-/+", "VOL" }, { "ESC", "MENU" } }
+    keys = { { "W/S ↑/↓", "MOVE" }, { "P", "PAUSE" }, { "-/+", "VOL" }, { "ESC", "MENU" } }
   else
     keys = { { "-/+", "VOL" }, { "ESC", "MENU" } }
   end

@@ -22,10 +22,10 @@ local M = {}
 local W, H = L.FIELD_W, L.FIELD_H
 
 local ITEMS = {
-  { id = "cpu",  tag = "CPU",  text = "Tu (X) contro il computer (O)" },
-  { id = "2p",   tag = "2P",   text = "Due giocatori, a turno" },
-  { id = "demo", tag = "DEMO", text = "Il computer gioca da solo" },
-  { id = "back", tag = "BACK", text = "Torna alla raccolta di giochi" },
+  { id = "cpu",  tag = "CPU",  text = "You (X) vs the computer (O)" },
+  { id = "2p",   tag = "2P",   text = "Two players, taking turns" },
+  { id = "demo", tag = "DEMO", text = "The computer plays by itself" },
+  { id = "back", tag = "BACK", text = "Back to the game collection" },
 }
 
 local selected = 1
@@ -57,20 +57,20 @@ function M.update(dt)
 end
 
 function M.draw()
-  Ui.header("TRIS", { { "MENU", true } }, "SELEZIONA MODALITÀ", false)
+  Ui.header("TIC TAC TOE", { { "MENU", true } }, "SELECT MODE", false)
   Ui.panel()
 
   love.graphics.push()
   love.graphics.translate(L.FIELD_X, L.FIELD_Y)
 
   -- Decorazione: una X e una O ai lati del titolo
-  local titleW = Dot.width("TRIS", 10)
+  local titleW = Dot.width("TIC TAC TOE", 8)
   Marks.x(W / 2 - titleW / 2 - 60, 83, 20, 7, Ui.C.ink)
   Marks.o(W / 2 + titleW / 2 + 60, 83, 20, 7, Ui.C.accent, math.min(1, (Ui.time % 3) * 1.5))
 
-  Dot.drawCentered("TRIS", W / 2, 48, 10, Ui.C.ink, Ui.C.ghost)
+  Dot.drawCentered("TIC TAC TOE", W / 2, 55, 8, Ui.C.ink, Ui.C.ghost)
   local wins = math.floor(S.ROUNDS / 2) + 1
-  Ui.text(string.format("TRE IN FILA · CHI VINCE %d ROUND VINCE LA PARTITA", wins),
+  Ui.text(string.format("THREE IN A ROW · WIN %d ROUNDS TO WIN THE MATCH", wins),
     0, 130, Ui.C.mid, Fonts.tiny, "center", W)
 
   local listX = W / 2 - 200
@@ -99,10 +99,10 @@ function M.draw()
 
   Ui.footer(
     { { selected / #ITEMS, "ink", "SEL", string.format("%02d", selected) },
-      { (level - 1) / (#S.LEVELS - 1), "mid", "LIV", S.LEVELS[level].name:sub(1, 3) },
+      { (level - 1) / (#S.LEVELS - 1), "mid", "LVL", S.LEVELS[level].name:sub(1, 3) },
       { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
       Ui.volumeKnob() },
-    { { "↑/↓", "SCEGLI" }, { "←/→", "LIVELLO" }, { "INVIO", "OK" }, { "ESC", "INDIETRO" } })
+    { { "↑/↓", "SELECT" }, { "←/→", "LEVEL" }, { "ENTER", "OK" }, { "ESC", "BACK" } })
 end
 
 function M.keypressed(key)

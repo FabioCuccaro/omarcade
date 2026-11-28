@@ -13,8 +13,8 @@ local Tiles        = require("games.mines.tiles")
 
 local Game = {
   id    = "mines",
-  title = "CAMPO MINATO",
-  info  = "LOGICA · 1P",
+  title = "MINESWEEPER",
+  info  = "LOGIC · 1P",
 }
 
 function Game.load()
