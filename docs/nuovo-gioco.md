@@ -1,0 +1,131 @@
+# Aggiungere un gioco
+
+[← Wiki](README.md)
+
+Esempio con **Snake** (id `snake`). Lo schema è lo stesso di Pong, Tic Tac Toe,
+Minesweeper e 2048: copiare la struttura di quello più simile è il modo più veloce.
+
+## 1. La cartella
+
+```
+Arcade/games/snake/
+├── init.lua       -- la scheda per il launcher
+├── registry.lua   -- return {}  (si riempie in Game.load)
+├── settings.lua   -- velocità, dimensioni della griglia, tempi
+├── logic.lua      -- le regole, senza love.*
+└── states/
+    ├── menu.lua
+    ├── play.lua
+    └── gameover.lua
+```
+
+## 2. La scheda `init.lua`
+
+Deve restituire una tabella con **sempre** questi campi:
+
+```lua
+local StateManager = require("core.state_manager")
+local Sfx          = require("core.sfx")
+local Ui           = require("core.ui")
+local Registry     = require("games.snake.registry")
+
+local Game = {
+  id    = "snake",          -- usato da --open e come nome della cartella
+  title = "SNAKE",          -- in inglese, maiuscolo
+  info  = "EAT · 1P",       -- riga piccola sotto il titolo nella cartuccia
+}
+
+function Game.load()        -- UNA volta all'avvio: stati e suoni
+  Registry.menu     = require("games.snake.states.menu")
+  Registry.play     = require("games.snake.states.play")
+  Registry.gameover = require("games.snake.states.gameover")
+  Sfx.define("eat", Sfx.pluck(880, 0.08, Sfx.tri, 0.5), 880, "tri")
+end
+
+function Game.start(opts)   -- il launcher la chiama per aprire il gioco
+  opts = opts or {}
+  if opts.demo then
+    StateManager.switch(Registry.play, { mode = "demo" })
+  elseif opts.screen == "play" or opts.screen == "gameover" then
+    StateManager.switch(Registry[opts.screen], {})
+  else
+    StateManager.switch(Registry.menu)
+  end
+end
+
+function Game.icon(x, y, w, h)  -- disegna l'icona nella cartuccia (può animarsi con Ui.time)
+  love.graphics.setColor(Ui.C.ink)
+  -- ...
+end
+
+return Game
+```
+
+## 3. Registrarlo
+
+In `Arcade/main.lua`, aggiungi il gioco alla lista (l'ordine è quello della griglia):
+
+```lua
+Registry.games = {
+  require("games.pong"),
+  require("games.tris"),
+  require("games.mines"),
+  require("games.2048"),
+  require("games.snake"),
+}
+```
+
+## 4. Gli stati
+
+Ogni stato è una tabella con le funzioni che servono: `enter(prev, params)`, `leave`,
+`update(dt)`, `draw`, `keypressed(key)`, `mousepressed(x, y, button)`. Lo State Manager
+chiama solo quelle presenti; `update` riceve sempre il passo fisso di 1/60 s.
+
+- Disegna con la carrozzeria comune: `Ui.header(...)`, `Ui.panel()`, poi il gioco, poi
+  `Ui.footer(manopole, tasti)`. Guarda `games/pong/states/menu.lua` come modello.
+- Per un gioco a griglia usa `core/arrange.lua`: sceglie da solo il modo con la griglia più grande.
+- `Esc` dal menu torna al launcher:
+  `StateManager.switch(require("core.registry").launcher)`.
+- Rispetta lo [stile](stile.md): palette `Ui.C`, testi in inglese, suoni da `core/sfx.lua`.
+- Record? Copia `games/2048/scores.lua` (un file di testo in `love.filesystem`).
+
+## 5. Provarlo
+
+```sh
+love Arcade --open snake                                   # a mano
+love Arcade --frames 600 --open snake --demo               # il computer gioca da solo
+love Arcade --frames 90 --open snake --screen gameover --shot fine.png
+love Arcade --frames 60 --size 1920x1080 --shot grande.png # prova la scala
+```
+
+Con `--frames N` il gioco si chiude da solo dopo N frame e stampa `RUN OK` (o l'errore,
+con codice di uscita 1). Gli screenshot di `--shot` finiscono nella cartella dei
+salvataggi (`arcade-fabio`). Prova anche finestre strane (`--size 800x1000`): la grafica
+deve riempire qualunque forma.
+
+## 6. Un test delle regole
+
+Crea `tests/snake/main.lua`: carica solo `logic.lua` e controlla le regole, senza grafica.
+
+```lua
+package.path = "./Arcade/?.lua;" .. package.path
+local Logic = require("games.snake.logic")
+
+function love.load()
+  local ok = true
+  local function check(cond, msg)
+    if not cond then ok = false; print("FAIL: " .. msg) end
+  end
+  -- check(...) sulle regole
+  print(ok and "LOGIC OK" or "LOGIC FAIL")
+  love.event.quit(ok and 0 or 1)
+end
+```
+
+Si lancia dalla cartella della repo con `love tests/snake`.
+
+## 7. Documentarlo
+
+- Screenshot in `Arcade/screenshots/` (`snake-menu.png`, `snake-play.png`, `snake-gameover.png`).
+- Una sezione nel [README](../README.md) con comandi e "cosa si impara".
+- Una riga nella pagina [Giochi](giochi.md) di questa wiki.

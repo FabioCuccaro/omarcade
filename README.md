@@ -3,6 +3,8 @@
 Progetto di apprendimento di Lua con il framework [LÖVE (Love2D)](https://love2d.org/).
 Il codice è organizzato in **stati** (schermate) gestiti da un piccolo State Manager.
 
+> 📖 La documentazione del progetto (scopo, installazione, struttura, stile, come aggiungere un gioco) è nella [wiki in `docs/`](docs/README.md).
+
 ## Requisiti
 
 - [LÖVE](https://love2d.org/) 11.x
