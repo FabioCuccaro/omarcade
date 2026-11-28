@@ -13,10 +13,13 @@ local Fonts            = require("core.fonts")
 local Screen           = require("core.screen")
 local Sfx              = require("core.sfx")
 local Ui               = require("core.ui")
+local Arrange          = require("core.arrange")
 local Dot              = require("core.dotfont")
 local Scores           = require("games.snake.scores")
 
 local M = {}
+M.portrait = true
+local FRAME_W = 480
 
 local W, H = L.FIELD_W, L.FIELD_H
 
@@ -55,7 +58,7 @@ end
 
 -- Quale riga c'è sotto il mouse? (coordinate della tela)
 local function rowAt(x, y)
-  x, y = x - L.FIELD_X, y - L.FIELD_Y
+  x, y = Arrange.toFrame(FRAME_W, x, y)
   if x < LIST_X - 4 or x > LIST_X + LIST_W then return nil end
   local i = math.floor((y - LIST_Y + 6) / ROW_H) + 1
   return ITEMS[i] and i or nil
@@ -100,15 +103,15 @@ function M.draw()
   Ui.header("SNAKE", { { "MENU", true } }, "SELECT", false)
   Ui.panel()
 
-  love.graphics.push()
-  love.graphics.translate(L.FIELD_X, L.FIELD_Y)
+  Arrange.pushFrame(FRAME_W)
 
   Dot.drawCentered("SNAKE", W / 2, 30, 7, Ui.C.ink, Ui.C.ghost)
   local tw = Dot.width("SNAKE", 7)
   drawCrawler(W / 2 - tw / 2, 88, tw)
 
   Ui.text("EAT · GROW · DON'T BITE YOURSELF · FASTER EVERY 5 FOOD",
-    0, 110, Ui.C.mid, Fonts.tiny, "center", W)
+    Screen.portrait and (W / 2 - FRAME_W / 2) or 0, 110,
+    Ui.C.mid, Fonts.tiny, "center", Screen.portrait and FRAME_W or W)
 
   love.graphics.setColor(Ui.C.accent)
   love.graphics.rectangle("fill", LIST_X - 4, cursorY - 6, LIST_W, ROW_H - 6, 3)
@@ -131,7 +134,7 @@ function M.draw()
     LIST_X, ry, Ui.C.ink, Fonts.small, "right", LIST_W)
   Ui.text("RECORDS", LIST_X, ry + 22, Ui.C.mid, Fonts.tiny, "center", LIST_W)
 
-  love.graphics.pop()
+  Arrange.pop()
 
   local best = math.max(Scores.best.walls, Scores.best.wrap)
   Ui.footer(

@@ -33,6 +33,9 @@ local Scores       = require("games.snake.scores")
 
 local M = {}
 
+-- Questa schermata ha anche il disegno verticale (vedi core/arrange.lua)
+M.portrait = true
+
 local W, H = L.FIELD_W, L.FIELD_H
 
 -- Campo centrato nel display
@@ -42,6 +45,22 @@ local BY = math.floor((H - BH) / 2)
 -- Per core/arrange.lua: il rettangolo del campo e le colonne ai lati
 local BOARD_RECT = { x = BX, y = BY, w = BW, h = BH }
 local SIDE_W = BX
+
+-- ---------------------------------------------------------
+-- In verticale il campo 30x20 si vede "girato" (20 colonne, 30
+-- righe): stessa partita e stessi record, si disegna solo trasposto
+-- (x e y scambiati) e le svolte seguono quello che si vede.
+-- ---------------------------------------------------------
+local function flipped() return Screen.portrait end
+local TALL_RECT = { x = BX, y = BY, w = BH, h = BW }
+local TALL_SIDE_H = 250        -- in verticale sotto il campo stanno solo i contatori
+local SHOWN_TURN = { up = "left", down = "right", left = "up", right = "down" }
+
+-- Larghezza e altezza del campo come si vede
+local function shownSize()
+  if flipped() then return BH, BW end
+  return BW, BH
+end
 
 local mode            -- "walls" | "wrap" | "demo"
 local recordKey       -- "walls" | "wrap": in quale record finisce la partita
@@ -106,6 +125,7 @@ end
 -- ---------------------------------------------------------
 local function steer(dir)
   if phase == "over" or phase == "pause" then return end
+  if flipped() then dir = SHOWN_TURN[dir] or dir end
   local accepted = Logic.turn(game, dir)
   if phase == "ready" then
     setPhase("run")
@@ -356,6 +376,8 @@ end
 
 -- Velo sul campo con una scritta a punti (ready, pausa, fine, livello)
 local function drawOverlay()
+  -- (il campo come si vede: in verticale è girato)
+  local BW, BH = shownSize()
   local function veil(a)
     love.graphics.setColor(Ui.alpha(Ui.C.panel, a))
     love.graphics.rectangle("fill", BX, BY, BW, BH)
@@ -422,7 +444,7 @@ local function drawLeft()
     chipCentered("PAUSE", left, 212, true)
   end
 
-  if mode ~= "demo" then
+  if mode ~= "demo" and not Screen.portrait then
     Ui.text(Platform.touch and "SWIPE  TURN\nPAUSE  TOP BAR" or "ARROWS / WASD  TURN\nSWIPE  TURN\nP / SPACE  PAUSE",
       left - 90, H - 66, Ui.C.mid, Fonts.tiny, "center", 180)
   end
@@ -442,7 +464,7 @@ local function drawRight()
   Ui.text("SPEED", right - 90, 190, Ui.C.mid, Fonts.tiny, "center", 180)
   Ui.text(string.format("%.1f STEP/S", sps), right - 90, 206, Ui.C.ink, Fonts.small, "center", 180)
 
-  if mode ~= "demo" then
+  if mode ~= "demo" and not Screen.portrait then
     Ui.text(game.wrap and "EDGES WRAP AROUND" or "DON'T HIT THE WALLS",
       right - 90, H - 66, Ui.C.mid, Fonts.tiny, "center", 180)
     Ui.text(Platform.touch and "" or "R  NEW GAME", right - 90, H - 48, Ui.C.mid, Fonts.tiny, "center", 180)
@@ -461,14 +483,26 @@ function M.draw()
   love.graphics.push()
   love.graphics.translate(L.FIELD_X, L.FIELD_Y)
   -- I tre pezzi al loro posto nel display (vedi core/arrange.lua)
-  local lay = Arrange.layout(BOARD_RECT, SIDE_W)
+  local lay = Arrange.layout(flipped() and TALL_RECT or BOARD_RECT, SIDE_W, TALL_SIDE_H)
   Arrange.push(lay, "left");  drawLeft();  Arrange.pop()
   Arrange.push(lay, "right"); drawRight(); Arrange.pop()
   Arrange.push(lay, "board")
+  love.graphics.push()
+  if flipped() then
+    -- trasposto: il punto (BX + a, BY + b) del campo va in (BX + b, BY + a)
+    love.graphics.translate(BX, BY)
+    love.graphics.applyTransform(love.math.newTransform():setMatrix(
+      0, 1, 0, 0,
+      1, 0, 0, 0,
+      0, 0, 1, 0,
+      0, 0, 0, 1))
+    love.graphics.translate(-BX, -BY)
+  end
   drawField()
   drawFood()
   drawSnake()
   drawRings()
+  love.graphics.pop()
   drawOverlay()
   Arrange.pop()
   love.graphics.pop()

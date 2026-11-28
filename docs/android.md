@@ -174,7 +174,10 @@ gesti al posto dei tasti.
   Per ora hanno il verticale il launcher (una colonna, le pagine scorrono in su) e Quatris
   (menu, partita e la pausa comune RESUME / RESTART / MENU di `core/pause.lua`), poi
   Tic Tac Toe, 2048, Dama e Connect 4: `core/arrange.lua` mette la griglia in alto e le
-  colonne sotto, e i menu si spostano come un blocco (`Arrange.pushFrame`).
+  colonne sotto, e i menu si spostano come un blocco (`Arrange.pushFrame`). Snake e
+  Minesweeper EXPERT hanno il campo più largo che alto: in verticale si **disegna girato**
+  (Snake 20x30, EXPERT 16x30) e si girano anche frecce e swipe; logica e record restano
+  gli stessi, quindi si può ruotare il telefono a metà partita.
 - `core/screen.lua` centra la tela nella **zona sicura** (`love.window.getSafeArea`): niente
   sotto il notch o i bordi curvi; il grigio arriva comunque fino al bordo.
 - Nitidezza: su Android LÖVE disegna sempre ai pixel veri dello schermo (`highdpi`), il gioco
@@ -196,8 +199,9 @@ love game --frames 80 --open quatris --screen play --rotate 540x1170@30 --shot g
 
 - **Su un telefono vero non è ancora stato provato**: build e logica sono verificate in CI e
   sul PC, ma tocchi, notch, suoni e velocità vanno guardati sul telefono.
-- In **verticale** mancano ancora Snake, Minesweeper e Pong; questi giochi
+- In **verticale** manca ancora Pong; questo gioco
   (e UPDATES / GRAPHICS) si vedono orizzontali e piccoli finché non arrivano le loro PR.
 - La rotazione vera (`fullUser`) è provata solo sul PC, cambiando la misura della finestra.
-- Su un telefono piccolo le caselle di Minesweeper EXPERT (30x16) sono minuscole.
+- Su un telefono piccolo, in orizzontale, le caselle di Minesweeper EXPERT (30x16) sono
+  minuscole: in verticale (16x30) sono più grandi.
 - Il gioco non si mette in pausa da solo se passi a un'altra app.
