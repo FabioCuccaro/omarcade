@@ -122,13 +122,14 @@ col mouse si fa col dito. In più:
 | Ovunque | **Indietro** di Android = `Esc`: partita → menu → launcher → esci |
 | Ovunque | Tocca la manopola **VOL**: metà sinistra abbassa, destra alza |
 | Launcher | Tocca una cartuccia per giocare, trascina di lato per cambiare pagina |
-| Menu | Tocca una riga; Tic Tac Toe e Checkers: tocca le pillole del livello |
+| Menu | Tocca una riga; Tic Tac Toe, Checkers e Connect 4: tocca le pillole del livello |
 | Pong | Trascina: la racchetta segue il dito. In 2P ognuno usa la sua metà dello schermo (due dita insieme). **PAUSE** in alto |
 | Tic Tac Toe | Tocca la casella |
 | Minesweeper | Tocco = apri, **tocco lungo** = bandierina (la casella si riempie d'arancio, poi vibra) |
 | 2048 | Swipe nelle quattro direzioni; **UNDO** in alto |
 | Snake | Swipe per girare (anche più svolte senza staccare il dito); **PAUSE** in alto |
 | Quatris | Trascina = sposta, tocco = ruota, colpo verso il basso = cade, riquadro HOLD; **PAUSE** in alto |
+| Connect 4 | Tocca la colonna; **PAUSE** in alto |
 | Checkers | Tocca la pedina, poi il puntino; tocca altrove per annullare; **PAUSE** in alto |
 | Fine partita | Un tocco = nuova partita |
 

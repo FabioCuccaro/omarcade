@@ -91,6 +91,7 @@ games/<id>/
 | `snake-record.txt` | Per `walls` e `wrap`: punti migliori e lunghezza massima |
 | `quatris-record.txt` | `best` (punteggio), `lines` (più righe), `level` (livello più alto) |
 | `checkers-record.txt` | Per `easy`, `medium`, `hard`: vinte, perse, patte, vittoria più veloce (mosse) |
+| `connect4-record.txt` | Per `easy`, `medium`, `hard`: vinte, perse, patte, vittoria più veloce (dischi) |
 
 Gli id delle cartelle e le chiavi dei record restano in italiano apposta: cambiarli
 farebbe perdere i record già salvati.
