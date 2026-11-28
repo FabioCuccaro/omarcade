@@ -72,10 +72,11 @@ end
 -- ---------------------------------------------------------
 -- Scopo: delegare il clic del mouse allo stato corrente.
 -- x, y sono GIÀ in coordinate della tela 960x540 (vedi main.lua).
+-- istouch = true se è un dito sullo schermo (telefono).
 -- ---------------------------------------------------------
-function M.mousepressed(x, y, button)
+function M.mousepressed(x, y, button, istouch)
   if currentState and currentState.mousepressed then
-    currentState.mousepressed(x, y, button)
+    currentState.mousepressed(x, y, button, istouch)
   end
 end
 

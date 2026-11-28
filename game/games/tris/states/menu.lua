@@ -16,6 +16,8 @@ local Ui               = require("core.ui")
 local Dot              = require("core.dotfont")
 local S                = require("games.tris.settings")
 local Marks            = require("games.tris.marks")
+local Screen           = require("core.screen")
+local Platform         = require("core.platform")
 
 local M = {}
 
@@ -34,10 +36,29 @@ local cursorY = 0
 
 local LIST_Y = 170
 local ROW_H = 34
+local levelRects = {}  -- le pillole della difficoltà (coordinate del display), per il tocco
+local lastMouse = { x = -1, y = -1 }
+
+-- Quale riga c'è sotto il mouse / il dito? (coordinate della tela)
+local function rowAt(x, y)
+  x, y = x - L.FIELD_X, y - L.FIELD_Y
+  if x < W / 2 - 204 or x > W / 2 + 200 then return nil end
+  local i = math.floor((y - LIST_Y + 6) / ROW_H) + 1
+  return ITEMS[i] and i or nil
+end
+
+local function levelAt(x, y)
+  x, y = x - L.FIELD_X, y - L.FIELD_Y
+  for i, r in ipairs(levelRects) do
+    if x >= r.x - 4 and x < r.x + r.w + 4 and y >= r.y - 8 and y < r.y + r.h + 8 then return i end
+  end
+  return nil
+end
 
 function M.enter(previousState, params)
   print("Entered state: tris menu")
   cursorY = LIST_Y + (selected - 1) * ROW_H
+  lastMouse.x, lastMouse.y = Screen.mouse()
 end
 
 local function choose(index)
@@ -54,6 +75,14 @@ end
 function M.update(dt)
   local target = LIST_Y + (selected - 1) * ROW_H
   cursorY = cursorY + (target - cursorY) * (1 - math.exp(-dt * 18))
+
+  -- Il mouse seleziona la riga solo quando si muove
+  local mx, my = Screen.mouse()
+  if mx ~= lastMouse.x or my ~= lastMouse.y then
+    lastMouse.x, lastMouse.y = mx, my
+    local i = rowAt(mx, my)
+    if i and i ~= selected then selected = i; Sfx.play("move") end
+  end
 end
 
 function M.draw()
@@ -91,9 +120,11 @@ function M.draw()
   local x = W / 2 - 110
   Ui.text("CPU", x - 44, 320, Ui.C.mid, Fonts.tiny)
   for i, lv in ipairs(S.LEVELS) do
-    x = x + Ui.chip(lv.name, x, 318, i == level) + 8
+    local w = Ui.chip(lv.name, x, 318, i == level)
+    levelRects[i] = { x = x, y = 318, w = w, h = 18 }
+    x = x + w + 8
   end
-  Ui.text("← →", x + 6, 320, Ui.C.mid, Fonts.tiny)
+  if not Platform.touch then Ui.text("← →", x + 6, 320, Ui.C.mid, Fonts.tiny) end
 
   love.graphics.pop()
 
@@ -102,7 +133,8 @@ function M.draw()
       { (level - 1) / (#S.LEVELS - 1), "mid", "LVL", S.LEVELS[level].name:sub(1, 3) },
       { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
       Ui.volumeKnob() },
-    { { "↑/↓", "SELECT" }, { "←/→", "LEVEL" }, { "ENTER", "OK" }, { "ESC", "BACK" } })
+    { { "↑/↓", "SELECT" }, { "←/→", "LEVEL" }, { "ENTER", "OK" }, { "ESC", "BACK" } },
+    { { "TAP", "MODE" }, { "TAP PILL", "LEVEL" } })
 end
 
 function M.keypressed(key)
@@ -127,6 +159,20 @@ function M.keypressed(key)
     choose(selected)
   elseif key == "escape" then
     choose(#ITEMS)
+  end
+end
+
+function M.mousepressed(x, y, button)
+  if button ~= 1 then return end
+  local lv = levelAt(x, y)
+  if lv then
+    if lv ~= level then level = lv; Sfx.play("move") end
+    return
+  end
+  local i = rowAt(x, y)
+  if i then
+    selected = i
+    choose(i)
   end
 end
 

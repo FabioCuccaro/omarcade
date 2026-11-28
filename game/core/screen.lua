@@ -20,10 +20,32 @@
 -- la volta dopo il gioco riparte a schermo intero.
 -- =========================================================
 
-local L     = require("core.layout")
-local Fonts = require("core.fonts")
+local L        = require("core.layout")
+local Fonts    = require("core.fonts")
+local Platform = require("core.platform")
 
 local M = { scale = 1, ox = 0, oy = 0, mx = 0, my = 0 }
+
+-- Solo per gli screenshot: finge un "notch" (margini in pixel della
+-- finestra: sinistra, sopra, destra, sotto). Vedi --safe in main.lua.
+M.fakeInsets = nil
+
+-- ---------------------------------------------------------
+-- La parte della finestra dove si può disegnare senza finire sotto
+-- il notch, i bordi curvi o la barra dei gesti del telefono.
+-- Su PC è tutta la finestra. Il grigio dello sfondo va comunque fino
+-- ai bordi veri (love.draw pulisce tutto lo schermo).
+-- ---------------------------------------------------------
+function M.safeArea()
+  local w, h = love.graphics.getDimensions()
+  local f = M.fakeInsets
+  if f then return f[1], f[2], w - f[1] - f[3], h - f[2] - f[4] end
+  if Platform.mobile and love.window.getSafeArea then
+    local x, y, sw, sh = love.window.getSafeArea()
+    if sw and sw > 0 and sh and sh > 0 then return x, y, sw, sh end
+  end
+  return 0, 0, w, h
+end
 
 -- File (nella cartella dei salvataggi) con la scelta dello schermo
 local FILE = "arcade-window.txt"
@@ -32,14 +54,15 @@ local FILE = "arcade-window.txt"
 -- Ricalcola scala e margini. Da chiamare all'avvio e in love.resize.
 -- ---------------------------------------------------------
 function M.update()
-  local w, h = love.graphics.getDimensions()
+  local sx, sy, w, h = M.safeArea()
   M.scale = math.min(w / L.WIDTH, h / L.HEIGHT)
   -- ox, oy: dove inizia la tela 960x540, in pixel della finestra
-  M.ox = math.floor((w - L.WIDTH * M.scale) / 2)
-  M.oy = math.floor((h - L.HEIGHT * M.scale) / 2)
+  -- (centrata nella zona sicura, non per forza in tutta la finestra)
+  M.ox = sx + math.floor((w - L.WIDTH * M.scale) / 2)
+  M.oy = sy + math.floor((h - L.HEIGHT * M.scale) / 2)
   -- mx, my: spazio in più a ogni lato, in pixel della TELA
-  M.mx = M.ox / M.scale
-  M.my = M.oy / M.scale
+  M.mx = (M.ox - sx) / M.scale
+  M.my = (M.oy - sy) / M.scale
   -- I font si ricreano alla nuova dimensione, così restano nitidi
   Fonts.load(M.scale)
 end
@@ -65,6 +88,8 @@ end
 -- force: "full" o "window" (da --fullscreen / --windowed) vince sul file.
 -- ---------------------------------------------------------
 function M.restoreWindow(force)
+  -- Sul telefono la finestra è sempre a tutto schermo (conf.lua)
+  if Platform.mobile then return end
   local full = force == "full"
   if not force and love.filesystem.getInfo(FILE) then
     full = love.filesystem.read(FILE):match("fullscreen%s+1") ~= nil
@@ -77,6 +102,7 @@ function M.restoreWindow(force)
 end
 
 function M.toggleFullscreen()
+  if Platform.mobile then return end
   local full = not love.window.getFullscreen()
   love.window.setFullscreen(full, "desktop")
   love.filesystem.write(FILE, "fullscreen " .. (full and 1 or 0) .. "\n")
@@ -111,9 +137,39 @@ function M.toVirtual(x, y)
   return (x - M.ox) / M.scale, (y - M.oy) / M.scale
 end
 
--- Posizione del mouse già sulla tela
+-- Solo per i test (--tap / --hold in main.lua): un dito finto, già
+-- in coordinate della tela. lastFinger resta dove il dito si è alzato.
+M.fakeFinger, M.lastFinger = nil, nil
+
+-- Posizione del mouse (o del dito) già sulla tela
 function M.mouse()
+  local f = M.fakeFinger or M.lastFinger
+  if f then return f.x, f.y end
   return M.toVirtual(love.mouse.getPosition())
+end
+
+-- Il tasto sinistro (o un dito) è giù? Sul telefono un tocco
+-- tiene "premuto" il tasto 1 del mouse finché il dito non si alza.
+function M.down()
+  if M.fakeFinger then return true end
+  return love.mouse.isDown(1)
+end
+
+-- Le dita sullo schermo, sulla tela: lista di { id, x, y }.
+-- Serve ai giochi che usano più dita insieme (Pong in due).
+function M.touches()
+  local list = {}
+  if M.fakeFinger then
+    list[1] = { id = "fake", x = M.fakeFinger.x, y = M.fakeFinger.y }
+    return list
+  end
+  if not love.touch then return list end
+  for _, id in ipairs(love.touch.getTouches()) do
+    local x, y = love.touch.getPosition(id)
+    x, y = M.toVirtual(x, y)
+    list[#list + 1] = { id = id, x = x, y = y }
+  end
+  return list
 end
 
 return M

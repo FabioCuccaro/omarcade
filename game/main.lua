@@ -20,6 +20,7 @@ local Screen       = require("core.screen")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
 local Update       = require("core.update")
+local Platform     = require("core.platform")
 
 -- Accumulatore per il passo fisso
 local accumulator = 0
@@ -31,7 +32,12 @@ local accumulator = 0
 --   love game --frames 60 --size 1600x1000 --shot grande.png
 --   love game --frames 60 --page 2 --shot pagina2.png
 --   love game --frames 90 --press pagedown@20,right@40 --shot tasti.png
-local check = { frames = nil, shot = nil, count = 0, presses = {} }
+--   love game --frames 60 --touch --safe 80,0,40,0 --shot telefono.png
+--     (--touch: legenda "da telefono"; --safe: finge un notch, in pixel)
+--   love game --frames 90 --open mines --tap 400,300@20 --hold 500,300@40-80
+--     (tocchi finti in coordinate della tela: tap = tocco breve,
+--      hold = dito giù dal frame 40 al frame 80)
+local check = { frames = nil, shot = nil, count = 0, presses = {}, touches = {} }
 
 -- ---------------------------------------------------------
 -- love.load(args)
@@ -51,6 +57,19 @@ function love.load(args)
       for key, frame in (args[i + 1] or ""):gmatch("([^,@]+)@(%d+)") do
         check.presses[#check.presses + 1] = { key = key, frame = tonumber(frame) }
       end
+    end
+    -- solo per i test: tocchi finti (x,y@frame oppure x,y@inizio-fine)
+    if a == "--tap" or a == "--hold" then
+      for x, y, f1, f2 in (args[i + 1] or ""):gmatch("(%d+),(%d+)@(%d+)%-?(%d*)") do
+        f1 = tonumber(f1)
+        check.touches[#check.touches + 1] = { x = tonumber(x), y = tonumber(y),
+          from = f1, to = tonumber(f2) or (f1 + 2) }
+      end
+    end
+    if a == "--touch" then Platform.fakeTouch() end
+    if a == "--safe" then
+      local l, t, r, b = (args[i + 1] or ""):match("(%d+),(%d+),(%d+),(%d+)")
+      if l then Screen.fakeInsets = { tonumber(l), tonumber(t), tonumber(r), tonumber(b) } end
     end
     if a == "--open" then gameId = args[i + 1] end
     if a == "--demo" then opts.demo = true end
@@ -142,6 +161,16 @@ function love.update(dt)
   for _, p in ipairs(check.presses) do
     if p.frame == check.count then love.keypressed(p.key) end
   end
+  -- Tocchi finti: il dito "scende" a from e si alza a to
+  for _, t in ipairs(check.touches) do
+    if t.from == check.count then
+      Screen.fakeFinger = { x = t.x, y = t.y }
+      Screen.lastFinger = Screen.fakeFinger
+      StateManager.mousepressed(t.x, t.y, 1, true)
+    elseif t.to == check.count then
+      Screen.fakeFinger = nil
+    end
+  end
   if check.frames and check.count == check.frames and check.shot then
     -- Screenshot salvato nella cartella dei salvataggi di LÖVE
     love.graphics.captureScreenshot(check.shot)
@@ -177,14 +206,22 @@ function love.keypressed(key)
 end
 
 -- ---------------------------------------------------------
--- love.mousepressed(x, y, button)
+-- love.mousepressed(x, y, button, istouch)
 -- Scopo: il clic arriva in pixel della FINESTRA; lo convertiamo in
 -- coordinate della tela 960x540, così gli stati non devono
 -- preoccuparsi della scala.
+-- Sul telefono anche un tocco arriva qui (button 1, istouch = true):
+-- chi vuole distinguerli (es. tocco lungo in Minesweeper) guarda istouch.
 -- ---------------------------------------------------------
-function love.mousepressed(x, y, button)
+function love.mousepressed(x, y, button, istouch)
   local vx, vy = Screen.toVirtual(x, y)
-  StateManager.mousepressed(vx, vy, button)
+  if button == 1 and Ui.volumeTap(vx, vy) then return end
+  StateManager.mousepressed(vx, vy, button, istouch)
+end
+
+-- Un dito vero sullo schermo: da qui in poi la legenda parla di tocchi
+function love.touchpressed()
+  Platform.sawTouch()
 end
 
 -- ---------------------------------------------------------

@@ -127,7 +127,8 @@ function M.draw()
       { lv.mines / 99, "mid", "MINES", string.format("%02d", lv.mines) },
       { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
       Ui.volumeKnob() },
-    { { "↑/↓", "SELECT" }, { "ENTER", "OK" }, { "-/+", "VOL" }, { "ESC", "BACK" } })
+    { { "↑/↓", "SELECT" }, { "ENTER", "OK" }, { "-/+", "VOL" }, { "ESC", "BACK" } },
+    { { "TAP", "CHOOSE" } })
 end
 
 function M.keypressed(key)

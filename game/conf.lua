@@ -17,6 +17,20 @@ function love.conf(t)
   t.window.minwidth = 480
   t.window.minheight = 270
   t.window.highdpi = true       -- nitido anche sugli schermi Retina
+
+  -- Telefono / tablet (vedi docs/android.md):
+  --   * schermo intero: niente barre di Android sopra il gioco;
+  --   * finestra NON ridimensionabile e più larga che alta: così
+  --     Android la tiene in orizzontale (in tutti e due i versi).
+  --     In verticale la tela 960x540 diventerebbe troppo piccola
+  --     per leggere i testi su un telefono.
+  --   * highdpi su Android è sempre attivo: LÖVE disegna ai pixel
+  --     veri dello schermo e i font sono già creati a quella densità.
+  if love._os == "Android" or love._os == "iOS" then
+    t.window.fullscreen = true
+    t.window.resizable = false
+    t.window.msaa = 2           -- basta e avanza a quella densità di pixel
+  end
 end
 
 -- ---------------------------------------------------------

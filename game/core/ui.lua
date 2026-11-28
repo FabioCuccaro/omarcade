@@ -17,6 +17,7 @@ local S     = require("core.layout")   -- misure del display
 local Fonts = require("core.fonts")
 local Sfx   = require("core.sfx")
 local Screen = require("core.screen") -- display allargato a tutta finestra
+local Platform = require("core.platform")
 
 local M = {}
 
@@ -245,16 +246,37 @@ function M.encoder(cx, cy, r, value, color, label, readout)
 end
 
 -- ---------------------------------------------------------
+-- Sul telefono la legenda non parla di tasti ma di gesti.
+--   taps = lista di { gesto, azione } (es. { "SWIPE", "MOVE" }),
+--          scelta dallo stato; se manca, resta solo "BACK", con
+--          l'azione che aveva ESC (il tasto indietro di Android).
+-- ---------------------------------------------------------
+local function touchLegend(keys, taps)
+  local list = {}
+  for _, t in ipairs(taps or {}) do list[#list + 1] = t end
+  for _, k in ipairs(keys) do
+    if k[1] == "ESC" then list[#list + 1] = { "BACK", k[2] } end
+  end
+  return list
+end
+
+-- ---------------------------------------------------------
 -- Riga di manopole in basso + legenda dei tasti a destra.
 --   knobs = lista di { value, colorName, label, readout }
 --   keys  = lista di { tasto, azione }
+--   taps  = (facoltativa) la legenda per il touch, vedi sopra
 -- ---------------------------------------------------------
-function M.footer(knobs, keys)
+function M.footer(knobs, keys, taps)
+  if Platform.touch then keys = touchLegend(keys, taps) end
   -- Le manopole stanno subito sotto il display allargato
   local fx, fy, fw, fh = Screen.field()
   local cy = fy + fh + 42
+  M.volumeRect = nil
   for i, k in ipairs(knobs) do
-    M.encoder(fx + 30 + (i - 1) * 96, cy, 22, k[1], M.C[k[2]], k[3], k[4])
+    local cx = fx + 30 + (i - 1) * 96
+    M.encoder(cx, cy, 22, k[1], M.C[k[2]], k[3], k[4])
+    -- la manopola VOL si può anche toccare (vedi M.volumeTap)
+    if k[3] == "VOL" then M.volumeRect = { x = cx - 40, y = cy - 32, w = 80, h = 72 } end
   end
 
   -- Legenda: tasto in un riquadro + azione
@@ -282,6 +304,19 @@ end
 -- ---------------------------------------------------------
 function M.volumeKnob()
   return { Sfx.volume / 10, "accent", "VOL", string.format("%02d", Sfx.volume) }
+end
+
+-- ---------------------------------------------------------
+-- Tocco (o clic) sulla manopola VOL: metà sinistra abbassa,
+-- metà destra alza. Restituisce true se il tocco era lì.
+-- (main.lua la chiama prima di passare il clic allo stato)
+-- ---------------------------------------------------------
+function M.volumeTap(x, y)
+  local r = M.volumeRect
+  if not r or x < r.x or x > r.x + r.w or y < r.y or y > r.y + r.h then return false end
+  Sfx.setVolume(Sfx.volume + (x < r.x + r.w / 2 and -1 or 1))
+  Sfx.play("move")
+  return true
 end
 
 -- ---------------------------------------------------------

@@ -139,7 +139,8 @@ function M.draw()
       { math.min(1, best / 5000), "mid", "REC", string.format("%04d", math.min(9999, best)) },
       { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
       Ui.volumeKnob() },
-    { { "↑/↓", "SELECT" }, { "ENTER", "OK" }, { "-/+", "VOL" }, { "ESC", "BACK" } })
+    { { "↑/↓", "SELECT" }, { "ENTER", "OK" }, { "-/+", "VOL" }, { "ESC", "BACK" } },
+    { { "TAP", "CHOOSE" } })
 end
 
 function M.keypressed(key)

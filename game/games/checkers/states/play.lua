@@ -665,7 +665,7 @@ function M.draw()
       { mode == "2p" and 0 or (cpuLevel().depth - 1) / (S.LEVELS[#S.LEVELS].depth - 1), "white", "LVL",
         mode == "2p" and "---" or cpuLevel().name:sub(1, 3) },
       Ui.volumeKnob() },
-    keys)
+    keys, mode ~= "demo" and { { "TAP", "PIECE" }, { "TAP", "DOT" } } or nil)
 end
 
 -- ---------------------------------------------------------

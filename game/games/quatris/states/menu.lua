@@ -13,6 +13,7 @@ local StateManager     = require("core.state_manager")
 local L                = require("core.layout")
 local Fonts            = require("core.fonts")
 local Screen           = require("core.screen")
+local Platform         = require("core.platform")
 local Sfx              = require("core.sfx")
 local Ui               = require("core.ui")
 local Dot              = require("core.dotfont")
@@ -125,7 +126,7 @@ function M.draw()
     local soft = active and Ui.C.white or Ui.C.mid
     local text = item.text
     if item.id == "level" then
-      text = string.format("Start at level %02d · ←/→ to change", startLevel)
+      text = string.format(Platform.touch and "Start at level %02d · tap to change" or "Start at level %02d · ←/→ to change", startLevel)
     end
     Ui.text(string.format("%02d", i), LIST_X + 8, y, soft, Fonts.small)
     Ui.text(item.tag, LIST_X + 52, y, main, Fonts.small)
@@ -146,7 +147,8 @@ function M.draw()
       { (startLevel - 1) / (S.MAX_START_LEVEL - 1), "mid", "START", string.format("%02d", startLevel) },
       { math.min(1, Scores.best / 100000), "white", "REC", string.format("%04d", math.min(9999, math.floor(Scores.best / 10))) },
       Ui.volumeKnob() },
-    { { "↑/↓", "SELECT" }, { "←/→", "LEVEL" }, { "ENTER", "OK" }, { "ESC", "BACK" } })
+    { { "↑/↓", "SELECT" }, { "←/→", "LEVEL" }, { "ENTER", "OK" }, { "ESC", "BACK" } },
+    { { "TAP", "CHOOSE" } })
 end
 
 function M.keypressed(key)

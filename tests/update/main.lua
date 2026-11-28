@@ -27,6 +27,14 @@ local function unit()
   check(Update.quote("/a b/it's", "Linux") == [['/a b/it'\''s']], "virgolette sh sbagliate")
   check(Update.quote([[C:\My Games\LUA]], "Windows") == [["C:\My Games\LUA"]], "virgolette Windows sbagliate")
 
+  -- Telefono: niente git, si aggiorna installando un APK nuovo
+  local apk = { os = "Android", installer = "apk", ref = "abc1234" }
+  Update.check(apk)
+  check(Update.status == "apk", "su Android il controllo deve dire 'apk', non usare git")
+  check(not Update.canApply(apk, "available", {}), "su Android non si aggiorna da dentro il gioco")
+  check(Update.manualHint(apk):find("APK", 1, true), "su Android il suggerimento deve parlare dell'APK")
+  Update.status, Update.info, Update.ctx = "idle", {}, nil
+
   local ctx = { os = "Linux", repo = "/r", ref = "HEAD" }
   local steps = Update.checkSteps(ctx)
   check(#steps == 5 and steps[3].id == "fetch", "passi del controllo sbagliati")

@@ -20,6 +20,7 @@ local Registry     = require("games.snake.registry")
 local StateManager = require("core.state_manager")
 local L            = require("core.layout")
 local Fonts        = require("core.fonts")
+local Platform     = require("core.platform")
 local Screen       = require("core.screen")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
@@ -198,7 +199,7 @@ function M.update(dt)
   -- punto di partenza si sposta lì, così si possono fare più svolte
   -- di fila senza staccare il dito (pensato per il touch)
   if swipe then
-    if not love.mouse.isDown(1) then
+    if not Screen.down() then
       swipe = nil
     else
       local mx, my = Screen.mouse()
@@ -425,7 +426,7 @@ local function drawLeft()
   end
 
   if mode ~= "demo" then
-    Ui.text("ARROWS / WASD  TURN\nSWIPE  TURN\nP / SPACE  PAUSE",
+    Ui.text(Platform.touch and "SWIPE  TURN\nPAUSE  TOP BAR" or "ARROWS / WASD  TURN\nSWIPE  TURN\nP / SPACE  PAUSE",
       left - 90, H - 66, Ui.C.mid, Fonts.tiny, "center", 180)
   end
 end
@@ -447,14 +448,15 @@ local function drawRight()
   if mode ~= "demo" then
     Ui.text(game.wrap and "EDGES WRAP AROUND" or "DON'T HIT THE WALLS",
       right - 90, H - 66, Ui.C.mid, Fonts.tiny, "center", 180)
-    Ui.text("R  NEW GAME", right - 90, H - 48, Ui.C.mid, Fonts.tiny, "center", 180)
+    Ui.text(Platform.touch and "" or "R  NEW GAME", right - 90, H - 48, Ui.C.mid, Fonts.tiny, "center", 180)
   end
 end
 
 function M.draw()
   local chips = { { mode == "wrap" and "WRAP" or "WALLS", true } }
   if mode == "demo" then chips[#chips + 1] = { "DEMO", true } end
-  if phase == "pause" then chips[#chips + 1] = { "PAUSE", true } end
+  -- PAUSE sempre in alto (arancione in pausa): si tocca col dito
+  if mode ~= "demo" then chips[#chips + 1] = { "PAUSE", phase == "pause" } end
   Ui.header("SNAKE", chips,
     string.format("LEVEL %02d · %d POINTS", level(), game.score), phase == "run")
 
@@ -487,7 +489,7 @@ function M.draw()
       { (sps - 1 / S.BASE_STEP) / (1 / S.MIN_STEP - 1 / S.BASE_STEP), "mid", "SPEED", string.format("%04.1f", sps) },
       { #game.snake / (S.COLS * S.ROWS), "white", "LEN", string.format("%03d", #game.snake) },
       Ui.volumeKnob() },
-    keys)
+    keys, mode ~= "demo" and { { "SWIPE", "TURN" }, { "PAUSE", "TOP BAR" } } or nil)
 end
 
 -- Tasti -> direzioni
@@ -536,6 +538,8 @@ end
 
 function M.mousepressed(x, y, button)
   if mode == "demo" or button ~= 1 then return end
+  -- La pillola PAUSE in alto (la seconda) mette e toglie la pausa
+  if Ui.chipAt(x, y) == 2 then togglePause() return end
   if phase == "over" then
     if phaseTime > S.DEATH_TIME then
       Sfx.play("select")

@@ -149,7 +149,8 @@ function M.draw()
       { played > 0 and st.wins / played or 0, "white", "WIN%",
         played > 0 and string.format("%03d", math.floor(st.wins * 100 / played)) or "---" },
       Ui.volumeKnob() },
-    { { "↑/↓", "SELECT" }, { "←/→", "LEVEL" }, { "ENTER", "OK" }, { "ESC", "BACK" } })
+    { { "↑/↓", "SELECT" }, { "←/→", "LEVEL" }, { "ENTER", "OK" }, { "ESC", "BACK" } },
+    { { "TAP", "CHOOSE" } })
 end
 
 function M.keypressed(key)

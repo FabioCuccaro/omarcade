@@ -15,6 +15,7 @@ local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
 local Dot          = require("core.dotfont")
 local S            = require("games.pong.settings")
+local Screen       = require("core.screen")
 
 local M = {}
 
@@ -22,7 +23,7 @@ local W, H = L.FIELD_W, L.FIELD_H
 
 local ITEMS = {
   { id = "cpu",  tag = "CPU",  text = "Play against the computer" },
-  { id = "2p",   tag = "2P",   text = "Two players, one keyboard" },
+  { id = "2p",   tag = "2P",   text = "Two players, one keyboard or screen" },
   { id = "demo", tag = "DEMO", text = "The computer plays by itself" },
   { id = "back", tag = "BACK", text = "Back to the game collection" },
 }
@@ -33,10 +34,20 @@ local bob = { x = 120, y = 80, vx = 90, vy = 70 }  -- pallina di sfondo
 
 local LIST_Y = 170
 local ROW_H = 34
+local lastMouse = { x = -1, y = -1 }
+
+-- Quale riga c'è sotto il mouse / il dito? (coordinate della tela)
+local function rowAt(x, y)
+  x, y = x - L.FIELD_X, y - L.FIELD_Y
+  if x < W / 2 - 204 or x > W / 2 + 200 then return nil end
+  local i = math.floor((y - LIST_Y + 6) / ROW_H) + 1
+  return ITEMS[i] and i or nil
+end
 
 function M.enter(previousState, params)
   print("Entered state: menu")
   cursorY = LIST_Y + (selected - 1) * ROW_H
+  lastMouse.x, lastMouse.y = Screen.mouse()
 end
 
 local function choose(index)
@@ -63,6 +74,14 @@ function M.update(dt)
   if bob.y < 0 or bob.y > H - 8 then bob.vy = -bob.vy end
   bob.x = math.max(0, math.min(W - 8, bob.x))
   bob.y = math.max(0, math.min(H - 8, bob.y))
+
+  -- Il mouse seleziona la riga solo quando si muove
+  local mx, my = Screen.mouse()
+  if mx ~= lastMouse.x or my ~= lastMouse.y then
+    lastMouse.x, lastMouse.y = mx, my
+    local i = rowAt(mx, my)
+    if i and i ~= selected then selected = i; Sfx.play("move") end
+  end
 end
 
 function M.draw()
@@ -101,7 +120,8 @@ function M.draw()
       { S.WIN_SCORE / 10, "mid", "PTS", string.format("%02d", S.WIN_SCORE) },
       { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
       Ui.volumeKnob() },
-    { { "↑/↓", "SELECT" }, { "ENTER", "OK" }, { "-/+", "VOL" }, { "ESC", "BACK" } })
+    { { "↑/↓", "SELECT" }, { "ENTER", "OK" }, { "-/+", "VOL" }, { "ESC", "BACK" } },
+    { { "TAP", "CHOOSE" } })
 end
 
 function M.keypressed(key)
@@ -120,6 +140,14 @@ function M.keypressed(key)
     choose(selected)
   elseif key == "escape" then
     choose(#ITEMS)   -- l'ultima voce: torna al launcher
+  end
+end
+
+function M.mousepressed(x, y, button)
+  local i = rowAt(x, y)
+  if button == 1 and i then
+    selected = i
+    choose(i)
   end
 end
 

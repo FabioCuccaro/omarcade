@@ -30,7 +30,8 @@ animazioni guidate dai dati...), e tutto quello che è comune finisce nel "kit" 
 | Pagina | Di cosa parla |
 |--------|---------------|
 | [Giochi](giochi.md) | I giochi disponibili, i comandi principali e quelli in arrivo |
-| [Installazione](installazione.md) | Avvio dalla repo, Omarchy (Linux), Windows, Android in futuro |
+| [Installazione](installazione.md) | Avvio dalla repo, Omarchy (Linux), Windows |
+| [Android](android.md) | L'APK per il telefono: scaricarlo, installarlo, firmarlo, compilarlo, giocare col dito |
 | [Struttura](struttura.md) | Come è organizzata la repo e come gira il motore |
 | [Stile](stile.md) | Le regole visive e sonore: palette TE, testi, suoni |
 | [Aggiungere un gioco](nuovo-gioco.md) | Passo per passo, dalla cartella al launcher, con i test |
@@ -60,8 +61,8 @@ love game --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake
   (non c'è più un limite di 6 giochi).
 - **Installazione**: plugin di Omarchy (`omarchy plugin add ...`, icona nella barra) oppure
   un comando dalla repo (`tools/install-linux.sh`, poi `omarcade`);
-  pacchetto `.exe` per Windows con `tools/build.sh win`.
+  pacchetto `.exe` per Windows con `tools/build.sh win`; APK per Android da GitHub Actions o
+  con `tools/build-android.sh` ([Android](android.md)).
 - **Candidati per il prossimo gioco**: Simon/Memory, Breakout, Forza 4.
 - **Più avanti**: un platformer o uno sparatutto dall'alto (tilemap, AI, camera, pixel art),
-  poi un gioco nostro con design doc, build giocabile e pagina su itch.io. Android come idea
-  futura (APK per uso personale).
+  poi un gioco nostro con design doc, build giocabile e pagina su itch.io.
