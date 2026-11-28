@@ -29,7 +29,9 @@ local accumulator = 0
 --   love Arcade --frames 600 --open pong --demo --shot pong.png
 --   love Arcade --frames 90 --open tris --screen gameover --shot fine.png
 --   love Arcade --frames 60 --size 1600x1000 --shot grande.png
-local check = { frames = nil, shot = nil, count = 0 }
+--   love Arcade --frames 60 --page 2 --shot pagina2.png
+--   love Arcade --frames 90 --press pagedown@20,right@40 --shot tasti.png
+local check = { frames = nil, shot = nil, count = 0, presses = {} }
 
 -- ---------------------------------------------------------
 -- love.load(args)
@@ -40,9 +42,17 @@ function love.load(args)
   for i, a in ipairs(args) do
     if a == "--frames" then check.frames = tonumber(args[i + 1]) end
     if a == "--shot" then check.shot = args[i + 1] end
+    -- solo per i test: tasti "premuti" a un certo frame (tasto@frame,...)
+    if a == "--press" then
+      for key, frame in (args[i + 1] or ""):gmatch("([^,@]+)@(%d+)") do
+        check.presses[#check.presses + 1] = { key = key, frame = tonumber(frame) }
+      end
+    end
     if a == "--open" then gameId = args[i + 1] end
     if a == "--demo" then opts.demo = true end
     if a == "--screen" then opts.screen = args[i + 1] end
+    -- solo per gli screenshot: --page 2 apre il launcher sulla seconda pagina
+    if a == "--page" then opts.page = tonumber(args[i + 1]) end
     -- solo per gli screenshot: --open updates --update-status available
     if a == "--update-status" then Update.demo(args[i + 1]) end
     -- controlla gli aggiornamenti appena parte (es. arcade --check-updates)
@@ -76,6 +86,7 @@ function love.load(args)
     require("games.mines"),
     require("games.2048"),
     require("games.snake"),
+    require("games.quatris"),
   }
   for _, game in ipairs(Registry.games) do
     game.load()
@@ -95,6 +106,7 @@ function love.load(args)
       return
     end
   end
+  if opts.page then Registry.launcher.showPage(opts.page) end
   StateManager.switch(Registry.launcher)
 end
 
@@ -122,6 +134,9 @@ function love.update(dt)
 
   -- Test automatico: dopo N frame stampa OK ed esce
   check.count = check.count + 1
+  for _, p in ipairs(check.presses) do
+    if p.frame == check.count then love.keypressed(p.key) end
+  end
   if check.frames and check.count == check.frames and check.shot then
     -- Screenshot salvato nella cartella dei salvataggi di LÖVE
     love.graphics.captureScreenshot(check.shot)
@@ -165,6 +180,14 @@ end
 function love.mousepressed(x, y, button)
   local vx, vy = Screen.toVirtual(x, y)
   StateManager.mousepressed(vx, vy, button)
+end
+
+-- ---------------------------------------------------------
+-- love.wheelmoved(dx, dy)
+-- Scopo: la rotella (es. per sfogliare le pagine del launcher).
+-- ---------------------------------------------------------
+function love.wheelmoved(dx, dy)
+  StateManager.wheelmoved(dx, dy)
 end
 
 -- ---------------------------------------------------------

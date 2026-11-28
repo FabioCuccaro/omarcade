@@ -80,6 +80,16 @@ function M.mousepressed(x, y, button)
 end
 
 -- ---------------------------------------------------------
+-- Scopo: delegare la rotella del mouse (o lo scorrimento a due
+-- dita del touchpad) allo stato corrente. dy > 0 = verso l'alto.
+-- ---------------------------------------------------------
+function M.wheelmoved(dx, dy)
+  if currentState and currentState.wheelmoved then
+    currentState.wheelmoved(dx, dy)
+  end
+end
+
+-- ---------------------------------------------------------
 -- Scopo: restituire lo stato corrente (utile per debug/log).
 -- Quando viene chiamata: quando vuoi ispezionare lo stato attivo.
 -- Ritorna: tabella stato corrente (o nil)

@@ -33,6 +33,10 @@ alternate perché valori vicini non si confondano:
 | Arancio medio | `#FF9E6B` |
 | Arancio bruciato | `#C7450D` |
 
+Quando servono pezzi diversi (i 7 di Quatris) si distinguono per **tono e segno**: nero,
+grigio scuro (`#545452`), grigio e arancione, ciascuno pieno, con un foro al centro o ad anello.
+Il pezzo più importante (la I, quella dei QUATRIS) è l'unico arancione.
+
 **Niente colori arcobaleno.** Sono state scartate sia le tessere tutte grigie (illeggibili)
 sia quelle multicolore (fuori stile): la via giusta è alternare grigi, arancioni e nero.
 

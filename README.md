@@ -86,23 +86,45 @@ Si apre su una griglia di "cartucce": scegli il gioco con le frecce (o il mouse)
 
 ```sh
 love Arcade                 # dalla cartella del repository
-love Arcade --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake)
+love Arcade --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris)
 ```
 
-| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake |
-|----------|------|------|--------------|------|-------|
-| ![launcher](Arcade/screenshots/launcher.png) | ![pong](Arcade/screenshots/pong-play.png) | ![tris](Arcade/screenshots/tris-play.png) | ![mine](Arcade/screenshots/mines-play.png) | ![2048](Arcade/screenshots/2048-play.png) | ![snake](Arcade/screenshots/snake-play.png) |
+| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris |
+|----------|------|------|--------------|------|-------|---------|
+| ![launcher](Arcade/screenshots/launcher.png) | ![pong](Arcade/screenshots/pong-play.png) | ![tris](Arcade/screenshots/tris-play.png) | ![mine](Arcade/screenshots/mines-play.png) | ![2048](Arcade/screenshots/2048-play.png) | ![snake](Arcade/screenshots/snake-play.png) | ![quatris](Arcade/screenshots/quatris-play.png) |
 
-Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il campo minato), **2048** e **Snake**.
-Ci sono 6 slot: l'ultimo è libero per il prossimo gioco. Gli id per `--open` (e le cartelle in `games/`)
-sono `pong`, `tris`, `mines`, `2048`, `snake`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
+Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il campo minato), **2048**, **Snake**
+e **Quatris** (il nostro Tetris). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
+`mines`, `2048`, `snake`, `quatris`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
+
+### Le pagine del launcher
+
+I giochi stanno in **pagine da 6 slot** (3 x 2, oppure 2 x 3 se la finestra è alta), messe in fila
+come su un nastro: c'è sempre almeno uno slot libero, e quando i giochi riempiono una pagina ne
+compare una nuova da sola. Sotto la griglia un indicatore a punti (la pagina attuale è la "pillola"
+arancione) e `PAGE 01 / 02`; ai lati due frecce a punti, spente se da quella parte non c'è niente.
+
+| Pagina 1 | Pagina 2 |
+|----------|----------|
+| ![pagina 1](Arcade/screenshots/launcher.png) | ![pagina 2](Arcade/screenshots/launcher-page2.png) |
+
+| Comando | Azione |
+|---------|--------|
+| `PgUp` / `PgDn` (o `Q` / `E`, `[` / `]`) | Pagina prima / dopo |
+| `←` / `→` oltre il bordo della griglia | Passa alla pagina vicina (e dall'ultima torna alla prima) |
+| Rotella del mouse / due dita sul touchpad | Sfoglia le pagine |
+| Clic sulle frecce ai lati | Sfoglia le pagine |
+| Trascina di lato (mouse o dito) | Sfoglia le pagine; un tocco fermo su una carta la apre |
+| `1`-`6` | Apre lo slot della pagina che stai guardando |
+| `Home` / `End` | Primo gioco / ultimo gioco |
 
 ## Comandi comuni
 
 | Tasto | Azione |
 |-------|--------|
 | Frecce / `WASD` + `Invio` | Scegli e conferma (anche col mouse) |
-| `1`-`9` | Scelta diretta (gioco nel launcher, voce nel menu) |
+| `1`-`9` | Scelta diretta (slot della pagina nel launcher, voce nel menu) |
+| `PgUp` / `PgDn`, rotella | Pagine del launcher |
 | `Esc` | Indietro: partita → menu del gioco → launcher → esci |
 | `-` / `+` | Volume (la manopola arancione) |
 | `U` | Nel launcher: schermata **UPDATES** ("check for updates", anche clic sulla pillola in alto) |
@@ -120,7 +142,7 @@ Arcade/
 ├── core/                 -- il "kit" condiviso da tutti i giochi
 │   ├── layout.lua        -- misure della tela e del display (uguali per tutti)
 │   ├── screen.lua        -- scala la tela 960x540 nella finestra, converte il mouse
-│   ├── state_manager.lua -- come in Hello World, + parametri e mouse
+│   ├── state_manager.lua -- come in Hello World, + parametri, mouse e rotella
 │   ├── registry.lua      -- launcher + lista dei giochi (evita require circolari)
 │   ├── fonts.lua         -- JetBrains Mono, ricreato nitido a ogni scala
 │   ├── dotfont.lua       -- testo a matrice di punti 5x7
@@ -128,14 +150,15 @@ Arcade/
 │   ├── sfx.lua           -- mini synth: strumenti (pluck, campana FM, arpeggi, click)
 │   ├── update.lua        -- controlla e installa gli aggiornamenti (via git)
 │   └── update_thread.lua -- ...in un thread, così la finestra non si blocca
-├── launcher/launcher.lua -- la griglia dei giochi
+├── launcher/launcher.lua -- la griglia dei giochi, a pagine da 6
 ├── launcher/updates.lua  -- la schermata UPDATES ("check for updates")
 ├── games/
 │   ├── pong/             -- init.lua (scheda) + settings + states/ (menu, play, gameover)
 │   ├── tris/             -- init.lua + settings + logic.lua + marks.lua + states/
 │   ├── mines/            -- init.lua + settings + logic.lua + tiles.lua + scores.lua + states/
 │   ├── 2048/             -- init.lua + settings + logic.lua + tiles.lua + scores.lua + states/
-│   └── snake/            -- init.lua + settings + logic.lua + scores.lua + states/ (menu, play)
+│   ├── snake/            -- init.lua + settings + logic.lua + scores.lua + states/ (menu, play)
+│   └── quatris/          -- init.lua + settings + logic.lua + tiles.lua + scores.lua + states/ (menu, play)
 ├── assets/fonts/         -- font + licenza
 └── screenshots/
 ```
@@ -152,7 +175,8 @@ function Game.icon(x, y, w, h) ... end -- disegna l'icona nella cartuccia
 return Game
 ```
 
-Poi si aggiunge `require("games.snake")` alla lista in `main.lua`. Dentro la cartella il gioco
+Poi si aggiunge `require("games.snake")` alla lista in `main.lua`: il launcher crea da solo
+le pagine che servono, non c'è un numero massimo di giochi. Dentro la cartella il gioco
 usa il kit (`core.ui`, `core.sfx`, ...) e i suoi stati; `Esc` dal suo menu torna al launcher
 con `StateManager.switch(require("core.registry").launcher)`.
 
@@ -379,6 +403,71 @@ piccolo), `BASE_STEP` e `MIN_STEP` (velocità), `FOOD_PER_LEVEL` o `START_LEN`.
 
 ---
 
+## Quatris
+
+Il nostro Tetris: 7 pezzi da 4 quadretti ("quattro", da cui il nome) cadono nel pozzo 10 x 20.
+Spostali e ruotali, riempi righe intere e spariscono. Quattro righe in un colpo solo sono un
+**QUATRIS**. Ogni 10 righe si sale di livello e i pezzi cadono più in fretta (da 1 riga al
+secondo al livello 1 fino a quasi istantaneo, "20G", dopo il 15). Nel menu si sceglie il livello
+di partenza (1-10). Il record salva punteggio, righe e livello più alto (`quatris-record.txt`).
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](Arcade/screenshots/quatris-menu.png) | ![partita](Arcade/screenshots/quatris-play.png) | ![fine](Arcade/screenshots/quatris-gameover.png) |
+
+I pezzi non hanno colori: si riconoscono da **tono e segno**, come i led di un display.
+I è arancione (il pezzo dei QUATRIS), O nero pieno, T nero con un foro, J nero ad anello,
+S grigio scuro pieno, Z grigio scuro con foro, L grigio. Il "fantasma" (dove cadrà il pezzo)
+è solo un contorno.
+
+| Comando | Azione |
+|---------|--------|
+| `←` `→` / `A` `D` | Sposta (tenuto premuto: dopo un attimo scivola da solo) |
+| `↑` / `X` / `W` | Ruota in senso orario |
+| `Z` / `Ctrl` | Ruota in senso antiorario |
+| `↓` / `S` | Caduta veloce (1 punto a riga) |
+| `Spazio` | Caduta secca (2 punti a riga) |
+| `C` / `Shift` | HOLD: metti da parte il pezzo (una volta per pezzo) |
+| `P` (o clic sulla pillola PAUSE) | Pausa: il pozzo e i NEXT si coprono |
+| `R` | Nuova partita |
+| Tocco / clic sul pozzo | Ruota |
+| Trascina di lato | Sposta di una colonna ogni casella di trascinamento |
+| Trascina giù piano / "lancia" giù | Caduta veloce / caduta secca |
+| Tocco sul riquadro HOLD | HOLD |
+
+Punti: SINGLE 100, DOUBLE 300, TRIPLE 500, QUATRIS 800, tutti per il livello. Due QUATRIS di
+fila ("back to back") valgono una volta e mezza; righe fatte con pezzi consecutivi danno una
+combo (50 x combo x livello).
+
+### Cosa si impara con Quatris
+
+- **Rotazione in un riquadro**: ogni pezzo sta in un quadrato n x n (4 per la I, 3 per gli altri).
+  Girare di 90° porta la casella `(x, y)` in `(n-1-y, x)`: le 4 rotazioni si calcolano all'avvio
+  da una sola forma, non si scrivono a mano.
+- **Wall kick (SRS)**: se la rotazione urta un muro o un altro pezzo, si provano fino a 5 piccoli
+  spostamenti presi da una tabella (diversa per la I). Così una I appoggiata al muro riesce a
+  girare, e si possono fare gli incastri "impossibili".
+- **Sacchetto da 7**: i 7 pezzi in ordine casuale (mescolati con Fisher-Yates), poi un sacchetto
+  nuovo. Il caso è "giusto": mai 3 S di fila, mai più di 12 pezzi senza una I.
+- **Il tempo dentro le regole**: `Logic.tick(s, dt, soft)` fa cadere il pezzo con la velocità del
+  livello e gestisce il **lock delay** (mezzo secondo per sistemare un pezzo appoggiato, rinviato
+  da ogni mossa fino a 15 volte). Così anche il tempo si prova nei test, senza grafica.
+- **DAS / ARR**: tieni premuto `←` e dopo 0,16 s il pezzo scivola da solo di una colonna ogni
+  0,045 s. Lo fa `play.lua` con `love.keyboard.isDown`, perché la ripetizione dei tasti del
+  sistema operativo è lenta e diversa su ogni PC.
+- **Righe in due tempi**: `lock` segna le righe piene, `play.lua` le anima (lampo arancione,
+  poi si spengono dal centro ai lati) e solo dopo `finish` le toglie e fa nascere il pezzo nuovo.
+- **Una demo che "pensa"**: per ogni rotazione e colonna fa cadere il pezzo per finta e dà un
+  voto alla griglia con 4 numeri: altezza totale, righe fatte, buchi coperti, "scalini" tra le
+  colonne (pesi trovati da Yiyuan Lee con un algoritmo genetico). Prova anche il pezzo di HOLD.
+  Poi esegue il piano una mossa alla volta, come un giocatore. Fa circa 160 righe ogni 400 pezzi.
+
+Esperimenti: in `Arcade/games/quatris/settings.lua` cambia `LOCK_DELAY`, `DAS` e `ARR` (la
+sensazione dei controlli), `LINES_PER_LEVEL`, `NEXT_COUNT` (quanti pezzi vedi in anticipo) o
+`ROWS` (un pozzo più alto).
+
+---
+
 ## Test automatico
 
 ```sh
@@ -397,6 +486,11 @@ love tests/2048                                              # regole di 2048 e 
 love Arcade --frames 3000 --open snake --demo                # Snake giocato dal computer
 love Arcade --frames 60 --open snake --screen gameover --shot fine.png   # anche: play, pause
 love tests/snake                                             # regole di Snake e demo
+love Arcade --frames 3000 --open quatris --demo              # Quatris giocato dal computer
+love Arcade --frames 30 --open quatris --screen gameover --shot fine.png # anche: play, pause
+love tests/quatris                                           # regole di Quatris (SRS, righe, punti) e demo
+love Arcade --frames 60 --page 2 --shot pagina2.png          # il launcher sulla seconda pagina
+love Arcade --frames 90 --press pagedown@20,right@40 --shot t.png        # "preme" tasti a certi frame
 love tests/update                                            # check for updates (con una repo git finta, senza rete)
 love Arcade --frames 30 --open updates --update-status available --shot upd.png   # anche: idle, uptodate, offline, updated, failed
 ```

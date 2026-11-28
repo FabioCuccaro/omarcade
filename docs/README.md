@@ -38,21 +38,23 @@ animazioni guidate dai dati...), e tutto quello che è comune finisce nel "kit" 
 
 ```sh
 love Arcade                 # dalla cartella del repository
-love Arcade --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake
+love Arcade --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake, quatris
 ```
 
 | Tasto | Azione |
 |-------|--------|
 | Frecce / `WASD` + `Invio` | Scegli e conferma (anche col mouse) |
-| `1`-`9` | Scelta diretta |
+| `1`-`9` | Scelta diretta (nel launcher: slot della pagina) |
+| `PgUp` / `PgDn`, rotella | Pagine del launcher (6 giochi per pagina, senza limite) |
 | `Esc` | Indietro: partita → menu del gioco → launcher → esci |
 | `-` / `+` | Volume (la manopola arancione) |
 | `F11` o `Alt`+`Invio` | Schermo intero (ricordato al prossimo avvio) |
 
 ## A che punto siamo
 
-- **Fatti**: Pong, Tic Tac Toe, Minesweeper, 2048, Snake. Interfaccia in inglese, finestra che si
-  riempie a qualunque forma, schermo intero ricordato, record salvati.
+- **Fatti**: Pong, Tic Tac Toe, Minesweeper, 2048, Snake, Quatris. Interfaccia in inglese, finestra
+  che si riempie a qualunque forma, schermo intero ricordato, record salvati, launcher a pagine
+  (non c'è più un limite di 6 giochi).
 - **Installazione**: un comando su Omarchy (`tools/install-linux.sh`, poi `arcade`);
   pacchetto `.exe` per Windows con `tools/build.sh win`.
 - **Candidati per il prossimo gioco**: Simon/Memory, Breakout, Forza 4.
