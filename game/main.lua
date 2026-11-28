@@ -21,6 +21,7 @@ local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
 local Update       = require("core.update")
 local Platform     = require("core.platform")
+local Display      = require("core.display")
 
 -- Accumulatore per il passo fisso
 local accumulator = 0
@@ -93,6 +94,10 @@ function love.load(args)
     end
   end
 
+  -- Impostazioni grafiche salvate (vsync, antialias, limite FPS)
+  Display.load()
+  Display.apply()
+
   love.graphics.setLineStyle("smooth")
   -- Schermo intero come l'ultima volta (la prima volta in finestra),
   -- a meno che il comando non dica --fullscreen o --windowed.
@@ -124,6 +129,10 @@ function love.load(args)
     StateManager.switch(require("launcher.updates"))
     return
   end
+  if gameId == "graphics" then
+    StateManager.switch(require("launcher.graphics"))
+    return
+  end
   -- --open pong apre subito quel gioco (comodo per provarlo)
   for _, game in ipairs(Registry.games) do
     if game.id == gameId then
@@ -142,6 +151,8 @@ end
 -- e la palla non "salta" attraverso la racchetta se il PC rallenta.
 -- ---------------------------------------------------------
 function love.update(dt)
+  -- Limite FPS scelto in GRAPHICS (solo con VSYNC OFF)
+  Display.limit()
   -- Se il gioco si blocca per un attimo (es. trascini la finestra),
   -- non recuperiamo più di 0.25 s, altrimenti la palla teletrasporta.
   accumulator = accumulator + math.min(dt, 0.25)

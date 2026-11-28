@@ -49,6 +49,7 @@ arancione) e `PAGE 01 / 02`; ai lati due frecce a punti, spente se da quella par
 | `Esc` | Indietro: partita → menu del gioco → launcher → esci |
 | `-` / `+` | Volume (la manopola arancione) |
 | `U` | Nel launcher: schermata **UPDATES** ("check for updates", anche clic sulla pillola in alto) |
+| `G` | Nel launcher: schermata **GRAPHICS** (impostazioni grafiche, anche clic sulla pillola in alto) |
 | `F11` o `Alt`+`Invio` | Schermo intero (ricordato al prossimo avvio) |
 
 La finestra parte grande circa l'80% dello schermo e si può ridimensionare: tutto scala in
@@ -72,10 +73,12 @@ game/
 │   ├── board.lua         -- scacchiera a caselle (dati), per Checkers e i giochi da tavolo
 │   ├── boardview.lua     -- scacchiera: misure, tocco, caselle, cursore, puntini
 │   ├── minimax.lua       -- negamax con alpha-beta per i giochi a turni a due
+│   ├── display.lua       -- impostazioni grafiche salvate: vsync, limite FPS, antialias
 │   ├── update.lua        -- controlla e installa gli aggiornamenti (via git)
 │   └── update_thread.lua -- ...in un thread, così la finestra non si blocca
 ├── launcher/launcher.lua -- la griglia dei giochi, a pagine da 6
 ├── launcher/updates.lua  -- la schermata UPDATES ("check for updates")
+├── launcher/graphics.lua -- la schermata GRAPHICS (impostazioni grafiche)
 ├── games/
 │   ├── pong/             -- init.lua (scheda) + settings + states/ (menu, play, gameover)
 │   ├── tris/             -- init.lua + settings + logic.lua + marks.lua + states/
@@ -548,6 +551,38 @@ love game --frames 30 --open updates --update-status available --shot upd.png   
 
 Gli screenshot finiscono nella cartella dei salvataggi di LÖVE (`omarcade`).
 (Si usa `--open` e non `--game` perché `--game` è già un'opzione di LÖVE.)
+
+---
+
+## Grafica nitida a ogni dimensione (anche 4K)
+
+OmArcade non disegna su una tela piccola poi ingrandita: forme e font vengono disegnati
+direttamente ai pixel veri della finestra (`core/screen.lua` scala tutto, `core/fonts.lua`
+crea i font alla dimensione in pixel giusta). Per questo non servono opzioni tipo
+FIT / INTEGER / STRETCH o filtri SHARP / SMOOTH.
+
+- **Windows con scala 150-200%** (tipico su 4K): LÖVE 11 di suo non si dichiara "DPI aware",
+  e Windows ingrandiva la finestra come una foto (sfocata). `conf.lua` ora lo dichiara prima
+  di aprire la finestra (`SetProcessDpiAwarenessContext`), così arrivano i pixel veri.
+- **Ridimensionamento**: i font sono in cache per dimensione in pixel e il file `.ttf` si legge
+  una volta sola, quindi trascinare il bordo non ricrea più tutti i font a ogni passo.
+- **Limite noto di Windows**: mentre tieni premuto il mouse sulla barra del titolo o sul bordo,
+  Windows ferma il programma finché non molli (succede a tutti i giochi LÖVE 11 / SDL2).
+
+### Schermata GRAPHICS
+
+Dal launcher: tasto `G` o pillola **GRAPHICS** in alto. `↑/↓` scelgono, `←/→`, `Invio`, clic o
+tocco cambiano il valore; si salva subito in `arcade-graphics.txt` (cartella dei salvataggi).
+
+| Riga | Valori | Default |
+|------|--------|---------|
+| DISPLAY | WINDOW / FULLSCREEN (come `F11`) | come l'ultima volta |
+| VSYNC | ON / OFF | ON |
+| FPS LIMIT | 60 / 120 / 144 / 240 / OFF (vale solo con VSYNC OFF) | OFF |
+| ANTIALIAS | OFF / 2X / 4X / 8X (MSAA: bordi lisci; su 4K più alto = più lento) | 2X |
+| DEFAULTS | rimette i valori consigliati | |
+
+Per gli screenshot: `love game --frames 60 --open graphics --size 3840x2160 --shot g.png`.
 
 ---
 

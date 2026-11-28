@@ -94,6 +94,7 @@ the full list of gestures: [docs/android.md](docs/android.md) (Italian).
 | `-` / `+` | Volume (the orange knob) |
 | F11 or Alt+Enter | Fullscreen (remembered) |
 | `U` (launcher) | Updates |
+| `G` (launcher) | Graphics settings (vsync, FPS limit, antialias) |
 
 ## Development
 
