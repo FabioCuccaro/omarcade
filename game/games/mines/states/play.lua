@@ -34,6 +34,9 @@ local Platform     = require("core.platform")
 
 local M = {}
 
+-- Questa schermata ha anche il disegno verticale (vedi core/arrange.lua)
+M.portrait = true
+
 local W, H = L.FIELD_W, L.FIELD_H
 
 local mode, level, lv
@@ -60,8 +63,29 @@ local tapCell                           -- (definita più sotto)
 -- ---------------------------------------------------------
 -- Dove stanno campo e colonne nel display allargato (core/arrange.lua)
 -- ---------------------------------------------------------
+-- ---------------------------------------------------------
+-- In verticale un campo più largo che alto (EXPERT, 30x16) si vede
+-- girato: 16 colonne e 30 righe. Le regole non cambiano, cambia solo
+-- dove si disegna ogni casella (cellPos / cellAt): così il telefono
+-- si può girare anche a metà partita.
+-- ---------------------------------------------------------
+local function flipped()
+  return Screen.portrait and lv.cols > lv.rows
+end
+
+-- Colonne e righe come si VEDONO
+local function shownSize()
+  if flipped() then return lv.rows, lv.cols end
+  return lv.cols, lv.rows
+end
+
+-- In verticale sotto il campo stanno solo i contatori (220 px):
+-- i promemoria dei tasti sono già nella legenda in basso
+local TALL_SIDE_H = 220
+
 local function layout()
-  return Arrange.layout({ x = BX, y = BY, w = CS * lv.cols, h = CS * lv.rows }, S.SIDE_W)
+  local c, r = shownSize()
+  return Arrange.layout({ x = BX, y = BY, w = CS * c, h = CS * r }, S.SIDE_W, TALL_SIDE_H)
 end
 
 -- Mouse: da coordinate della tela a coordinate del campo di sempre
@@ -74,12 +98,14 @@ end
 -- ---------------------------------------------------------
 local function cellPos(i)
   local col, row = (i - 1) % lv.cols, math.floor((i - 1) / lv.cols)
+  if flipped() then col, row = row, col end
   return BX + col * CS, BY + row * CS
 end
 
 local function cellAt(x, y)
   local col = math.floor((x - BX) / CS)
   local row = math.floor((y - BY) / CS)
+  if flipped() then col, row = row, col end
   if col < 0 or col >= lv.cols or row < 0 or row >= lv.rows then return nil end
   return row * lv.cols + col + 1
 end
@@ -399,8 +425,8 @@ local function drawLeft()
     chipCentered("DEMO", left, 160, false)
   end
 
-  -- Promemoria per il mouse
-  if mode ~= "demo" then
+  -- Promemoria per il mouse (in verticale c'è solo la legenda in basso)
+  if mode ~= "demo" and not Screen.portrait then
     Ui.text(Platform.touch and "TAP  OPEN\nHOLD  FLAG\nTAP ON N.  CHORD\n2-TAP FLAG  CHORD"
       or "CLICK  OPEN\nRIGHT CLICK  FLAG\nCLICK ON N.  CHORD\n2-CLICK FLAG  CHORD\nR  NEW GAME",
       left - 76, H - 92, Ui.C.mid, Fonts.tiny, "center", 152)
@@ -434,7 +460,7 @@ function M.draw()
   for i, l in ipairs(S.LEVELS) do chips[i] = { l.name, i == level } end
   if mode == "demo" then chips[#chips + 1] = { "DEMO", true } end
   Ui.header("MINESWEEPER", chips,
-    string.format("%dX%d · %d MINES", lv.cols, lv.rows, lv.mines),
+    string.format("%dX%d · %d MINES", (shownSize()), select(2, shownSize()), lv.mines),
     board.state == "play" and board.placed)
 
   Ui.panel()
@@ -493,6 +519,11 @@ function M.keypressed(key)
   -- Il cursore si ferma ai bordi del campo
   local col, row = (cursor - 1) % lv.cols, math.floor((cursor - 1) / lv.cols)
   local before = cursor
+  -- campo girato (verticale): le frecce seguono quello che si vede
+  if flipped() then
+    local turn = { left = "up", a = "up", right = "down", d = "down", up = "left", w = "left", down = "right", s = "right" }
+    key = turn[key] or key
+  end
   if key == "left" or key == "a" then col = math.max(0, col - 1)
   elseif key == "right" or key == "d" then col = math.min(lv.cols - 1, col + 1)
   elseif key == "up" or key == "w" then row = math.max(0, row - 1)

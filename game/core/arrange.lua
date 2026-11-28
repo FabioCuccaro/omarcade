@@ -49,11 +49,11 @@ M.PAD = 18         -- margine attorno alla griglia (pixel della tela)
 M.SIDE_H = 360
 
 -- In verticale: griglia in alto, colonne sotto (vedi sopra)
-local function layoutTall(board, sideW)
+local function layoutTall(board, sideW, sideH)
   local fx, fy, fw, fh = Screen.field()
   local px, py = fx - L.FIELD_X, fy - L.FIELD_Y
   local k = math.min(1, (fw / 2 - 6) / sideW)       -- colonne rimpicciolite?
-  local colH = M.SIDE_H * k
+  local colH = (sideH or M.SIDE_H) * k
   local bw, bh = board.w + 2 * M.PAD, board.h + 2 * M.PAD
   local areaH = fh - colH
   local z = math.min(fw / bw, areaH / bh, 3)
@@ -68,8 +68,10 @@ local function layoutTall(board, sideW)
   return lay
 end
 
-function M.layout(board, sideW)
-  if Screen.portrait then return layoutTall(board, sideW) end
+-- sideH (facoltativo, solo in verticale): quanto sono alte davvero
+-- le colonne, se il gioco sotto non disegna tutti i 360 px
+function M.layout(board, sideW, sideH)
+  if Screen.portrait then return layoutTall(board, sideW, sideH) end
   local W, H = L.FIELD_W, L.FIELD_H
   local fx, fy, fw, fh = Screen.field()
   -- Il display allargato in coordinate del display (0, 0 = angolo
