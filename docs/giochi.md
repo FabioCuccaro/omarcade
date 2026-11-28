@@ -3,7 +3,7 @@
 [← Wiki](README.md)
 
 Il launcher mostra i giochi in **pagine da 6 slot** e ne aggiunge una da solo quando servono,
-quindi non c'è un limite: con 10 giochi la prima pagina è piena e la seconda ha Checkers, Connect 4, Simon, Reversi e 2 slot liberi.
+quindi non c'è un limite: con 11 giochi la prima pagina è piena e la seconda ha Checkers, Connect 4, Simon, Reversi, Breakout e 1 slot libero.
 Si sfoglia con `PgUp`/`PgDn` (o `Q`/`E`), con la rotella, con le frecce ai lati o trascinando
 di lato; `←`/`→` oltre il bordo passano alla pagina vicina.
 Gli id (usati da `--open` e come nomi delle cartelle in `game/games/`) sono rimasti
@@ -21,6 +21,7 @@ quelli originali, così i record già salvati non si perdono.
 | Connect 4 | `connect4` | `games/connect4/` | vinte, perse, patte e vittoria più veloce, per livello |
 | Simon | `simon` | `games/simon/` | sequenza più lunga e partite giocate, per velocità |
 | Reversi | `reversi` | `games/reversi/` | vinte, perse, patte e vittoria più larga, per livello |
+| Breakout | `breakout` | `games/breakout/` | punti migliori, livello più alto e partite, per velocità |
 
 I comandi completi e "cosa si impara" con ogni gioco sono nel [Manuale](manuale.md).
 
@@ -176,8 +177,27 @@ valore delle caselle (angoli sì, caselle accanto agli angoli no) più la mobili
 `core/minimax.lua` di Checkers e Connect 4 con la mossa "passo", e il finale perfetto: quando
 restano poche caselle il computer conta i dischi fino all'ultima mossa.
 
+## Breakout
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/breakout-menu.png) | ![partita](screenshots/breakout-play.png) | ![fine](screenshots/breakout-gameover.png) |
+
+La racchetta in basso, la palla, un muro di mattoni da rompere. Tre palle, otto livelli disegnati a
+pattern (ROWS, PYRAMID, CHECKER, GATES, DIAMOND, COLUMNS, WALL, SPEAKER), poi si ricomincia con la
+palla più veloce. I mattoni sono in grigi: **bianco** 1 colpo, **grigio** 2, **nero** 3, **acciaio**
+a righe che non si rompe; quelli **arancioni** lasciano cadere un bonus piccolo (W racchetta larga,
+S palla lenta, M tre palle, L una palla in più). Più mattoni di fila senza toccare la racchetta =
+**combo**: il moltiplicatore sale fino a x8 e le note salgono sulla pentatonica. Velocità SLOW,
+NORMAL o FAST, demo lenta. `←`/`→` o il mouse muovono la racchetta, `Spazio` lancia; col dito si
+trascina e si lancia alzando il dito. `P` pausa.
+
+**Si impara**: movimento a passettini con rimbalzi separati in x e in y (la palla non attraversa i
+mattoni), l'angolo deciso dal punto della racchetta colpito, livelli scritti come testo, una
+fisica che restituisce "eventi" e la grafica che li trasforma in suoni ed effetti.
+
 ## In arrivo
 
-In ordine: **Breakout**, **Solitaire**.
+**Solitaire** (solo su PC).
 
 Per aggiungerne uno vedi [Aggiungere un gioco](nuovo-gioco.md).

@@ -78,6 +78,7 @@ Registry.games = {
   require("games.connect4"),
   require("games.simon"),
   require("games.reversi"),
+  require("games.breakout"),
 }
 ```
 

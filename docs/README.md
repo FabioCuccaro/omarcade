@@ -42,7 +42,7 @@ animazioni guidate dai dati...), e tutto quello che è comune finisce nel "kit" 
 
 ```sh
 love game                 # dalla cartella del repository
-love game --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi
+love game --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi, breakout
 ```
 
 | Tasto | Azione |
@@ -56,7 +56,7 @@ love game --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake
 
 ## A che punto siamo
 
-- **Fatti**: Pong, Tic Tac Toe, Minesweeper, 2048, Snake, Quatris, Checkers, Connect 4, Simon, Reversi. Interfaccia in inglese, finestra
+- **Fatti**: Pong, Tic Tac Toe, Minesweeper, 2048, Snake, Quatris, Checkers, Connect 4, Simon, Reversi, Breakout. Interfaccia in inglese, finestra
   che si riempie a qualunque forma, schermo intero ricordato, record salvati, launcher a pagine
   (non c'è più un limite di 6 giochi).
 - **Installazione**: plugin di Omarchy (`omarchy plugin add ...`, icona nella barra) oppure
