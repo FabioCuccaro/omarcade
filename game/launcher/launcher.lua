@@ -4,7 +4,8 @@
 -- Si naviga con le frecce (o col mouse) e si apre con Invio/clic.
 --
 -- I giochi stanno in PAGINE da 6 slot (3 x 2, oppure 2 x 3 nelle
--- finestre alte). Le pagine sono messe in fila come su un nastro:
+-- finestre alte; in VERTICALE, telefono dritto, una colonna di 6
+-- schede larghe e le pagine scorrono in su e in giù). Le pagine sono messe in fila come su un nastro:
 -- si scorre con PGUP/PGDN (o Q/E), con la rotella, con le frecce
 -- ai lati, trascinando di lato (touch), o andando oltre il bordo
 -- con ←/→. C'è sempre almeno uno slot libero: quando i giochi
@@ -28,12 +29,15 @@ local Update       = require("core.update")
 
 local M = {}
 
+-- Questa schermata ha anche il disegno verticale (vedi core/screen.lua)
+M.portrait = true
+
 -- Ogni pagina ha 6 slot. Di solito 3 colonne x 2 righe; se la
 -- finestra è alta e stretta (es. affiancata ad altre in Hyprland)
 -- diventa 2 x 3.
 local PER_PAGE = 6
 local COLS, ROWS = 3, 2
-local CARD_W, CARD_H = 261, 112
+local CARD_W, CARD_H = 261, 112   -- (in verticale le decide relayoutTall)
 local GAP = 16
 local TITLE_H = 100       -- spazio sopra la griglia per il titolo a punti
 local DOTS_H = 36         -- spazio sotto la griglia per l'indicatore delle pagine
@@ -50,6 +54,8 @@ local TOP = 0
 local BX, BY, ZOOM = 0, 0, 1
 local MAX_ZOOM = 2
 local PAGE_DX = 0         -- distanza tra una pagina e la successiva sul "nastro"
+local PAGE_DY = 0         -- (in verticale il nastro scorre in giù: PAGE_DY, e PAGE_DX = 0)
+local TALL = false        -- disegno verticale (una colonna)
 
 -- Quante pagine: sempre almeno uno slot libero per il prossimo gioco
 local function pageCount()
@@ -63,10 +69,32 @@ end
 -- ---------------------------------------------------------
 -- Sceglie colonne e righe e centra il blocco nel display allargato.
 -- ---------------------------------------------------------
+local function relayoutTall(px, py, fw, fh)
+  -- Una colonna di 6 schede larghe quanto il display (meno i margini)
+  -- e alte quanto basta a riempirlo, senza esagerare
+  COLS, ROWS = 1, PER_PAGE
+  ZOOM = 1
+  CARD_W = fw - 2 * 16
+  local free = fh - 24 - TITLE_H - DOTS_H - (ROWS - 1) * GAP
+  CARD_H = math.floor(math.max(76, math.min(104, free / ROWS)))
+  GRID_W = CARD_W
+  GRID_H = ROWS * CARD_H + (ROWS - 1) * GAP
+  GRID_Y = TOP + TITLE_H
+  local blockH = TITLE_H + GRID_H + DOTS_H
+  BX = px + 16
+  BY = py + math.max(8, (fh - blockH) / 2)
+  PAGE_DX, PAGE_DY = 0, GRID_H + 2 * GAP + fh
+end
+
 local function relayout()
   local fx, fy, fw, fh = Screen.field()
   -- Da coordinate della tela a coordinate del display
   local px, py = fx - L.FIELD_X, fy - L.FIELD_Y
+
+  TALL = Screen.portrait
+  if TALL then return relayoutTall(px, py, fw, fh) end
+  CARD_W, CARD_H = 261, 112
+  PAGE_DY = 0
 
   if fh > fw * 0.75 then COLS = 2 else COLS = 3 end
   ROWS = PER_PAGE / COLS
@@ -107,21 +135,22 @@ local function cardPos(i)
   local k = (i - 1) % PER_PAGE
   local col = k % COLS
   local row = math.floor(k / COLS)
-  return GRID_X + (page - 1) * PAGE_DX + col * (CARD_W + GAP), GRID_Y + row * (CARD_H + GAP)
+  return GRID_X + (page - 1) * PAGE_DX + col * (CARD_W + GAP),
+         GRID_Y + (page - 1) * PAGE_DY + row * (CARD_H + GAP)
 end
 
 -- La stessa posizione, ma dentro la sua pagina: la cornice arancione
 -- si muove così, e "viaggia" insieme alla pagina quando si sfoglia
 local function localPos(i)
   local x, y = cardPos(i)
-  return x - (pageOf(i) - 1) * PAGE_DX, y
+  return x - (pageOf(i) - 1) * PAGE_DX, y - (pageOf(i) - 1) * PAGE_DY
 end
 
 -- Da coordinate della tela a coordinate del nastro (il contrario di M.draw)
 local function toStrip(x, y)
   x = (x - L.FIELD_X - BX) / ZOOM
   y = (y - L.FIELD_Y - BY) / ZOOM
-  return x + (scroll - 1) * PAGE_DX, y
+  return x + (scroll - 1) * PAGE_DX, y + (scroll - 1) * PAGE_DY
 end
 
 -- Quale carta della pagina attuale c'è sotto il punto (x, y) della tela?
@@ -137,6 +166,7 @@ end
 
 -- Le frecce ai lati della griglia: -1 (pagina prima), 1 (dopo) o nil
 local function arrowAt(x, y)
+  if TALL then return nil end            -- in verticale niente frecce: si scorre
   x = (x - L.FIELD_X - BX) / ZOOM      -- coordinate del blocco: le frecce non scorrono
   y = (y - L.FIELD_Y - BY) / ZOOM
   if y < GRID_Y or y > GRID_Y + GRID_H then return nil end
@@ -216,8 +246,10 @@ function M.update(dt)
   -- Clic o tocco: si decide quando si alza il dito. Un trascinamento
   -- di lato sfoglia le pagine, un tocco fermo apre la carta.
   if press and not Screen.down() then
-    local dx = mx - press.x
-    if math.abs(dx) >= SWIPE and math.abs(dx) > math.abs(my - press.y) then
+    local dx, dy = mx - press.x, my - press.y
+    if TALL and math.abs(dy) >= SWIPE and math.abs(dy) > math.abs(dx) then
+      turnPage(dy < 0 and 1 or -1)       -- in verticale: su = pagina dopo
+    elseif not TALL and math.abs(dx) >= SWIPE and math.abs(dx) > math.abs(dy) then
       turnPage(dx < 0 and 1 or -1)
     elseif press.slot and cardAt(mx, my) == press.slot then
       -- col dito: il primo tocco sceglie la cartuccia, il secondo la apre
@@ -261,7 +293,9 @@ local function drawCard(i, x, y)
   love.graphics.rectangle("fill", ix, iy, iw, ih, 3)
 
   local tx = ix + iw + 14
-  Ui.text(string.format("%02d", i), tx, y + 12, active and Ui.C.accent or Ui.C.mid, Fonts.tiny)
+  if not TALL then
+    Ui.text(string.format("%02d", i), tx, y + 12, active and Ui.C.accent or Ui.C.mid, Fonts.tiny)
+  end
 
   if game then
     -- L'icona la disegna il gioco stesso, dentro il suo riquadro.
@@ -278,17 +312,33 @@ local function drawCard(i, x, y)
     -- Titolo lungo (es. MINESWEEPER)? Font più piccolo, così resta nella carta
     local titleFont = Fonts.bold
     if Fonts.width(titleFont, game.title) > x + CARD_W - tx - 10 then titleFont = Fonts.small end
-    Ui.text(game.title, tx, y + 34, Ui.C.ink, titleFont)
-    Ui.text(game.info, tx, y + 60, Ui.C.mid, Fonts.tiny)
-    Ui.chip(active and (Platform.touch and "TAP  PLAY" or "ENTER  PLAY") or "READY", tx, y + CARD_H - 30, active)
+    if TALL then
+      -- In verticale: testi centrati in altezza, la pillola a destra
+      -- solo sulla scheda scelta (un tocco su quella la apre)
+      local my = y + (CARD_H - 62) / 2
+      Ui.text(string.format("%02d", i), tx, my, active and Ui.C.accent or Ui.C.mid, Fonts.tiny)
+      Ui.text(game.title, tx, my + 18, Ui.C.ink, titleFont)
+      Ui.text(game.info, tx, my + 44, Ui.C.mid, Fonts.tiny)
+      if active then
+        local text = Platform.touch and "TAP  PLAY" or "ENTER  PLAY"
+        local w = Fonts.width(Fonts.tiny, text) + 16
+        Ui.chip(text, x + CARD_W - w - 12, y + (CARD_H - 24) / 2, true, 24)
+      end
+    else
+      Ui.text(game.title, tx, y + 34, Ui.C.ink, titleFont)
+      Ui.text(game.info, tx, y + 60, Ui.C.mid, Fonts.tiny)
+      Ui.chip(active and (Platform.touch and "TAP  PLAY" or "ENTER  PLAY") or "READY", tx, y + CARD_H - 30, active)
+    end
   else
     -- Slot libero: una crocetta al centro e la scritta
     love.graphics.setColor(Ui.C.line)
     local cx, cy = ix + iw / 2, iy + ih / 2
     love.graphics.line(cx - 6, cy, cx + 6, cy)
     love.graphics.line(cx, cy - 6, cx, cy + 6)
-    Ui.text("- - -", tx, y + 34, Ui.C.line, Fonts.bold)
-    Ui.text("EMPTY SLOT", tx, y + 60, Ui.C.line, Fonts.tiny)
+    local my = TALL and (y + (CARD_H - 62) / 2 - 16) or y
+    if TALL then Ui.text(string.format("%02d", i), tx, my + 16, active and Ui.C.accent or Ui.C.line, Fonts.tiny) end
+    Ui.text("- - -", tx, my + 34, Ui.C.line, Fonts.bold)
+    Ui.text("EMPTY SLOT", tx, my + 60, Ui.C.line, Fonts.tiny)
   end
 end
 
@@ -309,6 +359,24 @@ end
 -- una "pillola" arancione (come i led di selezione dei sintetizzatori)
 local function drawPageDots(y)
   local n = pageCount()
+  if TALL then
+    -- In verticale: punti centrati, e sotto come si sfoglia
+    local w = 0
+    for p = 1, n do w = w + ((p == currentPage()) and 20 or 6) + 8 end
+    local x = GRID_X + (GRID_W - (w - 8)) / 2
+    for p = 1, n do
+      local on = (p == currentPage())
+      local dw = on and 20 or 6
+      love.graphics.setColor(on and Ui.C.accent or Ui.C.line)
+      love.graphics.rectangle("fill", x, y, dw, 6, 3)
+      x = x + dw + 8
+    end
+    if n > 1 then
+      Ui.text(Platform.touch and "SWIPE UP FOR MORE GAMES" or "PGUP / PGDN · WHEEL · SWIPE UP",
+        GRID_X, y + 14, Ui.C.mid, Fonts.tiny, "center", GRID_W)
+    end
+    return
+  end
   local w = 0
   for p = 1, n do w = w + ((p == currentPage()) and 20 or 6) + 8 end
   w = w - 8
@@ -342,19 +410,33 @@ function M.draw()
   -- Font ricreati per l'ingrandimento, così il testo resta nitido
   Fonts.use(Screen.scale * ZOOM)
 
-  Dot.draw("OMARCADE", GRID_X, TOP + 28, 6, Ui.C.ink, Ui.C.ghost)
   local game = Registry.games[selected]
   local label = game and ("> " .. game.title) or "> EMPTY SLOT"
-  Ui.text(label, GRID_X, TOP + 40, Ui.C.accent, Fonts.medium, "right", GRID_W)
-  Ui.text("CHOOSE A GAME", GRID_X, TOP + 62, Ui.C.mid, Fonts.tiny, "right", GRID_W)
+  if TALL then
+    -- In verticale: titolo a punti centrato, sotto il gioco scelto
+    Dot.drawCentered("OMARCADE", GRID_X + GRID_W / 2, TOP + 8, 6, Ui.C.ink, Ui.C.ghost)
+    Ui.text(label, GRID_X, TOP + 60, Ui.C.accent, Fonts.medium, "center", GRID_W)
+  else
+    Dot.draw("OMARCADE", GRID_X, TOP + 28, 6, Ui.C.ink, Ui.C.ghost)
+    Ui.text(label, GRID_X, TOP + 40, Ui.C.accent, Fonts.medium, "right", GRID_W)
+    Ui.text("CHOOSE A GAME", GRID_X, TOP + 62, Ui.C.mid, Fonts.tiny, "right", GRID_W)
+  end
 
   -- Il nastro delle pagine, ritagliato sul display: le pagine
   -- entrano ed escono dai bordi del rettangolo bianco
   local fx, fy, fw, fh = Screen.field()
   local s = Screen.scale
-  love.graphics.setScissor(Screen.ox + fx * s, Screen.oy + fy * s, fw * s, fh * s)
+  if TALL then
+    -- in verticale le pagine scorrono in su: ritagliate sulla colonna,
+    -- così non passano sopra il titolo
+    local wx, wy = love.graphics.transformPoint(GRID_X - 8, GRID_Y - 8)
+    local _, wy2 = love.graphics.transformPoint(GRID_X, GRID_Y + GRID_H + 8)
+    love.graphics.setScissor(Screen.ox + fx * s, wy, fw * s, wy2 - wy)
+  else
+    love.graphics.setScissor(Screen.ox + fx * s, Screen.oy + fy * s, fw * s, fh * s)
+  end
   love.graphics.push()
-  love.graphics.translate(-(scroll - 1) * PAGE_DX, 0)
+  love.graphics.translate(-(scroll - 1) * PAGE_DX, -(scroll - 1) * PAGE_DY)
   for page = 1, pageCount() do
     if math.abs(page - scroll) < 1.2 then
       for i = (page - 1) * PER_PAGE + 1, page * PER_PAGE do
@@ -367,14 +449,14 @@ function M.draw()
   -- Cornice arancione della selezione (sulla pagina della carta scelta)
   love.graphics.setColor(Ui.C.accent)
   love.graphics.setLineWidth(2)
-  local ox = (currentPage() - 1) * PAGE_DX
-  love.graphics.rectangle("line", ox + cursor.x - 3, cursor.y - 3, CARD_W + 6, CARD_H + 6, 6)
+  local ox, oy = (currentPage() - 1) * PAGE_DX, (currentPage() - 1) * PAGE_DY
+  love.graphics.rectangle("line", ox + cursor.x - 3, oy + cursor.y - 3, CARD_W + 6, CARD_H + 6, 6)
   love.graphics.setLineWidth(1)
   love.graphics.pop()
   love.graphics.setScissor()
 
   -- Frecce ai lati (spente se da quella parte non c'è una pagina)
-  if pageCount() > 1 then
+  if pageCount() > 1 and not TALL then
     local cy = GRID_Y + GRID_H / 2
     drawArrow(GRID_X - SIDE / 2 - 2, cy, -1, currentPage() > 1)
     drawArrow(GRID_X + GRID_W + SIDE / 2 + 2, cy, 1, currentPage() < pageCount())

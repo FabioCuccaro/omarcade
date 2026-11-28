@@ -1,25 +1,44 @@
 -- =========================================================
 -- core/layout.lua
 -- Scopo: le misure dello "strumento", UGUALI per tutti i giochi.
--- Ogni gioco disegna su una tela virtuale di 960x540 (vedi
--- core/screen.lua) e usa lo stesso display bianco al centro:
--- così la piattaforma sembra un solo oggetto con tante "app".
+-- Ogni gioco disegna su una tela virtuale (vedi core/screen.lua)
+-- e usa lo stesso display bianco al centro: così la piattaforma
+-- sembra un solo oggetto con tante "app".
 -- Le misure del gioco vero e proprio (racchette, griglia...)
 -- stanno invece nel settings.lua di ogni gioco.
+--
+-- Due "forme" della tela:
+--   * orizzontale 960x540 (la solita: PC e telefono girato)
+--   * verticale   540x960 (telefono dritto, o finestra alta):
+--     barra in alto su due righe (titolo, poi pillole), display
+--     alto e stretto, manopole e legenda sotto.
+-- Screen.update() sceglie la forma con L.use(): i valori qui sotto
+-- cambiano, quindi vanno letti quando servono (L.FIELD_W), non
+-- copiati una volta sola all'avvio, nei giochi che girano in verticale.
 -- =========================================================
 
 local L = {}
 
--- Tela virtuale (uguale a conf.lua)
-L.WIDTH  = 960
-L.HEIGHT = 540
+local SHAPES = {
+  landscape = { WIDTH = 960, HEIGHT = 540, FIELD_X = 40, FIELD_Y = 56, FIELD_W = 880, FIELD_H = 360 },
+  -- In verticale: 84 px sopra per titolo + pillole, 160 sotto per
+  -- manopole + legenda (che può andare su due righe)
+  portrait  = { WIDTH = 540, HEIGHT = 960, FIELD_X = 16, FIELD_Y = 84, FIELD_W = 508, FIELD_H = 716 },
+}
 
--- Display: il rettangolo bianco dove si gioca.
--- Sopra c'è la barra con il titolo, sotto le manopole.
-L.FIELD_X = 40
-L.FIELD_Y = 56
-L.FIELD_W = 880
-L.FIELD_H = 360
+-- ---------------------------------------------------------
+-- Sceglie la forma: "landscape" o "portrait".
+-- ---------------------------------------------------------
+function L.use(shape)
+  local s = SHAPES[shape] or SHAPES.landscape
+  for k, v in pairs(s) do L[k] = v end
+  L.PORTRAIT = (s == SHAPES.portrait)
+  L.SHAPE = L.PORTRAIT and "portrait" or "landscape"
+end
+
+-- All'avvio: orizzontale (i giochi che leggono le misure una volta
+-- sola, quando vengono caricati, vedono sempre queste)
+L.use("landscape")
 
 -- Passo fisso della simulazione (60 aggiornamenti al secondo)
 L.STEP = 1 / 60

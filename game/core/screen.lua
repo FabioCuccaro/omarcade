@@ -1,7 +1,12 @@
 -- =========================================================
 -- core/screen.lua
--- Scopo: far stare la tela (960x540) in qualsiasi finestra
--- e far RIEMPIRE la finestra allo "strumento".
+-- Scopo: far stare la tela (960x540, o 540x960 in verticale)
+-- in qualsiasi finestra e far RIEMPIRE la finestra allo "strumento".
+--
+-- Verticale: se la finestra è più alta che larga (telefono dritto)
+-- E la schermata attuale lo sa fare (campo portrait = true nello
+-- stato), la tela diventa 540x960 (vedi core/layout.lua). Le altre
+-- schermate restano orizzontali, rimpicciolite nella finestra alta.
 --
 -- Idea in due passi:
 --   1) scala = min(larghezza / 960, altezza / 540).
@@ -23,8 +28,10 @@
 local L        = require("core.layout")
 local Fonts    = require("core.fonts")
 local Platform = require("core.platform")
+local StateManager = require("core.state_manager")
 
-local M = { scale = 1, ox = 0, oy = 0, mx = 0, my = 0 }
+-- portrait: la tela è verticale adesso; tall: la finestra è alta
+local M = { scale = 1, ox = 0, oy = 0, mx = 0, my = 0, portrait = false, tall = false }
 
 -- Solo per gli screenshot: finge un "notch" (margini in pixel della
 -- finestra: sinistra, sopra, destra, sotto). Vedi --safe in main.lua.
@@ -55,6 +62,12 @@ local FILE = "arcade-window.txt"
 -- ---------------------------------------------------------
 function M.update()
   local sx, sy, w, h = M.safeArea()
+  -- Forma della tela: verticale solo se la finestra è alta e la
+  -- schermata attuale ha un disegno verticale (state.portrait)
+  local state = StateManager.current()
+  M.tall = h > w
+  L.use((M.tall and state and state.portrait) and "portrait" or "landscape")
+  M.portrait = L.PORTRAIT
   M.scale = math.min(w / L.WIDTH, h / L.HEIGHT)
   -- ox, oy: dove inizia la tela 960x540, in pixel della finestra
   -- (centrata nella zona sicura, non per forza in tutta la finestra)
@@ -131,7 +144,7 @@ end
 
 -- ---------------------------------------------------------
 -- Da coordinate della finestra a coordinate della tela.
--- (fuori dalla tela 960x540 i valori possono essere < 0 o > 960)
+-- (fuori dalla tela i valori possono essere < 0 o > 960)
 -- ---------------------------------------------------------
 function M.toVirtual(x, y)
   return (x - M.ox) / M.scale, (y - M.oy) / M.scale

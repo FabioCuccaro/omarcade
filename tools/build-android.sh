@@ -175,7 +175,7 @@ sed -i \
   -e "s|^app.name_byte_array=.*|app.name=$NAME|" \
   -e "s|^#\?app.name=.*|app.name=$NAME|" \
   -e "s|^app.application_id=.*|app.application_id=$ID|" \
-  -e "s|^app.orientation=.*|app.orientation=sensorLandscape|" \
+  -e "s|^app.orientation=.*|app.orientation=fullUser|" \
   -e "s|^app.version_code=.*|app.version_code=$CODE|" \
   -e "s|^app.version_name=.*|app.version_name=$VERSION-$SHA|" \
   "$P"

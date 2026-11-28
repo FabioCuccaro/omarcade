@@ -24,7 +24,10 @@ local Scores           = require("games.quatris.scores")
 
 local M = {}
 
-local W, H = L.FIELD_W, L.FIELD_H
+-- Questa schermata ha anche il disegno verticale (vedi core/screen.lua)
+M.portrait = true
+
+local W = L.FIELD_W
 
 -- Livello di partenza: resta quello scelto finché il gioco è aperto
 local startLevel = 1
@@ -40,13 +43,32 @@ local selected = 1
 local cursorY = 0
 local lastMouse = { x = -1, y = -1 }
 
-local LIST_X = W / 2 - 230
-local LIST_W = 460
-local LIST_Y = 150
-local ROW_H = 34
+-- Posizioni (coordinate del display). In verticale la lista è larga
+-- quanto il display, con righe più alte per il pollice.
+local LIST_X, LIST_W, LIST_Y, ROW_H = 0, 460, 150, 34
+local TOP = 0             -- dove inizia il titolo
+local DESC_X = 140        -- dove inizia la descrizione nella riga
+
+local function relayout()
+  W = L.FIELD_W
+  if Screen.portrait then
+    local _, fy, _, fh = Screen.field()
+    local py = fy - L.FIELD_Y
+    TOP = py + math.max(16, math.floor((fh - 640) / 2))
+    LIST_X, LIST_W = 12, W - 24
+    LIST_Y, ROW_H = TOP + 176, 52
+    DESC_X = 120
+  else
+    TOP = 0
+    LIST_X, LIST_W = W / 2 - 230, 460
+    LIST_Y, ROW_H = 150, 34
+    DESC_X = 140
+  end
+end
 
 function M.enter(previousState, params)
   print("Entered state: quatris menu")
+  relayout()
   cursorY = LIST_Y + (selected - 1) * ROW_H
   lastMouse.x, lastMouse.y = Screen.mouse()
 end
@@ -71,13 +93,15 @@ end
 
 -- Quale riga c'è sotto il mouse? (coordinate della tela)
 local function rowAt(x, y)
+  relayout()
   x, y = x - L.FIELD_X, y - L.FIELD_Y
   if x < LIST_X - 4 or x > LIST_X + LIST_W then return nil end
-  local i = math.floor((y - LIST_Y + 6) / ROW_H) + 1
+  local i = math.floor((y - LIST_Y + (Screen.portrait and 0 or 6)) / ROW_H) + 1
   return ITEMS[i] and i or nil
 end
 
 function M.update(dt)
+  relayout()
   local target = LIST_Y + (selected - 1) * ROW_H
   cursorY = cursorY + (target - cursorY) * (1 - math.exp(-dt * 18))
 
@@ -104,23 +128,33 @@ local function drawPieces(cx, y)
 end
 
 function M.draw()
+  relayout()
+  local tall = Screen.portrait
   Ui.header("QUATRIS", { { "MENU", true } }, "SELECT", false)
   Ui.panel()
 
   love.graphics.push()
   love.graphics.translate(L.FIELD_X, L.FIELD_Y)
 
-  Dot.drawCentered("QUATRIS", W / 2, 26, 7, Ui.C.ink, Ui.C.ghost)
-  drawPieces(W / 2, 84)
+  Dot.drawCentered("QUATRIS", W / 2, TOP + 26, 7, Ui.C.ink, Ui.C.ghost)
+  drawPieces(W / 2, TOP + 84)
 
-  Ui.text("MOVE · ROTATE · CLEAR LINES · FOUR AT ONCE IS A QUATRIS",
-    0, 112, Ui.C.mid, Fonts.tiny, "center", W)
+  Ui.text(tall and "MOVE · ROTATE · CLEAR LINES\nFOUR AT ONCE IS A QUATRIS"
+    or "MOVE · ROTATE · CLEAR LINES · FOUR AT ONCE IS A QUATRIS",
+    0, TOP + 112, Ui.C.mid, Fonts.tiny, "center", W)
 
+  -- La riga scelta: in verticale è un pulsante alto quanto la riga
   love.graphics.setColor(Ui.C.accent)
-  love.graphics.rectangle("fill", LIST_X - 4, cursorY - 6, LIST_W, ROW_H - 6, 3)
+  if tall then
+    love.graphics.rectangle("fill", LIST_X, cursorY, LIST_W, ROW_H - 6, 4)
+  else
+    love.graphics.rectangle("fill", LIST_X - 4, cursorY - 6, LIST_W, ROW_H - 6, 3)
+  end
 
   for i, item in ipairs(ITEMS) do
     local y = LIST_Y + (i - 1) * ROW_H
+    -- in verticale il testo sta a metà del pulsante
+    if tall then y = y + (ROW_H - 6 - 18) / 2 end
     local active = (i == selected)
     local main = active and Ui.C.white or Ui.C.ink
     local soft = active and Ui.C.white or Ui.C.mid
@@ -128,9 +162,12 @@ function M.draw()
     if item.id == "level" then
       text = string.format(Platform.touch and "Start at level %02d · tap to change" or "Start at level %02d · ←/→ to change", startLevel)
     end
+    if tall and item.id == "level" then
+      text = string.format(Platform.touch and "Level %02d · tap to change" or "Level %02d · ←/→ to change", startLevel)
+    end
     Ui.text(string.format("%02d", i), LIST_X + 8, y, soft, Fonts.small)
-    Ui.text(item.tag, LIST_X + 52, y, main, Fonts.small)
-    Ui.text(text, LIST_X + 140, y, soft, Fonts.small)
+    Ui.text(item.tag, LIST_X + (tall and 44 or 52), y, main, Fonts.small)
+    Ui.text(text, LIST_X + DESC_X, y, soft, Fonts.small)
   end
 
   -- Record sotto la lista
