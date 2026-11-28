@@ -11,7 +11,7 @@ OmArcade gira anche sul telefono, come **APK per uso personale**: lo scarichi da
 | Id del pacchetto | `io.github.fabiocuccaro.omarcade` (lo stesso dominio del plugin di Omarchy) |
 | Motore | [love-android](https://github.com/love2d/love-android) 11.5a = LÖVE 11.5 |
 | Android minimo | 4.1 (in pratica: qualunque telefono degli ultimi 10 anni) |
-| Orientamento | gira in tutti i versi (rispetta il blocco rotazione del telefono); in verticale per ora solo launcher e Quatris |
+| Orientamento | gira in tutti i versi (rispetta il blocco rotazione del telefono); in verticale: launcher, Quatris, Tic Tac Toe, 2048, Dama, Connect 4 |
 | Salvataggi | nella cartella privata dell'app: restano quando aggiorni, spariscono se disinstalli |
 
 ## Scaricare l'APK da GitHub
@@ -171,7 +171,9 @@ gesti al posto dei tasti.
   (`core/layout.lua`); le altre restano sulla tela 960x540, rimpicciolita. Girando il
   telefono a metà partita arriva `love.resize` e la tela cambia forma senza perdere nulla.
   Per ora hanno il verticale il launcher (una colonna, le pagine scorrono in su) e Quatris
-  (menu, partita e la pausa comune RESUME / RESTART / MENU di `core/pause.lua`).
+  (menu, partita e la pausa comune RESUME / RESTART / MENU di `core/pause.lua`), poi
+  Tic Tac Toe, 2048, Dama e Connect 4: `core/arrange.lua` mette la griglia in alto e le
+  colonne sotto, e i menu si spostano come un blocco (`Arrange.pushFrame`).
 - `core/screen.lua` centra la tela nella **zona sicura** (`love.window.getSafeArea`): niente
   sotto il notch o i bordi curvi; il grigio arriva comunque fino al bordo.
 - Nitidezza: su Android LÖVE disegna sempre ai pixel veri dello schermo (`highdpi`), il gioco
@@ -193,7 +195,7 @@ love game --frames 80 --open quatris --screen play --rotate 540x1170@30 --shot g
 
 - **Su un telefono vero non è ancora stato provato**: build e logica sono verificate in CI e
   sul PC, ma tocchi, notch, suoni e velocità vanno guardati sul telefono.
-- In **verticale** per ora solo launcher e Quatris hanno il loro disegno; gli altri giochi
+- In **verticale** mancano ancora Snake, Minesweeper e Pong; questi giochi
   (e UPDATES / GRAPHICS) si vedono orizzontali e piccoli finché non arrivano le loro PR.
 - La rotazione vera (`fullUser`) è provata solo sul PC, cambiando la misura della finestra.
 - Su un telefono piccolo le caselle di Minesweeper EXPERT (30x16) sono minuscole.

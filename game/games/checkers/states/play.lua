@@ -43,6 +43,10 @@ local Scores       = require("games.checkers.scores")
 
 local M = {}
 
+-- Questa schermata ha anche il disegno verticale: core/arrange.lua
+-- mette la griglia in alto e le due colonne sotto (vedi core/screen.lua)
+M.portrait = true
+
 local W, H = L.FIELD_W, L.FIELD_H
 local N = S.SIZE
 local DARK, LIGHT = Logic.DARK, Logic.LIGHT

@@ -13,6 +13,7 @@ local L                = require("core.layout")
 local Fonts            = require("core.fonts")
 local Sfx              = require("core.sfx")
 local Ui               = require("core.ui")
+local Arrange = require("core.arrange")
 local Dot              = require("core.dotfont")
 local S                = require("games.tris.settings")
 local Marks            = require("games.tris.marks")
@@ -20,6 +21,11 @@ local Screen           = require("core.screen")
 local Platform         = require("core.platform")
 
 local M = {}
+
+-- Anche in verticale: il blocco centrale si sposta e si ingrandisce
+-- nel display stretto (core/arrange.lua, pushFrame)
+M.portrait = true
+local FRAME_W = 480
 
 local W, H = L.FIELD_W, L.FIELD_H
 
@@ -41,14 +47,14 @@ local lastMouse = { x = -1, y = -1 }
 
 -- Quale riga c'è sotto il mouse / il dito? (coordinate della tela)
 local function rowAt(x, y)
-  x, y = x - L.FIELD_X, y - L.FIELD_Y
+  x, y = Arrange.toFrame(FRAME_W, x, y)
   if x < W / 2 - 204 or x > W / 2 + 200 then return nil end
   local i = math.floor((y - LIST_Y + 6) / ROW_H) + 1
   return ITEMS[i] and i or nil
 end
 
 local function levelAt(x, y)
-  x, y = x - L.FIELD_X, y - L.FIELD_Y
+  x, y = Arrange.toFrame(FRAME_W, x, y)
   for i, r in ipairs(levelRects) do
     if x >= r.x - 4 and x < r.x + r.w + 4 and y >= r.y - 8 and y < r.y + r.h + 8 then return i end
   end
@@ -89,15 +95,17 @@ function M.draw()
   Ui.header("TIC TAC TOE", { { "MENU", true } }, "SELECT MODE", false)
   Ui.panel()
 
-  love.graphics.push()
-  love.graphics.translate(L.FIELD_X, L.FIELD_Y)
+  Arrange.pushFrame(FRAME_W)
 
   -- Decorazione: una X e una O ai lati del titolo
-  local titleW = Dot.width("TIC TAC TOE", 8)
-  Marks.x(W / 2 - titleW / 2 - 60, 83, 20, 7, Ui.C.ink)
-  Marks.o(W / 2 + titleW / 2 + 60, 83, 20, 7, Ui.C.accent, math.min(1, (Ui.time % 3) * 1.5))
+  -- (in verticale titolo più piccolo, così ci sta nel display stretto)
+  local pitch = Screen.portrait and 5 or 8
+  local gap = Screen.portrait and 34 or 60
+  local titleW = Dot.width("TIC TAC TOE", pitch)
+  Marks.x(W / 2 - titleW / 2 - gap, 83, 20, 7, Ui.C.ink)
+  Marks.o(W / 2 + titleW / 2 + gap, 83, 20, 7, Ui.C.accent, math.min(1, (Ui.time % 3) * 1.5))
 
-  Dot.drawCentered("TIC TAC TOE", W / 2, 55, 8, Ui.C.ink, Ui.C.ghost)
+  Dot.drawCentered("TIC TAC TOE", W / 2, Screen.portrait and 66 or 55, pitch, Ui.C.ink, Ui.C.ghost)
   local wins = math.floor(S.ROUNDS / 2) + 1
   Ui.text(string.format("THREE IN A ROW · WIN %d ROUNDS TO WIN THE MATCH", wins),
     0, 130, Ui.C.mid, Fonts.tiny, "center", W)
@@ -126,7 +134,7 @@ function M.draw()
   end
   if not Platform.touch then Ui.text("← →", x + 6, 320, Ui.C.mid, Fonts.tiny) end
 
-  love.graphics.pop()
+  Arrange.pop()
 
   Ui.footer(
     { { selected / #ITEMS, "ink", "SEL", string.format("%02d", selected) },

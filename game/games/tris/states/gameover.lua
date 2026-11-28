@@ -9,10 +9,17 @@ local L            = require("core.layout")
 local Fonts        = require("core.fonts")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
+local Arrange = require("core.arrange")
+local Screen  = require("core.screen")
 local Dot          = require("core.dotfont")
 local S            = require("games.tris.settings")
 
 local M = {}
+
+-- Anche in verticale: il blocco centrale si sposta e si ingrandisce
+-- nel display stretto (core/arrange.lua, pushFrame)
+M.portrait = true
+local FRAME_W = 480
 
 local W, H = L.FIELD_W, L.FIELD_H
 
@@ -60,13 +67,12 @@ function M.draw()
   Ui.header("TIC TAC TOE", { { "END", true } }, "GAME OVER", false)
   Ui.panel()
 
-  love.graphics.push()
-  love.graphics.translate(L.FIELD_X, L.FIELD_Y)
+  Arrange.pushFrame(FRAME_W)
 
   -- Il titolo si accende una lettera alla volta (come in Pong)
   local shown = math.min(#title, math.floor(timer * 18))
   Dot.drawCentered(title:sub(1, shown) .. string.rep(" ", #title - shown),
-    W / 2, 70, 9, Ui.C.ink, Ui.C.ghost)
+    W / 2, 70, Screen.portrait and 6 or 9, Ui.C.ink, Ui.C.ghost)
 
   local sx, so = string.format("%02d", result.winsX), string.format("%02d", result.winsO)
   local pitch = 7
@@ -78,7 +84,7 @@ function M.draw()
 
   Ui.text("ENTER  PLAY AGAIN      ESC  MENU", 0, 280, Ui.C.mid, Fonts.small, "center", W)
 
-  love.graphics.pop()
+  Arrange.pop()
 
   local need = math.floor(S.ROUNDS / 2) + 1
   Ui.footer(
