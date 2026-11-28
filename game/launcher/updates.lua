@@ -9,6 +9,10 @@
 --   RESTART  riavvia OmArcade dopo l'aggiornamento
 --   BACK     torna ai giochi
 -- Il lavoro vero lo fa core/update.lua, in un thread.
+--
+-- In verticale (telefono dritto) il blocco prende la larghezza del
+-- display: frasi su più righe, versioni in colonna, azioni come
+-- pulsanti alti da toccare.
 -- =========================================================
 
 local Registry     = require("core.registry")
@@ -21,9 +25,10 @@ local Dot          = require("core.dotfont")
 local Update       = require("core.update")
 
 local M = {}
+M.portrait = true
 
-local BLOCK_W = 560       -- larghezza del blocco centrale
-local ROW_H = 34
+local BLOCK_W = 560       -- larghezza del blocco centrale (in orizzontale)
+local function rowH() return Screen.portrait and 48 or 34 end
 
 local selected = 1
 local cursorY = nil
@@ -103,16 +108,17 @@ local function items()
   return list
 end
 
--- Posizione del blocco centrale nel display allargato
+-- Posizione e larghezza del blocco centrale nel display allargato
 local function block()
   local fx, fy, fw, fh = Screen.field()
+  if Screen.portrait then return fx + 16, fy + 24, fw - 32 end
   local bh = 300
-  return fx + (fw - BLOCK_W) / 2, fy + math.max(16, (fh - bh) / 2)
+  return fx + (fw - BLOCK_W) / 2, fy + math.max(16, (fh - bh) / 2), BLOCK_W
 end
 
 local function listY()
   local _, by = block()
-  return by + 168
+  return by + (Screen.portrait and 260 or 168)
 end
 
 function M.enter(previousState, params)
@@ -151,9 +157,9 @@ end
 
 -- Quale riga c'è sotto il mouse? (coordinate della tela)
 local function rowAt(x, y)
-  local bx = block()
-  if x < bx - 4 or x > bx + BLOCK_W then return nil end
-  local i = math.floor((y - listY() + 6) / ROW_H) + 1
+  local bx, _, bw = block()
+  if x < bx - 4 or x > bx + bw then return nil end
+  local i = math.floor((y - listY() + 6) / rowH()) + 1
   return items()[i] and i or nil
 end
 
@@ -168,7 +174,7 @@ function M.update(dt)
   local list = items()
   if selected > #list then selected = #list end
 
-  local target = listY() + (selected - 1) * ROW_H
+  local target = listY() + (selected - 1) * rowH()
   cursorY = cursorY and cursorY + (target - cursorY) * (1 - math.exp(-dt * 18)) or target
 
   local mx, my = Screen.mouse()
@@ -180,9 +186,10 @@ function M.update(dt)
 end
 
 -- Accorcia un testo troppo lungo (es. un errore di git) con "..."
-local function fit(text, font)
-  if Fonts.width(font, text) <= BLOCK_W then return text end
-  while #text > 1 and Fonts.width(font, text .. "...") > BLOCK_W do text = text:sub(1, -2) end
+local function fit(text, font, w)
+  w = w or BLOCK_W
+  if Fonts.width(font, text) <= w then return text end
+  while #text > 1 and Fonts.width(font, text .. "...") > w do text = text:sub(1, -2) end
   return text .. "..."
 end
 
@@ -199,43 +206,76 @@ function M.draw()
   Ui.header("OMARCADE", { { "GAMES", false }, { "UPDATES", true }, { "GRAPHICS", false } }, status, Update.busy() or s == "available")
   Ui.panel()
 
-  local bx, by = block()
+  local bx, by, bw = block()
   local hot = (s == "available" or s == "updated")
-  Dot.draw(WORDS[s] or s:upper(), bx, by, 6, hot and Ui.C.accent or Ui.C.ink, Ui.C.ghost)
-
+  local word = WORDS[s] or s:upper()
   local a, b = sentence()
-  Ui.text(fit(a, Fonts.small), bx, by + 58, Ui.C.ink, Fonts.small)
-  Ui.text(fit(b, Fonts.small), bx, by + 80, Ui.C.mid, Fonts.small)
-
-  -- Versioni
-  local y = by + 112
   local ctx = Update.ctx or {}
-  infoRow("YOU HAVE", info.localShort or (ctx.ref and ctx.ref ~= "HEAD" and ctx.ref:sub(1, 7)) or "-", bx, y)
+  local have = info.localShort or (ctx.ref and ctx.ref ~= "HEAD" and ctx.ref:sub(1, 7)) or "-"
   local latest = "-"
   if info.latest then
     latest = info.latest .. "  " .. (info.date or "")
     if info.subject and info.subject ~= "" then latest = latest .. "  " .. info.subject end
     if #latest > 60 then latest = latest:sub(1, 57) .. "..." end
   end
-  if ctx.installer == "apk" then
-    infoRow("BUILT", ctx.built or "-", bx, y + 18)
-  else
-    infoRow("LATEST ON MAIN", latest, bx, y + 18, hot and Ui.C.accent or Ui.C.ink)
-  end
-
-  -- Azioni (stessa grafica dei menu dei giochi)
   local list = items()
   local ly = listY()
-  love.graphics.setColor(Ui.C.accent)
-  love.graphics.rectangle("fill", bx - 4, (cursorY or ly) - 6, BLOCK_W, ROW_H - 6, 3)
-  for i, item in ipairs(list) do
-    local iy = ly + (i - 1) * ROW_H
-    local active = (i == selected)
-    local main = active and Ui.C.white or Ui.C.ink
-    local soft = active and Ui.C.white or Ui.C.mid
-    Ui.text(string.format("%02d", i), bx + 8, iy, soft, Fonts.small)
-    Ui.text(item.tag, bx + 52, iy, main, Fonts.small)
-    Ui.text(item.text, bx + 150, iy, soft, Fonts.small)
+
+  if Screen.portrait then
+    -- Parola grande al centro, frasi a capo, versioni in colonna
+    Dot.drawCentered(word, bx + bw / 2, by, 6, hot and Ui.C.accent or Ui.C.ink, Ui.C.ghost)
+    Ui.text(a, bx, by + 60, Ui.C.ink, Fonts.small, "center", bw)
+    Ui.text(b, bx, by + 104, Ui.C.mid, Fonts.small, "center", bw)
+    local rows = { { "YOU HAVE", have } }
+    if ctx.installer == "apk" then
+      rows[2] = { "BUILT", ctx.built or "-" }
+    else
+      rows[2] = { "LATEST ON MAIN", fit(info.latest and (info.latest .. "  " .. (info.date or "")) or "-", Fonts.tiny, bw - 150) }
+    end
+    for i, r in ipairs(rows) do
+      local y = by + 156 + (i - 1) * 24
+      Ui.text(r[1], bx + 12, y, Ui.C.mid, Fonts.tiny)
+      Ui.text(r[2], bx, y, (i == 2 and hot) and Ui.C.accent or Ui.C.ink, Fonts.tiny, "right", bw - 12)
+    end
+    -- Azioni: pulsanti alti, la scelta in arancione
+    local rh = rowH()
+    love.graphics.setColor(Ui.C.accent)
+    love.graphics.rectangle("fill", bx, (cursorY or ly) - 12, bw, rh - 4, 4)
+    for i, item in ipairs(list) do
+      local iy = ly + (i - 1) * rh
+      local active = (i == selected)
+      Ui.text(item.tag, bx + 12, iy, active and Ui.C.white or Ui.C.ink, Fonts.small)
+    end
+    local item = list[selected]
+    if item then
+      Ui.text(item.text:upper(), bx, ly + #list * rh + 4, Ui.C.mid, Fonts.tiny, "center", bw)
+    end
+  else
+    Dot.draw(word, bx, by, 6, hot and Ui.C.accent or Ui.C.ink, Ui.C.ghost)
+    Ui.text(fit(a, Fonts.small), bx, by + 58, Ui.C.ink, Fonts.small)
+    Ui.text(fit(b, Fonts.small), bx, by + 80, Ui.C.mid, Fonts.small)
+
+    -- Versioni
+    local y = by + 112
+    infoRow("YOU HAVE", have, bx, y)
+    if ctx.installer == "apk" then
+      infoRow("BUILT", ctx.built or "-", bx, y + 18)
+    else
+      infoRow("LATEST ON MAIN", latest, bx, y + 18, hot and Ui.C.accent or Ui.C.ink)
+    end
+
+    -- Azioni (stessa grafica dei menu dei giochi)
+    love.graphics.setColor(Ui.C.accent)
+    love.graphics.rectangle("fill", bx - 4, (cursorY or ly) - 6, BLOCK_W, rowH() - 6, 3)
+    for i, item in ipairs(list) do
+      local iy = ly + (i - 1) * rowH()
+      local active = (i == selected)
+      local main = active and Ui.C.white or Ui.C.ink
+      local soft = active and Ui.C.white or Ui.C.mid
+      Ui.text(string.format("%02d", i), bx + 8, iy, soft, Fonts.small)
+      Ui.text(item.tag, bx + 52, iy, main, Fonts.small)
+      Ui.text(item.text, bx + 150, iy, soft, Fonts.small)
+    end
   end
 
   local spin = Update.busy() and (Ui.time * 0.8) % 1 or 0

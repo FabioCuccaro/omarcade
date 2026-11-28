@@ -576,6 +576,7 @@ tocco cambiano il valore; si salva subito in `arcade-graphics.txt` (cartella dei
 
 | Riga | Valori | Default |
 |------|--------|---------|
+| ORIENTATION | AUTO / PORTRAIT / LANDSCAPE (solo col dito: telefono e tablet; LANDSCAPE non usa mai il disegno verticale) | AUTO |
 | DISPLAY | WINDOW / FULLSCREEN (come `F11`) | come l'ultima volta |
 | VSYNC | ON / OFF | ON |
 | FPS LIMIT | 60 / 120 / 144 / 240 / OFF (vale solo con VSYNC OFF) | OFF |
