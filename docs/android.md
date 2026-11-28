@@ -17,14 +17,18 @@ OmArcade gira anche sul telefono, come **APK per uso personale**: lo scarichi da
 ## Scaricare l'APK da GitHub
 
 1. Sulla repo apri **Actions → Android APK**. Gira da solo a ogni modifica del gioco su `main`
-   (non sulle pull request, per risparmiare minuti di Actions); per farlo partire a mano:
-   **Run workflow**. Per provare l'APK di una PR: **Run workflow** e scegli il branch della PR.
+   e su ogni pull request che tocca il gioco (la repo è pubblica, quindi i minuti di Actions
+   sono gratis); per farlo partire a mano: **Run workflow**. Per provare l'APK di una PR:
+   nella PR apri il check **Android APK**, poi *Summary* → **Artifacts**.
+   Le PR che arrivano da un **fork** non vedono i secret: creano solo **OmArcade dev**, mai
+   l'APK firmato con la tua chiave.
 2. Apri l'ultimo run verde e scendi fino ad **Artifacts**: scarica `omarcade-android-release`
    (o `-dev`). È uno zip: dentro c'è l'APK.
 3. Porta l'APK sul telefono (cavo, cloud, mail a te stesso...), oppure apri la pagina del run
    direttamente dal telefono, con GitHub già collegato nel browser.
 
-Gli artifact restano 30 giorni. La repo è privata: l'APK lo vede solo chi ha accesso.
+Gli artifact restano 30 giorni. La repo è pubblica: chiunque abbia un account GitHub può
+scaricare l'APK dalla pagina del run (la chiave invece resta nei secret, non si vede).
 
 ## Installarlo sul telefono
 
