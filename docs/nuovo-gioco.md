@@ -63,7 +63,8 @@ return Game
 
 ## 3. Registrarlo
 
-In `Arcade/main.lua`, aggiungi il gioco alla lista (l'ordine è quello della griglia):
+In `Arcade/main.lua`, aggiungi il gioco alla lista (l'ordine è quello della griglia).
+Non c'è un numero massimo: il launcher mette 6 giochi per pagina e aggiunge le pagine da solo.
 
 ```lua
 Registry.games = {
@@ -72,6 +73,7 @@ Registry.games = {
   require("games.mines"),
   require("games.2048"),
   require("games.snake"),
+  require("games.quatris"),
 }
 ```
 
@@ -87,6 +89,9 @@ chiama solo quelle presenti; `update` riceve sempre il passo fisso di 1/60 s.
 - `Esc` dal menu torna al launcher:
   `StateManager.switch(require("core.registry").launcher)`.
 - Rispetta lo [stile](stile.md): palette `Ui.C`, testi in inglese, suoni da `core/sfx.lua`.
+- I nomi dei suoni (`Sfx.define`) sono comuni a tutti i giochi: usa un prefisso (Quatris usa
+  `q_lock`, `q_level`...) per non coprire quelli di un altro gioco.
+- La rotella arriva allo stato come `wheelmoved(dx, dy)` (se lo stato la definisce).
 - Record? Copia `games/2048/scores.lua` (un file di testo in `love.filesystem`).
 
 ## 5. Provarlo
@@ -96,6 +101,7 @@ love Arcade --open snake                                   # a mano
 love Arcade --frames 600 --open snake --demo               # il computer gioca da solo
 love Arcade --frames 90 --open snake --screen gameover --shot fine.png
 love Arcade --frames 60 --size 1920x1080 --shot grande.png # prova la scala
+love Arcade --frames 300 --open snake --press return@6,up@120 --shot t.png  # "preme" tasti a certi frame
 ```
 
 Con `--frames N` il gioco si chiude da solo dopo N frame e stampa `RUN OK` (o l'errore,

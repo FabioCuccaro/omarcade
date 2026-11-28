@@ -10,7 +10,7 @@ LÖVE, sotto il nome `arcade-fabio` (vedi `t.identity` in `Arcade/conf.lua`).
 
 ```sh
 love Arcade                         # launcher
-love Arcade --open 2048             # apre subito un gioco: pong, tris, mines, 2048, snake
+love Arcade --open 2048             # apre subito un gioco: pong, tris, mines, 2048, snake, quatris
 love Arcade --fullscreen            # questa volta a schermo intero (anche --windowed)
 ```
 

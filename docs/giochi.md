@@ -2,7 +2,10 @@
 
 [← Wiki](README.md)
 
-Ci sono 6 slot nel launcher: 5 sono occupati, l'ultimo aspetta il prossimo gioco.
+Il launcher mostra i giochi in **pagine da 6 slot** e ne aggiunge una da solo quando servono,
+quindi non c'è un limite: con 6 giochi la prima pagina è piena e la seconda aspetta i prossimi.
+Si sfoglia con `PgUp`/`PgDn` (o `Q`/`E`), con la rotella, con le frecce ai lati o trascinando
+di lato; `←`/`→` oltre il bordo passano alla pagina vicina.
 Gli id (usati da `--open` e come nomi delle cartelle in `Arcade/games/`) sono rimasti
 quelli originali, così i record già salvati non si perdono.
 
@@ -13,6 +16,7 @@ quelli originali, così i record già salvati non si perdono.
 | Minesweeper | `mines` | `games/mines/` | tempo migliore per campo |
 | 2048 | `2048` | `games/2048/` | punteggio e tessera più grande |
 | Snake | `snake` | `games/snake/` | punti e lunghezza massima, per WALLS e per WRAP |
+| Quatris | `quatris` | `games/quatris/` | punti, righe e livello più alto |
 
 I comandi completi e "cosa si impara" con ogni gioco sono nel [README](../README.md).
 
@@ -79,6 +83,23 @@ e **WRAP** (si rientra dal lato opposto). Ogni 5 cibi si sale di livello e si ac
 **Si impara**: tempo a passi, il serpente come lista (crescere = non togliere la coda),
 collisioni con una tabella di caselle occupate, coda delle svolte, wrap con `%`, demo con BFS
 che controlla di poter ancora raggiungere la propria coda.
+
+## Quatris
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](../Arcade/screenshots/quatris-menu.png) | ![partita](../Arcade/screenshots/quatris-play.png) | ![fine](../Arcade/screenshots/quatris-gameover.png) |
+
+Il nostro Tetris: pozzo 10 x 20, 7 pezzi, righe piene che spariscono, 4 in un colpo è un
+**QUATRIS**. `←`/`→` sposta, `↑`/`X` ruota (`Z` al contrario), `↓` caduta veloce, `Spazio`
+caduta secca, `C` HOLD, `P` pausa, `R` ricomincia. Col mouse o col dito: tocco = ruota,
+trascina = sposta, lancio verso il basso = caduta secca, tocco sul riquadro HOLD = HOLD.
+Ogni 10 righe si sale di livello; nel menu si sceglie il livello di partenza (1-10). Si vedono
+i 3 pezzi successivi (NEXT) e il "fantasma" di dove cadrà il pezzo.
+
+**Si impara**: rotazioni calcolate in un riquadro, wall kick SRS da una tabella, sacchetto da 7
+(Fisher-Yates), gravità e lock delay dentro le regole (si provano nei test), DAS/ARR per i tasti
+tenuti premuti, righe tolte in due tempi per animarle, una demo che dà un voto a ogni posizione.
 
 ## In arrivo
 

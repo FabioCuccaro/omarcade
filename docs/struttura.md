@@ -13,7 +13,7 @@ LUA/
 │   ├── conf.lua          -- finestra 960x540 ridimensionabile, cartella salvataggi, icona
 │   ├── main.lua          -- passo fisso, scala, mouse, elenco dei giochi, opzioni di test
 │   ├── core/             -- il "kit" condiviso da tutti i giochi
-│   ├── launcher/         -- la griglia delle cartucce
+│   ├── launcher/         -- la griglia delle cartucce, a pagine da 6
 │   ├── games/<id>/       -- un gioco per cartella
 │   ├── assets/           -- font JetBrains Mono (+ licenza), icona
 │   └── screenshots/      -- immagini per README e wiki
@@ -30,7 +30,7 @@ LUA/
 |------|---------|
 | `layout.lua` | Misure della tela (960x540) e del display, uguali per tutti; passo fisso `STEP = 1/60` |
 | `screen.lua` | Scala la tela nella finestra, converte il mouse, `Screen.field()` dà il display allargato, ricorda lo schermo intero |
-| `state_manager.lua` | Lo stato corrente: `switch(stato, parametri)` chiama `leave` / `enter` e delega `update`, `draw`, tasti e mouse |
+| `state_manager.lua` | Lo stato corrente: `switch(stato, parametri)` chiama `leave` / `enter` e delega `update`, `draw`, tasti, mouse e rotella (`wheelmoved`) |
 | `registry.lua` | `Registry.launcher` e `Registry.games`, riempiti da `main.lua` (evita i `require` circolari) |
 | `ui.lua` | Palette `Ui.C`, barra in alto (`Ui.header`), display (`Ui.panel`), manopole e legenda tasti (`Ui.footer`), oscilloscopio |
 | `fonts.lua` | JetBrains Mono, ricreato nitido a ogni scala |
@@ -77,6 +77,8 @@ games/<id>/
 | `arcade-window.txt` | Schermo intero sì/no |
 | `mines-records.txt` | Tempo migliore per campo (chiavi `facile`, `medio`, `esperto`) |
 | `2048-record.txt` | `best` (punteggio) e `tile` (tessera più grande) |
+| `snake-record.txt` | Per `walls` e `wrap`: punti migliori e lunghezza massima |
+| `quatris-record.txt` | `best` (punteggio), `lines` (più righe), `level` (livello più alto) |
 
 Gli id delle cartelle e le chiavi dei record restano in italiano apposta: cambiarli
 farebbe perdere i record già salvati.
