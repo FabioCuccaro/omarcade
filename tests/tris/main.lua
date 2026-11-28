@@ -4,9 +4,9 @@
 -- perda mai contro mosse a caso, sappia vincere e bloccare.
 -- =========================================================
 -- Avvio dalla cartella della repo:  love tests/tris
--- Carichiamo logic.lua direttamente dalla cartella Arcade
+-- Carichiamo logic.lua direttamente dalla cartella game
 -- (funziona perché il comando parte dalla cartella della repo).
-package.path = "./Arcade/?.lua;" .. package.path
+package.path = "./game/?.lua;" .. package.path
 local Logic = require("games.tris.logic")
 function love.load()
   local ok = true

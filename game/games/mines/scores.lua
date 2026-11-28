@@ -4,8 +4,8 @@
 -- È la prima cosa della piattaforma che SALVA dati su disco.
 -- love.filesystem scrive solo nella cartella dei salvataggi del
 -- gioco (decisa da t.identity in conf.lua), mai altrove:
---   Linux:   ~/.local/share/love/arcade-fabio/
---   Windows: %APPDATA%\LOVE\arcade-fabio\
+--   Linux:   ~/.local/share/love/omarcade/
+--   Windows: %APPDATA%\LOVE\omarcade\
 -- Il file è testo semplice, una riga per difficoltà:
 --   facile 42.3
 --   medio 187.0

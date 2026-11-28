@@ -1,14 +1,15 @@
-# Wiki di ARCADE
+# Wiki di OmArcade
 
-Benvenuto nella documentazione del progetto. Qui trovi cos'è Arcade, come si installa,
-come è fatto dentro e come aggiungere un gioco nuovo. Il [README](../README.md) principale
-resta il "manuale" completo dei comandi e di cosa si impara con ogni gioco.
+Benvenuto nella documentazione del progetto. Qui trovi cos'è OmArcade, come si installa,
+come è fatto dentro e come aggiungere un gioco nuovo. Il [Manuale](manuale.md)
+resta la guida completa dei comandi e di cosa si impara con ogni gioco; il
+[README](../README.md) alla radice è la presentazione (in inglese) per il catalogo di Omarchy.
 
-![Il launcher di Arcade](../Arcade/screenshots/launcher.png)
+![Il launcher di OmArcade](screenshots/launcher.png)
 
 ## Cos'è
 
-**Arcade** è una piccola piattaforma di mini giochi scritta in **Lua** con
+**OmArcade** è una piccola piattaforma di mini giochi scritta in **Lua** con
 **[LÖVE](https://love2d.org/) 11.5**. Ha l'aspetto di uno strumento elettronico in stile
 Teenage Engineering: corpo grigio chiaro, display bianco a griglia di punti, un solo colore
 di accento (arancione), scritte monospace, numeri a matrice di punti, manopole e suoni
@@ -33,12 +34,14 @@ animazioni guidate dai dati...), e tutto quello che è comune finisce nel "kit" 
 | [Struttura](struttura.md) | Come è organizzata la repo e come gira il motore |
 | [Stile](stile.md) | Le regole visive e sonore: palette TE, testi, suoni |
 | [Aggiungere un gioco](nuovo-gioco.md) | Passo per passo, dalla cartella al launcher, con i test |
+| [Manuale](manuale.md) | Tutti i comandi e cosa si impara con ogni gioco |
+| [Catalogo di Omarchy](marketplace.md) | Cosa chiede plugins.omarchy.org e cosa manca per pubblicare |
 
 ## Avvio veloce
 
 ```sh
-love Arcade                 # dalla cartella del repository
-love Arcade --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake, quatris
+love game                 # dalla cartella del repository
+love game --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake, quatris
 ```
 
 | Tasto | Azione |
@@ -55,12 +58,10 @@ love Arcade --open tris     # apre subito un gioco: pong, tris, mines, 2048, sna
 - **Fatti**: Pong, Tic Tac Toe, Minesweeper, 2048, Snake, Quatris. Interfaccia in inglese, finestra
   che si riempie a qualunque forma, schermo intero ricordato, record salvati, launcher a pagine
   (non c'è più un limite di 6 giochi).
-- **Installazione**: un comando su Omarchy (`tools/install-linux.sh`, poi `arcade`);
+- **Installazione**: plugin di Omarchy (`omarchy plugin add ...`, icona nella barra) oppure
+  un comando dalla repo (`tools/install-linux.sh`, poi `omarcade`);
   pacchetto `.exe` per Windows con `tools/build.sh win`.
 - **Candidati per il prossimo gioco**: Simon/Memory, Breakout, Forza 4.
 - **Più avanti**: un platformer o uno sparatutto dall'alto (tilemap, AI, camera, pixel art),
   poi un gioco nostro con design doc, build giocabile e pagina su itch.io. Android come idea
   futura (APK per uso personale).
-
-La cartella `Hello World/` è il primo esercizio del progetto (stati, timer, movimento con
-accelerazione e attrito): è da lì che viene lo State Manager usato da Arcade.

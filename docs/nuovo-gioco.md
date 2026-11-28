@@ -8,7 +8,7 @@ Minesweeper e 2048: copiare la struttura di quello più simile è il modo più v
 ## 1. La cartella
 
 ```
-Arcade/games/snake/
+game/games/snake/
 ├── init.lua       -- la scheda per il launcher
 ├── registry.lua   -- return {}  (si riempie in Game.load)
 ├── settings.lua   -- velocità, dimensioni della griglia, tempi
@@ -63,7 +63,7 @@ return Game
 
 ## 3. Registrarlo
 
-In `Arcade/main.lua`, aggiungi il gioco alla lista (l'ordine è quello della griglia).
+In `game/main.lua`, aggiungi il gioco alla lista (l'ordine è quello della griglia).
 Non c'è un numero massimo: il launcher mette 6 giochi per pagina e aggiunge le pagine da solo.
 
 ```lua
@@ -97,16 +97,16 @@ chiama solo quelle presenti; `update` riceve sempre il passo fisso di 1/60 s.
 ## 5. Provarlo
 
 ```sh
-love Arcade --open snake                                   # a mano
-love Arcade --frames 600 --open snake --demo               # il computer gioca da solo
-love Arcade --frames 90 --open snake --screen gameover --shot fine.png
-love Arcade --frames 60 --size 1920x1080 --shot grande.png # prova la scala
-love Arcade --frames 300 --open snake --press return@6,up@120 --shot t.png  # "preme" tasti a certi frame
+love game --open snake                                   # a mano
+love game --frames 600 --open snake --demo               # il computer gioca da solo
+love game --frames 90 --open snake --screen gameover --shot fine.png
+love game --frames 60 --size 1920x1080 --shot grande.png # prova la scala
+love game --frames 300 --open snake --press return@6,up@120 --shot t.png  # "preme" tasti a certi frame
 ```
 
 Con `--frames N` il gioco si chiude da solo dopo N frame e stampa `RUN OK` (o l'errore,
 con codice di uscita 1). Gli screenshot di `--shot` finiscono nella cartella dei
-salvataggi (`arcade-fabio`). Prova anche finestre strane (`--size 800x1000`): la grafica
+salvataggi (`omarcade`). Prova anche finestre strane (`--size 800x1000`): la grafica
 deve riempire qualunque forma.
 
 ## 6. Un test delle regole
@@ -114,7 +114,7 @@ deve riempire qualunque forma.
 Crea `tests/snake/main.lua`: carica solo `logic.lua` e controlla le regole, senza grafica.
 
 ```lua
-package.path = "./Arcade/?.lua;" .. package.path
+package.path = "./game/?.lua;" .. package.path
 local Logic = require("games.snake.logic")
 
 function love.load()
@@ -132,6 +132,6 @@ Si lancia dalla cartella della repo con `love tests/snake`.
 
 ## 7. Documentarlo
 
-- Screenshot in `Arcade/screenshots/` (`snake-menu.png`, `snake-play.png`, `snake-gameover.png`).
-- Una sezione nel [README](../README.md) con comandi e "cosa si impara".
+- Screenshot in `docs/screenshots/` (`snake-menu.png`, `snake-play.png`, `snake-gameover.png`).
+- Una sezione nel [Manuale](manuale.md) con comandi e "cosa si impara", e una riga nella tabella dei giochi del [README](../README.md) (in inglese).
 - Una riga nella pagina [Giochi](giochi.md) di questa wiki.

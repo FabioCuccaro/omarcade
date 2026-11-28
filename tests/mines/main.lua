@@ -6,7 +6,7 @@
 -- vittoria e sconfitta vengano riconosciute.
 -- =========================================================
 -- Avvio dalla cartella della repo:  love tests/mines
-package.path = "./Arcade/?.lua;" .. package.path
+package.path = "./game/?.lua;" .. package.path
 local Logic = require("games.mines.logic")
 
 function love.load()

@@ -5,22 +5,26 @@
 ## La repo
 
 ```
-LUA/
-├── README.md             -- manuale completo: comandi e "cosa si impara"
-├── docs/                 -- questa wiki
-├── Hello World/          -- primo esercizio: stati, timer, movimento
-├── Arcade/               -- la piattaforma di mini giochi (si avvia con: love Arcade)
+omarcade/                 -- la radice della repo è anche il plugin di Omarchy
+├── manifest.json         -- il plugin: id, nome, versione, icona nella barra
+├── BarWidget.qml         -- l'icona nella barra di Omarchy (avvia bin/omarcade)
+├── bin/omarcade          -- lanciatore: love game/, o porta in primo piano la finestra
+├── preview.png           -- immagine per il catalogo dei plugin (1920x1080)
+├── README.md             -- presentazione (inglese)
+├── LICENSE               -- MIT
+├── docs/                 -- questa wiki (+ docs/screenshots/)
+├── game/                 -- il gioco LÖVE (si avvia con: love game)
 │   ├── conf.lua          -- finestra 960x540 ridimensionabile, cartella salvataggi, icona
 │   ├── main.lua          -- passo fisso, scala, mouse, elenco dei giochi, opzioni di test
 │   ├── core/             -- il "kit" condiviso da tutti i giochi
 │   ├── launcher/         -- la griglia delle cartucce, a pagine da 6
 │   ├── games/<id>/       -- un gioco per cartella
-│   ├── assets/           -- font JetBrains Mono (+ licenza), icona
-│   └── screenshots/      -- immagini per README e wiki
+│   └── assets/           -- font JetBrains Mono (+ licenza), icona
 ├── tests/<id>/           -- test delle regole, senza grafica (love tests/tris)
+├── tests/plugin/check.sh -- la repo è un plugin valido? (bash tests/plugin/check.sh)
 └── tools/
-    ├── install-linux.sh  -- installazione su Omarchy / Linux
-    ├── build.sh          -- crea arcade.love e il pacchetto Windows
+    ├── install-linux.sh  -- comando omarcade e voce nel menu (Omarchy / Linux)
+    ├── build.sh          -- crea omarcade.love e il pacchetto Windows
     └── make-icon.py      -- rigenera l'icona
 ```
 
@@ -70,7 +74,7 @@ games/<id>/
 
 ## Salvataggi
 
-`love.filesystem` scrive solo nella cartella dei salvataggi del gioco (`arcade-fabio`):
+`love.filesystem` scrive solo nella cartella dei salvataggi del gioco (`omarcade`):
 
 | File | Contenuto |
 |------|-----------|

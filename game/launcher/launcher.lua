@@ -174,7 +174,7 @@ local function openUpdates()
   StateManager.switch(require("launcher.updates"))
 end
 
--- Per gli screenshot: love Arcade --page 2
+-- Per gli screenshot: love game --page 2
 function M.showPage(n)
   n = math.max(1, math.min(pageCount(), n))
   selected = (n - 1) * PER_PAGE + 1
@@ -320,7 +320,7 @@ function M.draw()
   local status = string.format("%02d GAMES · %02d SLOTS", #Registry.games, totalSlots())
   if Update.status == "available" then status = "UPDATE AVAILABLE · PRESS U" end
   if Update.status == "updated" then status = "UPDATED · PRESS U TO RESTART" end
-  Ui.header("ARCADE", { { "GAMES", true }, { "UPDATES", Update.status == "available" } }, status, true)
+  Ui.header("OMARCADE", { { "GAMES", true }, { "UPDATES", Update.status == "available" } }, status, true)
   Ui.panel()
 
   love.graphics.push()
@@ -329,7 +329,7 @@ function M.draw()
   -- Font ricreati per l'ingrandimento, così il testo resta nitido
   Fonts.use(Screen.scale * ZOOM)
 
-  Dot.draw("ARCADE", GRID_X, TOP + 28, 6, Ui.C.ink, Ui.C.ghost)
+  Dot.draw("OMARCADE", GRID_X, TOP + 28, 6, Ui.C.ink, Ui.C.ghost)
   local game = Registry.games[selected]
   local label = game and ("> " .. game.title) or "> EMPTY SLOT"
   Ui.text(label, GRID_X, TOP + 40, Ui.C.accent, Fonts.medium, "right", GRID_W)

@@ -8,7 +8,7 @@
 -- giochi bene.
 -- =========================================================
 -- Avvio dalla cartella della repo:  love tests/quatris
-package.path = "./Arcade/?.lua;" .. package.path
+package.path = "./game/?.lua;" .. package.path
 local Logic = require("games.quatris.logic")
 local S     = require("games.quatris.settings")
 

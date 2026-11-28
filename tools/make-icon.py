@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Uso: python3 tools/make-icon.py Arcade/assets/icon/arcade.png  (serve Pillow)
-# Disegna l'icona di Arcade (512x512) nello stile della piattaforma.
+# Uso: python3 tools/make-icon.py game/assets/icon/omarcade.png  (serve Pillow)
+# Disegna l'icona di OmArcade (512x512) nello stile della piattaforma.
 import sys
 from PIL import Image, ImageDraw
 S = 4  # supersampling

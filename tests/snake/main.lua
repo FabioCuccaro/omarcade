@@ -7,7 +7,7 @@
 -- la velocità salga con i livelli e la demo giochi bene.
 -- =========================================================
 -- Avvio dalla cartella della repo:  love tests/snake
-package.path = "./Arcade/?.lua;" .. package.path
+package.path = "./game/?.lua;" .. package.path
 local Logic = require("games.snake.logic")
 local S     = require("games.snake.settings")
 
