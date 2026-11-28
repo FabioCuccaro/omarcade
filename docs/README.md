@@ -41,7 +41,7 @@ animazioni guidate dai dati...), e tutto quello che è comune finisce nel "kit" 
 
 ```sh
 love game                 # dalla cartella del repository
-love game --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake, quatris, checkers
+love game --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake, quatris, checkers, connect4
 ```
 
 | Tasto | Azione |
@@ -55,13 +55,13 @@ love game --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake
 
 ## A che punto siamo
 
-- **Fatti**: Pong, Tic Tac Toe, Minesweeper, 2048, Snake, Quatris. Interfaccia in inglese, finestra
+- **Fatti**: Pong, Tic Tac Toe, Minesweeper, 2048, Snake, Quatris, Checkers, Connect 4. Interfaccia in inglese, finestra
   che si riempie a qualunque forma, schermo intero ricordato, record salvati, launcher a pagine
   (non c'è più un limite di 6 giochi).
 - **Installazione**: plugin di Omarchy (`omarchy plugin add ...`, icona nella barra) oppure
   un comando dalla repo (`tools/install-linux.sh`, poi `omarcade`);
   pacchetto `.exe` per Windows con `tools/build.sh win`.
-- **Candidati per il prossimo gioco**: Simon/Memory, Breakout, Forza 4.
+- **Prossimi giochi**: Simon, Reversi, Breakout, Solitaire.
 - **Più avanti**: un platformer o uno sparatutto dall'alto (tilemap, AI, camera, pixel art),
   poi un gioco nostro con design doc, build giocabile e pagina su itch.io. Android come idea
   futura (APK per uso personale).

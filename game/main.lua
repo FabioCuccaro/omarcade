@@ -92,6 +92,7 @@ function love.load(args)
     require("games.snake"),
     require("games.quatris"),
     require("games.checkers"),
+    require("games.connect4"),
   }
   for _, game in ipairs(Registry.games) do
     game.load()

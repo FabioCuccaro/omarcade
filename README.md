@@ -1,6 +1,6 @@
 # OmArcade
 
-A pocket game console for [Omarchy](https://omarchy.org). Seven small games in one app,
+A pocket game console for [Omarchy](https://omarchy.org). Eight small games in one app,
 styled like a grey synth: dot-matrix display, one orange accent, knobs, and sounds
 synthesised in code. Click the icon in the bar, pick a cartridge, play.
 
@@ -20,10 +20,10 @@ synthesised in code. Click the icon in the bar, pick a cartridge, play.
 | ![2048](docs/screenshots/2048-play.png) | ![Snake](docs/screenshots/snake-play.png) | ![Quatris](docs/screenshots/quatris-play.png) |
 | Slide and merge | Eat, grow, don't bite yourself | Falling blocks, clear the lines |
 
-| Checkers |
-|----------|
-| ![Checkers](docs/screenshots/checkers-play.png) |
-| Classic 8x8 draughts: forced captures, multi-jumps, kings. CPU at three levels, 2 players, demo |
+| Checkers | Connect 4 |
+|----------|-----------|
+| ![Checkers](docs/screenshots/checkers-play.png) | ![Connect 4](docs/screenshots/connect4-play.png) |
+| Classic 8x8 draughts: forced captures, multi-jumps, kings. CPU at three levels, 2 players, demo | Drop discs in a 7x6 grid, four in a row wins. CPU at three levels, 2 players, demo |
 
 Every game keeps its own high scores and settings. The launcher grows by pages of six
 cartridges, so there is room for more.
@@ -96,7 +96,7 @@ docs/                project wiki, in Italian
 ```bash
 love game                          # run from the repository
 love game --open snake             # open one game directly
-love tests/snake                   # rules tests (also tris, mines, 2048, quatris, checkers, update, migrate)
+love tests/snake                   # rules tests (also tris, mines, 2048, quatris, checkers, connect4, update, migrate)
 bash tests/plugin/check.sh         # manifest and catalog checks
 omarchy plugin validate "$PWD"     # the real validator, on Omarchy
 ```

@@ -3,7 +3,7 @@
 [← Wiki](README.md)
 
 Il launcher mostra i giochi in **pagine da 6 slot** e ne aggiunge una da solo quando servono,
-quindi non c'è un limite: con 7 giochi la prima pagina è piena e la seconda ha Checkers e 5 slot liberi.
+quindi non c'è un limite: con 8 giochi la prima pagina è piena e la seconda ha Checkers, Connect 4 e 4 slot liberi.
 Si sfoglia con `PgUp`/`PgDn` (o `Q`/`E`), con la rotella, con le frecce ai lati o trascinando
 di lato; `←`/`→` oltre il bordo passano alla pagina vicina.
 Gli id (usati da `--open` e come nomi delle cartelle in `game/games/`) sono rimasti
@@ -18,6 +18,7 @@ quelli originali, così i record già salvati non si perdono.
 | Snake | `snake` | `games/snake/` | punti e lunghezza massima, per WALLS e per WRAP |
 | Quatris | `quatris` | `games/quatris/` | punti, righe e livello più alto |
 | Checkers | `checkers` | `games/checkers/` | vinte, perse, patte e vittoria più veloce, per livello |
+| Connect 4 | `connect4` | `games/connect4/` | vinte, perse, patte e vittoria più veloce, per livello |
 
 I comandi completi e "cosa si impara" con ogni gioco sono nel [Manuale](manuale.md).
 
@@ -118,9 +119,25 @@ passa alla prossima pedina che può muovere, `Backspace` annulla, `P` pausa.
 con una ricerca in profondità, minimax con profondità limitata e voto della posizione,
 alpha-beta (`core/minimax.lua`), un computer che pensa in una coroutine senza bloccare la finestra.
 
+## Connect 4
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/connect4-menu.png) | ![partita](screenshots/connect4-play.png) | ![fine](screenshots/connect4-gameover.png) |
+
+Il Forza 4: griglia di 7 colonne e 6 righe, il disco cade nella casella libera più bassa, vince chi
+mette 4 dischi in fila (orizzontale, verticale o diagonale); griglia piena = patta. Tu hai i dischi
+**neri pieni** e muovi per primo, il computer quelli **bianchi ad anello**. Computer EASY, MEDIUM o
+HARD, 2 giocatori o demo. Mouse o dito sopra una colonna la scelgono, un clic/tocco fa cadere il
+disco; da tastiera `←`/`→` e `Invio` (o `↓`), oppure `1`-`7` per far cadere subito. `P` pausa.
+
+**Si impara**: gravità con una tabella delle altezze, le 69 "finestre" di 4 caselle per trovare le
+file e dare il voto, la stessa `core/minimax.lua` di Checkers con le colonne centrali provate per
+prime, una caduta con accelerazione e rimbalzo che suona una nota diversa per ogni riga.
+
 ## In arrivo
 
-In ordine: **Connect 4**, **Breakout**, **Simon**, **Reversi**, **Solitaire**. Reversi userà la
+In ordine: **Simon**, **Reversi**, **Breakout**, **Solitaire**. Reversi userà la
 stessa scacchiera (`core/board.lua`, `core/boardview.lua`) e lo stesso cervello (`core/minimax.lua`)
 di Checkers.
 
