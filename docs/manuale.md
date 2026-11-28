@@ -7,16 +7,16 @@ Si apre su una griglia di "cartucce": scegli il gioco con le frecce (o il mouse)
 
 ```sh
 love game                 # dalla cartella del repository
-love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers)
+love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers, connect4)
 ```
 
-| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris | Checkers |
+| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris | Checkers | Connect 4 |
 |----------|------|------|--------------|------|-------|---------|----------|
-| ![launcher](screenshots/launcher.png) | ![pong](screenshots/pong-play.png) | ![tris](screenshots/tris-play.png) | ![mine](screenshots/mines-play.png) | ![2048](screenshots/2048-play.png) | ![snake](screenshots/snake-play.png) | ![quatris](screenshots/quatris-play.png) | ![checkers](screenshots/checkers-play.png) |
+| ![launcher](screenshots/launcher.png) | ![pong](screenshots/pong-play.png) | ![tris](screenshots/tris-play.png) | ![mine](screenshots/mines-play.png) | ![2048](screenshots/2048-play.png) | ![snake](screenshots/snake-play.png) | ![quatris](screenshots/quatris-play.png) | ![checkers](screenshots/checkers-play.png) | ![connect4](screenshots/connect4-play.png) |
 
 Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il campo minato), **2048**, **Snake**,
-**Quatris** (il nostro Tetris) e **Checkers** (la dama). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
-`mines`, `2048`, `snake`, `quatris`, `checkers`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
+**Quatris** (il nostro Tetris), **Checkers** (la dama) e **Connect 4** (il Forza 4). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
+`mines`, `2048`, `snake`, `quatris`, `checkers`, `connect4`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
 
 ### Le pagine del launcher
 
@@ -83,7 +83,8 @@ game/
 │   ├── 2048/             -- init.lua + settings + logic.lua + tiles.lua + scores.lua + states/
 │   ├── snake/            -- init.lua + settings + logic.lua + scores.lua + states/ (menu, play)
 │   ├── quatris/          -- init.lua + settings + logic.lua + tiles.lua + scores.lua + states/ (menu, play)
-│   └── checkers/         -- init.lua + settings + logic.lua + pieces.lua + scores.lua + states/ (menu, play)
+│   ├── checkers/         -- init.lua + settings + logic.lua + pieces.lua + scores.lua + states/ (menu, play)
+│   └── connect4/         -- init.lua + settings + logic.lua + discs.lua + scores.lua + states/ (menu, play)
 ├── assets/fonts/         -- font + licenza
 └── screenshots/
 ```
@@ -456,6 +457,62 @@ Esperimenti: in `game/games/checkers/settings.lua` cambia `depth` e `blunder` de
 
 ---
 
+## Connect 4
+
+Il Forza 4: una griglia verticale di **7 colonne e 6 righe**, 21 dischi a testa. A turno si sceglie
+una colonna e il disco **cade** nella casella libera più bassa; una colonna piena non si può usare.
+Vince chi mette **4 dischi in fila**, in orizzontale, in verticale o in diagonale (la fila si
+accende d'arancione, con una linea che la attraversa); griglia piena senza file = **patta**.
+I dischi **neri pieni (DARK)** muovono per primi; contro il computer sei sempre tu.
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/connect4-menu.png) | ![partita](screenshots/connect4-play.png) | ![fine](screenshots/connect4-gameover.png) |
+
+Modalità: **CPU** (EASY, MEDIUM, HARD), **2P** a turno sullo stesso schermo, **DEMO** (computer
+contro computer, lenta per seguirla). I dischi non hanno colori: neri pieni contro bianchi con un
+anello grigio scuro. L'arancione segna solo l'aiuto: la colonna scelta (velo arancio chiaro), la
+freccina sotto il disco che aspetta, l'anello tratteggiato dove cadrà, il trattino sotto l'ultimo
+disco e la fila vincente.
+
+| Comando | Azione |
+|---------|--------|
+| Mouse / dito sopra una colonna | La sceglie (il disco ci scivola sopra) |
+| Clic / tocco su una colonna | Fa cadere il disco |
+| `←` / `→` (o `A` / `D`), `Home` / `End` | Sceglie la colonna |
+| `Invio` / `Spazio` / `↓` | Fa cadere il disco |
+| `1`-`7` | Fa cadere subito nella colonna con quel numero |
+| `P` (o clic sulla pillola PAUSE) | Pausa, la griglia si copre |
+| `Invio` / tocco a fine partita | Nuova partita |
+
+Le statistiche (`connect4-record.txt`) contano per ogni livello partite vinte, perse e patte, e
+la vittoria più veloce in dischi tuoi; il menu le mostra per il livello scelto. 2P e demo non
+contano. Ai lati c'è anche il conto delle vittorie di questa sessione.
+
+### Cosa si impara con Connect 4
+
+- **Gravità con una tabella**: `heights[c]` dice quanti dischi ci sono nella colonna c, quindi la
+  riga di arrivo è `6 - heights[c]` senza cercare. La griglia è la stessa `core/board.lua` di Checkers.
+- **Cercare le file solo dove serve**: dopo una mossa basta guardare le 4 direzioni che passano
+  dal disco appena messo, contando i dischi uguali avanti e indietro. Le file da più di 4 (o due
+  file insieme, a croce) si accendono tutte.
+- **Le 69 finestre**: tutte le file possibili di 4 caselle, calcolate una volta. Il **voto** di una
+  posizione le conta: 3 miei + 1 vuota è una minaccia (50 punti), 2 + 2 vale 6, più un premio per
+  la colonna centrale; lo stesso in negativo per l'avversario.
+- **Lo stesso cervello di Checkers**: `core/minimax.lua` (negamax + alpha-beta, in coroutine).
+  EASY guarda 2 mezze mosse e si distrae spesso, MEDIUM 4, HARD 8. Le colonne centrali si provano
+  per prime: con alpha-beta "le mosse buone prima" vuol dire molti più tagli (HARD guarda circa
+  13.000 posizioni alla prima mossa). Una vittoria immediata non se la lascia mai sfuggire.
+- **Una caduta fisica**: velocità che cresce con la gravità, un piccolo rimbalzo, e solo quando il
+  disco si ferma la mossa entra nella griglia. Ogni riga ha la sua nota (pentatonica): più in alto
+  si ferma il disco, più è acuta.
+
+Esperimenti: in `game/games/connect4/settings.lua` cambia `depth` e `blunder` dei livelli,
+`GRAVITY` e `BOUNCE` (la caduta), `DEMO_DELAY` e `DEMO_GRAVITY` (velocità della demo), `NOTES`
+(la scala); in `logic.lua` i pesi del voto (`W3`, `W2`, `CENTER`).
+
+---
+
 ## Test automatico
 
 ```sh
@@ -480,6 +537,9 @@ love tests/quatris                                           # regole di Quatris
 love game --frames 1500 --open checkers --demo             # Checkers computer contro computer
 love game --frames 40 --open checkers --screen gameover --shot fine.png # anche: play, pause
 love tests/checkers                                          # regole di Checkers e livelli del computer
+love game --frames 1500 --open connect4 --demo             # Connect 4 computer contro computer
+love game --frames 120 --open connect4 --screen gameover --shot fine.png # anche: play, pause
+love tests/connect4                                          # regole di Connect 4 e livelli del computer
 love game --frames 60 --page 2 --shot pagina2.png          # il launcher sulla seconda pagina
 love game --frames 90 --press pagedown@20,right@40 --shot t.png        # "preme" tasti a certi frame
 love tests/update                                            # check for updates (con una repo git finta, senza rete)
