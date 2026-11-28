@@ -39,6 +39,9 @@ omarcade/                 -- la radice della repo è anche il plugin di Omarchy
 | `ui.lua` | Palette `Ui.C`, barra in alto (`Ui.header`), display (`Ui.panel`), manopole e legenda tasti (`Ui.footer`), oscilloscopio |
 | `fonts.lua` | JetBrains Mono, ricreato nitido a ogni scala |
 | `dotfont.lua` | Testo e numeri a matrice di punti 5x7 |
+| `board.lua` | Scacchiera a caselle, senza grafica: colonna/riga, passi (diagonali, ortogonali, 8 direzioni), copia, nomi `a1`..`h8` |
+| `boardview.lua` | Disegno e tocco di una scacchiera: casella sotto il mouse, caselle a scacchi, coordinate, cursore, puntini, ultima mossa |
+| `minimax.lua` | Negamax con alpha-beta per i giochi a turni a due; può pensare "a fette" in una coroutine |
 | `arrange.lua` | Per i giochi a griglia: colonne ai lati e griglia ingrandita, oppure griglia sopra e colonne sotto |
 | `sfx.lua` | Mini synth: `pluck`, `bell` (FM), `arp`, `click`; suoni comuni `move`, `select`, `win`, `lose` |
 
@@ -83,6 +86,7 @@ games/<id>/
 | `2048-record.txt` | `best` (punteggio) e `tile` (tessera più grande) |
 | `snake-record.txt` | Per `walls` e `wrap`: punti migliori e lunghezza massima |
 | `quatris-record.txt` | `best` (punteggio), `lines` (più righe), `level` (livello più alto) |
+| `checkers-record.txt` | Per `easy`, `medium`, `hard`: vinte, perse, patte, vittoria più veloce (mosse) |
 
 Gli id delle cartelle e le chiavi dei record restano in italiano apposta: cambiarli
 farebbe perdere i record già salvati.

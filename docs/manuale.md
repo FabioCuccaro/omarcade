@@ -7,16 +7,16 @@ Si apre su una griglia di "cartucce": scegli il gioco con le frecce (o il mouse)
 
 ```sh
 love game                 # dalla cartella del repository
-love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris)
+love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers)
 ```
 
-| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris |
-|----------|------|------|--------------|------|-------|---------|
-| ![launcher](screenshots/launcher.png) | ![pong](screenshots/pong-play.png) | ![tris](screenshots/tris-play.png) | ![mine](screenshots/mines-play.png) | ![2048](screenshots/2048-play.png) | ![snake](screenshots/snake-play.png) | ![quatris](screenshots/quatris-play.png) |
+| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris | Checkers |
+|----------|------|------|--------------|------|-------|---------|----------|
+| ![launcher](screenshots/launcher.png) | ![pong](screenshots/pong-play.png) | ![tris](screenshots/tris-play.png) | ![mine](screenshots/mines-play.png) | ![2048](screenshots/2048-play.png) | ![snake](screenshots/snake-play.png) | ![quatris](screenshots/quatris-play.png) | ![checkers](screenshots/checkers-play.png) |
 
-Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il campo minato), **2048**, **Snake**
-e **Quatris** (il nostro Tetris). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
-`mines`, `2048`, `snake`, `quatris`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
+Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il campo minato), **2048**, **Snake**,
+**Quatris** (il nostro Tetris) e **Checkers** (la dama). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
+`mines`, `2048`, `snake`, `quatris`, `checkers`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
 
 ### Le pagine del launcher
 
@@ -69,6 +69,9 @@ game/
 │   ├── dotfont.lua       -- testo a matrice di punti 5x7
 │   ├── ui.lua            -- palette, display, manopole, oscilloscopio, legenda tasti
 │   ├── sfx.lua           -- mini synth: strumenti (pluck, campana FM, arpeggi, click)
+│   ├── board.lua         -- scacchiera a caselle (dati), per Checkers e i giochi da tavolo
+│   ├── boardview.lua     -- scacchiera: misure, tocco, caselle, cursore, puntini
+│   ├── minimax.lua       -- negamax con alpha-beta per i giochi a turni a due
 │   ├── update.lua        -- controlla e installa gli aggiornamenti (via git)
 │   └── update_thread.lua -- ...in un thread, così la finestra non si blocca
 ├── launcher/launcher.lua -- la griglia dei giochi, a pagine da 6
@@ -79,7 +82,8 @@ game/
 │   ├── mines/            -- init.lua + settings + logic.lua + tiles.lua + scores.lua + states/
 │   ├── 2048/             -- init.lua + settings + logic.lua + tiles.lua + scores.lua + states/
 │   ├── snake/            -- init.lua + settings + logic.lua + scores.lua + states/ (menu, play)
-│   └── quatris/          -- init.lua + settings + logic.lua + tiles.lua + scores.lua + states/ (menu, play)
+│   ├── quatris/          -- init.lua + settings + logic.lua + tiles.lua + scores.lua + states/ (menu, play)
+│   └── checkers/         -- init.lua + settings + logic.lua + pieces.lua + scores.lua + states/ (menu, play)
 ├── assets/fonts/         -- font + licenza
 └── screenshots/
 ```
@@ -389,6 +393,69 @@ sensazione dei controlli), `LINES_PER_LEVEL`, `NEXT_COUNT` (quanti pezzi vedi in
 
 ---
 
+## Checkers
+
+La dama nelle regole inglesi/americane, le più diffuse: scacchiera 8x8, 12 pedine a testa
+sulle caselle scure. Le **nere (DARK)** stanno in basso e muovono per prime; contro il computer
+sei sempre tu. La pedina va avanti in diagonale di una casella e mangia saltando una pedina
+avversaria vicina. **Mangiare è obbligatorio**, e dopo un salto si salta ancora finché si può
+(presa multipla: se ci sono più catene si sceglie, anche la più corta). In fondo alla scacchiera
+la pedina diventa **dama** (king): va anche indietro, sempre di una casella. Perde chi non può
+più muovere; 40 mosse a testa senza catture e senza pedine mosse sono patta.
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/checkers-menu.png) | ![partita](screenshots/checkers-play.png) | ![fine](screenshots/checkers-gameover.png) |
+
+Modalità: **CPU** (EASY, MEDIUM, HARD), **2P** a turno sullo stesso schermo, **DEMO** (computer
+contro computer, lenta per seguirla). Le pedine non hanno colori: le nere sono dischi neri
+pieni, le bianche dischi bianchi con un anello grigio scuro; la dama ha un punto arancione al
+centro. L'arancione segna solo l'aiuto: le pedine che possono muovere (un anello sottile, che
+lampeggia se c'è una presa obbligatoria), la pedina scelta, i puntini dove può andare e, in
+arancio chiaro, l'ultima mossa (una crocetta dove c'erano le pedine mangiate).
+
+| Comando | Azione |
+|---------|--------|
+| Clic / tocco su una tua pedina | La sceglie (si solleva), compaiono i puntini |
+| Clic / tocco su un puntino | La pedina ci va; nelle prese multiple un puntino alla volta |
+| Frecce / `WASD` + `Invio` | Lo stesso con il cursore |
+| `Tab` | La prossima pedina che può muovere |
+| `Backspace` / clic destro | Annulla la scelta (anche a metà di una presa) |
+| `P` (o clic sulla pillola PAUSE) | Pausa, la scacchiera si copre |
+| `Invio` / tocco a fine partita | Nuova partita |
+
+Le statistiche (`checkers-record.txt`) contano per ogni livello partite vinte, perse e patte, e
+la vittoria più veloce in mosse; il menu le mostra per il livello scelto. 2P e demo non contano.
+
+### Cosa si impara con Checkers
+
+- **Una scacchiera riusabile**: `core/board.lua` tiene le caselle in una lista e sa fare i conti
+  di tutti i giochi da tavolo (colonna/riga, passi in diagonale, copia, nomi `a1`..`h8`);
+  `core/boardview.lua` disegna caselle, coordinate, cursore e puntini e trasforma il mouse in
+  una casella. Checkers ci mette solo le sue regole e le sue pedine: Reversi userà gli stessi file.
+- **Prese multiple con una ricerca in profondità**: da ogni pedina si provano i salti, e da ogni
+  atterraggio si riprova (ricorsione), segnando le pedine già saltate. Solo le catene finite
+  diventano mosse; se c'è almeno una presa, le mosse semplici spariscono.
+- **Minimax che non guarda fino in fondo**: come nel Tris, ma la dama ha troppe partite. Il
+  computer guarda avanti 2 (EASY), 4 (MEDIUM) o 7 (HARD) mezze mosse e lì dà un **voto** alla
+  posizione: materiale (dama 1,65 pedine), pedine avanzate, centro, difesa della riga di casa; in
+  vantaggio conviene cambiare pezzi e avvicinare le dame all'avversario.
+- **Alpha-beta**: se una mossa si rivela peggiore di una già vista, smette di esplorarla. Stesso
+  risultato, molte meno posizioni (all'inizio HARD ne guarda circa 40.000 invece di milioni).
+  Il voto non si dà mai a metà di uno scambio: se c'è una presa obbligatoria si guarda ancora.
+- **Pensare senza bloccare la finestra**: la ricerca gira in una **coroutine** e ogni 1000
+  posizioni cede il passo (`coroutine.yield`); `play.lua` la riprende un pezzo per frame, e
+  intanto i tre puntini "pensano".
+- **Logica e animazione separate**: la scacchiera vera cambia solo a mossa finita; mentre la
+  pedina salta si disegna la posizione di prima, con la pedina in volo e quelle mangiate che
+  svaniscono.
+
+Esperimenti: in `game/games/checkers/settings.lua` cambia `depth` e `blunder` dei livelli,
+`DRAW_PLIES` (quando è patta), `DEMO_DELAY` e `DEMO_HOP` (velocità della demo); in
+`logic.lua` i pesi del voto (`MAN`, `KING`, `ADVANCE`, `CENTER`, `BACK`).
+
+---
+
 ## Test automatico
 
 ```sh
@@ -410,6 +477,9 @@ love tests/snake                                             # regole di Snake e
 love game --frames 3000 --open quatris --demo              # Quatris giocato dal computer
 love game --frames 30 --open quatris --screen gameover --shot fine.png # anche: play, pause
 love tests/quatris                                           # regole di Quatris (SRS, righe, punti) e demo
+love game --frames 1500 --open checkers --demo             # Checkers computer contro computer
+love game --frames 40 --open checkers --screen gameover --shot fine.png # anche: play, pause
+love tests/checkers                                          # regole di Checkers e livelli del computer
 love game --frames 60 --page 2 --shot pagina2.png          # il launcher sulla seconda pagina
 love game --frames 90 --press pagedown@20,right@40 --shot t.png        # "preme" tasti a certi frame
 love tests/update                                            # check for updates (con una repo git finta, senza rete)

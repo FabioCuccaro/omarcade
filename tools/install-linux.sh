@@ -217,7 +217,7 @@ Exec="$CMD"
 Icon=omarcade
 Terminal=false
 Categories=Game;ArcadeGame;
-Keywords=arcade;games;pong;tictactoe;minesweeper;2048;snake;quatris;love;
+Keywords=arcade;games;pong;tictactoe;minesweeper;2048;snake;quatris;checkers;love;
 StartupWMClass=omarcade
 Actions=fullscreen;windowed;
 
