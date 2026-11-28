@@ -30,6 +30,10 @@ function M.switch(newState, params)
 
   currentState = newState
 
+  -- Prima di entrare: la tela prende la forma giusta per il nuovo
+  -- stato (verticale o orizzontale, vedi core/screen.lua)
+  if M.onSwitch then M.onSwitch(currentState) end
+
   if currentState and currentState.enter then
     currentState.enter(previousState, params or {})
   end

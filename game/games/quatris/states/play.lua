@@ -16,6 +16,9 @@
 --   - touch / mouse: trascina per spostare, tocca per ruotare,
 --     trascina giù per la caduta veloce, "lancia" giù per quella secca,
 --     tocca il riquadro HOLD per metterlo da parte
+--   - in verticale (telefono dritto) il pozzo sta in alto, grande,
+--     e HOLD / NEXT / punti stanno sotto, in due colonne
+--   - la pausa è quella comune a tutti i giochi (core/pause.lua)
 -- =========================================================
 
 local Registry     = require("games.quatris.registry")
@@ -28,6 +31,7 @@ local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
 local Dot          = require("core.dotfont")
 local Arrange      = require("core.arrange")
+local Pause        = require("core.pause")
 local S            = require("games.quatris.settings")
 local Logic        = require("games.quatris.logic")
 local Tiles        = require("games.quatris.tiles")
@@ -35,6 +39,12 @@ local Scores       = require("games.quatris.scores")
 
 local M = {}
 
+-- Questa schermata ha anche il disegno verticale (vedi core/screen.lua)
+M.portrait = true
+
+-- Misure del disegno ORIZZONTALE (lette all'avvio, quando la tela è
+-- 960x540). Il pozzo usa queste coordinate anche in verticale: lì
+-- viene solo spostato e ingrandito (vedi layout()).
 local W, H = L.FIELD_W, L.FIELD_H
 local C = S.CELL
 
@@ -183,6 +193,7 @@ local function togglePause()
     pausedFrom = phase
     setPhase("pause")
     held, touch, touchSoft = nil, nil, false
+    Pause.open()
     Sfx.play("select", 0.75)
   end
 end
@@ -225,6 +236,7 @@ local function makePreview(kind)
   game.piece.y = game.piece.y + 5
   phase, phaseTime = (kind == "pause") and "pause" or "run", 10
   pausedFrom = "run"
+  if kind == "pause" then Pause.open() end
 end
 
 -- =========================================================
@@ -245,8 +257,31 @@ function M.leave()
   if phase ~= "over" then submitScore() end
 end
 
+-- ---------------------------------------------------------
+-- Dove va il pozzo. In orizzontale ci pensa core/arrange.lua
+-- (colonne ai lati, o sopra/sotto). In verticale: pozzo in alto,
+-- largo quasi quanto il display, e sotto lo spazio INFO_H per
+-- HOLD, NEXT e i punti. lay.info = angolo di quella zona.
+-- Coordinate del display (come quelle di Arrange).
+-- ---------------------------------------------------------
+local INFO_H = 196
+
 local function layout()
-  return Arrange.layout(BOARD_RECT, SIDE_W)
+  if not Screen.portrait then return Arrange.layout(BOARD_RECT, SIDE_W) end
+  local fx, fy, fw, fh = Screen.field()
+  local px, py = fx - L.FIELD_X, fy - L.FIELD_Y
+  local areaH = fh - INFO_H - 24
+  local z = math.min((fw - 48) / (BW + 8), areaH / (BH + 8), 3)
+  local lay = { board = BOARD_RECT, zoom = z, tall = true }
+  lay.bx = px + (fw - BW * z) / 2
+  lay.by = py + 20 + math.max(0, (areaH - (BH + 8) * z) / 2)
+  local infoY = lay.by + BH * z + 20
+  lay.info = { x = px + 16, y = infoY, w = fw - 32 }
+  -- le due colonne: HOLD + SCORE a sinistra, NEXT + RECORD a destra
+  local cw = (lay.info.w - 16) / 2
+  lay.hold = { x = lay.info.x, y = infoY + 18, w = cw, h = 60 }
+  lay.next = { x = lay.info.x + cw + 16, y = infoY + 18, w = cw, h = 60 }
+  return lay
 end
 
 -- Tasti tenuti premuti per ← e →
@@ -503,10 +538,6 @@ local function drawOverlay()
     veil(0.6)
     Dot.drawCentered(text, cx, cy - 30, 4, Ui.C.ink, Ui.C.ghost)
     Ui.text("LEVEL " .. string.format("%02d", game.level), BX, cy + 10, Ui.C.mid, Fonts.tiny, "center", BW)
-  elseif phase == "pause" then
-    veil(0.96)     -- coperto del tutto: in pausa non si studia il pozzo
-    Dot.drawCentered("PAUSE", cx, cy - 40, 4, Ui.C.ink, Ui.C.ghost)
-    Ui.text("P / TAP\nTO RESUME\n\nESC MENU", BX, cy + 2, Ui.C.mid, Fonts.tiny, "center", BW)
   elseif phase == "over" then
     local a = math.min(1, math.max(0, (phaseTime - S.OVER_TIME * 0.8) / 0.4))
     if a <= 0 then return end
@@ -618,11 +649,60 @@ local function drawRight()
   end
 end
 
+-- ---------------------------------------------------------
+-- In verticale: la zona sotto il pozzo, in coordinate del display.
+--   HOLD · TAP   |  NEXT
+--   [ pezzo ]    |  [ pezzo · due piccoli ]
+--   SCORE        |  RECORD
+--   ...e sotto, i 10 punti del livello
+-- ---------------------------------------------------------
+local function drawInfoTall(lay)
+  local h, n = lay.hold, lay.next
+  local lc, rc = h.x + h.w / 2, n.x + n.w / 2
+  Ui.text(mode == "demo" and "HOLD" or "HOLD · TAP", h.x, h.y - 18, Ui.C.mid, Fonts.tiny, "center", h.w)
+  drawBox(h, game.hold, 14, not game.canHold)
+  Ui.text("NEXT", n.x, n.y - 18, Ui.C.mid, Fonts.tiny, "center", n.w)
+  local hidden = phase == "pause"
+  drawBox({ x = n.x, y = n.y, w = n.w * 0.6, h = n.h }, not hidden and game.queue[1] or nil, 14)
+  love.graphics.setColor(Ui.C.white)
+  love.graphics.rectangle("fill", n.x + n.w * 0.6 - 4, n.y + 0.5, n.w * 0.4 + 4, n.h - 1, 4)
+  love.graphics.setColor(Ui.C.line)
+  love.graphics.rectangle("line", n.x + 0.5, n.y + 0.5, n.w - 1, n.h - 1, 4)
+  love.graphics.line(n.x + n.w * 0.6, n.y + 8, n.x + n.w * 0.6, n.y + n.h - 8)
+  for i = 2, S.NEXT_COUNT do
+    if not hidden and game.queue[i] then
+      local sh = (n.h - 8) / (S.NEXT_COUNT - 1)
+      Tiles.piece(game.queue[i], n.x + n.w * 0.6, n.y + 4 + (i - 2) * sh, n.w * 0.4, sh, 7, 1 - (i - 2) * 0.3)
+    end
+  end
+
+  local cy = h.y + h.h + 12
+  drawCounter(lc, cy, "SCORE", string.format("%06d", math.min(999999, game.score)))
+  if gain and gain.t < 0.8 then
+    local a = 1 - gain.t / 0.8
+    Ui.text("+" .. gain.value, lc - 90, cy - 6 - gain.t * 20, Ui.alpha(Ui.C.accent, a), Fonts.medium, "center", 180)
+  end
+  local best = Scores.best
+  local beating = mode ~= "demo" and saving and game.score > best and game.score > 0
+  drawCounter(rc, cy, "RECORD", string.format("%06d", math.min(999999, math.max(best, beating and game.score or 0))),
+    beating and "BEATING IT!" or (isRecord and "NEW RECORD" or nil))
+
+  -- Livello: 10 punti, uno per riga, con LEVEL e LINES ai lati
+  local ly = cy + 72
+  local got = game.lines % S.LINES_PER_LEVEL
+  local x0 = lay.info.x + lay.info.w / 2 - 67
+  for i = 1, S.LINES_PER_LEVEL do
+    love.graphics.setColor(i <= got and Ui.C.accent or Ui.C.line)
+    love.graphics.rectangle("fill", x0 + (i - 1) * 14, ly + 4, 8, 8, 2)
+  end
+  Ui.text(string.format("LEVEL %02d", game.level), lay.info.x, ly, Ui.C.ink, Fonts.tiny)
+  local tag = (phase == "over") and "END" or (mode == "demo" and "DEMO" or string.format("LINES %03d", game.lines))
+  Ui.text(tag, lay.info.x, ly, phase == "over" and Ui.C.accent or Ui.C.mid, Fonts.tiny, "right", lay.info.w)
+end
+
 function M.draw()
   local chips = { { mode == "demo" and "DEMO" or "MARATHON", true },
                   { "PAUSE", phase == "pause" } }
-  -- In pausa compare MENU: col dito si esce anche senza il tasto indietro
-  if phase == "pause" then chips[#chips + 1] = { "MENU", false } end
   Ui.header("QUATRIS", chips,
     string.format("LEVEL %02d · %03d LINES", game.level, game.lines), phase == "run")
 
@@ -630,8 +710,12 @@ function M.draw()
   love.graphics.push()
   love.graphics.translate(L.FIELD_X, L.FIELD_Y)
   local lay = layout()
-  Arrange.push(lay, "left");  drawLeft();  Arrange.pop()
-  Arrange.push(lay, "right"); drawRight(); Arrange.pop()
+  if lay.tall then
+    drawInfoTall(lay)
+  else
+    Arrange.push(lay, "left");  drawLeft();  Arrange.pop()
+    Arrange.push(lay, "right"); drawRight(); Arrange.pop()
+  end
   Arrange.push(lay, "board")
   love.graphics.translate(0, bump * 3)     -- il "sussulto" della caduta secca
   drawWell()
@@ -643,6 +727,11 @@ function M.draw()
   drawOverlay()
   Arrange.pop()
   love.graphics.pop()
+
+  -- La pausa comune copre tutto il display
+  if phase == "pause" then
+    Pause.draw(string.format("QUATRIS · LEVEL %02d · %06d", game.level, math.min(999999, game.score)))
+  end
 
   local keys
   if mode == "demo" then
@@ -657,7 +746,22 @@ function M.draw()
       { math.min(1, (game.level - 1) / 19), "mid", "ROWS/S", speed },
       { (game.lines % S.LINES_PER_LEVEL) / S.LINES_PER_LEVEL, "white", "LINES", string.format("%03d", game.lines) },
       Ui.volumeKnob() },
-    keys, mode ~= "demo" and { { "TAP", "ROTATE" }, { "DRAG", "MOVE" }, { "FLICK", "DROP" } } or nil)
+    keys, (mode ~= "demo" and phase ~= "pause") and { { "TAP", "ROTATE" }, { "DRAG", "MOVE" }, { "FLICK", "DROP" } }
+      or (phase == "pause" and { { "TAP", "CHOOSE" } } or nil))
+end
+
+-- Cosa fare con la scelta della pausa comune
+local function pauseAction(a)
+  if a == "resume" then
+    togglePause()
+  elseif a == "restart" then
+    submitScore()
+    Sfx.play("select")
+    newGame()
+  elseif a == "menu" then
+    Sfx.play("select", 0.5)
+    StateManager.switch(Registry.menu)
+  end
 end
 
 function M.keypressed(key)
@@ -688,7 +792,7 @@ function M.keypressed(key)
     return
   end
   if phase == "pause" then
-    if key == "return" or key == "kpenter" then togglePause() end
+    pauseAction(Pause.keypressed(key))
     return
   end
   if not canPlay() then return end
@@ -729,14 +833,18 @@ function M.mousepressed(x, y, button)
     return
   end
   if phase == "pause" then
-    togglePause()      -- un tocco riprende la partita
+    pauseAction(Pause.mousepressed(x, y))   -- RESUME / RESTART / MENU
     return
   end
-  -- Tocco sul riquadro HOLD (coordinate della colonna sinistra)
+  -- Tocco sul riquadro HOLD (in orizzontale: coordinate della colonna
+  -- sinistra; in verticale: coordinate del display)
   local lay = layout()
-  local lx = x - L.FIELD_X - lay.left.x
-  local ly = y - L.FIELD_Y - lay.left.y
-  local b = HOLD_BOX
+  local lx, ly, b
+  if lay.tall then
+    lx, ly, b = x - L.FIELD_X, y - L.FIELD_Y, lay.hold
+  else
+    lx, ly, b = x - L.FIELD_X - lay.left.x, y - L.FIELD_Y - lay.left.y, HOLD_BOX
+  end
   if lx >= b.x and lx < b.x + b.w and ly >= b.y and ly < b.y + b.h then
     if canPlay() then hold() end
     return

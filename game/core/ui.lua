@@ -66,19 +66,20 @@ end
 -- Etichetta a "pillola": riempita di arancio se attiva.
 -- Restituisce la larghezza, così si possono mettere in fila.
 -- ---------------------------------------------------------
-function M.chip(str, x, y, active)
+function M.chip(str, x, y, active, h)
   local font = Fonts.tiny
   local w = Fonts.width(font, str) + 16
-  local h = 18
+  h = h or 18
+  local ty = y + math.floor((h - 14) / 2)
   if active then
     love.graphics.setColor(M.C.accent)
-    love.graphics.rectangle("fill", x, y, w, h, 9)
-    M.text(str, x + 8, y + 2, M.C.white, font)
+    love.graphics.rectangle("fill", x, y, w, h, h / 2)
+    M.text(str, x + 8, ty, M.C.white, font)
   else
     love.graphics.setColor(M.C.line)
     love.graphics.setLineWidth(1)
-    love.graphics.rectangle("line", x + 0.5, y + 0.5, w - 1, h - 1, 9)
-    M.text(str, x + 8, y + 2, M.C.mid, font)
+    love.graphics.rectangle("line", x + 0.5, y + 0.5, w - 1, h - 1, h / 2)
+    M.text(str, x + 8, ty, M.C.mid, font)
   end
   return w
 end
@@ -116,6 +117,7 @@ end
 --   led    = true per far lampeggiare il led arancione
 -- ---------------------------------------------------------
 function M.header(title, chips, status, led)
+  if Screen.portrait then return M.headerTall(title, chips, status, led) end
   -- La barra segue il display allargato: sta sempre in cima alla finestra
   local fx, fy, fw = Screen.field()
   local y = fy - 36
@@ -142,6 +144,46 @@ function M.header(title, chips, status, led)
     M.text(M.toastText, right - 400, y + 1, M.C.accent, Fonts.tiny, "right", 220)
   elseif status then
     M.text(status, right - 400, y + 1, M.C.mid, Fonts.tiny, "right", 220)
+  end
+end
+
+-- ---------------------------------------------------------
+-- La stessa barra in verticale, su due righe:
+--   1) titolo a sinistra, stato e led a destra
+--   2) le pillole (più alte, per il pollice) e l'oscilloscopio
+-- ---------------------------------------------------------
+M.TALL_CHIP_H = 26
+
+function M.headerTall(title, chips, status, led)
+  local fx, fy, fw = Screen.field()
+  local right = fx + fw
+  local ty = fy - 72               -- riga del titolo
+  local cy = fy - 38               -- riga delle pillole
+  M.text(title, fx, ty, M.C.ink, Fonts.bold)
+
+  local ledOn = led and (M.time % 1 < 0.5)
+  love.graphics.setColor(ledOn and M.C.accent or M.C.line)
+  love.graphics.circle("fill", right - 6, ty + 11, 5, 24)
+
+  local text, color = status, M.C.mid
+  if M.toastText and M.time < M.toastUntil then text, color = M.toastText, M.C.accent end
+  if text then
+    local left = fx + Fonts.width(Fonts.bold, title) + 16
+    M.text(text, left, ty + 5, color, Fonts.tiny, "right", right - 20 - left)
+  end
+
+  local h = M.TALL_CHIP_H
+  local x = fx
+  M.chipRects = {}
+  for _, c in ipairs(chips or {}) do
+    local w = M.chip(c[1], x, cy, c[2], h)
+    M.chipRects[#M.chipRects + 1] = { x = x, y = cy, w = w, h = h, text = c[1] }
+    x = x + w + 8
+  end
+  -- L'oscilloscopio, se nella riga avanza posto
+  if x + 90 < right then
+    local sw = math.min(140, right - x - 8)
+    M.scope(right - sw, cy, sw, h)
   end
 end
 
@@ -300,6 +342,7 @@ end
 -- ---------------------------------------------------------
 function M.footer(knobs, keys, taps)
   if Platform.touch then keys = touchLegend(keys, taps) end
+  if Screen.portrait then return M.footerTall(knobs, keys) end
   -- Le manopole stanno subito sotto il display allargato
   local fx, fy, fw, fh = Screen.field()
   local cy = fy + fh + 42
@@ -328,6 +371,63 @@ function M.footer(knobs, keys, taps)
     M.text(key, x + 6, y + 3, M.C.ink, Fonts.tiny)
     x = x - 22
     if x < fx + 420 then break end
+  end
+end
+
+-- Un tasto della legenda: riquadro con il tasto + azione.
+-- Restituisce la larghezza (anche senza disegnare, con draw = false).
+local function legendItem(key, action, x, y, draw)
+  local wk = Fonts.width(Fonts.tiny, key) + 12
+  local wa = Fonts.width(Fonts.tiny, action)
+  if draw then
+    love.graphics.setColor(M.C.white)
+    love.graphics.rectangle("fill", x, y, wk, 20, 3)
+    love.graphics.setColor(M.C.line)
+    love.graphics.rectangle("line", x + 0.5, y + 0.5, wk - 1, 19, 3)
+    M.text(key, x + 6, y + 3, M.C.ink, Fonts.tiny)
+    M.text(action, x + wk + 6, y + 3, M.C.mid, Fonts.tiny)
+  end
+  return wk + 6 + wa
+end
+
+-- ---------------------------------------------------------
+-- Il fondo in verticale: manopole distribuite su tutta la
+-- larghezza, legenda centrata sotto (al massimo due righe).
+-- ---------------------------------------------------------
+function M.footerTall(knobs, keys)
+  local fx, fy, fw, fh = Screen.field()
+  local cy = fy + fh + 40
+  M.volumeRect = nil
+  local n = #knobs
+  for i, k in ipairs(knobs) do
+    local cx = fx + fw * (i - 0.5) / n
+    M.encoder(cx, cy, 22, k[1], M.C[k[2]], k[3], k[4])
+    if k[3] == "VOL" then M.volumeRect = { x = cx - 40, y = cy - 32, w = 80, h = 72 } end
+  end
+
+  -- Legenda: riempie una riga, poi va a capo (massimo due righe)
+  local GAP = 16
+  local lines, line, lw = {}, {}, 0
+  for _, k in ipairs(keys) do
+    local w = legendItem(k[1], k[2], 0, 0, false)
+    if #line > 0 and lw + GAP + w > fw then
+      lines[#lines + 1] = { items = line, w = lw }
+      line, lw = {}, 0
+    end
+    line[#line + 1] = { k = k, w = w }
+    lw = lw + (#line > 1 and GAP or 0) + w
+  end
+  if #line > 0 then lines[#lines + 1] = { items = line, w = lw } end
+
+  local y = cy + 68
+  for li = 1, math.min(2, #lines) do
+    local l = lines[li]
+    local x = fx + (fw - l.w) / 2
+    for _, it in ipairs(l.items) do
+      legendItem(it.k[1], it.k[2], x, y, true)
+      x = x + it.w + GAP
+    end
+    y = y + 26
   end
 end
 

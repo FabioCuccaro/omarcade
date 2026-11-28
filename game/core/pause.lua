@@ -1,0 +1,136 @@
+-- =========================================================
+-- core/pause.lua
+-- Scopo: la PAUSA uguale per tutti i giochi: il display si copre,
+-- compare "PAUSED" e tre pulsanti grandi, a portata di pollice:
+--   RESUME   riprende la partita
+--   RESTART  ricomincia da capo
+--   MENU     torna al menu del gioco
+--
+-- Come si usa in uno stato di gioco:
+--   Pause.open()                       quando la partita va in pausa
+--   Pause.draw("QUATRIS · LEVEL 05")   dopo il resto (coordinate della tela)
+--   local a = Pause.keypressed(key)    "resume" | "restart" | "menu" | nil
+--   local a = Pause.mousepressed(x, y) idem, per clic e tocchi
+-- Cosa fare con la risposta lo decide il gioco.
+--
+-- Tastiera: ↑/↓ scelgono, Invio conferma. Col dito basta un tocco:
+-- i pulsanti sono grandi e la pausa stessa protegge dagli sbagli.
+-- =========================================================
+
+local Screen = require("core.screen")
+local Fonts  = require("core.fonts")
+local Sfx    = require("core.sfx")
+local Ui     = require("core.ui")
+local Dot    = require("core.dotfont")
+
+local M = {}
+
+M.ITEMS = {
+  { id = "resume",  text = "RESUME" },
+  { id = "restart", text = "RESTART" },
+  { id = "menu",    text = "MENU" },
+}
+
+local BUTTON_H = 56
+local GAP = 10
+
+local selected = 1
+local rects = {}           -- dove sono i pulsanti (ultimo disegno)
+local lastMouse = { x = -1, y = -1 }
+
+-- Da chiamare quando la partita va in pausa: si riparte da RESUME
+function M.open()
+  selected = 1
+  lastMouse.x, lastMouse.y = Screen.mouse()
+end
+
+-- ---------------------------------------------------------
+-- Posizioni: un blocco "titolo + pulsanti" centrato nel display.
+-- In verticale sta un po' più in basso (il pollice arriva lì).
+-- ---------------------------------------------------------
+local function block()
+  local fx, fy, fw, fh = Screen.field()
+  local bw = math.min(fw - 48, 360)
+  local blockH = 70 + 32 + #M.ITEMS * (BUTTON_H + GAP) - GAP
+  local center = Screen.portrait and (fy + fh * 0.55) or (fy + fh / 2)
+  local top = math.max(fy + 16, math.floor(center - blockH / 2))
+  return fx + (fw - bw) / 2, top, bw
+end
+
+local function itemAt(x, y)
+  for i, r in ipairs(rects) do
+    if x >= r.x and x < r.x + r.w and y >= r.y and y < r.y + r.h then return i end
+  end
+  return nil
+end
+
+-- Il mouse che si muove sopra un pulsante lo sceglie
+local function hover()
+  local mx, my = Screen.mouse()
+  if mx == lastMouse.x and my == lastMouse.y then return end
+  lastMouse.x, lastMouse.y = mx, my
+  local i = itemAt(mx, my)
+  if i and i ~= selected then
+    selected = i
+    Sfx.play("move")
+  end
+end
+
+-- ---------------------------------------------------------
+-- Disegno, in coordinate della tela (fuori da ogni translate).
+--   info = riga sotto "PAUSED" (es. "QUATRIS · LEVEL 05 · 020856")
+-- ---------------------------------------------------------
+function M.draw(info)
+  hover()
+  local fx, fy, fw, fh = Screen.field()
+  -- Il display si copre del tutto: in pausa non si studia la partita
+  love.graphics.setColor(Ui.alpha(Ui.C.panel, 0.97))
+  love.graphics.rectangle("fill", fx, fy, fw, fh, 6)
+
+  local x, y, w = block()
+  Dot.drawCentered("PAUSED", x + w / 2, y, 6, Ui.C.ink, Ui.C.ghost)
+  if info then Ui.text(info, x - 40, y + 56, Ui.C.mid, Fonts.tiny, "center", w + 80) end
+
+  rects = {}
+  local by = y + 102
+  for i, item in ipairs(M.ITEMS) do
+    local on = (i == selected)
+    love.graphics.setColor(on and Ui.C.accent or Ui.C.white)
+    love.graphics.rectangle("fill", x, by, w, BUTTON_H, 6)
+    if not on then
+      love.graphics.setColor(Ui.C.line)
+      love.graphics.rectangle("line", x + 0.5, by + 0.5, w - 1, BUTTON_H - 1, 6)
+    end
+    local font = (i == 1) and Fonts.bold or Fonts.small
+    local th = font:getHeight() / Fonts.scale
+    Ui.text(item.text, x, by + (BUTTON_H - th) / 2, on and Ui.C.white or Ui.C.ink, font, "center", w)
+    rects[i] = { x = x, y = by, w = w, h = BUTTON_H }
+    by = by + BUTTON_H + GAP
+  end
+end
+
+-- ---------------------------------------------------------
+-- Tasti: ↑/↓ scelgono, Invio/spazio conferma. Restituisce l'azione.
+-- ---------------------------------------------------------
+function M.keypressed(key)
+  if key == "up" or key == "w" then
+    selected = (selected - 2) % #M.ITEMS + 1
+    Sfx.play("move")
+  elseif key == "down" or key == "s" then
+    selected = selected % #M.ITEMS + 1
+    Sfx.play("move")
+  elseif key == "return" or key == "kpenter" or key == "space" then
+    return M.ITEMS[selected].id
+  end
+  return nil
+end
+
+-- Clic o tocco su un pulsante: restituisce l'azione (o nil)
+function M.mousepressed(x, y)
+  local i = itemAt(x, y)
+  if not i then return nil end
+  selected = i
+  return M.ITEMS[i].id
+end
+
+return M

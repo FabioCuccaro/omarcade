@@ -31,6 +31,8 @@ local accumulator = 0
 --   love game --frames 600 --open pong --demo --shot pong.png
 --   love game --frames 90 --open tris --screen gameover --shot fine.png
 --   love game --frames 60 --size 1600x1000 --shot grande.png
+--   love game --frames 60 --size 540x1170 --touch --shot verticale.png
+--     (finestra alta = disegno verticale, dove c'è)
 --   love game --frames 60 --page 2 --shot pagina2.png
 --   love game --frames 90 --press pagedown@20,right@40 --shot tasti.png
 --   love game --frames 60 --touch --safe 80,0,40,0 --shot telefono.png
@@ -38,7 +40,10 @@ local accumulator = 0
 --   love game --frames 90 --open mines --tap 400,300@20 --hold 500,300@40-80
 --     (tocchi finti in coordinate della tela: tap = tocco breve,
 --      hold = dito giù dal frame 40 al frame 80)
-local check = { frames = nil, shot = nil, count = 0, presses = {}, touches = {} }
+--   love game --frames 120 --open quatris --size 960x540 --rotate 540x1170@40
+--     (--rotate: la finestra cambia misura a quel frame, come un
+--      telefono girato a metà partita)
+local check = { frames = nil, shot = nil, count = 0, presses = {}, touches = {}, rotations = {} }
 
 -- ---------------------------------------------------------
 -- love.load(args)
@@ -72,6 +77,11 @@ function love.load(args)
         f1 = tonumber(f1)
         check.touches[#check.touches + 1] = { x = tonumber(x), y = tonumber(y),
           from = f1, to = tonumber(f2) or (f1 + 2) }
+      end
+    end
+    if a == "--rotate" then
+      for w, h, frame in (args[i + 1] or ""):gmatch("(%d+)x(%d+)@(%d+)") do
+        check.rotations[#check.rotations + 1] = { w = tonumber(w), h = tonumber(h), frame = tonumber(frame) }
       end
     end
     if a == "--touch" then Platform.fakeTouch() end
@@ -111,6 +121,9 @@ function love.load(args)
   -- Nei test automatici la finestra resta quella scelta (screenshot uguali)
   if not check.frames then Screen.restoreWindow(winMode) end
   Screen.update()
+  -- A ogni cambio di schermata la tela può cambiare forma (verticale
+  -- solo per le schermate che lo sanno fare)
+  StateManager.onSwitch = Screen.update
   Sfx.load()
 
   -- I giochi della piattaforma, nell'ordine della griglia.
@@ -179,6 +192,13 @@ function love.update(dt)
   check.count = check.count + 1
   for _, p in ipairs(check.presses) do
     if p.frame == check.count then love.keypressed(p.key) end
+  end
+  for _, r in ipairs(check.rotations) do
+    if r.frame == check.count then
+      local _, _, flags = love.window.getMode()
+      love.window.updateMode(r.w, r.h, flags)
+      love.resize(love.graphics.getDimensions())
+    end
   end
   -- Tocchi finti: il dito "scende" a from e si alza a to
   for _, t in ipairs(check.touches) do
@@ -267,6 +287,8 @@ end
 -- love.resize(w, h)
 -- Scopo: la finestra è cambiata (trascinata, schermo intero...):
 -- ricalcoliamo scala e margini; il display si allarga da solo.
+-- Sul telefono arriva anche quando lo giri: la tela può passare da
+-- orizzontale a verticale (e viceversa) a partita in corso.
 -- ---------------------------------------------------------
 function love.resize(w, h)
   Screen.update()

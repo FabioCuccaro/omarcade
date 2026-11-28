@@ -20,15 +20,17 @@ function love.conf(t)
 
   -- Telefono / tablet (vedi docs/android.md):
   --   * schermo intero: niente barre di Android sopra il gioco;
-  --   * finestra NON ridimensionabile e più larga che alta: così
-  --     Android la tiene in orizzontale (in tutti e due i versi).
-  --     In verticale la tela 960x540 diventerebbe troppo piccola
-  --     per leggere i testi su un telefono.
+  --   * finestra "ridimensionabile": per SDL vuol dire che il telefono
+  --     può girare in tutti i versi (rispettando il blocco della
+  --     rotazione del telefono). Girandolo arriva love.resize e la
+  --     tela passa da orizzontale a verticale (core/screen.lua);
+  --     le schermate senza disegno verticale restano orizzontali,
+  --     rimpicciolite.
   --   * highdpi su Android è sempre attivo: LÖVE disegna ai pixel
   --     veri dello schermo e i font sono già creati a quella densità.
   if love._os == "Android" or love._os == "iOS" then
     t.window.fullscreen = true
-    t.window.resizable = false
+    t.window.resizable = true
     t.window.msaa = 2           -- basta e avanza a quella densità di pixel
   end
 end

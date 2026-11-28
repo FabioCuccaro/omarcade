@@ -11,7 +11,7 @@ OmArcade gira anche sul telefono, come **APK per uso personale**: lo scarichi da
 | Id del pacchetto | `io.github.fabiocuccaro.omarcade` (lo stesso dominio del plugin di Omarchy) |
 | Motore | [love-android](https://github.com/love2d/love-android) 11.5a = LÖVE 11.5 |
 | Android minimo | 4.1 (in pratica: qualunque telefono degli ultimi 10 anni) |
-| Orientamento | orizzontale, nei due versi |
+| Orientamento | gira in tutti i versi (rispetta il blocco rotazione del telefono); in verticale per ora solo launcher e Quatris |
 | Salvataggi | nella cartella privata dell'app: restano quando aggiorni, spariscono se disinstalli |
 
 ## Scaricare l'APK da GitHub
@@ -163,8 +163,15 @@ gesti al posto dei tasti.
 
 - `game/core/platform.lua` sa se siamo su un telefono (`Platform.mobile`) e se si gioca col
   dito (`Platform.touch`).
-- `game/conf.lua`: sul telefono schermo intero, niente ridimensionamento, finestra più larga
-  che alta (così Android la tiene in orizzontale).
+- `game/conf.lua`: sul telefono schermo intero e finestra "ridimensionabile", che per SDL
+  vuol dire "può girare" (`fullUser`: segue il telefono, ma rispetta il blocco rotazione).
+  `tools/build-android.sh` mette lo stesso orientamento nel manifest.
+- **Verticale**: se lo schermo è più alto che largo, le schermate che hanno il disegno
+  verticale (campo `portrait = true` nello stato) usano una tela 540x960
+  (`core/layout.lua`); le altre restano sulla tela 960x540, rimpicciolita. Girando il
+  telefono a metà partita arriva `love.resize` e la tela cambia forma senza perdere nulla.
+  Per ora hanno il verticale il launcher (una colonna, le pagine scorrono in su) e Quatris
+  (menu, partita e la pausa comune RESUME / RESTART / MENU di `core/pause.lua`).
 - `core/screen.lua` centra la tela nella **zona sicura** (`love.window.getSafeArea`): niente
   sotto il notch o i bordi curvi; il grigio arriva comunque fino al bordo.
 - Nitidezza: su Android LÖVE disegna sempre ai pixel veri dello schermo (`highdpi`), il gioco
@@ -178,13 +185,16 @@ Provare la versione "da telefono" sul PC:
 ```bash
 love game --touch --size 1600x720 --safe 90,0,40,0   # legenda touch, finto notch a sinistra
 love game --frames 150 --open mines --screen play --hold 637,225@20-100 --shot hold.png
+love game --touch --size 540x1170                     # telefono dritto: disegno verticale
+love game --frames 80 --open quatris --screen play --rotate 540x1170@30 --shot girato.png
 ```
 
 ## Cosa non è ancora provato
 
 - **Su un telefono vero non è ancora stato provato**: build e logica sono verificate in CI e
   sul PC, ma tocchi, notch, suoni e velocità vanno guardati sul telefono.
-- In **verticale** l'app non gira: la tela 960x540 diventerebbe troppo piccola per leggere i
-  testi. Servirebbe una disposizione apposta per il telefono in verticale.
+- In **verticale** per ora solo launcher e Quatris hanno il loro disegno; gli altri giochi
+  (e UPDATES / GRAPHICS) si vedono orizzontali e piccoli finché non arrivano le loro PR.
+- La rotazione vera (`fullUser`) è provata solo sul PC, cambiando la misura della finestra.
 - Su un telefono piccolo le caselle di Minesweeper EXPERT (30x16) sono minuscole.
 - Il gioco non si mette in pausa da solo se passi a un'altra app.
