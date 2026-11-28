@@ -589,6 +589,9 @@ function M.keypressed(key)
   if Ui.volumeKey(key) then return end
 
   if key == "escape" then
+    -- Telefono: "indietro" durante la partita prima la mette in pausa,
+    -- il secondo "indietro" torna al menu (non si perde la partita per sbaglio)
+    if Platform.touch and mode ~= "demo" and phase == "play" then togglePause() return end
     Sfx.play("select", 0.5)
     StateManager.switch(Registry.menu)
     return

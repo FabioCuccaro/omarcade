@@ -377,6 +377,7 @@ function M.keypressed(key)
 
   local col, row = (cursor - 1) % 3, math.floor((cursor - 1) / 3)
   if key == "escape" then
+    if not Ui.backAgain(mode ~= "demo" and not result) then return end   -- telefono: serve un secondo "indietro"
     Sfx.play("select", 0.5)
     StateManager.switch(Registry.menu)
   elseif key == "left" or key == "a" then

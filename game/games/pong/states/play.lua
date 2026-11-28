@@ -461,6 +461,8 @@ end
 function M.keypressed(key)
   if Ui.volumeKey(key) then return end
   if key == "escape" then
+    -- Telefono: "indietro" durante la partita prima mette in pausa
+    if Platform.touch and mode ~= "demo" and not paused then M.keypressed("p") return end
     Sfx.play("select", 0.5)
     StateManager.switch(Registry.menu)
   elseif key == "p" and mode ~= "demo" then

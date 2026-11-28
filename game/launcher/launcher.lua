@@ -214,8 +214,14 @@ function M.update(dt)
     if math.abs(dx) >= SWIPE and math.abs(dx) > math.abs(my - press.y) then
       turnPage(dx < 0 and 1 or -1)
     elseif press.slot and cardAt(mx, my) == press.slot then
-      selected = press.slot
-      open(press.slot)
+      -- col dito: il primo tocco sceglie la cartuccia, il secondo la apre
+      if press.touch and press.was ~= press.slot then
+        selected = press.slot
+        Sfx.play("move")
+      else
+        selected = press.slot
+        open(press.slot)
+      end
     end
     press = nil
   end
@@ -434,7 +440,7 @@ function M.keypressed(key)
   if selected ~= before then Sfx.play("move") end
 end
 
-function M.mousepressed(x, y, button)
+function M.mousepressed(x, y, button, istouch)
   if button ~= 1 then return end
   -- La pillola UPDATES in alto apre la schermata degli aggiornamenti
   if Ui.chipAt(x, y) == 2 then openUpdates() return end
@@ -442,7 +448,7 @@ function M.mousepressed(x, y, button)
   if d and pageCount() > 1 then turnPage(d) return end
   -- La carta si apre quando si alza il dito (vedi update), così un
   -- trascinamento di lato può sfogliare le pagine
-  press = { x = x, y = y, slot = cardAt(x, y) }
+  press = { x = x, y = y, slot = cardAt(x, y), touch = istouch, was = selected }
 end
 
 function M.wheelmoved(dx, dy)

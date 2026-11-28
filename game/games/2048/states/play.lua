@@ -444,6 +444,7 @@ function M.keypressed(key)
   if Ui.volumeKey(key) then return end
 
   if key == "escape" then
+    if not Ui.backAgain(mode == "play" and not over and board.moves > 0) then return end   -- telefono: serve un secondo "indietro"
     Sfx.play("select", 0.5)
     StateManager.switch(Registry.menu)
     return

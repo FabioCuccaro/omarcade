@@ -117,12 +117,22 @@ OMARCADE_KEYSTORE_PASS=... tools/build-android.sh release --install
 Su Android un tocco arriva al gioco anche come clic del mouse, quindi tutto quello che si fa
 col mouse si fa col dito. In più:
 
+Due regole valgono ovunque, per non far partire niente per sbaglio:
+
+- **tocca per scegliere, tocca di nuovo per confermare**: nel launcher e nei menu il primo tocco
+  seleziona la cartuccia o la riga (si illumina d'arancio), il secondo la apre. Col mouse basta
+  un clic, come prima;
+- **indietro a metà partita non butta via la partita**: nei giochi con la pausa (Pong, Snake,
+  Quatris, Checkers, Connect 4) il primo *indietro* mette in pausa, il secondo torna al menu;
+  negli altri (Tic Tac Toe, Minesweeper, 2048) compare *BACK AGAIN TO LEAVE* e serve un
+  secondo *indietro* entro 2 secondi.
+
 | Dove | Gesto |
 |------|-------|
 | Ovunque | **Indietro** di Android = `Esc`: partita → menu → launcher → esci |
 | Ovunque | Tocca la manopola **VOL**: metà sinistra abbassa, destra alza |
-| Launcher | Tocca una cartuccia per giocare, trascina di lato per cambiare pagina |
-| Menu | Tocca una riga; Tic Tac Toe, Checkers e Connect 4: tocca le pillole del livello |
+| Launcher | Tocca una cartuccia per sceglierla, di nuovo per giocare; trascina di lato per cambiare pagina |
+| Menu | Tocca una riga per sceglierla, di nuovo per confermare; Tic Tac Toe, Checkers e Connect 4: tocca le pillole del livello |
 | Pong | Trascina: la racchetta segue il dito. In 2P ognuno usa la sua metà dello schermo (due dita insieme). **PAUSE** in alto |
 | Tic Tac Toe | Tocca la casella |
 | Minesweeper | Tocco = apri, **tocco lungo** = bandierina (la casella si riempie d'arancio, poi vibra) |

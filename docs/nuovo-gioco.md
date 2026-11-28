@@ -91,7 +91,9 @@ chiama solo quelle presenti; `update` riceve sempre il passo fisso di 1/60 s.
   `mousepressed(x, y, 1, istouch)`). Niente tasto destro né tasti come `P` o `R` senza
   un'alternativa: pillola toccabile in alto (`Ui.chipAt`), tocco lungo, swipe. Per sapere se il
   dito è ancora giù usa `Screen.down()` e `Screen.mouse()`; il terzo argomento di `Ui.footer`
-  (`{ { "SWIPE", "MOVE" } }`) è la legenda dei gesti. Vedi [Android](android.md).
+  (`{ { "SWIPE", "MOVE" } }`) è la legenda dei gesti. Nei menu usa `Ui.firstTap` (primo tocco
+  sceglie, secondo conferma); con `Esc` a metà partita metti in pausa (sul telefono) oppure usa
+  `Ui.backAgain(inCorso)`. Vedi [Android](android.md).
 - Per un gioco a griglia usa `core/arrange.lua`: sceglie da solo il modo con la griglia più grande.
 - Per un gioco da tavolo (dama, Reversi...) parti da Checkers: `core/board.lua` (le caselle),
   `core/boardview.lua` (disegno e tocco) e `core/minimax.lua` (il computer, con alpha-beta).

@@ -137,9 +137,35 @@ function M.header(title, chips, status, led)
 
   M.scope(right - 170, y - 4, 140, 26)
 
-  if status then
+  -- Un avviso breve (M.toast) prende il posto dello stato, in arancione
+  if M.toastText and M.time < M.toastUntil then
+    M.text(M.toastText, right - 400, y + 1, M.C.accent, Fonts.tiny, "right", 220)
+  elseif status then
     M.text(status, right - 400, y + 1, M.C.mid, Fonts.tiny, "right", 220)
   end
+end
+
+-- ---------------------------------------------------------
+-- Avviso breve nella barra in alto (es. "BACK AGAIN TO LEAVE").
+-- ---------------------------------------------------------
+function M.toast(text, seconds)
+  M.toastText, M.toastUntil = text, M.time + (seconds or 2)
+end
+
+-- ---------------------------------------------------------
+-- "Indietro" a metà partita, sul telefono, nei giochi senza pausa:
+-- il primo avvisa, il secondo (entro 2 s) esce. Così un gesto
+-- sbagliato non butta via la partita. Restituisce true se deve uscire.
+-- ---------------------------------------------------------
+function M.backAgain(playing)
+  if not (Platform.touch and playing) then return true end
+  if M.toastText == "BACK AGAIN TO LEAVE" and M.time < M.toastUntil then
+    M.toastUntil = 0
+    return true
+  end
+  M.toast("BACK AGAIN TO LEAVE")
+  Sfx.play("move")
+  return false
 end
 
 -- ---------------------------------------------------------
@@ -304,6 +330,21 @@ end
 -- ---------------------------------------------------------
 function M.volumeKnob()
   return { Sfx.volume / 10, "accent", "VOL", string.format("%02d", Sfx.volume) }
+end
+
+-- ---------------------------------------------------------
+-- Regola del dito: "tocca per scegliere, tocca di nuovo per
+-- confermare". Sul telefono un tocco su una voce NON selezionata la
+-- seleziona soltanto (suono "move"); un tocco sulla voce già scelta
+-- la conferma. Col mouse si conferma al primo clic, come sempre.
+-- Restituisce true se il tocco ha solo selezionato.
+-- ---------------------------------------------------------
+function M.firstTap(istouch, index, selected)
+  if istouch and index ~= selected then
+    Sfx.play("move")
+    return true
+  end
+  return false
 end
 
 -- ---------------------------------------------------------

@@ -267,11 +267,13 @@ function M.keypressed(key)
   end
 end
 
-function M.mousepressed(x, y, button)
+function M.mousepressed(x, y, button, istouch)
   if button ~= 1 then return end
   if Ui.chipAt(x, y) == 1 then back() return end
   local i = rowAt(x, y)
   if i then
+    -- col dito: il primo tocco sceglie la riga, il secondo conferma
+    if Ui.firstTap(istouch, i, selected) then selected = i return end
     selected = i
     choose(i)
   end
