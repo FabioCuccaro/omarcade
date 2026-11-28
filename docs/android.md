@@ -11,7 +11,7 @@ OmArcade gira anche sul telefono, come **APK per uso personale**: lo scarichi da
 | Id del pacchetto | `io.github.fabiocuccaro.omarcade` (lo stesso dominio del plugin di Omarchy) |
 | Motore | [love-android](https://github.com/love2d/love-android) 11.5a = LÖVE 11.5 |
 | Android minimo | 4.1 (in pratica: qualunque telefono degli ultimi 10 anni) |
-| Orientamento | gira in tutti i versi (rispetta il blocco rotazione del telefono); in verticale: launcher, Quatris, Tic Tac Toe, 2048, Dama, Connect 4 |
+| Orientamento | gira in tutti i versi (rispetta il blocco rotazione del telefono); in verticale: launcher e tutti i giochi; UPDATES e GRAPHICS in arrivo |
 | Salvataggi | nella cartella privata dell'app: restano quando aggiorni, spariscono se disinstalli |
 
 ## Scaricare l'APK da GitHub
@@ -177,7 +177,10 @@ gesti al posto dei tasti.
   colonne sotto, e i menu si spostano come un blocco (`Arrange.pushFrame`). Snake e
   Minesweeper EXPERT hanno il campo più largo che alto: in verticale si **disegna girato**
   (Snake 20x30, EXPERT 16x30) e si girano anche frecce e swipe; logica e record restano
-  gli stessi, quindi si può ruotare il telefono a metà partita.
+  gli stessi, quindi si può ruotare il telefono a metà partita. Anche Pong si **gira**: la
+  fisica resta "da sinistra a destra", il disegno è ruotato (P1 in basso, CPU o P2 in alto);
+  in 2P col telefono sul tavolo ognuno usa la sua metà. Il campo prende tutto il display alto,
+  e se giri il telefono a metà scambio palla e racchette restano allo stesso punto.
 - `core/screen.lua` centra la tela nella **zona sicura** (`love.window.getSafeArea`): niente
   sotto il notch o i bordi curvi; il grigio arriva comunque fino al bordo.
 - Nitidezza: su Android LÖVE disegna sempre ai pixel veri dello schermo (`highdpi`), il gioco
@@ -199,8 +202,8 @@ love game --frames 80 --open quatris --screen play --rotate 540x1170@30 --shot g
 
 - **Su un telefono vero non è ancora stato provato**: build e logica sono verificate in CI e
   sul PC, ma tocchi, notch, suoni e velocità vanno guardati sul telefono.
-- In **verticale** manca ancora Pong; questo gioco
-  (e UPDATES / GRAPHICS) si vedono orizzontali e piccoli finché non arrivano le loro PR.
+- In **verticale** mancano ancora UPDATES e GRAPHICS: si vedono orizzontali e piccoli
+  finché non arriva la loro PR.
 - La rotazione vera (`fullUser`) è provata solo sul PC, cambiando la misura della finestra.
 - Su un telefono piccolo, in orizzontale, le caselle di Minesweeper EXPERT (30x16) sono
   minuscole: in verticale (16x30) sono più grandi.

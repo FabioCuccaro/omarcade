@@ -29,6 +29,9 @@ I comandi completi e "cosa si impara" con ogni gioco sono nel [Manuale](manuale.
 Vince chi arriva per primo a 5 punti. Modalità: contro il computer, 2 giocatori, demo.
 `W` `S` muovono la racchetta sinistra (contro il computer vanno bene anche le frecce),
 `↑` `↓` la destra in due giocatori, `P` mette in pausa.
+In verticale (telefono dritto) il campo è girato: tu in basso, il computer o P2 in alto,
+racchette che vanno a destra e sinistra (`A` `D` per P1, `←` `→` per P2). In due si mette il
+telefono sul tavolo: ognuno trascina nella sua metà, e il punteggio di P2 è capovolto verso di lui.
 
 **Si impara**: passo fisso a 60 Hz, collisioni AABB, angolo di rimbalzo, un'AI semplice e
 battibile, suoni sintetizzati (pluck e campana FM), risoluzione virtuale 960x540.

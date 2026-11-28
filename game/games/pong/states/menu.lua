@@ -16,8 +16,13 @@ local Ui           = require("core.ui")
 local Dot          = require("core.dotfont")
 local S            = require("games.pong.settings")
 local Screen       = require("core.screen")
+local Arrange      = require("core.arrange")
 
 local M = {}
+-- Anche in verticale: la lista si ingrandisce nel display stretto
+-- (vedi core/arrange.lua, pushFrame)
+M.portrait = true
+local FRAME_W = 460
 
 local W, H = L.FIELD_W, L.FIELD_H
 
@@ -38,7 +43,7 @@ local lastMouse = { x = -1, y = -1 }
 
 -- Quale riga c'è sotto il mouse / il dito? (coordinate della tela)
 local function rowAt(x, y)
-  x, y = x - L.FIELD_X, y - L.FIELD_Y
+  x, y = Arrange.toFrame(FRAME_W, x, y)
   if x < W / 2 - 204 or x > W / 2 + 200 then return nil end
   local i = math.floor((y - LIST_Y + 6) / ROW_H) + 1
   return ITEMS[i] and i or nil
@@ -67,12 +72,15 @@ function M.update(dt)
   local target = LIST_Y + (selected - 1) * ROW_H
   cursorY = cursorY + (target - cursorY) * (1 - math.exp(-dt * 18))
 
-  -- Pallina di sfondo che rimbalza sui bordi
+  -- Pallina di sfondo che rimbalza sui bordi (in verticale solo
+  -- nella parte centrale, quella che si vede nel display stretto)
+  local x0, x1 = 0, W - 8
+  if Screen.portrait then x0, x1 = W / 2 - FRAME_W / 2, W / 2 + FRAME_W / 2 - 8 end
   bob.x = bob.x + bob.vx * dt
   bob.y = bob.y + bob.vy * dt
-  if bob.x < 0 or bob.x > W - 8 then bob.vx = -bob.vx end
+  if bob.x < x0 or bob.x > x1 then bob.vx = -bob.vx end
   if bob.y < 0 or bob.y > H - 8 then bob.vy = -bob.vy end
-  bob.x = math.max(0, math.min(W - 8, bob.x))
+  bob.x = math.max(x0, math.min(x1, bob.x))
   bob.y = math.max(0, math.min(H - 8, bob.y))
 
   -- Il mouse seleziona la riga solo quando si muove
@@ -88,8 +96,7 @@ function M.draw()
   Ui.header("PONG", { { "MENU", true } }, "SELECT MODE", false)
   Ui.panel()
 
-  love.graphics.push()
-  love.graphics.translate(L.FIELD_X, L.FIELD_Y)
+  Arrange.pushFrame(FRAME_W)
 
   love.graphics.setColor(Ui.alpha(Ui.C.accent, 0.35))
   love.graphics.rectangle("fill", bob.x, bob.y, 8, 8, 2)
@@ -113,7 +120,7 @@ function M.draw()
     Ui.text(item.text, listX + 120, y, soft, Fonts.small)
   end
 
-  love.graphics.pop()
+  Arrange.pop()
 
   Ui.footer(
     { { selected / #ITEMS, "ink", "SEL", string.format("%02d", selected) },
