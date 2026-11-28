@@ -20,11 +20,14 @@ omarcade/                 -- la radice della repo è anche il plugin di Omarchy
 │   ├── launcher/         -- la griglia delle cartucce, a pagine da 6
 │   ├── games/<id>/       -- un gioco per cartella
 │   └── assets/           -- font JetBrains Mono (+ licenza), icona
+├── android/res/          -- icona e colori dell'app Android (copiati in love-android)
+├── .github/workflows/    -- android.yml: l'APK per Android su GitHub Actions
 ├── tests/<id>/           -- test delle regole, senza grafica (love tests/tris)
 ├── tests/plugin/check.sh -- la repo è un plugin valido? (bash tests/plugin/check.sh)
 └── tools/
     ├── install-linux.sh  -- comando omarcade e voce nel menu (Omarchy / Linux)
     ├── build.sh          -- crea omarcade.love e il pacchetto Windows
+    ├── build-android.sh  -- crea l'APK per Android (vedi docs/android.md)
     └── make-icon.py      -- rigenera l'icona
 ```
 
@@ -33,10 +36,11 @@ omarcade/                 -- la radice della repo è anche il plugin di Omarchy
 | File | Cosa fa |
 |------|---------|
 | `layout.lua` | Misure della tela (960x540) e del display, uguali per tutti; passo fisso `STEP = 1/60` |
-| `screen.lua` | Scala la tela nella finestra, converte il mouse, `Screen.field()` dà il display allargato, ricorda lo schermo intero |
+| `screen.lua` | Scala la tela nella finestra (nella zona sicura del telefono), converte mouse e dita (`mouse`, `down`, `touches`), `Screen.field()` dà il display allargato, ricorda lo schermo intero |
+| `platform.lua` | Su cosa gira: `Platform.mobile` (telefono), `Platform.touch` (si gioca col dito), `Platform.buzz()` (vibrazione) |
 | `state_manager.lua` | Lo stato corrente: `switch(stato, parametri)` chiama `leave` / `enter` e delega `update`, `draw`, tasti, mouse e rotella (`wheelmoved`) |
 | `registry.lua` | `Registry.launcher` e `Registry.games`, riempiti da `main.lua` (evita i `require` circolari) |
-| `ui.lua` | Palette `Ui.C`, barra in alto (`Ui.header`), display (`Ui.panel`), manopole e legenda tasti (`Ui.footer`), oscilloscopio |
+| `ui.lua` | Palette `Ui.C`, barra in alto (`Ui.header`, pillole toccabili con `Ui.chipAt`), display (`Ui.panel`), manopole e legenda tasti o gesti (`Ui.footer`), oscilloscopio |
 | `fonts.lua` | JetBrains Mono, ricreato nitido a ogni scala |
 | `dotfont.lua` | Testo e numeri a matrice di punti 5x7 |
 | `board.lua` | Scacchiera a caselle, senza grafica: colonna/riga, passi (diagonali, ortogonali, 8 direzioni), copia, nomi `a1`..`h8` |

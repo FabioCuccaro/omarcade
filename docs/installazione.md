@@ -125,17 +125,11 @@ Un gioco LÖVE si distribuisce come file **`.love`**, cioè uno ZIP della cartel
 Su Windows i record stanno in `%APPDATA%\LOVE\omarcade\`.
 Più avanti: un installer vero per Windows.
 
-## Android (idea futura)
+## Android
 
-Per ora è solo un'idea: un **APK per uso personale** con
-[love-android](https://github.com/love2d/love-android), eventualmente il Play Store in
-futuro. Cosa servirà:
-
-- **controlli touch**: 2048 e Snake si giocano già trascinando (il mouse fa da dito); per gli altri
-  giochi servono tocchi sulle caselle o pulsanti a schermo;
-- **finestre alte**: la grafica gestisce già le finestre strette e alte (launcher 2x3,
-  griglia in alto e colonne sotto), quindi il telefono in verticale è un buon punto di partenza;
-- impacchettare `omarcade.love` dentro il progetto love-android e firmare l'APK.
+APK per uso personale, costruito su GitHub (Actions → Android APK → Artifacts) o sul PC con
+`tools/build-android.sh`. Come scaricarlo, installarlo, firmarlo e giocare col dito:
+[Android](android.md).
 
 ## Altri pacchetti in futuro
 

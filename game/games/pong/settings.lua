@@ -26,6 +26,10 @@ S.SERVE_DELAY      = 1.0  -- secondi di pausa prima di ogni servizio
 -- Partita
 S.WIN_SCORE = 5
 
+-- Touch: la racchetta segue il dito, ma non più veloce di così
+-- (px/s): poco più dei tasti, perché il dito è più preciso
+S.TOUCH_SPEED = 720
+
 -- Avversario controllato dal computer
 S.CPU_SPEED    = 330      -- più lento del giocatore, così è battibile
 S.CPU_DEADZONE = 12       -- non si muove se la palla è "abbastanza" centrata

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- grigio del corpo di OmArcade (#C2C2BE, un filo più scuro del #DBDBD7
+         dell'icona, così il bordo si vede anche su uno sfondo chiaro) -->
+    <color name="omarcade_icon_background">#C2C2BE</color>
+</resources>

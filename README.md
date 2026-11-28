@@ -69,6 +69,20 @@ alias), `~/.local/share/applications/omarcade.desktop` and an icon. If LÖVE is 
 offers to install it with pacman and asks first. Remove it with `omarcade --uninstall`.
 The window class is `omarcade`, for Hyprland window rules.
 
+## Android
+
+OmArcade also runs on Android phones and tablets, in landscape, as a personal APK (not on
+the Play Store). GitHub Actions builds it on every change (**Actions → Android APK →
+Artifacts**), or build it yourself with Android Studio's SDK:
+
+```bash
+tools/build-android.sh --install   # build and install on a phone connected over USB
+```
+
+Every game is playable by touch: tap, drag, swipe, long press for the Minesweeper flag, and
+Android's back gesture works like Esc. How to install the APK, sign it with your own key and
+the full list of gestures: [docs/android.md](docs/android.md) (Italian).
+
 ## Controls
 
 | Key | Action |
@@ -90,7 +104,9 @@ BarWidget.qml        bar icon, runs bin/omarcade
 bin/omarcade         launcher: love game/, or focus the open window
 game/                the LÖVE game: core/ shared kit, launcher/, games/<id>/
 tests/               rules tests (love tests/<id>) and the plugin check
-tools/               install-linux.sh, build.sh (.love / Windows), make-icon.py
+tools/               install-linux.sh, build.sh (.love / Windows), build-android.sh, make-icon.py
+android/res/         Android app icon
+.github/workflows/   android.yml: the APK on GitHub Actions
 docs/                project wiki, in Italian
 ```
 

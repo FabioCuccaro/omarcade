@@ -365,7 +365,7 @@ function M.draw()
       { wins.O / NEED, "mid", sideName("O"), string.format("%02d", wins.O) },
       { (level - 1) / (#S.LEVELS - 1), "white", "LVL", S.LEVELS[level].name:sub(1, 3) },
       Ui.volumeKnob() },
-    keys)
+    keys, mode ~= "demo" and { { "TAP", "PLAY" } } or nil)
 end
 
 -- Tasti 1-9: il tastierino numerico segue la sua forma (7 8 9 in alto),
@@ -377,6 +377,7 @@ function M.keypressed(key)
 
   local col, row = (cursor - 1) % 3, math.floor((cursor - 1) / 3)
   if key == "escape" then
+    if not Ui.backAgain(mode ~= "demo" and not result) then return end   -- telefono: serve un secondo "indietro"
     Sfx.play("select", 0.5)
     StateManager.switch(Registry.menu)
   elseif key == "left" or key == "a" then

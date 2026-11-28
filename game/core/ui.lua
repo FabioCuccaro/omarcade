@@ -17,6 +17,7 @@ local S     = require("core.layout")   -- misure del display
 local Fonts = require("core.fonts")
 local Sfx   = require("core.sfx")
 local Screen = require("core.screen") -- display allargato a tutta finestra
+local Platform = require("core.platform")
 
 local M = {}
 
@@ -124,7 +125,7 @@ function M.header(title, chips, status, led)
   M.chipRects = {}
   for _, c in ipairs(chips or {}) do
     local w = M.chip(c[1], x, y, c[2])
-    M.chipRects[#M.chipRects + 1] = { x = x, y = y, w = w, h = 18 }
+    M.chipRects[#M.chipRects + 1] = { x = x, y = y, w = w, h = 18, text = c[1] }
     x = x + w + 6
   end
 
@@ -136,9 +137,35 @@ function M.header(title, chips, status, led)
 
   M.scope(right - 170, y - 4, 140, 26)
 
-  if status then
+  -- Un avviso breve (M.toast) prende il posto dello stato, in arancione
+  if M.toastText and M.time < M.toastUntil then
+    M.text(M.toastText, right - 400, y + 1, M.C.accent, Fonts.tiny, "right", 220)
+  elseif status then
     M.text(status, right - 400, y + 1, M.C.mid, Fonts.tiny, "right", 220)
   end
+end
+
+-- ---------------------------------------------------------
+-- Avviso breve nella barra in alto (es. "BACK AGAIN TO LEAVE").
+-- ---------------------------------------------------------
+function M.toast(text, seconds)
+  M.toastText, M.toastUntil = text, M.time + (seconds or 2)
+end
+
+-- ---------------------------------------------------------
+-- "Indietro" a metà partita, sul telefono, nei giochi senza pausa:
+-- il primo avvisa, il secondo (entro 2 s) esce. Così un gesto
+-- sbagliato non butta via la partita. Restituisce true se deve uscire.
+-- ---------------------------------------------------------
+function M.backAgain(playing)
+  if not (Platform.touch and playing) then return true end
+  if M.toastText == "BACK AGAIN TO LEAVE" and M.time < M.toastUntil then
+    M.toastUntil = 0
+    return true
+  end
+  M.toast("BACK AGAIN TO LEAVE")
+  Sfx.play("move")
+  return false
 end
 
 -- ---------------------------------------------------------
@@ -151,6 +178,12 @@ function M.chipAt(x, y)
     if x >= r.x - 2 and x < r.x + r.w + 2 and y >= r.y - 4 and y < r.y + r.h + 4 then return i end
   end
   return nil
+end
+
+-- Il testo della pillola sotto il punto (x, y), o nil
+function M.chipTextAt(x, y)
+  local i = M.chipAt(x, y)
+  return i and M.chipRects[i].text or nil
 end
 
 -- ---------------------------------------------------------
@@ -245,16 +278,37 @@ function M.encoder(cx, cy, r, value, color, label, readout)
 end
 
 -- ---------------------------------------------------------
+-- Sul telefono la legenda non parla di tasti ma di gesti.
+--   taps = lista di { gesto, azione } (es. { "SWIPE", "MOVE" }),
+--          scelta dallo stato; se manca, resta solo "BACK", con
+--          l'azione che aveva ESC (il tasto indietro di Android).
+-- ---------------------------------------------------------
+local function touchLegend(keys, taps)
+  local list = {}
+  for _, t in ipairs(taps or {}) do list[#list + 1] = t end
+  for _, k in ipairs(keys) do
+    if k[1] == "ESC" then list[#list + 1] = { "BACK", k[2] } end
+  end
+  return list
+end
+
+-- ---------------------------------------------------------
 -- Riga di manopole in basso + legenda dei tasti a destra.
 --   knobs = lista di { value, colorName, label, readout }
 --   keys  = lista di { tasto, azione }
+--   taps  = (facoltativa) la legenda per il touch, vedi sopra
 -- ---------------------------------------------------------
-function M.footer(knobs, keys)
+function M.footer(knobs, keys, taps)
+  if Platform.touch then keys = touchLegend(keys, taps) end
   -- Le manopole stanno subito sotto il display allargato
   local fx, fy, fw, fh = Screen.field()
   local cy = fy + fh + 42
+  M.volumeRect = nil
   for i, k in ipairs(knobs) do
-    M.encoder(fx + 30 + (i - 1) * 96, cy, 22, k[1], M.C[k[2]], k[3], k[4])
+    local cx = fx + 30 + (i - 1) * 96
+    M.encoder(cx, cy, 22, k[1], M.C[k[2]], k[3], k[4])
+    -- la manopola VOL si può anche toccare (vedi M.volumeTap)
+    if k[3] == "VOL" then M.volumeRect = { x = cx - 40, y = cy - 32, w = 80, h = 72 } end
   end
 
   -- Legenda: tasto in un riquadro + azione
@@ -282,6 +336,34 @@ end
 -- ---------------------------------------------------------
 function M.volumeKnob()
   return { Sfx.volume / 10, "accent", "VOL", string.format("%02d", Sfx.volume) }
+end
+
+-- ---------------------------------------------------------
+-- Regola del dito: "tocca per scegliere, tocca di nuovo per
+-- confermare". Sul telefono un tocco su una voce NON selezionata la
+-- seleziona soltanto (suono "move"); un tocco sulla voce già scelta
+-- la conferma. Col mouse si conferma al primo clic, come sempre.
+-- Restituisce true se il tocco ha solo selezionato.
+-- ---------------------------------------------------------
+function M.firstTap(istouch, index, selected)
+  if istouch and index ~= selected then
+    Sfx.play("move")
+    return true
+  end
+  return false
+end
+
+-- ---------------------------------------------------------
+-- Tocco (o clic) sulla manopola VOL: metà sinistra abbassa,
+-- metà destra alza. Restituisce true se il tocco era lì.
+-- (main.lua la chiama prima di passare il clic allo stato)
+-- ---------------------------------------------------------
+function M.volumeTap(x, y)
+  local r = M.volumeRect
+  if not r or x < r.x or x > r.x + r.w or y < r.y or y > r.y + r.h then return false end
+  Sfx.setVolume(Sfx.volume + (x < r.x + r.w / 2 and -1 or 1))
+  Sfx.play("move")
+  return true
 end
 
 -- ---------------------------------------------------------

@@ -43,7 +43,7 @@ M.PLUGIN_ID = "io.github.fabiocuccaro.omarcade"
 
 -- Stato attuale, letto dalla schermata UPDATES e dal launcher:
 --   idle, checking, uptodate, available, offline, auth, nogit,
---   norepo, error, updating, updated, failed
+--   norepo, error, updating, updated, failed, apk (telefono)
 M.status = "idle"
 M.info = {}       -- dettagli: localShort, latest, date, subject, behind, message, branch
 M.ctx = nil       -- da dove arriviamo (vedi M.detect)
@@ -115,6 +115,7 @@ end
 
 -- Cosa scrivere per aggiornare a mano
 function M.manualHint(ctx)
+  if ctx and ctx.installer == "apk" then return "INSTALL THE NEW APK OVER THIS ONE (SEE docs/android.md)" end
   if not ctx or not ctx.repo then return "DOWNLOAD IT FROM " .. M.PAGE:upper() end
   if ctx.installer == "linux" then return "RUN IN A TERMINAL: omarcade --update" end
   if ctx.installer == "omarchy" then return "RUN IN A TERMINAL: omarchy plugin update " .. (ctx.plugin or M.PLUGIN_ID) end
@@ -149,6 +150,18 @@ end
 -- ---------------------------------------------------------
 function M.detect()
   local ctx = { os = love.system.getOS() }
+  -- Telefono: niente git e niente terminale. La versione nuova è un
+  -- APK nuovo da installare sopra (docs/android.md). Il file BUILD lo
+  -- scrive tools/build-android.sh dentro l'APK: sha=..., date=...
+  if ctx.os == "Android" or ctx.os == "iOS" then
+    ctx.installer = "apk"
+    local build = love.filesystem.getInfo("BUILD") and love.filesystem.read("BUILD")
+    if build then
+      local v = M.parseVersionFile(build)
+      ctx.ref, ctx.built = v.sha, v.date
+    end
+    return ctx
+  end
   local version = love.filesystem.getInfo("VERSION") and love.filesystem.read("VERSION")
   if version then
     local v = M.parseVersionFile(version)
@@ -281,6 +294,10 @@ end
 function M.check(ctx)
   if M.busy() then return end
   M.ctx = ctx or M.ctx or M.detect()
+  if M.ctx.installer == "apk" then
+    M.status, M.info = "apk", {}
+    return
+  end
   if not M.ctx.repo then
     M.status, M.info = "norepo", {}
     return
@@ -331,6 +348,10 @@ function M.demo(status)
   M.ctx = { os = "Linux", repo = "/home/you/LUA", ref = "b922a19", installer = "linux" }
   M.status = status or "idle"
   M.info = { localShort = "b922a19", branch = "main" }
+  if status == "apk" then
+    M.ctx = { os = "Android", installer = "apk", ref = "b922a19", built = "2026-11-28" }
+    M.info = {}
+  end
   if status == "available" or status == "updated" then
     M.info.latest, M.info.date, M.info.subject, M.info.behind = "4f1c2d9", "2026-11-28", "Snake", 3
   elseif status == "uptodate" then

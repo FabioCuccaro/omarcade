@@ -30,6 +30,7 @@ local Logic        = require("games.mines.logic")
 local Scores       = require("games.mines.scores")
 local Tiles        = require("games.mines.tiles")
 local Arrange      = require("core.arrange")
+local Platform     = require("core.platform")
 
 local M = {}
 
@@ -51,6 +52,10 @@ local demoTimer = 0
 local lastMouse = { x = -1, y = -1 }
 local lastClick = { i = nil, t = -1 }   -- per riconoscere il doppio clic
 local DOUBLE_CLICK = 0.35               -- secondi massimi tra i due clic
+-- Touch: dito giù su una casella. Si decide quando si alza
+-- (tocco = apri) o dopo S.LONG_PRESS secondi fermo (= bandierina).
+local press = nil                       -- { i, x, y, t, done }
+local tapCell                           -- (definita più sotto)
 
 -- ---------------------------------------------------------
 -- Dove stanno campo e colonne nel display allargato (core/arrange.lua)
@@ -85,6 +90,7 @@ end
 -- ESPERTO (30x16) sta nel display lasciando spazio ai lati.
 -- ---------------------------------------------------------
 local function newGame()
+  press = nil
   lv = S.LEVELS[level]
   board = Logic.new(lv.cols, lv.rows, lv.mines)
   CS = math.floor(math.min(S.MAX_CELL, (H - 24) / lv.rows, (W - 2 * S.SIDE_W) / lv.cols))
@@ -221,6 +227,19 @@ function M.enter(previousState, params)
   lastMouse.x, lastMouse.y = Screen.mouse()
 end
 
+-- ---------------------------------------------------------
+-- Clic sinistro o tocco breve su una casella.
+-- Primo clic su una bandierina: non fa nulla (e non suona "nope").
+-- Il secondo clic entro DOUBLE_CLICK secondi apre intorno a lei.
+-- ---------------------------------------------------------
+tapCell = function(i)
+  local double = lastClick.i == i and Ui.time - lastClick.t < DOUBLE_CLICK
+  lastClick.i, lastClick.t = i, Ui.time
+  if double then lastClick.i = nil end   -- un terzo clic non conta come doppio
+  if board.cells[i].flag and not double then return end
+  openCell(i)                 -- su un numero già aperto fa l'accordo
+end
+
 function M.update(dt)
   for i in pairs(reveal) do reveal[i] = reveal[i] - dt end
   for i in pairs(flagAnim) do flagAnim[i] = flagAnim[i] + dt end
@@ -247,6 +266,22 @@ function M.update(dt)
       if action == "flag" then flagCell(i) else openCell(i) end
     end
     return
+  end
+
+  -- Touch: tocco lungo = bandierina, tocco breve = apri
+  if press then
+    local px, py = Screen.mouse()
+    press.t = press.t + dt
+    if math.abs(px - press.x) > S.PRESS_SLOP or math.abs(py - press.y) > S.PRESS_SLOP then
+      press = nil                                     -- il dito è scivolato: niente
+    elseif not Screen.down() then
+      if not press.done then tapCell(press.i) end     -- alzato presto: è un tocco
+      press = nil
+    elseif not press.done and press.t >= S.LONG_PRESS then
+      press.done = true                               -- fermo abbastanza: bandierina
+      flagCell(press.i)
+      Platform.buzz(0.03)
+    end
   end
 
   -- Il mouse che si muove sposta il cursore
@@ -316,6 +351,14 @@ local function drawCursor()
   love.graphics.line(x2 - len, y1, x2, y1, x2, y1 + len)
   love.graphics.line(x1, y2 - len, x1, y2, x1 + len, y2)
   love.graphics.line(x2 - len, y2, x2, y2, x2, y2 - len)
+
+  -- Tocco lungo in corso: la casella si riempie piano di arancio
+  if press and not press.done and press.t > 0.1 then
+    local k = math.min(1, (press.t - 0.1) / (S.LONG_PRESS - 0.1))
+    local px, py = cellPos(press.i)
+    love.graphics.setColor(Ui.alpha(Ui.C.accent, 0.35))
+    love.graphics.rectangle("fill", px, py + CS * (1 - k), CS, CS * k)
+  end
   love.graphics.setLineWidth(1)
 end
 
@@ -358,7 +401,8 @@ local function drawLeft()
 
   -- Promemoria per il mouse
   if mode ~= "demo" then
-    Ui.text("CLICK  OPEN\nRIGHT CLICK  FLAG\nCLICK ON N.  CHORD\n2-CLICK FLAG  CHORD\nR  NEW GAME",
+    Ui.text(Platform.touch and "TAP  OPEN\nHOLD  FLAG\nTAP ON N.  CHORD\n2-TAP FLAG  CHORD"
+      or "CLICK  OPEN\nRIGHT CLICK  FLAG\nCLICK ON N.  CHORD\n2-CLICK FLAG  CHORD\nR  NEW GAME",
       left - 76, H - 92, Ui.C.mid, Fonts.tiny, "center", 152)
   end
 end
@@ -417,13 +461,14 @@ function M.draw()
       { (time % 60) / 60, "mid", "TIME", three(math.floor(time)) },
       { (level - 1) / (#S.LEVELS - 1), "white", "LVL", lv.name:sub(1, 3) },
       Ui.volumeKnob() },
-    keys)
+    keys, mode ~= "demo" and { { "TAP", "OPEN" }, { "HOLD", "FLAG" } } or nil)
 end
 
 function M.keypressed(key)
   if Ui.volumeKey(key) then return end
 
   if key == "escape" then
+    if not Ui.backAgain(mode ~= "demo" and board.state == "play" and board.placed) then return end   -- telefono: serve un secondo "indietro"
     Sfx.play("select", 0.5)
     StateManager.switch(Registry.menu)
     return
@@ -459,7 +504,7 @@ function M.keypressed(key)
   if cursor ~= before then Sfx.play("move") end
 end
 
-function M.mousepressed(x, y, button)
+function M.mousepressed(x, y, button, istouch)
   if mode == "demo" then return end
   if board.state ~= "play" then
     if button == 1 then Sfx.play("select"); newGame() end
@@ -469,14 +514,11 @@ function M.mousepressed(x, y, button)
   local i = cellAt(mouseToBoard(x, y))
   if not i then return end
   cursor = i
-  if button == 1 then
-    -- Primo clic su una bandierina: non fa nulla (e non suona "nope").
-    -- Il secondo clic entro DOUBLE_CLICK secondi apre intorno a lei.
-    local double = lastClick.i == i and Ui.time - lastClick.t < DOUBLE_CLICK
-    lastClick.i, lastClick.t = i, Ui.time
-    if double then lastClick.i = nil end   -- un terzo clic non conta come doppio
-    if board.cells[i].flag and not double then return end
-    openCell(i)                 -- su un numero già aperto fa l'accordo
+  if button == 1 and istouch then
+    -- Dito: aspettiamo di sapere se è un tocco o un tocco lungo (update)
+    press = { i = i, x = x, y = y, t = 0 }
+  elseif button == 1 then
+    tapCell(i)
   elseif button == 2 then
     flagCell(i)
   elseif button == 3 and (board.cells[i].open or board.cells[i].flag) then

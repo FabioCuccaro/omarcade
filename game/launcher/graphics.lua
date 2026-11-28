@@ -144,7 +144,8 @@ function M.draw()
       { love.timer.getFPS() / 240, "accent", "FPS", string.format("%03d", love.timer.getFPS()) },
       { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
       Ui.volumeKnob() },
-    { { "↑/↓", "SELECT" }, { "←/→", "CHANGE" }, { "ENTER", "OK" }, { "ESC", "BACK" } })
+    { { "↑/↓", "SELECT" }, { "←/→", "CHANGE" }, { "ENTER", "OK" }, { "ESC", "BACK" } },
+    { { "TAP", "CHOOSE" } })
 end
 
 function M.keypressed(key)
@@ -172,13 +173,15 @@ function M.keypressed(key)
   end
 end
 
-function M.mousepressed(x, y, button)
+function M.mousepressed(x, y, button, istouch)
   if button ~= 1 then return end
   local chip = Ui.chipAt(x, y)
   if chip == 1 then back() return end
   if chip == 2 then Sfx.play("select"); StateManager.switch(require("launcher.updates")) return end
   local i = rowAt(x, y)
   if i then
+    -- col dito: il primo tocco sceglie la riga, il secondo cambia il valore
+    if Ui.firstTap(istouch, i, selected) then selected = i return end
     selected = i
     choose(i, 1)
   end

@@ -12,6 +12,7 @@ local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
 local Dot          = require("core.dotfont")
 local S            = require("games.pong.settings")
+local Platform     = require("core.platform")
 
 local M = {}
 
@@ -70,7 +71,8 @@ function M.draw()
   Dot.drawCentered("-", W / 2, 170, pitch, Ui.C.mid)
   Dot.draw(s2, W / 2 + 40, 170, pitch, c2, Ui.C.ghost)
 
-  Ui.text("ENTER  PLAY AGAIN      ESC  MENU", 0, 270, Ui.C.mid, Fonts.small, "center", W)
+  Ui.text(Platform.touch and "TAP  PLAY AGAIN      BACK  MENU" or "ENTER  PLAY AGAIN      ESC  MENU",
+    0, 270, Ui.C.mid, Fonts.small, "center", W)
 
   love.graphics.pop()
 
@@ -79,7 +81,8 @@ function M.draw()
       { result.score2 / S.WIN_SCORE, "mid", result.mode == "2p" and "P2" or "CPU", s2 },
       { 1, "white", "SET", "END" },
       Ui.volumeKnob() },
-    { { "ENTER", "REPLAY" }, { "-/+", "VOL" }, { "ESC", "MENU" } })
+    { { "ENTER", "REPLAY" }, { "-/+", "VOL" }, { "ESC", "MENU" } },
+    { { "TAP", "REPLAY" } })
 end
 
 function M.keypressed(key)
@@ -91,6 +94,11 @@ function M.keypressed(key)
     Sfx.play("select", 0.5)
     StateManager.switch(Registry.menu)
   end
+end
+
+-- Un tocco (dopo un attimo, per non saltare la schermata) = rivincita
+function M.mousepressed(x, y, button)
+  if button == 1 and result.mode ~= "demo" and timer > 0.6 then M.keypressed("return") end
 end
 
 return M

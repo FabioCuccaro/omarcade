@@ -19,6 +19,7 @@ local Registry     = require("core.registry")
 local StateManager = require("core.state_manager")
 local L            = require("core.layout")
 local Fonts        = require("core.fonts")
+local Platform     = require("core.platform")
 local Screen       = require("core.screen")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
@@ -214,13 +215,19 @@ function M.update(dt)
 
   -- Clic o tocco: si decide quando si alza il dito. Un trascinamento
   -- di lato sfoglia le pagine, un tocco fermo apre la carta.
-  if press and not love.mouse.isDown(1) then
+  if press and not Screen.down() then
     local dx = mx - press.x
     if math.abs(dx) >= SWIPE and math.abs(dx) > math.abs(my - press.y) then
       turnPage(dx < 0 and 1 or -1)
     elseif press.slot and cardAt(mx, my) == press.slot then
-      selected = press.slot
-      open(press.slot)
+      -- col dito: il primo tocco sceglie la cartuccia, il secondo la apre
+      if press.touch and press.was ~= press.slot then
+        selected = press.slot
+        Sfx.play("move")
+      else
+        selected = press.slot
+        open(press.slot)
+      end
     end
     press = nil
   end
@@ -273,7 +280,7 @@ local function drawCard(i, x, y)
     if Fonts.width(titleFont, game.title) > x + CARD_W - tx - 10 then titleFont = Fonts.small end
     Ui.text(game.title, tx, y + 34, Ui.C.ink, titleFont)
     Ui.text(game.info, tx, y + 60, Ui.C.mid, Fonts.tiny)
-    Ui.chip(active and "ENTER  PLAY" or "READY", tx, y + CARD_H - 30, active)
+    Ui.chip(active and (Platform.touch and "TAP  PLAY" or "ENTER  PLAY") or "READY", tx, y + CARD_H - 30, active)
   else
     -- Slot libero: una crocetta al centro e la scritta
     love.graphics.setColor(Ui.C.line)
@@ -316,7 +323,7 @@ local function drawPageDots(y)
   Ui.text(string.format("PAGE %02d / %02d", currentPage(), n), GRID_X, y - 4, Ui.C.mid, Fonts.tiny,
     "right", GRID_W)
   if n > 1 then
-    Ui.text("PGUP / PGDN · WHEEL · SWIPE", GRID_X, y - 4, Ui.C.line, Fonts.tiny)
+    Ui.text(Platform.touch and "SWIPE FOR MORE GAMES" or "PGUP / PGDN · WHEEL · SWIPE", GRID_X, y - 4, Ui.C.line, Fonts.tiny)
   end
 end
 
@@ -383,7 +390,8 @@ function M.draw()
         string.format("%d/%d", currentPage(), pageCount()) },
       { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
       Ui.volumeKnob() },
-    { { "ARROWS", "SELECT" }, { "PGUP/DN", "PAGE" }, { "ENTER", "PLAY" }, { "U", "UPDATES" }, { "ESC", "QUIT" } })
+    { { "ARROWS", "SELECT" }, { "PGUP/DN", "PAGE" }, { "ENTER", "PLAY" }, { "U", "UPDATES" }, { "ESC", "QUIT" } },
+    { { "TAP", "PLAY" }, { "SWIPE", "PAGE" } })
 end
 
 function M.keypressed(key)
@@ -440,7 +448,7 @@ function M.keypressed(key)
   if selected ~= before then Sfx.play("move") end
 end
 
-function M.mousepressed(x, y, button)
+function M.mousepressed(x, y, button, istouch)
   if button ~= 1 then return end
   -- La pillola UPDATES in alto apre la schermata degli aggiornamenti
   if Ui.chipAt(x, y) == 2 then openUpdates() return end
@@ -449,7 +457,7 @@ function M.mousepressed(x, y, button)
   if d and pageCount() > 1 then turnPage(d) return end
   -- La carta si apre quando si alza il dito (vedi update), così un
   -- trascinamento di lato può sfogliare le pagine
-  press = { x = x, y = y, slot = cardAt(x, y) }
+  press = { x = x, y = y, slot = cardAt(x, y), touch = istouch, was = selected }
 end
 
 function M.wheelmoved(dx, dy)

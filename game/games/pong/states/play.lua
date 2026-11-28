@@ -24,6 +24,8 @@ local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
 local Dot          = require("core.dotfont")
 local S            = require("games.pong.settings")
+local Screen       = require("core.screen")
+local Platform     = require("core.platform")
 
 local M = {}
 
@@ -120,6 +122,37 @@ local function keyDir(upKey, downKey)
   if love.keyboard.isDown(upKey) then dir = dir - 1 end
   if love.keyboard.isDown(downKey) then dir = dir + 1 end
   return dir
+end
+
+-- ---------------------------------------------------------
+-- Touch / mouse: la racchetta va verso il dito (o il puntatore
+-- premuto), non più veloce di S.TOUCH_SPEED: chi usa le dita non
+-- deve battere il computer solo perché "teletrasporta" la racchetta.
+--   side = "left" o "right": in 2P ogni giocatore usa la sua metà
+--   dello schermo; contro il computer va bene qualsiasi punto.
+-- Restituisce la y (del campo) a cui puntare, o nil se nessun dito.
+-- ---------------------------------------------------------
+local function touchTarget(side)
+  local fingers = Screen.touches()
+  if #fingers == 0 and Screen.down() then
+    local mx, my = Screen.mouse()
+    fingers = { { x = mx, y = my } }
+  end
+  for _, f in ipairs(fingers) do
+    local fx, fy = f.x - L.FIELD_X, f.y - L.FIELD_Y
+    -- niente racchetta se tocchi la barra in alto (la pillola PAUSE)
+    if fy > -12 then
+      if mode ~= "2p" or (side == "left") == (fx < W / 2) then return fy end
+    end
+  end
+  return nil
+end
+
+local function movePaddleTo(p, targetY, dt)
+  local center = p.y + p.h / 2
+  local step = S.TOUCH_SPEED * dt
+  local d = math.max(-step, math.min(step, targetY - center))
+  p.y = math.max(0, math.min(H - p.h, p.y + d))
 end
 
 -- ---------------------------------------------------------
@@ -252,6 +285,8 @@ function M.update(dt)
   -- 1) Racchette ---------------------------------------
   if mode == "demo" then
     movePaddle(left, cpuDir(left, -1), S.CPU_SPEED, dt)
+  elseif touchTarget("left") then
+    movePaddleTo(left, touchTarget("left"), dt)
   elseif mode == "cpu" then
     -- Contro il computer puoi usare sia W/S sia le frecce
     local dir = keyDir("w", "s") + keyDir("up", "down")
@@ -262,7 +297,12 @@ function M.update(dt)
   end
 
   if mode == "2p" then
-    movePaddle(right, keyDir("up", "down"), S.PADDLE_SPEED, dt)
+    local ty = touchTarget("right")
+    if ty then
+      movePaddleTo(right, ty, dt)
+    else
+      movePaddle(right, keyDir("up", "down"), S.PADDLE_SPEED, dt)
+    end
   else
     movePaddle(right, cpuDir(right, 1), S.CPU_SPEED, dt)
   end
@@ -371,7 +411,7 @@ local function drawField()
   if paused then
     Ui.veil(0.85)
     Dot.drawCentered("PAUSE", W / 2, H / 2 - 40, 8, Ui.C.ink, Ui.C.ghost)
-    Ui.text("P  RESUME", 0, H / 2 + 36, Ui.C.mid, Fonts.small, "center", W)
+    Ui.text(Platform.touch and "TAP TO RESUME" or "P  RESUME", 0, H / 2 + 36, Ui.C.mid, Fonts.small, "center", W)
   end
 end
 
@@ -379,6 +419,10 @@ function M.draw()
   local modeChips = {
     { "CPU", mode == "cpu" }, { "2P", mode == "2p" }, { "DEMO", mode == "demo" },
   }
+  -- La quarta pillola mette in pausa (si tocca col dito)
+  if mode ~= "demo" then modeChips[4] = { "PAUSE", paused } end
+  -- In pausa compare MENU: col dito si esce anche senza il tasto indietro
+  if paused then modeChips[#modeChips + 1] = { "MENU", false } end
   Ui.header("PONG", modeChips,
     string.format("FIRST TO %02d  ·  RALLY %02d", S.WIN_SCORE, rally), not paused)
 
@@ -407,18 +451,39 @@ function M.draw()
   else
     keys = { { "-/+", "VOL" }, { "ESC", "MENU" } }
   end
-  Ui.footer(knobs, keys)
+  local taps = {}
+  if mode == "2p" then
+    taps = { { "DRAG LEFT", "P1" }, { "DRAG RIGHT", "P2" } }
+  elseif mode == "cpu" then
+    taps = { { "DRAG", "MOVE" } }
+  end
+  Ui.footer(knobs, keys, taps)
 end
 
 function M.keypressed(key)
   if Ui.volumeKey(key) then return end
   if key == "escape" then
+    -- Telefono: "indietro" durante la partita prima mette in pausa
+    if Platform.touch and mode ~= "demo" and not paused then M.keypressed("p") return end
     Sfx.play("select", 0.5)
     StateManager.switch(Registry.menu)
   elseif key == "p" and mode ~= "demo" then
     paused = not paused
     Sfx.play("select", paused and 0.75 or 1)
   end
+end
+
+-- Tocco: la pillola PAUSE in alto, oppure (in pausa) ovunque per riprendere.
+-- Il resto del tocco lo legge update() con touchTarget().
+function M.mousepressed(x, y, button)
+  -- pillola MENU (solo in pausa): come il secondo "indietro"
+  if button == 1 and Ui.chipTextAt(x, y) == "MENU" then
+    Sfx.play("select", 0.5)
+    StateManager.switch(Registry.menu)
+    return
+  end
+  if button ~= 1 or mode == "demo" then return end
+  if Ui.chipAt(x, y) == 4 or paused then M.keypressed("p") end
 end
 
 return M

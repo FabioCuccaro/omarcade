@@ -22,6 +22,7 @@ local Registry     = require("games.quatris.registry")
 local StateManager = require("core.state_manager")
 local L            = require("core.layout")
 local Fonts        = require("core.fonts")
+local Platform     = require("core.platform")
 local Screen       = require("core.screen")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
@@ -282,7 +283,7 @@ local function updateTouch(dt)
   touch.t = touch.t + dt
   touch.far = touch.far or (math.abs(dx) > S.TAP_MAX or math.abs(dy) > S.TAP_MAX)
 
-  if not love.mouse.isDown(1) then
+  if not Screen.down() then
     -- dito alzato: tocco breve = ruota, lancio verso il basso = caduta secca
     if canPlay() then
       if not touch.far and touch.t < S.TAP_TIME then
@@ -589,7 +590,7 @@ local function drawLeft()
   end
 
   if mode ~= "demo" then
-    Ui.text("←/→ MOVE  ↓ SOFT\n↑/X ROTATE  Z BACK\nSPACE DROP  C HOLD",
+    Ui.text(Platform.touch and "TAP THE BOX ABOVE\nTO HOLD A PIECE" or "←/→ MOVE  ↓ SOFT\n↑/X ROTATE  Z BACK\nSPACE DROP  C HOLD",
       LC - 100, H - 62, Ui.C.mid, Fonts.tiny, "center", 200)
   end
 end
@@ -611,7 +612,8 @@ local function drawRight()
   if isRecord then chipCentered("NEW RECORD", RC, 236, true) end
 
   if mode ~= "demo" then
-    Ui.text("TAP ROTATE · DRAG MOVE\nFLICK DOWN  DROP\nP PAUSE  R NEW GAME",
+    Ui.text(Platform.touch and "TAP ROTATE · DRAG MOVE\nFLICK DOWN  DROP\nPAUSE  TOP BAR"
+      or "TAP ROTATE · DRAG MOVE\nFLICK DOWN  DROP\nP PAUSE  R NEW GAME",
       RC - 100, H - 62, Ui.C.mid, Fonts.tiny, "center", 200)
   end
 end
@@ -619,6 +621,8 @@ end
 function M.draw()
   local chips = { { mode == "demo" and "DEMO" or "MARATHON", true },
                   { "PAUSE", phase == "pause" } }
+  -- In pausa compare MENU: col dito si esce anche senza il tasto indietro
+  if phase == "pause" then chips[#chips + 1] = { "MENU", false } end
   Ui.header("QUATRIS", chips,
     string.format("LEVEL %02d · %03d LINES", game.level, game.lines), phase == "run")
 
@@ -653,13 +657,16 @@ function M.draw()
       { math.min(1, (game.level - 1) / 19), "mid", "ROWS/S", speed },
       { (game.lines % S.LINES_PER_LEVEL) / S.LINES_PER_LEVEL, "white", "LINES", string.format("%03d", game.lines) },
       Ui.volumeKnob() },
-    keys)
+    keys, mode ~= "demo" and { { "TAP", "ROTATE" }, { "DRAG", "MOVE" }, { "FLICK", "DROP" } } or nil)
 end
 
 function M.keypressed(key)
   if Ui.volumeKey(key) then return end
 
   if key == "escape" then
+    -- Telefono: "indietro" durante la partita prima la mette in pausa,
+    -- il secondo "indietro" torna al menu (non si perde la partita per sbaglio)
+    if Platform.touch and mode ~= "demo" and (phase == "run" or phase == "clear" or phase == "ready") then togglePause() return end
     Sfx.play("select", 0.5)
     StateManager.switch(Registry.menu)
     return
@@ -704,6 +711,12 @@ function M.keypressed(key)
 end
 
 function M.mousepressed(x, y, button)
+  -- pillola MENU (solo in pausa): come il secondo "indietro"
+  if button == 1 and Ui.chipTextAt(x, y) == "MENU" then
+    Sfx.play("select", 0.5)
+    StateManager.switch(Registry.menu)
+    return
+  end
   if button ~= 1 then return end
   -- La pillola PAUSE in alto mette e toglie la pausa
   if Ui.chipAt(x, y) == 2 and mode ~= "demo" then togglePause() return end

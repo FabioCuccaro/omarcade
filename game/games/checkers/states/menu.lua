@@ -149,7 +149,8 @@ function M.draw()
       { played > 0 and st.wins / played or 0, "white", "WIN%",
         played > 0 and string.format("%03d", math.floor(st.wins * 100 / played)) or "---" },
       Ui.volumeKnob() },
-    { { "↑/↓", "SELECT" }, { "←/→", "LEVEL" }, { "ENTER", "OK" }, { "ESC", "BACK" } })
+    { { "↑/↓", "SELECT" }, { "←/→", "LEVEL" }, { "ENTER", "OK" }, { "ESC", "BACK" } },
+    { { "TAP", "CHOOSE" } })
 end
 
 function M.keypressed(key)
@@ -175,7 +176,7 @@ function M.keypressed(key)
   end
 end
 
-function M.mousepressed(x, y, button)
+function M.mousepressed(x, y, button, istouch)
   if button ~= 1 then return end
   local lx, ly = x - L.FIELD_X, y - L.FIELD_Y
   if ly >= CHIP_Y - 6 and ly <= CHIP_Y + 24 then
@@ -185,6 +186,8 @@ function M.mousepressed(x, y, button)
   end
   local i = rowAt(x, y)
   if i then
+    -- col dito: il primo tocco sceglie la riga, il secondo conferma
+    if Ui.firstTap(istouch, i, selected) then selected = i return end
     selected = i
     choose(i)
   end

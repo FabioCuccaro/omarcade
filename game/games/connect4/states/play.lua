@@ -28,6 +28,7 @@ local StateManager = require("core.state_manager")
 local L            = require("core.layout")
 local Fonts        = require("core.fonts")
 local Screen       = require("core.screen")
+local Platform     = require("core.platform")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
 local Dot          = require("core.dotfont")
@@ -529,6 +530,9 @@ local function drawSide(side)
   if isHuman(side) and (side == DARK or mode == "2p") then
     local help = side == DARK and "TAP A COLUMN TO DROP\n← → CHOOSE · ENTER DROP"
       or "1-7 DROP AT ONCE\nP PAUSE · ESC MENU"
+    if Platform.touch then
+      help = side == DARK and "TAP A COLUMN TO DROP" or "PAUSE  TOP BAR"
+    end
     Ui.text(help, cx - 110, H - 46, Ui.C.mid, Fonts.tiny, "center", 220)
   end
 end
@@ -541,6 +545,8 @@ function M.draw()
   local chips = { { mode == "demo" and "DEMO" or (mode == "2p" and "2P" or "CPU"), true } }
   if mode ~= "2p" then chips[#chips + 1] = { cpuLevel().name, false } end
   chips[#chips + 1] = { "PAUSE", phase == "pause" }
+  -- In pausa compare MENU: col dito si esce anche senza il tasto indietro
+  if phase == "pause" then chips[#chips + 1] = { "MENU", false } end
   local status = phase == "over" and "GAME OVER"
     or string.format("DISC %02d  ·  %s TO PLAY", game.ply + 1, game.turn == DARK and "DARK" or "LIGHT")
   Ui.header("CONNECT 4", chips, status, phase == "play")
@@ -575,7 +581,7 @@ function M.draw()
       { mode == "2p" and 0 or (cpuLevel().depth - 2) / (S.LEVELS[#S.LEVELS].depth - 2), "white", "LVL",
         mode == "2p" and "---" or cpuLevel().name:sub(1, 3) },
       Ui.volumeKnob() },
-    keys)
+    keys, mode ~= "demo" and { { "TAP", "DROP" } } or nil)
 end
 
 -- ---------------------------------------------------------
@@ -585,6 +591,9 @@ function M.keypressed(key)
   if Ui.volumeKey(key) then return end
 
   if key == "escape" then
+    -- Telefono: "indietro" durante la partita prima la mette in pausa,
+    -- il secondo "indietro" torna al menu (non si perde la partita per sbaglio)
+    if Platform.touch and mode ~= "demo" and phase == "play" then togglePause() return end
     Sfx.play("select", 0.5)
     StateManager.switch(Registry.menu)
     return
@@ -615,6 +624,12 @@ function M.keypressed(key)
 end
 
 function M.mousepressed(x, y, button)
+  -- pillola MENU (solo in pausa): come il secondo "indietro"
+  if button == 1 and Ui.chipTextAt(x, y) == "MENU" then
+    Sfx.play("select", 0.5)
+    StateManager.switch(Registry.menu)
+    return
+  end
   -- La pillola PAUSE in alto mette e toglie la pausa
   if button == 1 and Ui.chipAt(x, y) == pauseChipIndex() then togglePause() return end
   if phase == "pause" then

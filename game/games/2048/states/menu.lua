@@ -129,7 +129,8 @@ function M.draw()
       { math.min(1, Scores.best / 20000), "mid", "REC", string.format("%03d", math.floor(Scores.best / 1000)) .. "K" },
       { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
       Ui.volumeKnob() },
-    { { "↑/↓", "SELECT" }, { "ENTER", "OK" }, { "-/+", "VOL" }, { "ESC", "BACK" } })
+    { { "↑/↓", "SELECT" }, { "ENTER", "OK" }, { "-/+", "VOL" }, { "ESC", "BACK" } },
+    { { "TAP", "CHOOSE" } })
 end
 
 function M.keypressed(key)
@@ -151,9 +152,11 @@ function M.keypressed(key)
   end
 end
 
-function M.mousepressed(x, y, button)
+function M.mousepressed(x, y, button, istouch)
   local i = rowAt(x, y)
   if button == 1 and i then
+    -- col dito: il primo tocco sceglie la riga, il secondo conferma
+    if Ui.firstTap(istouch, i, selected) then selected = i return end
     selected = i
     choose(i)
   end

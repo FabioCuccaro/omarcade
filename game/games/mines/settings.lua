@@ -20,6 +20,10 @@ S.DEFAULT_LEVEL = 1
 S.MAX_CELL = 36
 S.SIDE_W = 150            -- spazio ai lati per contatore e tempo
 
+-- Touch
+S.LONG_PRESS  = 0.40      -- secondi di dito fermo per mettere la bandierina
+S.PRESS_SLOP  = 14        -- di quanto può scivolare il dito (px della tela)
+
 -- Animazioni ("juice" sobrio)
 S.WAVE_STEP  = 0.018      -- secondi di ritardo per ogni passo dal clic (onda)
 S.MINE_STEP  = 0.03       -- a partita persa le mine compaiono una dopo l'altra

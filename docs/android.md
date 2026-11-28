@@ -1,0 +1,178 @@
+# Android
+
+[← Wiki](README.md)
+
+OmArcade gira anche sul telefono, come **APK per uso personale**: lo scarichi da GitHub
+(o lo compili sul tuo PC) e lo installi a mano. Niente Play Store per ora.
+
+| | |
+|---|---|
+| Nome dell'app | **OmArcade** (e **OmArcade dev** per le prove, vedi sotto) |
+| Id del pacchetto | `io.github.fabiocuccaro.omarcade` (lo stesso dominio del plugin di Omarchy) |
+| Motore | [love-android](https://github.com/love2d/love-android) 11.5a = LÖVE 11.5 |
+| Android minimo | 4.1 (in pratica: qualunque telefono degli ultimi 10 anni) |
+| Orientamento | orizzontale, nei due versi |
+| Salvataggi | nella cartella privata dell'app: restano quando aggiorni, spariscono se disinstalli |
+
+## Scaricare l'APK da GitHub
+
+1. Sulla repo apri **Actions → Android APK**. Gira da solo a ogni modifica del gioco su `main`
+   (e nelle pull request); per farlo partire a mano: **Run workflow**.
+2. Apri l'ultimo run verde e scendi fino ad **Artifacts**: scarica `omarcade-android-release`
+   (o `-dev`). È uno zip: dentro c'è l'APK.
+3. Porta l'APK sul telefono (cavo, cloud, mail a te stesso...), oppure apri la pagina del run
+   direttamente dal telefono, con GitHub già collegato nel browser.
+
+Gli artifact restano 30 giorni. La repo è privata: l'APK lo vede solo chi ha accesso.
+
+## Installarlo sul telefono
+
+1. Apri il file APK dal telefono (app **File** o la notifica del download).
+2. La prima volta Android dice che l'app (browser o File) **non può installare app sconosciute**:
+   tocca **Impostazioni** e attiva **Consenti da questa fonte**, poi torna indietro.
+   (A mano: Impostazioni → App → Accesso speciale → *Installa app sconosciute*.)
+3. **Installa**. Se compare Play Protect ("app sconosciuta"), scegli **Installa comunque**:
+   è normale per un APK che non viene dal Play Store.
+4. L'icona di OmArcade è nel cassetto delle app.
+
+**Aggiornare**: installa l'APK nuovo sopra quello vecchio, con lo stesso procedimento. Record e
+impostazioni restano. Funziona solo se i due APK sono firmati con **la stessa chiave** (vedi
+sotto): se Android dice *"app non installata"* o *"in conflitto"*, la chiave è cambiata e
+bisogna disinstallare prima (perdendo i record).
+
+Nel gioco, **UPDATES** sul telefono non usa git: dice solo quale versione hai (commit e data
+della build) e ricorda di installare l'APK nuovo.
+
+## La chiave per firmare (una volta sola)
+
+Android installa solo APK firmati, e aggiorna un'app solo con un APK firmato **dalla stessa
+chiave**. La chiave è un file tuo: **non va mai nella repo**. GitHub la tiene nei *secret*.
+
+1. Crea la chiave sul PC (keytool c'è in Android Studio, cartella `jbr/bin`):
+
+   ```bash
+   keytool -genkeypair -v -keystore ~/omarcade.jks -alias omarcade \
+     -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=OmArcade"
+   ```
+
+   Ti chiede una password: scegline una e segnala nel tuo gestore di password.
+   **Fai una copia di `~/omarcade.jks`** (chiavetta, gestore di password): se la perdi,
+   il prossimo APK non si installa sopra il vecchio. Per il Play Store, un giorno, servirà
+   proprio questa.
+
+2. Mettila nei secret della repo: **Settings → Secrets and variables → Actions → New repository
+   secret**, quattro volte:
+
+   | Nome | Valore |
+   |------|--------|
+   | `ANDROID_KEYSTORE_BASE64` | l'uscita di `base64 -w0 ~/omarcade.jks` |
+   | `ANDROID_KEYSTORE_PASSWORD` | la password del file |
+   | `ANDROID_KEY_ALIAS` | `omarcade` |
+   | `ANDROID_KEY_PASSWORD` | la password della chiave (con keytool di solito è la stessa) |
+
+3. Rilancia **Actions → Android APK → Run workflow**: l'artifact ora si chiama
+   `omarcade-android-release` e contiene `omarcade-<versione>-<commit>.apk`.
+
+Senza secret il workflow funziona lo stesso, ma crea **OmArcade dev**: un'app separata
+(id `...omarcade.dev`), firmata con una chiave di debug che GitHub tiene in cache. Va bene per
+provare, ma se la cache scade (7 giorni senza build) la chiave cambia.
+
+## Compilarlo sul PC con Android Studio
+
+Utile per provare subito, col telefono attaccato al cavo o nell'emulatore.
+
+Una volta sola, in Android Studio: **Settings → Languages & Frameworks → Android SDK**
+
+- scheda *SDK Platforms*: **Android 14 (API 34)**;
+- scheda *SDK Tools*, con *Show Package Details*: **NDK (Side by side) 25.2.9519653**,
+  **Android SDK Build-Tools 34**, **Android SDK Platform-Tools**.
+
+Poi dalla cartella della repo:
+
+```bash
+tools/build-android.sh                # build/omarcade-dev.apk
+tools/build-android.sh --install      # ... e lo installa sul telefono collegato (adb)
+```
+
+La prima volta scarica love-android (~300 MB, in `build/love-android`) e compila LÖVE in C++:
+ci vogliono una decina di minuti; dopo è molto più veloce. Lo script trova da solo l'SDK
+(`~/Android/Sdk`) e il Java di Android Studio; se non li trova:
+`ANDROID_HOME=~/Android/Sdk JAVA_HOME=/opt/android-studio/jbr tools/build-android.sh`.
+
+Per `--install` sul telefono: Impostazioni → Info sul telefono → tocca 7 volte *Numero build*
+(sblocca le Opzioni sviluppatore) → Opzioni sviluppatore → **Debug USB**. Attacca il cavo e
+accetta la richiesta sul telefono. Con l'**emulatore** (Android Studio → Device Manager →
+un telefono con API 34) basta avviarlo prima: adb lo vede come un telefono.
+
+L'APK **dev** è un'app separata da quella "vera": puoi averle tutte e due sul telefono, con
+record separati. Per un APK con la tua chiave anche dal PC:
+
+```bash
+OMARCADE_KEYSTORE=~/omarcade.jks OMARCADE_KEY_ALIAS=omarcade \
+OMARCADE_KEYSTORE_PASS=... tools/build-android.sh release --install
+```
+
+## Come si gioca col dito
+
+Su Android un tocco arriva al gioco anche come clic del mouse, quindi tutto quello che si fa
+col mouse si fa col dito. In più:
+
+Due regole valgono ovunque, per non far partire niente per sbaglio:
+
+- **tocca per scegliere, tocca di nuovo per confermare**: nel launcher e nei menu il primo tocco
+  seleziona la cartuccia o la riga (si illumina d'arancio), il secondo la apre. Col mouse basta
+  un clic, come prima;
+- **indietro a metà partita non butta via la partita**: nei giochi con la pausa (Pong, Snake,
+  Quatris, Checkers, Connect 4) il primo *indietro* mette in pausa, il secondo torna al menu
+  (in pausa c'è anche la pillola **MENU** in alto);
+  negli altri (Tic Tac Toe, Minesweeper, 2048) compare *BACK AGAIN TO LEAVE* e serve un
+  secondo *indietro* entro 2 secondi.
+
+| Dove | Gesto |
+|------|-------|
+| Ovunque | **Indietro** di Android = `Esc`: partita → menu → launcher → esci |
+| Ovunque | Tocca la manopola **VOL**: metà sinistra abbassa, destra alza |
+| Launcher | Tocca una cartuccia per sceglierla, di nuovo per giocare; trascina di lato per cambiare pagina |
+| Menu | Tocca una riga per sceglierla, di nuovo per confermare; Tic Tac Toe, Checkers e Connect 4: tocca le pillole del livello |
+| Pong | Trascina: la racchetta segue il dito. In 2P ognuno usa la sua metà dello schermo (due dita insieme). **PAUSE** in alto |
+| Tic Tac Toe | Tocca la casella |
+| Minesweeper | Tocco = apri, **tocco lungo** = bandierina (la casella si riempie d'arancio, poi vibra) |
+| 2048 | Swipe nelle quattro direzioni; **UNDO** in alto |
+| Snake | Swipe per girare (anche più svolte senza staccare il dito); **PAUSE** in alto |
+| Quatris | Trascina = sposta, tocco = ruota, colpo verso il basso = cade, riquadro HOLD; **PAUSE** in alto |
+| Connect 4 | Tocca la colonna; **PAUSE** in alto |
+| Checkers | Tocca la pedina, poi il puntino; tocca altrove per annullare; **PAUSE** in alto |
+| Fine partita | Un tocco = nuova partita |
+
+Sul telefono (o appena tocchi uno schermo touch del PC) la legenda in basso a destra mostra i
+gesti al posto dei tasti.
+
+## Come è fatto
+
+- `game/core/platform.lua` sa se siamo su un telefono (`Platform.mobile`) e se si gioca col
+  dito (`Platform.touch`).
+- `game/conf.lua`: sul telefono schermo intero, niente ridimensionamento, finestra più larga
+  che alta (così Android la tiene in orizzontale).
+- `core/screen.lua` centra la tela nella **zona sicura** (`love.window.getSafeArea`): niente
+  sotto il notch o i bordi curvi; il grigio arriva comunque fino al bordo.
+- Nitidezza: su Android LÖVE disegna sempre ai pixel veri dello schermo (`highdpi`), il gioco
+  non usa una tela fissa ingrandita e i font si ricreano alla dimensione vera (`core/fonts.lua`),
+  quindi testi e linee restano netti a ogni densità.
+- `android/res/`: icona (normale e "adattiva" per Android 8+) e colore di sfondo dell'icona.
+- `tools/build-android.sh` fa tutto il lavoro; `.github/workflows/android.yml` lo chiama su GitHub.
+
+Provare la versione "da telefono" sul PC:
+
+```bash
+love game --touch --size 1600x720 --safe 90,0,40,0   # legenda touch, finto notch a sinistra
+love game --frames 150 --open mines --screen play --hold 637,225@20-100 --shot hold.png
+```
+
+## Cosa non è ancora provato
+
+- **Su un telefono vero non è ancora stato provato**: build e logica sono verificate in CI e
+  sul PC, ma tocchi, notch, suoni e velocità vanno guardati sul telefono.
+- In **verticale** l'app non gira: la tela 960x540 diventerebbe troppo piccola per leggere i
+  testi. Servirebbe una disposizione apposta per il telefono in verticale.
+- Su un telefono piccolo le caselle di Minesweeper EXPERT (30x16) sono minuscole.
+- Il gioco non si mette in pausa da solo se passi a un'altra app.

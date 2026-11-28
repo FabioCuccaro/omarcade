@@ -21,6 +21,7 @@ local Registry     = require("games.2048.registry")
 local StateManager = require("core.state_manager")
 local L            = require("core.layout")
 local Fonts        = require("core.fonts")
+local Platform     = require("core.platform")
 local Screen       = require("core.screen")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
@@ -56,6 +57,7 @@ local isRecord
 local endTimer
 local demoTimer
 local swipe           -- punto dove è iniziato il trascinamento col mouse
+local undoChip        -- numero della pillola UNDO nella barra in alto
 local saving          -- false negli screenshot di prova: niente record finti
 
 -- Direzione -> spostamento di un pixel (per il "bump")
@@ -242,7 +244,7 @@ function M.update(dt)
   -- Swipe col mouse: appena il trascinamento supera SWIPE_MIN pixel
   -- in una direzione, è una mossa (non serve lasciare il tasto)
   if swipe then
-    if not love.mouse.isDown(1) then
+    if not Screen.down() then
       swipe = nil
     else
       local mx, my = Screen.mouse()
@@ -326,7 +328,8 @@ local function drawOverlay()
     Ui.text(string.format("%d POINTS · %d MOVES", board.score, board.moves),
       BX, BY + GRID / 2 + 30, Ui.alpha(Ui.C.ink, alpha), Fonts.small, "center", GRID)
     if mode ~= "demo" then
-      Ui.text(undo and "ENTER NEW GAME · U UNDO" or "ENTER NEW GAME",
+      local again = Platform.touch and "TAP NEW GAME" or "ENTER NEW GAME"
+      Ui.text(undo and again .. (Platform.touch and " · UNDO ON TOP" or " · U UNDO") or again,
         BX, BY + GRID / 2 + 56, Ui.alpha(Ui.C.mid, alpha), Fonts.tiny, "center", GRID)
     end
   end
@@ -367,8 +370,8 @@ local function drawLeft()
 
   -- Promemoria
   if mode ~= "demo" then
-    chipCentered(undo and "U  UNDO" or "UNDO ---", left, H - 96, undo ~= nil)
-    Ui.text("ARROWS / WASD  MOVE\nDRAG  MOVE\nR  NEW GAME",
+    chipCentered(undo and (Platform.touch and "UNDO ON TOP" or "U  UNDO") or "UNDO ---", left, H - 96, undo ~= nil)
+    Ui.text(Platform.touch and "SWIPE  MOVE\nUNDO  TOP BAR" or "ARROWS / WASD  MOVE\nDRAG  MOVE\nR  NEW GAME",
       left - 90, H - 66, Ui.C.mid, Fonts.tiny, "center", 180)
   end
 end
@@ -388,6 +391,12 @@ function M.draw()
   local chips = { { "4X4", true } }
   if mode == "demo" then chips[#chips + 1] = { "DEMO", true } end
   if goal then chips[#chips + 1] = { "2048", true } end
+  -- UNDO in alto: si tocca col dito (arancione se c'è una mossa da annullare)
+  undoChip = nil
+  if mode == "play" then
+    chips[#chips + 1] = { "UNDO", undo ~= nil }
+    undoChip = #chips
+  end
   Ui.header("2048", chips, string.format("%d POINTS", board.score), not over)
 
   Ui.panel()
@@ -422,7 +431,7 @@ function M.draw()
       { (board.moves % 100) / 100, "mid", "MOVES", string.format("%03d", math.min(999, board.moves)) },
       { undo and 1 or 0, "white", "UNDO", undo and "01" or "00" },
       Ui.volumeKnob() },
-    keys)
+    keys, mode ~= "demo" and { { "SWIPE", "MOVE" }, { "UNDO", "TOP BAR" } } or nil)
 end
 
 -- Tasti -> direzioni
@@ -435,6 +444,7 @@ function M.keypressed(key)
   if Ui.volumeKey(key) then return end
 
   if key == "escape" then
+    if not Ui.backAgain(mode == "play" and not over and board.moves > 0) then return end   -- telefono: serve un secondo "indietro"
     Sfx.play("select", 0.5)
     StateManager.switch(Registry.menu)
     return
@@ -457,6 +467,7 @@ end
 
 function M.mousepressed(x, y, button)
   if mode == "demo" or button ~= 1 then return end
+  if undoChip and Ui.chipAt(x, y) == undoChip then undoMove() return end
   if over then
     Sfx.play("select")
     newGame()

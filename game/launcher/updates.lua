@@ -36,10 +36,16 @@ local WORDS = {
   available = "NEW VERSION", offline = "OFFLINE", auth = "SIGN IN",
   nogit = "NO GIT", norepo = "NO REPO", error = "ERROR",
   updating = "UPDATING", updated = "RESTART", failed = "FAILED",
+  apk = "NEW APK",
 }
 
 local function sentence()
   local s, info, ctx = Update.status, Update.info, Update.ctx
+  -- Telefono: si aggiorna installando un APK nuovo, non da qui
+  if s == "apk" or (ctx and ctx.installer == "apk") then
+    return "ON ANDROID A NEW VERSION IS A NEW APK.",
+      "DOWNLOAD IT FROM GITHUB ACTIONS, INSTALL IT OVER THIS ONE."
+  end
   if s == "idle" then
     return "PRESS ENTER TO CHECK GITHUB FOR A NEWER VERSION.",
       "NOTHING IS DOWNLOADED WITHOUT ASKING."
@@ -87,7 +93,8 @@ local function items()
   if Update.canApply(Update.ctx, s, Update.info) then
     list[#list + 1] = { id = "apply", tag = "UPDATE", text = "Download and install it now" }
   end
-  if s ~= "updated" then
+  local apk = Update.ctx and Update.ctx.installer == "apk"
+  if s ~= "updated" and not apk then
     local text = "Check GitHub for a newer version"
     if Update.busy() then text = "Working..." elseif s ~= "idle" then text = "Check again" end
     list[#list + 1] = { id = "check", tag = "CHECK", text = text }
@@ -115,6 +122,8 @@ function M.enter(previousState, params)
   lastStatus = Update.status
   lastMouse.x, lastMouse.y = Screen.mouse()
   if not Update.ctx then Update.ctx = Update.detect() end
+  if Update.ctx.installer == "apk" then Update.check() end   -- mette solo lo stato "apk"
+  lastStatus = Update.status
 end
 
 local function back()
@@ -208,7 +217,11 @@ function M.draw()
     if info.subject and info.subject ~= "" then latest = latest .. "  " .. info.subject end
     if #latest > 60 then latest = latest:sub(1, 57) .. "..." end
   end
-  infoRow("LATEST ON MAIN", latest, bx, y + 18, hot and Ui.C.accent or Ui.C.ink)
+  if ctx.installer == "apk" then
+    infoRow("BUILT", ctx.built or "-", bx, y + 18)
+  else
+    infoRow("LATEST ON MAIN", latest, bx, y + 18, hot and Ui.C.accent or Ui.C.ink)
+  end
 
   -- Azioni (stessa grafica dei menu dei giochi)
   local list = items()
@@ -231,7 +244,8 @@ function M.draw()
       { spin, Update.busy() and "accent" or "mid", "NET", Update.busy() and "RUN" or "---" },
       { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
       Ui.volumeKnob() },
-    { { "↑/↓", "SELECT" }, { "ENTER", "OK" }, { "-/+", "VOL" }, { "ESC", "BACK" } })
+    { { "↑/↓", "SELECT" }, { "ENTER", "OK" }, { "-/+", "VOL" }, { "ESC", "BACK" } },
+    { { "TAP", "CHOOSE" } })
 end
 
 function M.keypressed(key)
@@ -253,12 +267,14 @@ function M.keypressed(key)
   end
 end
 
-function M.mousepressed(x, y, button)
+function M.mousepressed(x, y, button, istouch)
   if button ~= 1 then return end
   if Ui.chipAt(x, y) == 1 then back() return end
   if Ui.chipAt(x, y) == 3 then Sfx.play("select"); StateManager.switch(require("launcher.graphics")) return end
   local i = rowAt(x, y)
   if i then
+    -- col dito: il primo tocco sceglie la riga, il secondo conferma
+    if Ui.firstTap(istouch, i, selected) then selected = i return end
     selected = i
     choose(i)
   end
