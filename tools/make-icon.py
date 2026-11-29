@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Uso: python3 tools/make-icon.py game/assets/icon/omarcade.png  (serve Pillow)
-# Disegna l'icona di OmArcade (512x512) nello stile della piattaforma.
+# Disegna l'icona di OmArcade (512x512) nello stile della piattaforma,
+# e accanto a questo script tools/omarcade.ico per omarcade.exe.
 import sys
 from PIL import Image, ImageDraw
 S = 4  # supersampling
@@ -32,3 +33,7 @@ for cx, col in ((150, ink), (256, accent)):
 d.rounded_rectangle([p(326), p(356), p(440), p(428)], radius=p(14), fill=ink)
 img = img.resize((512, 512), Image.LANCZOS)
 img.save(sys.argv[1])
+# La stessa icona per l'exe di Windows (tools/build.sh win la mette con rcedit)
+import os
+ico = os.path.join(os.path.dirname(os.path.abspath(__file__)), "omarcade.ico")
+img.save(ico, sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])

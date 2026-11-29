@@ -21,7 +21,7 @@ local StateManager = require("core.state_manager")
 local L            = require("core.layout")
 local Fonts        = require("core.fonts")
 local Platform     = require("core.platform")
-local AppIcon      = require("core.appicon")
+local WinTitle     = require("core.wintitle")
 local Screen       = require("core.screen")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
@@ -181,7 +181,7 @@ local function open(index)
   if game then
     Sfx.play("select")
     print("Launcher: apro " .. game.title)
-    AppIcon.game(game)          -- icona e titolo della finestra del gioco
+    WinTitle.game(game)         -- titolo della finestra: "OMARCADE · NOME"
     game.start()
   else
     Sfx.play("select", 0.5)   -- slot vuoto: nota più bassa, non succede nulla
@@ -222,7 +222,7 @@ end
 
 function M.enter(previousState, params)
   print("Entered state: launcher")
-  AppIcon.reset()
+  WinTitle.reset()
   relayout()
   selected = math.min(selected, totalSlots())
   scroll = currentPage()
