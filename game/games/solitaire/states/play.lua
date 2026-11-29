@@ -36,7 +36,9 @@ local Scores       = require("games.solitaire.scores")
 
 local M = {}
 
-local CW, CH = S.CARD_W, S.CARD_H
+-- Misure delle carte: in "top" crescono con la finestra (Z = ingrandimento,
+-- ricalcolato da geom() a ogni disegno; 1 con la finestra 960x472)
+local CW, CH, Z, GAP = S.CARD_W, S.CARD_H, 1, S.COL_GAP
 -- L'ordine delle pile per la tastiera (←/→)
 local ORDER = { "s", "w", "t1", "t2", "t3", "t4", "t5", "t6", "t7", "f1", "f2", "f3", "f4" }
 
@@ -61,12 +63,34 @@ local function modeId() return S.DRAWS[drawIdx].id end
 -- =========================================================
 -- Geometria: dove sta ogni pila (segue il display allargato)
 -- =========================================================
+local function geomTop()
+  local fx, fy, fw, fh = Screen.field()
+  -- più display (finestra grande o 16:9) = carte più grandi, fino a 1.7x
+  Z = math.max(1, math.min(S.MAX_ZOOM, fh / 360, fw / (7 * S.CARD_W + 6 * S.COL_GAP + 40)))
+  CW, CH, GAP = math.floor(S.CARD_W * Z), math.floor(S.CARD_H * Z), math.floor(S.COL_GAP * Z)
+  local tw = 7 * CW + 6 * GAP
+  local x0 = fx + math.floor((fw - tw) / 2)
+  local top = math.floor(fy + 14)
+  local G = { top = top, bottom = fy + fh - 12, tx = x0, tw = tw, wdx = math.floor(S.WASTE_FAN * Z), wdy = 0 }
+  local function slot(i) return x0 + (i - 1) * (CW + GAP) end
+  G.s = { slot(1), top }
+  G.w = { slot(2), top }
+  G.f = {}
+  for i = 1, 4 do G.f[i] = { slot(3 + i), top } end
+  G.tabTop = top + CH + math.floor(16 * Z)
+  G.t = {}
+  for i = 1, 7 do G.t[i] = { slot(i), G.tabTop } end
+  return G
+end
+
 local function geom()
+  if S.LAYOUT == "top" then return geomTop() end
+  Z, CW, CH, GAP = 1, S.CARD_W, S.CARD_H, S.COL_GAP
   local fx, fy, fw, fh = Screen.field()
   local total = CW + S.RAIL_GAP + 7 * CW + 6 * S.COL_GAP + S.RAIL_GAP + 2 * CW + S.FOUND_GAP
   local x0 = fx + math.floor((fw - total) / 2)
   local top = math.floor(fy + 16)
-  local G = { top = top, bottom = fy + fh - 14 }
+  local G = { top = top, tabTop = top, bottom = fy + fh - 14, wdx = 0, wdy = S.WASTE_FAN }
   G.s = { x0, top }
   G.w = { x0, top + CH + 30 }
   G.tx = x0 + CW + S.RAIL_GAP
@@ -82,10 +106,10 @@ end
 -- Quanto si vede di ogni carta in una colonna (si stringe se è lunga)
 local function fan(G, col)
   local up = #col.cards - col.down
-  local d, u = S.FAN_DOWN, S.FAN_UP
-  local avail = G.bottom - G.top - CH
+  local d, u = S.FAN_DOWN * Z, S.FAN_UP * Z
+  local avail = G.bottom - G.tabTop - CH
   if col.down * d + math.max(0, up - 1) * u > avail and up > 1 then
-    u = math.max(S.FAN_MIN, (avail - col.down * d) / (up - 1))
+    u = math.max(S.FAN_MIN * Z, (avail - col.down * d) / (up - 1))
     if col.down * d + (up - 1) * u > avail then
       d = math.max(3, (avail - (up - 1) * u) / math.max(1, col.down))
     end
@@ -103,7 +127,8 @@ local function layoutCards(G)
   local v = math.max(1, math.min(g.fan, #g.waste))
   local first = #g.waste - v + 1
   for i, c in ipairs(g.waste) do
-    put(c, G.w[1], G.w[2] + math.max(0, i - first) * S.WASTE_FAN, true, "w", i, i >= first)
+    local k = math.max(0, i - first)
+    put(c, G.w[1] + k * G.wdx, G.w[2] + k * G.wdy, true, "w", i, i >= first)
   end
   for f = 1, 4 do
     local pile = g.found[f]
@@ -147,7 +172,7 @@ end
 -- La pila sotto il punto (per posare): colonne alte fino in fondo
 local function pileAt(G, x, y)
   for t = 1, 7 do
-    if inside(x, y, G.t[t][1] - S.COL_GAP / 2, G.top - 10, CW + S.COL_GAP, G.bottom - G.top + 20) then return "t" .. t end
+    if inside(x, y, G.t[t][1] - GAP / 2, G.tabTop - 10, CW + GAP, G.bottom - G.tabTop + 20) then return "t" .. t end
   end
   for f = 1, 4 do
     if inside(x, y, G.f[f][1] - 4, G.f[f][2] - 4, CW + 8, CH + 8) then return "f" .. f end
@@ -372,12 +397,13 @@ function M.leave()
 end
 
 -- Le carte trascinate, dove sono adesso (seguono il mouse)
-local function dragPositions(mx, my)
+local function dragPositions(mx, my, p)
+  p = p or press
   local out = {}
-  if not (press and press.drag) then return out end
-  local list = Logic.list(g, press.from)
-  for i = press.index, #list do
-    out[list[i]] = { mx - press.ox, my - press.oy + (i - press.index) * S.FAN_UP }
+  if not (p and p.drag) then return out end
+  local list = Logic.list(g, p.from)
+  for i = p.index, #list do
+    out[list[i]] = { mx - p.ox, my - p.oy + (i - p.index) * S.FAN_UP * Z }
   end
   return out
 end
@@ -416,7 +442,9 @@ local function release(mx, my)
   press = nil
   if not p.drag then click(p) return end
   local G = geom()
-  local over = dragPositions(mx, my)
+  -- da dove partono le carte: il punto in cui le hai lasciate
+  -- (press è già nil, quindi si passa p)
+  local over = dragPositions(mx, my, p)
   p.drag = false
   local to = pileAt(G, mx - p.ox + CW / 2, my - p.oy + 24) or pileAt(G, mx, my)
   if to and to ~= p.from and to ~= "s" then
@@ -545,8 +573,10 @@ local function drawSlots(G)
   if #g.stock == 0 and #g.waste > 0 then
     Ui.text("TURN", G.s[1], G.s[2] + CH / 2 - 7, Ui.C.mid, Fonts.tiny, "center", CW)
   end
-  Ui.text(string.format("STOCK %02d", #g.stock), G.s[1] - 10, G.s[2] + CH + 6, Ui.C.mid, Fonts.tiny, "center", CW + 20)
-  Ui.text("FOUNDATIONS", G.f[1][1] - 20, G.f[3][2] + CH + 6, Ui.C.mid, Fonts.tiny, "center", 2 * CW + S.FOUND_GAP + 40)
+  if S.LAYOUT ~= "top" then
+    Ui.text(string.format("STOCK %02d", #g.stock), G.s[1] - 10, G.s[2] + CH + 6, Ui.C.mid, Fonts.tiny, "center", CW + 20)
+    Ui.text("FOUNDATIONS", G.f[1][1] - 20, G.f[3][2] + CH + 6, Ui.C.mid, Fonts.tiny, "center", 2 * CW + S.FOUND_GAP + 40)
+  end
 end
 
 local function drawEntry(e, x, y)
@@ -579,7 +609,7 @@ local function drawCards(G)
     if p0 then
       love.graphics.setColor(0, 0, 0, 0.12)
       local n = #listP - press.index
-      love.graphics.rectangle("fill", p0[1] + 6, p0[2] + 8, CW, CH + n * S.FAN_UP, 5)
+      love.graphics.rectangle("fill", p0[1] + 6, p0[2] + 8, CW, CH + n * S.FAN_UP * Z, 5)
     end
     for i = press.index, #listP do
       local p = dragged[listP[i]]

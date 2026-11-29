@@ -717,6 +717,8 @@ di carte scoperte. **Solo PC**: sul telefono non compare nel launcher.
 |------|---------|------|
 | ![menu](screenshots/solitaire-menu.png) | ![partita](screenshots/solitaire-play.png) | ![fine](screenshots/solitaire-gameover.png) |
 
+Il tavolo è quello classico: in alto mazzo, scarti e le quattro fondazioni in fila, sotto le sette
+colonne (in `settings.lua`, `LAYOUT = "side"` rimette mazzo a sinistra e fondazioni a destra). Con la finestra grande le carte crescono, fino a 1.7x.
 Le carte sono **dot-matrix** come il display: numero e seme fatti di punti. Niente rosso: cuori e
 quadri sono **arancioni**, picche e fiori **neri**, quindi la regola dei colori alterni resta quella di
 sempre. Le figure (J, Q, K) sono una lettera grande in una cornice; il dorso è grigio chiaro a punti
