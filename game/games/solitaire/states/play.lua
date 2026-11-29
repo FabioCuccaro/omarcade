@@ -61,12 +61,30 @@ local function modeId() return S.DRAWS[drawIdx].id end
 -- =========================================================
 -- Geometria: dove sta ogni pila (segue il display allargato)
 -- =========================================================
+local function geomTop()
+  local fx, fy, fw, fh = Screen.field()
+  local tw = 7 * CW + 6 * S.COL_GAP
+  local x0 = fx + math.floor((fw - tw) / 2)
+  local top = math.floor(fy + 14)
+  local G = { top = top, bottom = fy + fh - 12, tx = x0, tw = tw, wdx = S.WASTE_FAN, wdy = 0 }
+  local function slot(i) return x0 + (i - 1) * (CW + S.COL_GAP) end
+  G.s = { slot(1), top }
+  G.w = { slot(2), top }
+  G.f = {}
+  for i = 1, 4 do G.f[i] = { slot(3 + i), top } end
+  G.tabTop = top + CH + 16
+  G.t = {}
+  for i = 1, 7 do G.t[i] = { slot(i), G.tabTop } end
+  return G
+end
+
 local function geom()
+  if S.LAYOUT == "top" then return geomTop() end
   local fx, fy, fw, fh = Screen.field()
   local total = CW + S.RAIL_GAP + 7 * CW + 6 * S.COL_GAP + S.RAIL_GAP + 2 * CW + S.FOUND_GAP
   local x0 = fx + math.floor((fw - total) / 2)
   local top = math.floor(fy + 16)
-  local G = { top = top, bottom = fy + fh - 14 }
+  local G = { top = top, tabTop = top, bottom = fy + fh - 14, wdx = 0, wdy = S.WASTE_FAN }
   G.s = { x0, top }
   G.w = { x0, top + CH + 30 }
   G.tx = x0 + CW + S.RAIL_GAP
@@ -83,7 +101,7 @@ end
 local function fan(G, col)
   local up = #col.cards - col.down
   local d, u = S.FAN_DOWN, S.FAN_UP
-  local avail = G.bottom - G.top - CH
+  local avail = G.bottom - G.tabTop - CH
   if col.down * d + math.max(0, up - 1) * u > avail and up > 1 then
     u = math.max(S.FAN_MIN, (avail - col.down * d) / (up - 1))
     if col.down * d + (up - 1) * u > avail then
@@ -103,7 +121,8 @@ local function layoutCards(G)
   local v = math.max(1, math.min(g.fan, #g.waste))
   local first = #g.waste - v + 1
   for i, c in ipairs(g.waste) do
-    put(c, G.w[1], G.w[2] + math.max(0, i - first) * S.WASTE_FAN, true, "w", i, i >= first)
+    local k = math.max(0, i - first)
+    put(c, G.w[1] + k * G.wdx, G.w[2] + k * G.wdy, true, "w", i, i >= first)
   end
   for f = 1, 4 do
     local pile = g.found[f]
@@ -147,7 +166,7 @@ end
 -- La pila sotto il punto (per posare): colonne alte fino in fondo
 local function pileAt(G, x, y)
   for t = 1, 7 do
-    if inside(x, y, G.t[t][1] - S.COL_GAP / 2, G.top - 10, CW + S.COL_GAP, G.bottom - G.top + 20) then return "t" .. t end
+    if inside(x, y, G.t[t][1] - S.COL_GAP / 2, G.tabTop - 10, CW + S.COL_GAP, G.bottom - G.tabTop + 20) then return "t" .. t end
   end
   for f = 1, 4 do
     if inside(x, y, G.f[f][1] - 4, G.f[f][2] - 4, CW + 8, CH + 8) then return "f" .. f end
@@ -545,8 +564,10 @@ local function drawSlots(G)
   if #g.stock == 0 and #g.waste > 0 then
     Ui.text("TURN", G.s[1], G.s[2] + CH / 2 - 7, Ui.C.mid, Fonts.tiny, "center", CW)
   end
-  Ui.text(string.format("STOCK %02d", #g.stock), G.s[1] - 10, G.s[2] + CH + 6, Ui.C.mid, Fonts.tiny, "center", CW + 20)
-  Ui.text("FOUNDATIONS", G.f[1][1] - 20, G.f[3][2] + CH + 6, Ui.C.mid, Fonts.tiny, "center", 2 * CW + S.FOUND_GAP + 40)
+  if S.LAYOUT ~= "top" then
+    Ui.text(string.format("STOCK %02d", #g.stock), G.s[1] - 10, G.s[2] + CH + 6, Ui.C.mid, Fonts.tiny, "center", CW + 20)
+    Ui.text("FOUNDATIONS", G.f[1][1] - 20, G.f[3][2] + CH + 6, Ui.C.mid, Fonts.tiny, "center", 2 * CW + S.FOUND_GAP + 40)
+  end
 end
 
 local function drawEntry(e, x, y)

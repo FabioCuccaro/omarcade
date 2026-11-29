@@ -6,9 +6,20 @@
 
 local S = {}
 
--- Carte: 66x94 (con il fondo compatto della PR 39 ci stanno)
-S.CARD_W, S.CARD_H = 66, 94
-S.COL_GAP   = 16       -- spazio tra le 7 colonne
+-- Disposizione del tavolo:
+--   "top"  classica: in alto mazzo, scarti e le 4 fondazioni in fila,
+--          sotto le 7 colonne (allineate con le carte di sopra)
+--   "side" mazzo e scarti a sinistra, fondazioni 2x2 a destra
+S.LAYOUT = "top"
+
+-- Carte: in "top" un po' più piccole, perché le colonne hanno meno altezza
+if S.LAYOUT == "top" then
+  S.CARD_W, S.CARD_H = 60, 86
+  S.COL_GAP = 28       -- spazio tra le 7 colonne
+else
+  S.CARD_W, S.CARD_H = 66, 94
+  S.COL_GAP = 16
+end
 S.RAIL_GAP  = 28       -- tra la colonna pesca/scarti e il tavolo (e tra tavolo e fondazioni)
 S.FOUND_GAP = 10       -- tra le fondazioni (blocco 2x2)
 S.FAN_DOWN  = 8        -- quanto si vede di una carta coperta in colonna

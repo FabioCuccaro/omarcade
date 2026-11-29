@@ -12,7 +12,8 @@
 -- insieme da solo in pochi "draw call", quindi costa poco.
 -- =========================================================
 
-local Ui = require("core.ui")
+local Ui     = require("core.ui")
+local Screen = require("core.screen")
 
 local M = {}
 
@@ -47,7 +48,12 @@ M.DOT   = { 0.760, 0.760, 0.745, 1 }   -- i punti del dorso
 -- Disegna un glifo: punti di lato p, con un pixel di spazio tra uno e
 -- l'altro (mezzo pixel per i punti piccoli, così restano pieni)
 local function glyph(g, x, y, p, on, ghost, solid)
-  local d = solid and p or (p <= 3 and p - 0.5 or p - 1)
+  -- spazio tra i punti: un pixel vero dello schermo (con la tela
+  -- ingrandita 2x è mezzo pixel della tela); i punti piccoli a scala 1
+  -- diventano pieni, altrimenti sparirebbero
+  local scale = Screen.scale or 1
+  if p <= 2 and scale < 1.5 then solid = true end
+  local d = solid and p or (p <= 3 and p - 1 / scale or p - 1)
   x, y = math.floor(x + 0.5), math.floor(y + 0.5)
   for j, row in ipairs(g) do
     for i = 1, #row do
