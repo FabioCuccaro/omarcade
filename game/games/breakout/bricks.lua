@@ -15,8 +15,8 @@ local Fonts = require("core.fonts")
 
 local M = {}
 
-M.DARK_GREY = { 0.330, 0.330, 0.322, 1 }   -- lo stesso di Quatris, Checkers e Reversi
-M.LIGHT_GREY = { 0.800, 0.800, 0.784, 1 }  -- quello delle caselle di core/boardview.lua
+M.DARK_GREY = Ui.C.dark   -- lo stesso di Quatris, Checkers e Reversi
+M.LIGHT_GREY = Ui.C.square  -- quello delle caselle di core/boardview.lua
 
 -- Il tono di un mattone da "hp" colpi rimasti
 local TONES = { [1] = Ui.C.white, [2] = M.LIGHT_GREY, [3] = Ui.C.ink }

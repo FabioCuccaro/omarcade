@@ -33,6 +33,11 @@ synthesised in code. Click the icon in the bar, pick a cartridge, play.
 Every game keeps its own high scores and settings. The launcher grows by pages of six
 cartridges, so there is room for more.
 
+**Dark theme.** GRAPHICS > THEME switches between LIGHT (grey body, white display) and
+DARK (near-black body and display, same orange). The choice is saved.
+
+![OmArcade dark theme](docs/screenshots/launcher-dark.png)
+
 ## Requirements
 
 - Omarchy (the Quickshell-based shell) for the bar icon. The game itself runs on any Linux
@@ -99,7 +104,7 @@ the full list of gestures: [docs/android.md](docs/android.md) (Italian).
 | `-` / `+` | Volume (the orange knob) |
 | F11 or Alt+Enter | Fullscreen (remembered) |
 | `U` (launcher) | Updates |
-| `G` (launcher) | Graphics settings (vsync, FPS limit, antialias) |
+| `G` (launcher) | Graphics settings (theme, vsync, FPS limit, antialias) |
 
 ## Development
 

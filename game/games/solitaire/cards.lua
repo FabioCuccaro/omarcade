@@ -41,9 +41,9 @@ local G = {
 
 local RANK = { "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K" }
 
-M.GHOST = { 0.930, 0.930, 0.918, 1 }   -- punti spenti sul bianco della carta
-M.BACK  = { 0.900, 0.900, 0.888, 1 }   -- il dorso
-M.DOT   = { 0.760, 0.760, 0.745, 1 }   -- i punti del dorso
+M.GHOST = Ui.C.cardDot    -- punti spenti sul bianco della carta
+M.BACK  = Ui.C.cardBack   -- il dorso
+M.DOT   = Ui.C.backDot    -- i punti del dorso
 
 -- Disegna un glifo: punti di lato p, con un pixel di spazio tra uno e
 -- l'altro (mezzo pixel per i punti piccoli, così restano pieni)

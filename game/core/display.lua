@@ -24,7 +24,13 @@
 --                           ad Android di tenerlo in quel verso. In più
 --                           LANDSCAPE non usa mai la tela verticale,
 --                           anche se lo schermo è più alto che largo.
+--
+--   theme      LIGHT / DARK  i colori di tutta la piattaforma
+--                           (vedi core/theme.lua). DEFAULTS non lo tocca:
+--                           è un gusto, non una questione di velocità.
 -- =========================================================
+
+local Theme = require("core.theme")
 
 local M = {}
 
@@ -36,12 +42,13 @@ M.CHOICES = {
   fps       = { 60, 120, 144, 240, 0 },      -- 0 = nessun limite
   antialias = { 0, 2, 4, 8 },
   orientation = { "auto", "portrait", "landscape" },
+  theme     = { "light", "dark" },
 }
 
 -- Valori di partenza: buoni per tutti, anche per un 4K
 M.DEFAULTS = { vsync = true, fps = 0, antialias = 2, orientation = "auto" }
 
-M.values = {}
+M.values = { theme = "light" }
 for k, v in pairs(M.DEFAULTS) do M.values[k] = v end
 
 -- Testo da mostrare per un valore
@@ -50,7 +57,7 @@ function M.label(key, value)
   if key == "vsync" then return value and "ON" or "OFF" end
   if key == "fps" then return value == 0 and "OFF" or tostring(value) end
   if key == "antialias" then return value == 0 and "OFF" or (value .. "X") end
-  if key == "orientation" then return value:upper() end
+  if key == "orientation" or key == "theme" then return value:upper() end
   return tostring(value)
 end
 
@@ -77,7 +84,7 @@ end
 
 function M.save()
   local lines = {}
-  for _, key in ipairs({ "vsync", "fps", "antialias", "orientation" }) do
+  for _, key in ipairs({ "vsync", "fps", "antialias", "orientation", "theme" }) do
     lines[#lines + 1] = key .. " " .. M.label(key)
   end
   love.filesystem.write(FILE, table.concat(lines, "\n") .. "\n")
@@ -89,6 +96,7 @@ end
 -- contesto grafico): lo facciamo solo se è davvero diverso.
 -- ---------------------------------------------------------
 function M.apply()
+  Theme.set(M.values.theme)
   if not (love.window and love.window.isOpen and love.window.isOpen()) then return end
   local w, h, flags = love.window.getMode()
   if (flags.msaa or 0) ~= M.values.antialias then

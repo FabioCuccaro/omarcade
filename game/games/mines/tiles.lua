@@ -27,7 +27,7 @@ function M.closed(x, y, s, highlight)
 end
 
 -- Colore delle caselle aperte: un grigio appena più scuro del display
-local OPEN = { 0.905, 0.905, 0.890, 1 }
+local OPEN = Ui.C.sunken
 
 -- ---------------------------------------------------------
 -- Casella aperta: un riquadro grigio chiarissimo, più piccolo,
@@ -64,7 +64,7 @@ function M.mine(x, y, s, color)
     love.graphics.line(cx - dx, cy - dy, cx + dx, cy + dy)
   end
   love.graphics.circle("fill", cx, cy, r, 24)
-  love.graphics.setColor(1, 1, 1, 0.7)
+  love.graphics.setColor(Ui.alpha(Ui.C.sheen, 0.7))
   love.graphics.circle("fill", cx - r * 0.35, cy - r * 0.35, r * 0.3, 12)
   love.graphics.setLineWidth(1)
 end

@@ -24,16 +24,9 @@ local M = {}
 -- ---------------------------------------------------------
 -- Palette (valori 0..1, come vuole LÖVE)
 -- ---------------------------------------------------------
-M.C = {
-  body   = {0.858, 0.858, 0.843, 1},  -- #DBDBD7 corpo dello strumento
-  panel  = {0.957, 0.957, 0.945, 1},  -- #F4F4F1 display
-  ink    = {0.110, 0.110, 0.110, 1},  -- #1C1C1C testo e racchette
-  mid    = {0.560, 0.560, 0.545, 1},  -- #8F8F8B testo secondario
-  line   = {0.760, 0.760, 0.745, 1},  -- #C2C2BE linee sottili
-  ghost  = {0.918, 0.918, 0.905, 1},  -- #EAEAE7 punti spenti del display
-  white  = {0.990, 0.990, 0.985, 1},
-  accent = {1.000, 0.365, 0.090, 1},  -- #FF5D17 arancione
-}
+-- I colori stanno in core/theme.lua (tema LIGHT o DARK, scelto in
+-- GRAPHICS). M.C è la stessa tabella: cambia tema e cambia ovunque.
+M.C = require("core.theme").C
 
 -- Colore con trasparenza: M.alpha(M.C.ink, 0.5)
 function M.alpha(c, a)
