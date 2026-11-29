@@ -7,16 +7,16 @@ Si apre su una griglia di "cartucce": scegli il gioco con le frecce (o il mouse)
 
 ```sh
 love game                 # dalla cartella del repository
-love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi)
+love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi, breakout)
 ```
 
-| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris | Checkers | Connect 4 | Simon | Reversi |
-|----------|------|------|--------------|------|-------|---------|----------|----------|-------|------|
-| ![launcher](screenshots/launcher.png) | ![pong](screenshots/pong-play.png) | ![tris](screenshots/tris-play.png) | ![mine](screenshots/mines-play.png) | ![2048](screenshots/2048-play.png) | ![snake](screenshots/snake-play.png) | ![quatris](screenshots/quatris-play.png) | ![checkers](screenshots/checkers-play.png) | ![connect4](screenshots/connect4-play.png) | ![simon](screenshots/simon-play.png) | ![reversi](screenshots/reversi-play.png) |
+| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris | Checkers | Connect 4 | Simon | Reversi | Breakout |
+|----------|------|------|--------------|------|-------|---------|----------|----------|-------|------|------|
+| ![launcher](screenshots/launcher.png) | ![pong](screenshots/pong-play.png) | ![tris](screenshots/tris-play.png) | ![mine](screenshots/mines-play.png) | ![2048](screenshots/2048-play.png) | ![snake](screenshots/snake-play.png) | ![quatris](screenshots/quatris-play.png) | ![checkers](screenshots/checkers-play.png) | ![connect4](screenshots/connect4-play.png) | ![simon](screenshots/simon-play.png) | ![reversi](screenshots/reversi-play.png) | ![breakout](screenshots/breakout-play.png) |
 
 Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il campo minato), **2048**, **Snake**,
-**Quatris** (il nostro Tetris), **Checkers** (la dama) **Connect 4** (il Forza 4), **Simon** (memoria di suoni) e **Reversi** (l'Othello). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
-`mines`, `2048`, `snake`, `quatris`, `checkers`, `connect4`, `simon`, `reversi`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
+**Quatris** (il nostro Tetris), **Checkers** (la dama) **Connect 4** (il Forza 4), **Simon** (memoria di suoni), **Reversi** (l'Othello) e **Breakout** (il muro di mattoni). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
+`mines`, `2048`, `snake`, `quatris`, `checkers`, `connect4`, `simon`, `reversi`, `breakout`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
 
 ### Le pagine del launcher
 
@@ -89,7 +89,8 @@ game/
 │   ├── checkers/         -- init.lua + settings + logic.lua + pieces.lua + scores.lua + states/ (menu, play)
 │   ├── connect4/         -- init.lua + settings + logic.lua + discs.lua + scores.lua + states/ (menu, play)
 │   ├── simon/            -- init.lua + settings + logic.lua + pads.lua + scores.lua + states/ (menu, play)
-│   └── reversi/          -- init.lua + settings + logic.lua + discs.lua + scores.lua + states/ (menu, play)
+│   ├── reversi/          -- init.lua + settings + logic.lua + discs.lua + scores.lua + states/ (menu, play)
+│   └── breakout/         -- init.lua + settings + stages.lua + logic.lua + bricks.lua + scores.lua + states/
 ├── assets/fonts/         -- font + licenza
 └── screenshots/
 ```
@@ -640,6 +641,70 @@ Esperimenti: in `game/games/reversi/settings.lua` cambia `LEVELS` (`depth`, `blu
 
 ---
 
+## Breakout
+
+La racchetta in basso, una palla e un muro di mattoni: rompili tutti per passare al livello dopo.
+Si parte con **tre palle**; una palla che cade sotto la racchetta è persa.
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/breakout-menu.png) | ![partita](screenshots/breakout-play.png) | ![fine](screenshots/breakout-gameover.png) |
+
+I mattoni non hanno colori arcobaleno: più sono **scuri**, più sono duri.
+
+| Mattone | Aspetto | Colpi | Punti |
+|---------|---------|-------|-------|
+| `1` | bianco con bordo grigio | 1 | 10 |
+| `2` | grigio chiaro | 2 | 20 |
+| `3` | quasi nero | 3 | 30 |
+| `P` | arancione con un punto | 1 | 50, e lascia cadere un bonus |
+| `#` | acciaio, grigio a righe | mai | – (non serve per finire il livello) |
+
+Un mattone colpito ma non rotto schiarisce e mostra con dei puntini i colpi che restano.
+
+- **Combo**: i mattoni rotti di fila senza toccare la racchetta. Il moltiplicatore dei punti sale
+  di 1 ogni due mattoni, fino a **x8**; ogni mattone suona la nota dopo su una pentatonica, quindi
+  una bella combo "sale". Toccando la racchetta si riparte da x1.
+- **Bonus** (capsule arancioni con una lettera, da prendere con la racchetta): **W** racchetta
+  larga e **S** palla lenta per 12 secondi, **M** tre palle, **L** una palla in più (fino a 5).
+- **Livelli**: otto, scritti come testo in `stages.lua` (ROWS, PYRAMID, CHECKER, GATES, DIAMOND,
+  COLUMNS, WALL, SPEAKER). Finire un livello vale 500 punti per ogni palla rimasta. Dopo l'ottavo
+  si ricomincia dal primo con la palla più veloce del 10%; la palla accelera anche un poco ogni 6
+  mattoni.
+- **Velocità** della palla scelta nel menu: SLOW, NORMAL, FAST. I record
+  (`breakout-record.txt`) tengono per ogni velocità punti migliori, livello più alto e partite.
+- **Demo**: il computer gioca a velocità SLOW con una mano "umana" (non troppo veloce, e ogni
+  tanto si distrae), quindi prima o poi perde e ricomincia.
+
+| Comando | Azione |
+|---------|--------|
+| `←`/`→` o `A`/`D` | Muovono la racchetta |
+| Mouse | La racchetta segue il puntatore |
+| Dito | Trascina (anche sotto il campo, così non copri la palla) |
+| `Spazio`, `Invio`, `↑`, clic, dito che si alza | Lancia la palla (dopo 4 secondi parte da sola) |
+| `P` (o la pillola PAUSE) | Pausa: RESUME / RESTART / MENU |
+| `Invio` / tocco a fine partita | Nuova partita |
+
+Anche in verticale: il campo in alto, ingrandito, e sotto punti, combo, livello e palle.
+
+### Cosa si impara con Breakout
+
+- **Movimento a passettini**: a ogni passo la palla avanza al massimo di 2 pixel, prima in x e poi
+  in y. Se tocca qualcosa muovendosi in x rimbalza di lato, in y in alto o in basso: niente palle
+  che attraversano i mattoni e niente conti difficili sugli angoli.
+- **L'angolo dalla racchetta**: dove la palla colpisce decide dove va (al centro dritta, sui
+  bordi fino a 62 gradi), come nel Pong.
+- **Livelli come testo**: un livello è una lista di righe di 10 caratteri; cambiarlo o
+  aggiungerne uno è scrivere una stringa.
+- **Fisica che restituisce eventi**: `Logic.update` non suona e non disegna, restituisce cose come
+  `{ "brick", mattone, rotto, combo }`; `play.lua` le trasforma in note, lampi e scritte. Così
+  la fisica si prova da sola in `tests/breakout`, anche facendo giocare la demo per minuti.
+
+Esperimenti: in `game/games/breakout/settings.lua` cambia `SPEEDS`, `MAX_ANGLE`, `SPEEDUP`,
+`POWERS` (più L?), `COMBO_NOTES`, `DEMO_PADDLE` e `DEMO_SLIP`; in `stages.lua` disegna un livello tuo.
+
+---
+
 ## Test automatico
 
 ```sh
@@ -673,6 +738,9 @@ love tests/simon                                             # regole di Simon, 
 love game --frames 3000 --open reversi --demo              # Reversi computer contro computer (lento)
 love game --frames 60 --open reversi --screen gameover --shot fine.png # anche: play, pause
 love tests/reversi                                           # regole di Reversi, pass, finale e livelli del computer
+love game --frames 3000 --open breakout --demo             # Breakout giocato dal computer (lento)
+love game --frames 60 --open breakout --screen gameover --shot fine.png # anche: play, pause, clear
+love tests/breakout                                          # mattoni, rimbalzi, combo, vite, bonus, livelli e demo
 love game --frames 60 --page 2 --shot pagina2.png          # il launcher sulla seconda pagina
 love game --frames 90 --press pagedown@20,right@40 --shot t.png        # "preme" tasti a certi frame
 love tests/update                                            # check for updates (con una repo git finta, senza rete)

@@ -140,7 +140,7 @@ Due regole valgono ovunque, per non far partire niente per sbaglio:
   seleziona la cartuccia o la riga (si illumina d'arancio), il secondo la apre. Col mouse basta
   un clic, come prima;
 - **indietro a metà partita non butta via la partita**: nei giochi con la pausa (Pong, Snake,
-  Quatris, Checkers, Connect 4, Simon, Reversi) il primo *indietro* mette in pausa, il secondo torna al menu
+  Quatris, Checkers, Connect 4, Simon, Reversi, Breakout) il primo *indietro* mette in pausa, il secondo torna al menu
   (in pausa c'è anche la pillola **MENU** in alto);
   negli altri (Tic Tac Toe, Minesweeper, 2048) compare *BACK AGAIN TO LEAVE* e serve un
   secondo *indietro* entro 2 secondi.
@@ -150,7 +150,7 @@ Due regole valgono ovunque, per non far partire niente per sbaglio:
 | Ovunque | **Indietro** di Android = `Esc`: partita → menu → launcher → esci |
 | Ovunque | Tocca la manopola **VOL**: metà sinistra abbassa, destra alza |
 | Launcher | Tocca una cartuccia per sceglierla, di nuovo per giocare; trascina di lato per cambiare pagina |
-| Menu | Tocca una riga per sceglierla, di nuovo per confermare; Tic Tac Toe, Checkers, Connect 4 e Reversi: tocca le pillole del livello; Simon quelle della velocità |
+| Menu | Tocca una riga per sceglierla, di nuovo per confermare; Tic Tac Toe, Checkers, Connect 4 e Reversi: tocca le pillole del livello; Simon e Breakout quelle della velocità |
 | Pong | Trascina: la racchetta segue il dito. In 2P ognuno usa la sua metà dello schermo (due dita insieme). **PAUSE** in alto |
 | Tic Tac Toe | Tocca la casella |
 | Minesweeper | Tocco = apri, **tocco lungo** = bandierina (la casella si riempie d'arancio, poi vibra) |
@@ -161,6 +161,7 @@ Due regole valgono ovunque, per non far partire niente per sbaglio:
 | Simon | Tocca i pad; **PAUSE** in alto. In FREE: tocco al centro = PLAY / STOP, pillola **CLEAR** |
 | Checkers | Tocca la pedina, poi il puntino; tocca altrove per annullare; **PAUSE** in alto |
 | Reversi | Tocca un puntino: vedi il disco e quelli che girerebbe; tocca di nuovo per metterlo; **PAUSE** in alto |
+| Breakout | Trascina (anche sotto il campo): la racchetta segue il dito; alza il dito per lanciare la palla; **PAUSE** in alto |
 | Fine partita | Un tocco = nuova partita |
 
 Sul telefono (o appena tocchi uno schermo touch del PC) la legenda in basso a destra mostra i
@@ -179,7 +180,7 @@ gesti al posto dei tasti.
   telefono a metà partita arriva `love.resize` e la tela cambia forma senza perdere nulla.
   Per ora hanno il verticale il launcher (una colonna, le pagine scorrono in su) e Quatris
   (menu, partita e la pausa comune RESUME / RESTART / MENU di `core/pause.lua`), poi
-  Tic Tac Toe, 2048, Dama, Connect 4, Simon e Reversi: `core/arrange.lua` mette la griglia in alto e le
+  Tic Tac Toe, 2048, Dama, Connect 4, Simon, Reversi e Breakout: `core/arrange.lua` mette la griglia in alto e le
   colonne sotto, e i menu si spostano come un blocco (`Arrange.pushFrame`). Snake e
   Minesweeper EXPERT hanno il campo più largo che alto: in verticale si **disegna girato**
   (Snake 20x30, EXPERT 16x30) e si girano anche frecce e swipe; logica e record restano
