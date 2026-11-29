@@ -287,13 +287,15 @@ end
 -- Manopola (encoder) vista dall'alto.
 --   value = 0..1 -> l'indicatore ruota da -135° a +135°
 -- ---------------------------------------------------------
-function M.encoder(cx, cy, r, value, color, label, readout)
-  -- Tacche intorno
+-- side = true: nome e valore a destra della manopola (fondo compatto)
+function M.encoder(cx, cy, r, value, color, label, readout, side)
+  -- Tacche intorno (più corte sulle manopole piccole)
+  local t1, t2 = side and 3 or 5, side and 6 or 9
   love.graphics.setColor(M.C.line)
   for i = 0, 10 do
     local a = math.rad(-225 + i * 27)
-    love.graphics.line(cx + math.cos(a) * (r + 5), cy + math.sin(a) * (r + 5),
-                       cx + math.cos(a) * (r + 9), cy + math.sin(a) * (r + 9))
+    love.graphics.line(cx + math.cos(a) * (r + t1), cy + math.sin(a) * (r + t1),
+                       cx + math.cos(a) * (r + t2), cy + math.sin(a) * (r + t2))
   end
 
   -- Ombra e corpo
@@ -308,10 +310,17 @@ function M.encoder(cx, cy, r, value, color, label, readout)
   local a = math.rad(-225 + 270 * math.max(0, math.min(1, value)))
   local light = color[1] + color[2] + color[3] > 2.2
   love.graphics.setColor(light and M.C.ink or M.C.white)
-  love.graphics.setLineWidth(3)
+  love.graphics.setLineWidth(side and 2 or 3)
   love.graphics.line(cx + math.cos(a) * r * 0.25, cy + math.sin(a) * r * 0.25,
                      cx + math.cos(a) * r * 0.85, cy + math.sin(a) * r * 0.85)
   love.graphics.setLineWidth(1)
+
+  if side then
+    local tx = cx + r + t2 + 6
+    M.text(label, tx, cy - 13, M.C.ink, Fonts.tiny)
+    if readout then M.text(readout, tx, cy + 1, M.C.mid, Fonts.tiny) end
+    return
+  end
 
   M.text(label, cx - 40, cy + r + 12, M.C.ink, Fonts.tiny, "center", 80)
   if readout then
@@ -372,18 +381,29 @@ function M.footer(knobs, keys, taps)
   if Screen.portrait then return M.footerTall(knobs, keys) end
   -- Le manopole stanno subito sotto il display allargato
   local fx, fy, fw, fh = Screen.field()
-  local cy = fy + fh + 42
+  local compact = S.COMPACT
+  local cy = fy + fh + (compact and 28 or 42)
   M.volumeRect = nil
+  local knobsEnd = fx
   for i, k in ipairs(knobs) do
-    local cx = fx + 30 + (i - 1) * 96
-    M.encoder(cx, cy, 22, k[1], M.C[k[2]], k[3], k[4])
-    -- la manopola VOL si può anche toccare (vedi M.volumeTap)
-    if k[3] == "VOL" then M.volumeRect = { x = cx - 40, y = cy - 32, w = 80, h = 72 } end
+    if compact then
+      -- PC: manopola piccola, nome e valore accanto (non sotto)
+      local cx = fx + 16 + (i - 1) * 92
+      M.encoder(cx, cy, 12, k[1], M.C[k[2]], k[3], k[4], true)
+      if k[3] == "VOL" then M.volumeRect = { x = cx - 20, y = cy - 22, w = 80, h = 44 } end
+      knobsEnd = cx + 76
+    else
+      local cx = fx + 30 + (i - 1) * 96
+      M.encoder(cx, cy, 22, k[1], M.C[k[2]], k[3], k[4])
+      -- la manopola VOL si può anche toccare (vedi M.volumeTap)
+      if k[3] == "VOL" then M.volumeRect = { x = cx - 40, y = cy - 32, w = 80, h = 72 } end
+      knobsEnd = fx + 420 - 20
+    end
   end
 
   -- Legenda: tasto in un riquadro + azione
   local x = fx + fw
-  local y = cy - 20
+  local y = compact and cy - 10 or cy - 20
   M.backRect = nil
   for i = #keys, 1, -1 do
     local key, action = keys[i][1], keys[i][2]
@@ -404,7 +424,7 @@ function M.footer(knobs, keys, taps)
       M.text(key, x + 6, y + 3, M.C.ink, Fonts.tiny)
       x = x - 22
     end
-    if x < fx + 420 then break end
+    if x < knobsEnd + 20 then break end
   end
 end
 

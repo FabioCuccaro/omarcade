@@ -69,7 +69,8 @@ function M.update()
   M.tall = h > w
   -- GRAPHICS > ORIENTATION = LANDSCAPE: mai la tela verticale
   local upright = M.tall and state and state.portrait and Display.values.orientation ~= "landscape"
-  L.use(upright and "portrait" or "landscape")
+  -- In orizzontale su PC il fondo è compatto (più spazio al display)
+  L.use(upright and "portrait" or (Platform.mobile and "landscape" or "desktop"))
   M.portrait = L.PORTRAIT
   M.scale = math.min(w / L.WIDTH, h / L.HEIGHT)
   -- ox, oy: dove inizia la tela 960x540, in pixel della finestra
@@ -89,9 +90,9 @@ end
 -- ---------------------------------------------------------
 function M.fitToDesktop()
   local dw, dh = love.window.getDesktopDimensions()
-  local k = math.min(dw * 0.8 / L.WIDTH, dh * 0.8 / L.HEIGHT)
+  local k = math.min(dw * 0.8 / 960, dh * 0.8 / 540)
   if k > 1 then
-    local w, h = math.floor(L.WIDTH * k), math.floor(L.HEIGHT * k)
+    local w, h = math.floor(960 * k), math.floor(540 * k)
     local _, _, flags = love.window.getMode()
     love.window.updateMode(w, h, flags)
     love.window.setPosition(math.floor((dw - w) / 2), math.floor((dh - h) / 2), flags.display)
