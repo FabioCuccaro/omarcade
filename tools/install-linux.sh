@@ -254,7 +254,8 @@ case "$action" in
       [ "$yes" = 1 ] && upd+=(--yes)
       "${upd[@]}" || die "omarchy plugin update failed."
     else
-      git -C "$ROOT" pull --ff-only || die "git pull failed (local changes?)."
+      # sempre dalla repo pubblicata, mai da un altro remote della copia locale
+      git -C "$ROOT" pull --ff-only https://github.com/FabioCuccaro/omarcade.git main || die "git pull failed (local changes?)."
     fi
     # riparte con lo script appena scaricato, che può essere cambiato
     args=()

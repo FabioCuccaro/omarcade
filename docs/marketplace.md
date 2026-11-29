@@ -82,6 +82,18 @@ Non ho fatto girare lo scanner del catalogo sulla nostra repo. Se si vuole punta
 `passed`, una strada è togliere `sudo pacman` dallo script (dire solo di installare
 `love`) e valutare cosa fare dell'aggiornamento via git: decisione di Fabio.
 
+## La submission (29/11/2026)
+
+Issue [#16212](https://github.com/omacom/omarchy-plugin-marketplace/issues/16212). Il
+controllo di sicurezza sul commit `340d0c4` ha dato **review-required** (non bloccante),
+con un finding `remote-git-execution-unpinned`: `tools/build-android.sh` compilava
+love-android preso con `--branch` e `tools/install-linux.sh --update` faceva `git pull`
+dal remote della copia locale prima di rilanciarsi. Correzione: build-android fa il
+checkout detached del commit esatto prima di compilare, e `--update` scarica sempre da
+`https://github.com/FabioCuccaro/omarcade.git main`. Restano le capacità `remote-build`,
+`privilege`, `package-manager`, `installer`, da far accettare al maintainer. Dopo ogni
+correzione si modifica la issue esistente (non se ne apre un'altra) e il bot ricontrolla.
+
 ## Cosa manca per pubblicare (azioni di Fabio)
 
 1. **Rinominare la repo** in `omarcade` (vedi sotto).
