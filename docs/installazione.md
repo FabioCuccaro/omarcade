@@ -121,6 +121,10 @@ Un gioco LÖVE si distribuisce come file **`.love`**, cioè uno ZIP della cartel
 
 3. Dentro `omarcade-win64.zip` c'è `omarcade.exe` (LÖVE "fuso" con il gioco) più le DLL:
    copia la cartella dove vuoi e avvia con doppio clic, senza installare LÖVE.
+   L'exe ha l'icona di OmArcade (anche nella barra di Windows): lo script usa
+   [rcedit](https://github.com/electron/rcedit) e lo scarica da solo se manca; da Linux serve
+   `wine`. Senza rcedit l'exe funziona lo stesso, con il cuore di LÖVE.
+   Lanciato con `love game` dal terminale, la barra mostra sempre l'icona di `love.exe`.
 
 Su Windows i record stanno in `%APPDATA%\LOVE\omarcade\`.
 Più avanti: un installer vero per Windows.
