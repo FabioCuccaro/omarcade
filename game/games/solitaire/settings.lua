@@ -16,9 +16,11 @@ S.LAYOUT = "top"
 if S.LAYOUT == "top" then
   S.CARD_W, S.CARD_H = 60, 86
   S.COL_GAP = 28       -- spazio tra le 7 colonne
+  S.MAX_ZOOM = 1.7     -- con la finestra grande le carte crescono fino a 1.7x
 else
   S.CARD_W, S.CARD_H = 66, 94
   S.COL_GAP = 16
+  S.MAX_ZOOM = 1
 end
 S.RAIL_GAP  = 28       -- tra la colonna pesca/scarti e il tavolo (e tra tavolo e fondazioni)
 S.FOUND_GAP = 10       -- tra le fondazioni (blocco 2x2)

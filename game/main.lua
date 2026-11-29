@@ -171,6 +171,7 @@ function love.load(args)
   -- --open pong apre subito quel gioco (comodo per provarlo)
   for _, game in ipairs(Registry.games) do
     if game.id == gameId then
+      require("core.appicon").game(game)
       game.start(opts)
       return
     end

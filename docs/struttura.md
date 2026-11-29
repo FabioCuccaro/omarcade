@@ -36,6 +36,7 @@ omarcade/                 -- la radice della repo è anche il plugin di Omarchy
 | File | Cosa fa |
 |------|---------|
 | `layout.lua` | Misure della tela (960x540) e del display, uguali per tutti; passo fisso `STEP = 1/60` |
+| `appicon.lua` | Icona e titolo della finestra (barra di Windows) del gioco aperto, disegnati dalla sua `icon()`; il launcher rimette quelli di OmArcade |
 | `screen.lua` | Scala la tela nella finestra (nella zona sicura del telefono), converte mouse e dita (`mouse`, `down`, `touches`), `Screen.field()` dà il display allargato, ricorda lo schermo intero |
 | `platform.lua` | Su cosa gira: `Platform.mobile` (telefono), `Platform.touch` (si gioca col dito), `Platform.buzz()` (vibrazione) |
 | `state_manager.lua` | Lo stato corrente: `switch(stato, parametri)` chiama `leave` / `enter` e delega `update`, `draw`, tasti, mouse e rotella (`wheelmoved`) |
