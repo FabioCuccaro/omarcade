@@ -25,10 +25,10 @@ synthesised in code. Click the icon in the bar, pick a cartridge, play.
 | ![Checkers](docs/screenshots/checkers-play.png) | ![Connect 4](docs/screenshots/connect4-play.png) | ![Simon](docs/screenshots/simon-play.png) |
 | Classic 8x8 draughts: forced captures, multi-jumps, kings. CPU at three levels, 2 players, demo | Drop discs in a 7x6 grid, four in a row wins. CPU at three levels, 2 players, demo | Four pads, four notes: repeat the growing sequence at three speeds, or loop your own pattern in FREE play |
 
-| Reversi | Breakout | |
-|---------|----------|-|
-| ![Reversi](docs/screenshots/reversi-play.png) | ![Breakout](docs/screenshots/breakout-play.png) | |
-| Trap a line of discs and flip it, most discs wins. Legal moves shown as dots, CPU at three levels, 2 players, demo | Paddle, ball and eight patterned stages of bricks. Combos raise the multiplier, small power-ups, three ball speeds, demo | |
+| Reversi | Breakout | Solitaire |
+|---------|----------|-----------|
+| ![Reversi](docs/screenshots/reversi-play.png) | ![Breakout](docs/screenshots/breakout-play.png) | ![Solitaire](docs/screenshots/solitaire-play.png) |
+| Trap a line of discs and flip it, most discs wins. Legal moves shown as dots, CPU at three levels, 2 players, demo | Paddle, ball and eight patterned stages of bricks. Combos raise the multiplier, small power-ups, three ball speeds, demo | Klondike with dot-matrix cards, draw 1 or 3, unlimited undo, hints, auto-finish, demo. Desktop only |
 
 Every game keeps its own high scores and settings. The launcher grows by pages of six
 cartridges, so there is room for more.

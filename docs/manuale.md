@@ -10,13 +10,13 @@ love game                 # dalla cartella del repository
 love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi, breakout)
 ```
 
-| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris | Checkers | Connect 4 | Simon | Reversi | Breakout |
+| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris | Checkers | Connect 4 | Simon | Reversi | Breakout | Solitaire |
 |----------|------|------|--------------|------|-------|---------|----------|----------|-------|------|------|
-| ![launcher](screenshots/launcher.png) | ![pong](screenshots/pong-play.png) | ![tris](screenshots/tris-play.png) | ![mine](screenshots/mines-play.png) | ![2048](screenshots/2048-play.png) | ![snake](screenshots/snake-play.png) | ![quatris](screenshots/quatris-play.png) | ![checkers](screenshots/checkers-play.png) | ![connect4](screenshots/connect4-play.png) | ![simon](screenshots/simon-play.png) | ![reversi](screenshots/reversi-play.png) | ![breakout](screenshots/breakout-play.png) |
+| ![launcher](screenshots/launcher.png) | ![pong](screenshots/pong-play.png) | ![tris](screenshots/tris-play.png) | ![mine](screenshots/mines-play.png) | ![2048](screenshots/2048-play.png) | ![snake](screenshots/snake-play.png) | ![quatris](screenshots/quatris-play.png) | ![checkers](screenshots/checkers-play.png) | ![connect4](screenshots/connect4-play.png) | ![simon](screenshots/simon-play.png) | ![reversi](screenshots/reversi-play.png) | ![breakout](screenshots/breakout-play.png) | ![solitaire](screenshots/solitaire-play.png) |
 
 Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il campo minato), **2048**, **Snake**,
-**Quatris** (il nostro Tetris), **Checkers** (la dama) **Connect 4** (il Forza 4), **Simon** (memoria di suoni), **Reversi** (l'Othello) e **Breakout** (il muro di mattoni). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
-`mines`, `2048`, `snake`, `quatris`, `checkers`, `connect4`, `simon`, `reversi`, `breakout`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
+**Quatris** (il nostro Tetris), **Checkers** (la dama) **Connect 4** (il Forza 4), **Simon** (memoria di suoni), **Reversi** (l'Othello) **Breakout** (il muro di mattoni) e **Solitaire** (il solitario Klondike, solo PC). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
+`mines`, `2048`, `snake`, `quatris`, `checkers`, `connect4`, `simon`, `reversi`, `breakout`, `solitaire`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
 
 ### Le pagine del launcher
 
@@ -703,6 +703,66 @@ Anche in verticale: il campo in alto, ingrandito, e sotto punti, combo, livello 
 Esperimenti: in `game/games/breakout/settings.lua` cambia `SPEEDS`, `MAX_ANGLE`, `SPEEDUP`,
 `POWERS` (più L?), `COMBO_NOTES`, `DEMO_PADDLE` e `DEMO_SLIP`; in `stages.lua` disegna un livello tuo.
 
+
+---
+
+## Solitaire
+
+Il solitario classico (**Klondike**). Sette colonne con 1-7 carte (solo l'ultima scoperta), il
+mazzo coperto e quattro **fondazioni**, una per seme, da riempire dall'asso al re. Nelle colonne
+si scende di uno alternando i colori; su una colonna vuota va solo un re; si sposta anche un blocco
+di carte scoperte. **Solo PC**: sul telefono non compare nel launcher.
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/solitaire-menu.png) | ![partita](screenshots/solitaire-play.png) | ![fine](screenshots/solitaire-gameover.png) |
+
+Le carte sono **dot-matrix** come il display: numero e seme fatti di punti. Niente rosso: cuori e
+quadri sono **arancioni**, picche e fiori **neri**, quindi la regola dei colori alterni resta quella di
+sempre. Le figure (J, Q, K) sono una lettera grande in una cornice; il dorso è grigio chiaro a punti
+con un rombo arancione.
+
+- **DRAW 1 / DRAW 3**, scelto nel menu: quante carte si girano dal mazzo. Giri del mazzo illimitati.
+- **Punti**: scarti → colonna +5, qualsiasi carta in fondazione +10, carta scoperta +5,
+  fondazione → colonna −15, rigirare il mazzo −100 (DRAW 1) o −20 (DRAW 3); alla vittoria un bonus
+  tempo di 700 meno i secondi. Il tempo parte alla prima mossa.
+- **Undo** illimitato (`Z`, `Backspace` o la pillola UNDO), anche dei punti.
+- **Suggerimento** (`H` o la pillola HINT): la carta da spostare lampeggia e la destinazione ha il
+  contorno arancione; premuto di nuovo mostra il prossimo. Se non resta nulla: NO MORE MOVES.
+- **Auto-completamento**: quando mazzo e scarti sono vuoti e tutto è scoperto, le carte salgono da
+  sole sulle fondazioni, con note sempre più acute.
+- **Record** (`solitaire-record.txt`), per DRAW 1 e DRAW 3: giocate, vinte, serie di vittorie
+  (attuale e migliore), punti migliori, tempo migliore, meno mosse. Lasciare una partita a metà
+  azzera la serie.
+- **Demo**: il computer gioca a DRAW 1, una mossa ogni 0,6 secondi, usando i suggerimenti.
+- **RESTART** (in pausa) rigioca la stessa smazzata: il numero è in pausa e a fine partita.
+
+| Comando | Azione |
+|---------|--------|
+| Trascinare | Sposta una carta o un blocco di carte scoperte |
+| Clic, poi clic | Sceglie una carta, poi la destinazione |
+| Doppio clic / tasto destro | Manda la carta nel posto migliore / in fondazione |
+| Clic sul mazzo | Pesca (mazzo vuoto: lo rigira) |
+| `←`/`→` | Scelgono la pila; `↑`/`↓` quante carte della colonna |
+| `Invio` | Prende e posa; `Spazio` pesca; `F` manda in fondazione |
+| `Z` / `H` / `P` | Annulla / suggerimento / pausa |
+| Gamepad | Croce = frecce, A = Invio, B = indietro, X pesca, Y fondazione, LB annulla, RB suggerimento, START pausa |
+
+### Cosa si impara con Solitaire
+
+- **Undo a fotografie**: prima di ogni mossa `logic.lua` copia le liste delle pile (non le carte):
+  annullare è rimettere l'ultima copia. Niente da "calcolare al contrario".
+- **Una sola funzione per le posizioni**: `layoutCards()` dice dove sta ogni carta. Prima e dopo una
+  mossa si confrontano le posizioni e le carte spostate scivolano: funziona da solo per mosse,
+  pesca, undo e auto-completamento.
+- **Un bot che è un suggerimento**: la demo gioca sempre il primo suggerimento. I suggerimenti
+  evitano le mosse "avanti e indietro", quindi la demo non gira mai in tondo (`tests/solitaire`
+  lo prova su 60 smazzate).
+- **Flag per piattaforma**: `desktopOnly = true` nella scheda del gioco; `main.lua` lo toglie dalla
+  lista quando gira sul telefono.
+
+Esperimenti: in `game/games/solitaire/settings.lua` cambia `CARD_W`/`CARD_H`, `FAN_UP`, i punti
+(`SCORE_*`, `TIME_BONUS`) o la velocità della demo (`DEMO_STEP`).
 ---
 
 ## Test automatico
@@ -741,6 +801,9 @@ love tests/reversi                                           # regole di Reversi
 love game --frames 3000 --open breakout --demo             # Breakout giocato dal computer (lento)
 love game --frames 60 --open breakout --screen gameover --shot fine.png # anche: play, pause, clear
 love tests/breakout                                          # mattoni, rimbalzi, combo, vite, bonus, livelli e demo
+love game --frames 3000 --open solitaire --demo            # Solitaire giocato dal computer (lento)
+love game --frames 60 --open solitaire --screen won --shot fine.png    # anche: play, pause, stuck
+love tests/solitaire                                         # regole, punti, undo, pesca 1 e 3, suggerimenti, auto e demo
 love game --frames 60 --page 2 --shot pagina2.png          # il launcher sulla seconda pagina
 love game --frames 90 --press pagedown@20,right@40 --shot t.png        # "preme" tasti a certi frame
 love tests/update                                            # check for updates (con una repo git finta, senza rete)

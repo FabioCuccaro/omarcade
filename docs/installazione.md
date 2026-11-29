@@ -10,7 +10,7 @@ LÖVE, sotto il nome `omarcade` (vedi `t.identity` in `game/conf.lua`).
 
 ```sh
 love game                         # launcher
-love game --open 2048             # apre subito un gioco: pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi, breakout
+love game --open 2048             # apre subito un gioco: pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi, breakout, solitaire
 love game --fullscreen            # questa volta a schermo intero (anche --windowed)
 ```
 

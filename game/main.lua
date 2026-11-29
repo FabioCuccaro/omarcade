@@ -141,7 +141,18 @@ function love.load(args)
     require("games.simon"),
     require("games.reversi"),
     require("games.breakout"),
+    require("games.solitaire"),
   }
+  -- Alcuni giochi sono pensati solo per il PC (desktopOnly = true nella
+  -- scheda, es. il solitario): sul telefono non entrano nella lista,
+  -- quindi non compaiono nel launcher e --open li ignora.
+  if Platform.mobile then
+    local list = {}
+    for _, game in ipairs(Registry.games) do
+      if not game.desktopOnly then list[#list + 1] = game end
+    end
+    Registry.games = list
+  end
   for _, game in ipairs(Registry.games) do
     game.load()
   end
@@ -286,6 +297,25 @@ end
 -- Un dito vero sullo schermo: da qui in poi la legenda parla di tocchi
 function love.touchpressed()
   Platform.sawTouch()
+end
+
+-- ---------------------------------------------------------
+-- love.gamepadpressed(joystick, button)
+-- Scopo: un gamepad funziona in TUTTI i giochi, senza che ognuno
+-- debba saperlo: ogni pulsante diventa il tasto equivalente.
+--   croce = frecce, A = Invio, B / BACK = Esc, START = P (pausa)
+--   X = Spazio, Y = F, LB = Z, RB = H  (nel solitario: pesca,
+--   in fondazione, annulla, suggerimento)
+-- ---------------------------------------------------------
+local PAD = {
+  dpup = "up", dpdown = "down", dpleft = "left", dpright = "right",
+  a = "return", b = "escape", back = "escape", start = "p",
+  x = "space", y = "f", leftshoulder = "z", rightshoulder = "h",
+}
+
+function love.gamepadpressed(joystick, button)
+  local key = PAD[button]
+  if key then love.keypressed(key, key, false) end
 end
 
 -- ---------------------------------------------------------
