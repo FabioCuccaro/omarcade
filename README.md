@@ -1,12 +1,12 @@
 # OmArcade
 
-A pocket game console for [Omarchy](https://omarchy.org). Nine small games in one app,
+A pocket game console for [Omarchy](https://omarchy.org). Twelve small games in one app,
 styled like a grey synth: dot-matrix display, one orange accent, knobs, and sounds
 synthesised in code. Click the icon in the bar, pick a cartridge, play.
 
 ![OmArcade launcher](preview.png)
 
-> **Status: early (0.1.0).** New games get added over time.
+> **Status: early (0.2.0).** New games get added over time.
 
 ## Games
 
@@ -76,7 +76,7 @@ The window class is `omarcade`, for Hyprland window rules.
 
 ## Android
 
-OmArcade also runs on Android phones and tablets, in landscape, as a personal APK (not on
+OmArcade also runs on Android phones and tablets, in portrait or landscape, as a personal APK (not on
 the Play Store). GitHub Actions builds it on every change (**Actions → Android APK →
 Artifacts**), or build it yourself with Android Studio's SDK:
 
@@ -84,7 +84,7 @@ Artifacts**), or build it yourself with Android Studio's SDK:
 tools/build-android.sh --install   # build and install on a phone connected over USB
 ```
 
-Every game is playable by touch: tap, drag, swipe, long press for the Minesweeper flag, and
+Every game except Solitaire (desktop only) is playable by touch: tap, drag, swipe, long press for the Minesweeper flag, and
 Android's back gesture works like Esc. How to install the APK, sign it with your own key and
 the full list of gestures: [docs/android.md](docs/android.md) (Italian).
 

@@ -10,8 +10,7 @@ resta la guida completa dei comandi e di cosa si impara con ogni gioco; il
 ## Cos'è
 
 **OmArcade** è una piccola piattaforma di mini giochi scritta in **Lua** con
-**[LÖVE](https://love2d.org/) 11.5**. Ha l'aspetto di uno strumento elettronico in stile
-Teenage Engineering: corpo grigio chiaro, display bianco a griglia di punti, un solo colore
+**[LÖVE](https://love2d.org/) 11.5**. Ha l'aspetto di un piccolo synth hardware: corpo grigio chiaro, display bianco a griglia di punti, un solo colore
 di accento (arancione), scritte monospace, numeri a matrice di punti, manopole e suoni
 sintetizzati nel codice. Si apre su una griglia di "cartucce": scegli il gioco con le frecce
 (o il mouse) e premi Invio.

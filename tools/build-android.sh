@@ -46,6 +46,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/build"
 LA="${LOVE_ANDROID_DIR:-$OUT/love-android}"
 LA_TAG="11.5a"
+# Il commit esatto del tag: se il tag su GitHub venisse spostato, ci fermiamo
+# invece di compilare ed eseguire codice diverso.
+LA_COMMIT="55feb38fa144f4734c26742389f279fb07d955c0"
 NDK_VERSION="25.2.9519653"
 APP_ID="io.github.fabiocuccaro.omarcade"
 
@@ -135,6 +138,8 @@ if [ ! -f "$LA/gradlew" ]; then
   git clone --quiet --depth 1 --branch "$LA_TAG" --recurse-submodules --shallow-submodules \
     https://github.com/love2d/love-android.git "$LA"
 fi
+[ "$(git -C "$LA" rev-parse HEAD)" = "$LA_COMMIT" ] ||
+  die "love-android in $LA non è il commit $LA_COMMIT del tag $LA_TAG: cancella $LA e riprova"
 # Ogni volta si riparte dai file originali: le modifiche le rifacciamo sotto
 git -C "$LA" checkout --quiet -- gradle.properties app/src/main/res
 git -C "$LA" clean --quiet -fd app/src/main/res app/src/embed/assets

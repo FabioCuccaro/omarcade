@@ -2,7 +2,7 @@
 
 [← Wiki](README.md)
 
-OmArcade deve sembrare **un solo oggetto con tante app**, nello stile di Teenage Engineering.
+OmArcade deve sembrare **un solo oggetto con tante app**, con l'aspetto di un piccolo synth hardware.
 Ogni gioco nuovo segue queste regole.
 
 ![La palette](img/palette.png)
