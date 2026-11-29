@@ -137,6 +137,7 @@ if [ ! -f "$LA/gradlew" ]; then
   rm -rf "$LA"
   git clone --quiet --depth 1 --branch "$LA_TAG" --recurse-submodules --shallow-submodules \
     https://github.com/love2d/love-android.git "$LA"
+  git -C "$LA" checkout --quiet --detach "$LA_COMMIT"
 fi
 [ "$(git -C "$LA" rev-parse HEAD)" = "$LA_COMMIT" ] ||
   die "love-android in $LA non è il commit $LA_COMMIT del tag $LA_TAG: cancella $LA e riprova"
@@ -193,7 +194,10 @@ cp -r "$ROOT/android/res/." "$LA/app/src/main/res/"
 # ---------------------------------------------------------
 say "Compilo ($MODE): la prima volta ci vuole qualche minuto"
 if [ "$MODE" = "release" ]; then TASK=assembleEmbedNoRecordRelease; else TASK=assembleEmbedNoRecordDebug; fi
-(cd "$LA" && ./gradlew --quiet --console=plain "$TASK")
+# Si compila solo il commit fissato (lo stesso di LA_COMMIT, scritto per esteso:
+# il controllo di sicurezza del catalogo di Omarchy vuole lo SHA letterale).
+git -C "$LA" checkout --quiet --detach 55feb38fa144f4734c26742389f279fb07d955c0 &&
+  (cd "$LA" && ./gradlew --quiet --console=plain "$TASK")
 
 if [ "$MODE" = "release" ]; then
   APK_IN="$(ls "$LA"/app/build/outputs/apk/embedNoRecord/release/*.apk | head -n1)"
