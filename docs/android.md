@@ -162,6 +162,7 @@ Due regole valgono ovunque, per non far partire niente per sbaglio:
 | Checkers | Tocca la pedina, poi il puntino; tocca altrove per annullare; **PAUSE** in alto |
 | Reversi | Tocca un puntino: vedi il disco e quelli che girerebbe; tocca di nuovo per metterlo; **PAUSE** in alto |
 | Breakout | Trascina (anche sotto il campo): la racchetta segue il dito; alza il dito per lanciare la palla; **PAUSE** in alto |
+| Solitaire | Non c'è sul telefono: è solo per PC (`desktopOnly = true` nella scheda) |
 | Fine partita | Un tocco = nuova partita |
 
 Sul telefono (o appena tocchi uno schermo touch del PC) la legenda in basso a destra mostra i

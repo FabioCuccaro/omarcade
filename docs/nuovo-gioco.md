@@ -79,8 +79,13 @@ Registry.games = {
   require("games.simon"),
   require("games.reversi"),
   require("games.breakout"),
+  require("games.solitaire"),
 }
 ```
+
+Un gioco che ha senso solo sul PC (es. il solitario, scomodo col dito) mette
+`desktopOnly = true` nella sua scheda (`init.lua`): sul telefono `main.lua` lo toglie dalla
+lista, quindi non compare nel launcher.
 
 ## 4. Gli stati
 
