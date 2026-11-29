@@ -391,12 +391,13 @@ function M.leave()
 end
 
 -- Le carte trascinate, dove sono adesso (seguono il mouse)
-local function dragPositions(mx, my)
+local function dragPositions(mx, my, p)
+  p = p or press
   local out = {}
-  if not (press and press.drag) then return out end
-  local list = Logic.list(g, press.from)
-  for i = press.index, #list do
-    out[list[i]] = { mx - press.ox, my - press.oy + (i - press.index) * S.FAN_UP }
+  if not (p and p.drag) then return out end
+  local list = Logic.list(g, p.from)
+  for i = p.index, #list do
+    out[list[i]] = { mx - p.ox, my - p.oy + (i - p.index) * S.FAN_UP }
   end
   return out
 end
@@ -435,7 +436,9 @@ local function release(mx, my)
   press = nil
   if not p.drag then click(p) return end
   local G = geom()
-  local over = dragPositions(mx, my)
+  -- da dove partono le carte: il punto in cui le hai lasciate
+  -- (press è già nil, quindi si passa p)
+  local over = dragPositions(mx, my, p)
   p.drag = false
   local to = pileAt(G, mx - p.ox + CW / 2, my - p.oy + 24) or pileAt(G, mx, my)
   if to and to ~= p.from and to ~= "s" then
