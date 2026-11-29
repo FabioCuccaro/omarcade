@@ -68,7 +68,8 @@ game/
 │   ├── registry.lua      -- launcher + lista dei giochi (evita require circolari)
 │   ├── fonts.lua         -- JetBrains Mono, ricreato nitido a ogni scala
 │   ├── dotfont.lua       -- testo a matrice di punti 5x7
-│   ├── ui.lua            -- palette, display, manopole, oscilloscopio, legenda tasti
+│   ├── ui.lua            -- display, manopole, oscilloscopio, legenda tasti
+│   ├── theme.lua         -- i colori: tema LIGHT e DARK (Ui.C è la stessa tabella)
 │   ├── sfx.lua           -- mini synth: strumenti (pluck, campana FM, arpeggi, click)
 │   ├── board.lua         -- scacchiera a caselle (dati), per Checkers e i giochi da tavolo
 │   ├── boardview.lua     -- scacchiera: misure, tocco, caselle, cursore, puntini
@@ -839,12 +840,19 @@ tocco cambiano il valore; si salva subito in `arcade-graphics.txt` (cartella dei
 
 | Riga | Valori | Default |
 |------|--------|---------|
+| THEME | LIGHT / DARK: i colori di tutto (launcher e giochi), vedi `core/theme.lua`. DEFAULTS non lo cambia | LIGHT |
 | ORIENTATION | AUTO / PORTRAIT / LANDSCAPE (solo col dito: telefono e tablet; LANDSCAPE non usa mai il disegno verticale) | AUTO |
 | DISPLAY | WINDOW / FULLSCREEN (come `F11`) | come l'ultima volta |
 | VSYNC | ON / OFF | ON |
 | FPS LIMIT | 60 / 120 / 144 / 240 / OFF (vale solo con VSYNC OFF) | OFF |
 | ANTIALIAS | OFF / 2X / 4X / 8X (MSAA: bordi lisci; su 4K più alto = più lento) | 2X |
 | DEFAULTS | rimette i valori consigliati | |
+
+Il tema scuro rovescia i ruoli, non i nomi: `Ui.C.white` è la superficie in rilievo (tasti,
+carte, caselle chiare), che al buio diventa grigio scuro; `Ui.C.ink` è il segno sopra, che
+diventa quasi bianco. Le pedine di Checkers, Connect 4 e Reversi invece restano DARK scure e
+LIGHT chiare (`Ui.C.stoneDark`, `stoneLight`), così le scritte "YOU (DARK)" restano vere.
+Un colore nuovo va aggiunto in tutti e due i temi di `core/theme.lua`, mai scritto a mano nel gioco.
 
 Per gli screenshot: `love game --frames 60 --open graphics --size 3840x2160 --shot g.png`.
 

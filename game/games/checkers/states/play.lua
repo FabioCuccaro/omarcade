@@ -682,8 +682,8 @@ function M.draw()
   local board = view and view.board or game.board
   local nd, nl = Logic.count(board, DARK), Logic.count(board, LIGHT)
   Ui.footer(
-    { { nd / 12, "ink", "DARK", string.format("%02d", nd) },
-      { nl / 12, "mid", "LIGHT", string.format("%02d", nl) },
+    { { nd / 12, "stoneDark", "DARK", string.format("%02d", nd) },
+      { nl / 12, "stoneLight", "LIGHT", string.format("%02d", nl) },
       { mode == "2p" and 0 or (cpuLevel().depth - 1) / (S.LEVELS[#S.LEVELS].depth - 1), "white", "LVL",
         mode == "2p" and "---" or cpuLevel().name:sub(1, 3) },
       Ui.volumeKnob() },

@@ -12,7 +12,7 @@ local Ui = require("core.ui")
 
 local M = {}
 
-M.DARK_GREY = { 0.330, 0.330, 0.322, 1 }   -- lo stesso grigio scuro di Checkers e Connect 4
+M.DARK_GREY = Ui.C.stoneRing   -- lo stesso grigio scuro di Checkers e Connect 4
 
 -- ---------------------------------------------------------
 -- side  = 1 (DARK) o -1 (LIGHT)
@@ -30,13 +30,16 @@ function M.draw(side, cx, cy, r, alpha, sx, lift)
   cy = cy - up
 
   if side > 0 then
-    love.graphics.setColor(Ui.alpha(Ui.C.ink, alpha))
+    love.graphics.setColor(Ui.alpha(Ui.C.stoneDark, alpha))
     love.graphics.ellipse("fill", cx, cy, rx, r, 40)
+    love.graphics.setColor(Ui.alpha(Ui.C.stoneEdge, Ui.C.stoneEdge[4] * alpha))
+    love.graphics.setLineWidth(1)
+    love.graphics.ellipse("line", cx, cy, rx, r, 40)
     love.graphics.setColor(1, 1, 1, 0.14 * alpha)
     love.graphics.setLineWidth(1.5)
     love.graphics.ellipse("line", cx, cy, rx * 0.66, r * 0.66, 40)
   else
-    love.graphics.setColor(Ui.alpha(Ui.C.white, alpha))
+    love.graphics.setColor(Ui.alpha(Ui.C.stoneLight, alpha))
     love.graphics.ellipse("fill", cx, cy, rx, r, 40)
     local lw = math.max(2, r * 0.26)
     love.graphics.setColor(M.DARK_GREY[1], M.DARK_GREY[2], M.DARK_GREY[3], alpha)

@@ -595,8 +595,8 @@ function M.draw()
   end
   local nd, nl = Logic.count(game, DARK), Logic.count(game, LIGHT)
   Ui.footer(
-    { { nd / PER_SIDE, "ink", "DARK", string.format("%02d", nd) },
-      { nl / PER_SIDE, "mid", "LIGHT", string.format("%02d", nl) },
+    { { nd / PER_SIDE, "stoneDark", "DARK", string.format("%02d", nd) },
+      { nl / PER_SIDE, "stoneLight", "LIGHT", string.format("%02d", nl) },
       { mode == "2p" and 0 or (cpuLevel().depth - 2) / (S.LEVELS[#S.LEVELS].depth - 2), "white", "LVL",
         mode == "2p" and "---" or cpuLevel().name:sub(1, 3) },
       Ui.volumeKnob() },

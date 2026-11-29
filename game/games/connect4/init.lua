@@ -69,7 +69,7 @@ function Game.icon(x, y, w, h)
   local gy = y + (h - gh) / 2 + cell * 0.3
   local r = cell * 0.38
 
-  love.graphics.setColor(0.800, 0.800, 0.784, 1)          -- il telaio grigio
+  love.graphics.setColor(Ui.C.square)                     -- il telaio grigio
   love.graphics.rectangle("fill", gx, gy, gw, gh, 2)
   for c = 1, COLS do
     for rr = 1, ROWS do

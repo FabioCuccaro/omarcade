@@ -11,6 +11,7 @@
 
 local Ui  = require("core.ui")
 local Dot = require("core.dotfont")
+local Theme = require("core.theme")
 
 local M = {}
 
@@ -30,16 +31,30 @@ local COLORS = {
   [1024] = { {0.360, 0.360, 0.350, 1}, ORANGE },  -- grigio scuro, numero arancione
   [2048] = { INK,                      ORANGE },  -- nero, numero arancione
 }
--- Oltre il 2048: arancione con il numero nero
+-- Tema scuro: stessa idea (mai due vicini simili), toni rovesciati.
+-- INK qui è quasi bianco e WHITE è il grigio scuro delle superfici.
+local COLORS_DARK = {
+  [2]    = { Ui.C.white,               INK },     -- #2A2A28 grigio scuro
+  [4]    = { {0.290, 0.290, 0.282, 1}, INK },     -- #4A4A48
+  [8]    = { Ui.C.mid,                 WHITE },   -- #8C8C88 grigio
+  [16]   = { {0.420, 0.180, 0.070, 1}, INK },     -- #6B2E12 arancio spento
+  [32]   = { ORANGE,                   WHITE },   -- #FF5D17 arancione
+  [64]   = { INK,                      WHITE },   -- #ECECE8 quasi bianco
+  [128]  = { {0.700, 0.700, 0.690, 1}, WHITE },   -- #B3B3B0 grigio chiaro
+  [256]  = { {0.640, 0.240, 0.060, 1}, INK },     -- #A33D0F arancio bruciato
+  [512]  = { {1.000, 0.620, 0.420, 1}, WHITE },   -- #FF9E6B arancio chiaro
+  [1024] = { {0.200, 0.200, 0.196, 1}, ORANGE },  -- quasi nero, numero arancione
+  [2048] = { INK,                      ORANGE },  -- bianco, numero arancione
+}
 local BEYOND = { ORANGE, INK }
 
 function M.colors(value)
-  local c = COLORS[value] or BEYOND
+  local c = (Theme.dark and COLORS_DARK or COLORS)[value] or BEYOND
   return c[1], c[2]
 end
 
 -- Colore delle caselle vuote: un grigio appena più scuro del display
-local EMPTY = { 0.905, 0.905, 0.890, 1 }
+local EMPTY = Ui.C.sunken
 
 -- ---------------------------------------------------------
 -- Casella vuota: un incavo grigio chiarissimo.

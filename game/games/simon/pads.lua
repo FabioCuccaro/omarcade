@@ -12,6 +12,7 @@
 -- =========================================================
 
 local Ui = require("core.ui")
+local Theme = require("core.theme")
 
 local M = {}
 
@@ -21,12 +22,25 @@ local function hex(h)
 end
 
 -- base = spento, lit = acceso, sign = colore del segno
-M.STYLE = {
+local LIGHT = {
   { base = hex("FF5D17"), lit = hex("FFB48A"), sign = Ui.C.white, name = "DOT"  },
   { base = hex("1C1C1C"), lit = hex("6A6A67"), sign = Ui.C.white, name = "RING" },
   { base = hex("E0E0DD"), lit = hex("FCFCFB"), sign = Ui.C.ink,   name = "BAR"  },
   { base = hex("8F8F8B"), lit = hex("C9C9C5"), sign = Ui.C.white, name = "X"    },
 }
+-- Tema scuro: il pad "nero" diventa quasi bianco e quello chiaro
+-- diventa grigio scuro, così nessuno sparisce sul display nero.
+-- (Ui.C.white qui è il grigio scuro, Ui.C.ink il quasi bianco.)
+local DARK = {
+  { base = hex("FF5D17"), lit = hex("FFB48A"), sign = Ui.C.white, name = "DOT"  },
+  { base = hex("E6E6E2"), lit = hex("FFFFFF"), sign = Ui.C.white, name = "RING" },
+  { base = hex("333331"), lit = hex("6A6A67"), sign = Ui.C.ink,   name = "BAR"  },
+  { base = hex("8F8F8B"), lit = hex("C9C9C5"), sign = Ui.C.white, name = "X"    },
+}
+-- M.STYLE segue il tema scelto in GRAPHICS
+M.STYLE = setmetatable({}, { __index = function(_, k)
+  return (Theme.dark and DARK or LIGHT)[k]
+end })
 
 -- Il tasto scritto sul pad e la freccia
 M.KEYS   = { "1", "2", "3", "4" }

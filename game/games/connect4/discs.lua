@@ -9,10 +9,11 @@
 -- =========================================================
 
 local Ui = require("core.ui")
+local Theme = require("core.theme")
 
 local M = {}
 
-M.DARK_GREY = { 0.330, 0.330, 0.322, 1 }   -- lo stesso grigio scuro di Quatris e Checkers
+M.DARK_GREY = Ui.C.stoneRing   -- lo stesso grigio scuro di Quatris e Checkers
 
 -- ---------------------------------------------------------
 -- side  = 1 (DARK) o -1 (LIGHT)
@@ -23,13 +24,16 @@ function M.draw(side, cx, cy, r, alpha, win)
   alpha, win = alpha or 1, win or 0
 
   if side > 0 then
-    love.graphics.setColor(Ui.alpha(Ui.C.ink, alpha))
+    love.graphics.setColor(Ui.alpha(Ui.C.stoneDark, alpha))
     love.graphics.circle("fill", cx, cy, r, 40)
+    love.graphics.setColor(Ui.alpha(Ui.C.stoneEdge, Ui.C.stoneEdge[4] * alpha))
+    love.graphics.setLineWidth(1)
+    love.graphics.circle("line", cx, cy, r, 40)
     love.graphics.setColor(1, 1, 1, 0.14 * alpha)
     love.graphics.setLineWidth(1.5)
     love.graphics.circle("line", cx, cy, r * 0.66, 40)
   else
-    love.graphics.setColor(Ui.alpha(Ui.C.white, alpha))
+    love.graphics.setColor(Ui.alpha(Ui.C.stoneLight, alpha))
     love.graphics.circle("fill", cx, cy, r, 40)
     local lw = math.max(2, r * 0.26)
     love.graphics.setColor(M.DARK_GREY[1], M.DARK_GREY[2], M.DARK_GREY[3], alpha)
@@ -48,7 +52,8 @@ end
 
 -- Il "buco" vuoto della griglia: un cerchio chiaro, con il bordo
 function M.hole(cx, cy, r)
-  love.graphics.setColor(Ui.C.panel)
+  -- tema scuro: il buco è grigio, se no la pedina DARK ci sparisce dentro
+  love.graphics.setColor(Theme.dark and Ui.C.white or Ui.C.panel)
   love.graphics.circle("fill", cx, cy, r, 40)
   love.graphics.setColor(Ui.C.line)
   love.graphics.setLineWidth(1)

@@ -23,7 +23,7 @@ local Logic = require("games.quatris.logic")
 local M = {}
 
 -- Il grigio scuro è un tono in più tra ink e mid (sempre neutro)
-M.DARK = { 0.330, 0.330, 0.322, 1 }
+M.DARK = Ui.C.dark
 
 M.STYLE = {
   I = { tone = "accent", mark = "fill" },

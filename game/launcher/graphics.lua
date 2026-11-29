@@ -38,6 +38,8 @@ local mobile = Platform.mobile
 local function items()
   local V = Display.values
   local list = {}
+  list[#list + 1] = { id = "theme", tag = "THEME", value = Display.label("theme"),
+    text = "Light or dark body, same orange" }
   -- Il verso dello schermo conta solo col dito (telefono, tablet)
   if Platform.touch then
     list[#list + 1] = { id = "orientation", tag = "ORIENTATION", value = Display.label("orientation"),

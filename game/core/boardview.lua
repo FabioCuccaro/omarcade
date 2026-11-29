@@ -21,9 +21,9 @@ local M = {}
 M.__index = M
 
 -- Toni della scacchiera (sempre nella palette: grigi e arancio chiaro)
-M.DARK_SQ  = { 0.800, 0.800, 0.784, 1 }   -- casella scura, un grigio tra line e ghost
-M.DARK_DOT = { 0.730, 0.730, 0.714, 1 }   -- i punti "led" sopra le caselle scure
-M.TRAIL    = { 1.000, 0.800, 0.678, 1 }   -- #FFCCAD arancio chiaro: l'ultima mossa
+M.DARK_SQ  = Ui.C.square   -- casella scura, un grigio tra line e ghost
+M.DARK_DOT = Ui.C.squareDot   -- i punti "led" sopra le caselle scure
+M.TRAIL    = Ui.C.trail   -- #FFCCAD arancio chiaro: l'ultima mossa
 
 -- ---------------------------------------------------------
 -- Una vista: cols x rows caselle di lato cell, angolo in (x, y)
