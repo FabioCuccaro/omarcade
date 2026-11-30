@@ -196,6 +196,7 @@ gesti al posto dei tasti.
   `landscape = true`: a ogni cambio di schermata `main.lua` chiama
   `Display.applyOrientation("landscape")`, che blocca il telefono in orizzontale come fa
   LANDSCAPE; tornando al launcher torna la scelta di GRAPHICS > ORIENTATION. Sul PC non cambia nulla.
+  **Provato su un telefono Android vero: funziona.**
 - `core/screen.lua` centra la tela nella **zona sicura** (`love.window.getSafeArea`): niente
   sotto il notch o i bordi curvi; il grigio arriva comunque fino al bordo.
 - Nitidezza: su Android LÖVE disegna sempre ai pixel veri dello schermo (`highdpi`), il gioco
@@ -224,10 +225,6 @@ pixel della finestra.
 - **GRAPHICS > ORIENTATION** (AUTO / PORTRAIT / LANDSCAPE) chiede ad Android di bloccare il
   verso cambiando la finestra da "ridimensionabile" a fissa (`core/display.lua`); non è
   provato su un telefono vero. LANDSCAPE in ogni caso non usa mai la tela verticale.
-- Il blocco in orizzontale di **Solitaire** usa lo stesso meccanismo: sul PC è verificato
-  solo fingendo Android (le chiamate a `updateMode`), non su un telefono vero. Da guardare
-  anche la misura delle carte e delle pillole in alto su un telefono piccolo e la durata del
-  tocco lungo (`S.LONG_PRESS` in `games/solitaire/settings.lua`).
 - La rotazione vera (`fullUser`) è provata solo sul PC, cambiando la misura della finestra.
 - Su un telefono piccolo, in orizzontale, le caselle di Minesweeper EXPERT (30x16) sono
   minuscole: in verticale (16x30) sono più grandi.
