@@ -3,7 +3,7 @@
 [← Wiki](README.md)
 
 Il launcher mostra i giochi in **pagine da 6 slot** e ne aggiunge una da solo quando servono,
-quindi non c'è un limite: con 12 giochi le prime due pagine sono piene (la seconda ha Checkers, Connect 4, Simon, Reversi, Breakout e Solitaire) e la terza ha gli slot liberi. Sul telefono Solitaire non c'è (è solo per PC, vedi sotto), quindi la seconda pagina ha ancora 1 slot libero.
+quindi non c'è un limite: con 12 giochi le prime due pagine sono piene (la seconda ha Checkers, Connect 4, Simon, Reversi, Breakout e Solitaire) e la terza ha gli slot liberi.
 Si sfoglia con `PgUp`/`PgDn` (o `Q`/`E`), con la rotella, con le frecce ai lati o trascinando
 di lato; `←`/`→` oltre il bordo passano alla pagina vicina.
 Gli id (usati da `--open` e come nomi delle cartelle in `game/games/`) sono rimasti
@@ -208,12 +208,13 @@ riempire dall'asso al re. Carte "dot-matrix" come il display: cuori e quadri **a
 fiori **neri** (in colonna si alternano arancione e nero). **DRAW 1** o **DRAW 3**, undo illimitato,
 suggerimento (`H`), auto-completamento quando tutto è scoperto, punti classici con bonus tempo, demo.
 Mouse: trascina, oppure clic e clic; doppio clic o tasto destro manda in fondazione. Tastiera:
-frecce, `Invio`, `Spazio` pesca, `Z` annulla. Anche col gamepad. **Solo PC**: sul telefono non
-compare (`desktopOnly = true`).
+frecce, `Invio`, `Spazio` pesca, `Z` annulla. Anche col gamepad. Sul telefono gioca **solo in
+orizzontale** (il telefono si gira di lato da solo): col dito si trascina o si tocca, doppio
+tocco o tocco lungo mandano in fondazione.
 
 **Si impara**: regole come dati puri con undo a "fotografie" della partita, posizioni calcolate da
 una sola funzione (così ogni mossa, pesca o undo fa scivolare le carte da sola), un "bot" che è solo
-il primo suggerimento, e un flag per piattaforma.
+il primo suggerimento, e una schermata che blocca il verso del telefono.
 
 ## In arrivo
 

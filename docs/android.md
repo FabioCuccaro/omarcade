@@ -140,7 +140,7 @@ Due regole valgono ovunque, per non far partire niente per sbaglio:
   seleziona la cartuccia o la riga (si illumina d'arancio), il secondo la apre. Col mouse basta
   un clic, come prima;
 - **indietro a metà partita non butta via la partita**: nei giochi con la pausa (Pong, Snake,
-  Quatris, Checkers, Connect 4, Simon, Reversi, Breakout) il primo *indietro* mette in pausa, il secondo torna al menu
+  Quatris, Checkers, Connect 4, Simon, Reversi, Breakout, Solitaire) il primo *indietro* mette in pausa, il secondo torna al menu
   (in pausa c'è anche la pillola **MENU** in alto);
   negli altri (Tic Tac Toe, Minesweeper, 2048) compare *BACK AGAIN TO LEAVE* e serve un
   secondo *indietro* entro 2 secondi.
@@ -162,7 +162,7 @@ Due regole valgono ovunque, per non far partire niente per sbaglio:
 | Checkers | Tocca la pedina, poi il puntino; tocca altrove per annullare; **PAUSE** in alto |
 | Reversi | Tocca un puntino: vedi il disco e quelli che girerebbe; tocca di nuovo per metterlo; **PAUSE** in alto |
 | Breakout | Trascina (anche sotto il campo): la racchetta segue il dito; alza il dito per lanciare la palla; **PAUSE** in alto |
-| Solitaire | Non c'è sul telefono: è solo per PC (`desktopOnly = true` nella scheda) |
+| Solitaire | Solo in orizzontale (il telefono si gira di lato da solo). Trascina le carte, oppure tocca la carta e poi la pila; **doppio tocco** = la manda nel posto migliore, **tocco lungo** = in fondazione (la carta si riempie d'arancio, poi vibra); tocco sul mazzo = pesca; **UNDO**, **HINT** e **PAUSE** in alto. Senza mosse: tocca il riquadro *NO MORE MOVES* per una nuova mano |
 | Fine partita | Un tocco = nuova partita |
 
 Sul telefono (o appena tocchi uno schermo touch del PC) la legenda in basso a destra mostra i
@@ -192,6 +192,10 @@ gesti al posto dei tasti.
   UPDATES e GRAPHICS in verticale usano tutta la larghezza: righe alte da toccare, valore a
   destra, spiegazione della riga scelta sotto la lista. GRAPHICS ha la riga **ORIENTATION**
   (solo col dito): AUTO segue il telefono, PORTRAIT e LANDSCAPE lo bloccano in quel verso.
+- **Solo orizzontale**: Solitaire non ha un disegno verticale. I suoi stati hanno il campo
+  `landscape = true`: a ogni cambio di schermata `main.lua` chiama
+  `Display.applyOrientation("landscape")`, che blocca il telefono in orizzontale come fa
+  LANDSCAPE; tornando al launcher torna la scelta di GRAPHICS > ORIENTATION. Sul PC non cambia nulla.
 - `core/screen.lua` centra la tela nella **zona sicura** (`love.window.getSafeArea`): niente
   sotto il notch o i bordi curvi; il grigio arriva comunque fino al bordo.
 - Nitidezza: su Android LÖVE disegna sempre ai pixel veri dello schermo (`highdpi`), il gioco
@@ -207,7 +211,11 @@ love game --touch --size 1600x720 --safe 90,0,40,0   # legenda touch, finto notc
 love game --frames 150 --open mines --screen play --hold 637,225@20-100 --shot hold.png
 love game --touch --size 540x1170                     # telefono dritto: disegno verticale
 love game --frames 80 --open quatris --screen play --rotate 540x1170@30 --shot girato.png
+love game --frames 140 --open solitaire --screen play --touch --size 1280x720 --hold 480,270@30-90 --shot tieni.png
 ```
+
+Le coordinate di `--tap` e `--hold` sono quelle della tela (960x540 in orizzontale), non i
+pixel della finestra.
 
 ## Cosa non è ancora provato
 
@@ -216,6 +224,10 @@ love game --frames 80 --open quatris --screen play --rotate 540x1170@30 --shot g
 - **GRAPHICS > ORIENTATION** (AUTO / PORTRAIT / LANDSCAPE) chiede ad Android di bloccare il
   verso cambiando la finestra da "ridimensionabile" a fissa (`core/display.lua`); non è
   provato su un telefono vero. LANDSCAPE in ogni caso non usa mai la tela verticale.
+- Il blocco in orizzontale di **Solitaire** usa lo stesso meccanismo: sul PC è verificato
+  solo fingendo Android (le chiamate a `updateMode`), non su un telefono vero. Da guardare
+  anche la misura delle carte e delle pillole in alto su un telefono piccolo e la durata del
+  tocco lungo (`S.LONG_PRESS` in `games/solitaire/settings.lua`).
 - La rotazione vera (`fullUser`) è provata solo sul PC, cambiando la misura della finestra.
 - Su un telefono piccolo, in orizzontale, le caselle di Minesweeper EXPERT (30x16) sono
   minuscole: in verticale (16x30) sono più grandi.

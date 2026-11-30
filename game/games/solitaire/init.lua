@@ -2,8 +2,8 @@
 -- games/solitaire/init.lua – la "scheda" del solitario (Klondike)
 -- Stessi campi di ogni gioco (vedi games/pong/init.lua):
 --   id, title, info, load(), start(opts), icon(x, y, w, h)
--- In più: desktopOnly = true -> sul telefono non compare nel
--- launcher (main.lua lo toglie dalla lista quando Platform.mobile).
+-- Sul telefono il solitario gioca solo in orizzontale: i suoi stati
+-- hanno landscape = true (main.lua gira il telefono di lato).
 -- =========================================================
 
 local StateManager = require("core.state_manager")
@@ -17,7 +17,6 @@ local Game = {
   id    = "solitaire",
   title = "SOLITAIRE",
   info  = "CARDS · 1P",
-  desktopOnly = true,
 }
 
 function Game.load()

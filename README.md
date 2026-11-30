@@ -89,7 +89,8 @@ Artifacts**), or build it yourself with Android Studio's SDK:
 tools/build-android.sh --install   # build and install on a phone connected over USB
 ```
 
-Every game except Solitaire (desktop only) is playable by touch: tap, drag, swipe, long press for the Minesweeper flag, and
+Every game is playable by touch: tap, drag, swipe, long press for the Minesweeper flag or to send a
+Solitaire card home (Solitaire turns the phone sideways: landscape only), and
 Android's back gesture works like Esc. How to install the APK, sign it with your own key and
 the full list of gestures: [docs/android.md](docs/android.md) (Italian).
 

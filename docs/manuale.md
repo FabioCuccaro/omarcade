@@ -16,7 +16,7 @@ love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake
 | ![launcher](screenshots/launcher.png) | ![pong](screenshots/pong-play.png) | ![tris](screenshots/tris-play.png) | ![mine](screenshots/mines-play.png) | ![2048](screenshots/2048-play.png) | ![snake](screenshots/snake-play.png) | ![quatris](screenshots/quatris-play.png) | ![checkers](screenshots/checkers-play.png) | ![connect4](screenshots/connect4-play.png) | ![simon](screenshots/simon-play.png) | ![reversi](screenshots/reversi-play.png) | ![breakout](screenshots/breakout-play.png) | ![solitaire](screenshots/solitaire-play.png) |
 
 Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il campo minato), **2048**, **Snake**,
-**Quatris** (il nostro Tetris), **Checkers** (la dama), **Connect 4** (il Forza 4), **Simon** (memoria di suoni), **Reversi** (l'Othello), **Breakout** (il muro di mattoni) e **Solitaire** (il solitario Klondike, solo PC). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
+**Quatris** (il nostro Tetris), **Checkers** (la dama), **Connect 4** (il Forza 4), **Simon** (memoria di suoni), **Reversi** (l'Othello), **Breakout** (il muro di mattoni) e **Solitaire** (il solitario Klondike; sul telefono solo in orizzontale). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
 `mines`, `2048`, `snake`, `quatris`, `checkers`, `connect4`, `simon`, `reversi`, `breakout`, `solitaire`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
 
 ### Le pagine del launcher
@@ -713,7 +713,8 @@ Esperimenti: in `game/games/breakout/settings.lua` cambia `SPEEDS`, `MAX_ANGLE`,
 Il solitario classico (**Klondike**). Sette colonne con 1-7 carte (solo l'ultima scoperta), il
 mazzo coperto e quattro **fondazioni**, una per seme, da riempire dall'asso al re. Nelle colonne
 si scende di uno alternando i colori; su una colonna vuota va solo un re; si sposta anche un blocco
-di carte scoperte. **Solo PC**: sul telefono non compare nel launcher.
+di carte scoperte. Sul telefono gioca **solo in orizzontale**: entrando nel solitario il telefono
+si gira di lato da solo, uscendo torna come da GRAPHICS > ORIENTATION.
 
 | Menu | Partita | Fine |
 |------|---------|------|
@@ -746,6 +747,7 @@ con un rombo arancione.
 | Trascinare | Sposta una carta o un blocco di carte scoperte |
 | Clic, poi clic | Sceglie una carta, poi la destinazione |
 | Doppio clic / tasto destro | Manda la carta nel posto migliore / in fondazione |
+| Dito | Come il mouse; doppio tocco = posto migliore, **tocco lungo** = in fondazione; UNDO, HINT, PAUSE in alto; *indietro* = pausa |
 | Clic sul mazzo | Pesca (mazzo vuoto: lo rigira) |
 | `←`/`→` | Scelgono la pila; `↑`/`↓` quante carte della colonna |
 | `Invio` | Prende e posa; `Spazio` pesca; `F` manda in fondazione |
@@ -762,8 +764,9 @@ con un rombo arancione.
 - **Un bot che è un suggerimento**: la demo gioca sempre il primo suggerimento. I suggerimenti
   evitano le mosse "avanti e indietro", quindi la demo non gira mai in tondo (`tests/solitaire`
   lo prova su 60 smazzate).
-- **Flag per piattaforma**: `desktopOnly = true` nella scheda del gioco; `main.lua` lo toglie dalla
-  lista quando gira sul telefono.
+- **Una schermata solo orizzontale**: `menu.lua` e `play.lua` hanno `landscape = true`; a ogni
+  cambio di schermata `main.lua` chiama `Display.applyOrientation("landscape")` (sul telefono
+  blocca il verso), e tornando al launcher rimette la scelta di GRAPHICS.
 
 Esperimenti: in `game/games/solitaire/settings.lua` cambia `CARD_W`/`CARD_H`, `FAN_UP`, i punti
 (`SCORE_*`, `TIME_BONUS`) o la velocità della demo (`DEMO_STEP`).
@@ -842,7 +845,7 @@ tocco cambiano il valore; si salva subito in `arcade-graphics.txt` (cartella dei
 | Riga | Valori | Default |
 |------|--------|---------|
 | THEME | LIGHT / DARK: i colori di tutto (launcher e giochi), vedi `core/theme.lua`. DEFAULTS non lo cambia | LIGHT |
-| ORIENTATION | AUTO / PORTRAIT / LANDSCAPE (solo col dito: telefono e tablet; LANDSCAPE non usa mai il disegno verticale) | AUTO |
+| ORIENTATION | AUTO / PORTRAIT / LANDSCAPE (solo col dito: telefono e tablet; LANDSCAPE non usa mai il disegno verticale; Solitaire resta sempre in orizzontale) | AUTO |
 | DISPLAY | WINDOW / FULLSCREEN (come `F11`) | come l'ultima volta |
 | VSYNC | ON / OFF | ON |
 | FPS LIMIT | 60 / 120 / 144 / 240 / OFF (vale solo con VSYNC OFF) | OFF |

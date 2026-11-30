@@ -10,9 +10,14 @@
 --   mouse    trascina una carta (o un blocco di carte scoperte), oppure
 --            clic sulla carta e clic sulla destinazione; doppio clic o
 --            tasto destro la manda in fondazione; clic sul mazzo pesca
+--   dito     come il mouse (tocco = clic, trascina, doppio tocco); il
+--            tocco lungo fa come il tasto destro; UNDO, HINT e PAUSE
+--            sono le pillole in alto; "indietro" mette in pausa
 --   tastiera ←/→ scelgono la pila, ↑/↓ quante carte, Invio prende e
 --            posa, Spazio pesca, F manda in fondazione, Z annulla,
 --            H suggerisce (di nuovo = il prossimo)
+--
+-- Sul telefono solo in orizzontale (M.landscape, vedi main.lua).
 --
 -- Concetti chiave:
 --   - le regole stanno in logic.lua; qui input, tempi e disegno
@@ -33,8 +38,11 @@ local S            = require("games.solitaire.settings")
 local Logic        = require("games.solitaire.logic")
 local Cards        = require("games.solitaire.cards")
 local Scores       = require("games.solitaire.scores")
+local Platform     = require("core.platform")
 
 local M = {}
+
+M.landscape = true
 
 -- Misure delle carte: in "top" crescono con la finestra (Z = ingrandimento,
 -- ricalcolato da geom() a ogni disegno; 1 con la finestra 960x472)
@@ -440,6 +448,7 @@ end
 local function release(mx, my)
   local p = press
   press = nil
+  if p.done then return end             -- tocco lungo: la carta è già partita
   if not p.drag then click(p) return end
   local G = geom()
   -- da dove partono le carte: il punto in cui le hai lasciate
@@ -506,10 +515,17 @@ function M.update(dt)
   end
   if press then
     if Screen.down() then
-      if not press.drag and press.pickable and math.abs(mx - press.x0) + math.abs(my - press.y0) > S.DRAG_START then
+      press.t = press.t + dt
+      if not press.drag and not press.done and press.pickable and math.abs(mx - press.x0) + math.abs(my - press.y0) > S.DRAG_START then
         press.drag = true
         sel, hint = nil, nil
         Sfx.play("s_pick")
+      elseif press.touch and press.up and not press.drag and not press.done and press.t >= S.LONG_PRESS then
+        -- dito fermo abbastanza: come il tasto destro
+        press.done = true
+        lastClick = nil
+        sendBest(press.from, press.index, true)
+        Platform.buzz(0.03)
       end
     else
       release(mx, my)
@@ -651,19 +667,36 @@ local function drawHelp(G)
     local x, y, w, h = stackRect(G, id, math.max(1, index))
     brackets(x, y, w, h, Ui.C.ink)
   end
+  -- Tocco lungo in corso: la carta si riempie piano di arancio
+  if press and press.touch and press.up and not press.drag and not press.done and press.t > 0.1 then
+    local k = math.min(1, (press.t - 0.1) / (S.LONG_PRESS - 0.1))
+    local x, y, w, h = stackRect(G, press.from, press.index)
+    love.graphics.setColor(Ui.alpha(Ui.C.accent, 0.35))
+    love.graphics.rectangle("fill", x, y + h * (1 - k), w, h * k, 5)
+  end
+end
+
+local STUCK_W, STUCK_H = 420, 56
+
+-- Il riquadro "NO MORE MOVES" (sul telefono toccarlo = nuova mano)
+local function stuckBox(G)
+  return G.tx + G.tw / 2 - STUCK_W / 2, G.bottom - 64, STUCK_W, STUCK_H
 end
 
 local function drawOverlay(G)
   local cx = G.tx + G.tw / 2
   if stuck and phase == "play" then
-    local w = 420
+    local w = STUCK_W
+    local bx, by = stuckBox(G)
     love.graphics.setColor(Ui.alpha(Ui.C.panel, 0.95))
-    love.graphics.rectangle("fill", cx - w / 2, G.bottom - 64, w, 56, 4)
+    love.graphics.rectangle("fill", bx, by, w, STUCK_H, 4)
     love.graphics.setColor(Ui.C.line)
-    love.graphics.rectangle("line", cx - w / 2 + 0.5, G.bottom - 63.5, w - 1, 55, 4)
-    Ui.text("NO MORE MOVES", cx - w / 2, G.bottom - 54, Ui.C.accent, Fonts.small, "center", w)
-    Ui.text(mode == "demo" and "NEW DEAL IN A MOMENT" or "Z UNDO  ·  ENTER NEW DEAL  ·  ESC MENU",
-      cx - w / 2, G.bottom - 30, Ui.C.mid, Fonts.tiny, "center", w)
+    love.graphics.rectangle("line", bx + 0.5, by + 0.5, w - 1, STUCK_H - 1, 4)
+    Ui.text("NO MORE MOVES", bx, by + 10, Ui.C.accent, Fonts.small, "center", w)
+    Ui.text(mode == "demo" and "NEW DEAL IN A MOMENT"
+      or Platform.touch and "UNDO ON TOP  ·  TAP HERE  NEW DEAL"
+      or "Z UNDO  ·  ENTER NEW DEAL  ·  ESC MENU",
+      bx, by + 34, Ui.C.mid, Fonts.tiny, "center", w)
   end
   if phase == "over" then
     local a = math.min(1, phaseTime / 0.4)
@@ -680,7 +713,9 @@ local function drawOverlay(G)
       Ui.text("NEW " .. table.concat(news, " · "),
         cx - w / 2, y + 128, Ui.alpha(Ui.C.accent, a), Fonts.tiny, "center", w)
     end
-    Ui.text(mode == "demo" and "THE COMPUTER WON · NEW DEAL IN A MOMENT" or "ENTER / CLICK  NEW DEAL  ·  ESC  MENU",
+    Ui.text(mode == "demo" and "THE COMPUTER WON · NEW DEAL IN A MOMENT"
+      or Platform.touch and "TAP  NEW DEAL  ·  BACK  MENU"
+      or "ENTER / CLICK  NEW DEAL  ·  ESC  MENU",
       cx - w / 2, y + 156, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", w)
   end
 end
@@ -720,7 +755,7 @@ function M.draw()
       { #g.stock / 24, "mid", "STOCK", string.format("%02d", #g.stock) },
       { home / 52, "white", "HOME", string.format("%02d", home) },
       Ui.volumeKnob() },
-    keys)
+    keys, mode ~= "demo" and { { "DRAG", "MOVE" }, { "2-TAP", "AUTO" }, { "HOLD", "HOME" } } or nil)
 end
 
 -- =========================================================
@@ -746,6 +781,7 @@ end
 function M.keypressed(key)
   if Ui.volumeKey(key) then return end
   if key == "escape" then
+    if Platform.touch and mode ~= "demo" and phase == "play" then togglePause() return end   -- telefono: "indietro" mette in pausa
     Sfx.play("select", 0.5)
     StateManager.switch(Registry.menu)
     return
@@ -808,7 +844,7 @@ function M.keypressed(key)
   end
 end
 
-function M.mousepressed(x, y, button)
+function M.mousepressed(x, y, button, istouch)
   if button == 1 then
     local chip = Ui.chipTextAt(x, y)
     if chip == "MENU" then
@@ -838,18 +874,19 @@ function M.mousepressed(x, y, button)
     return
   end
   if button ~= 1 then return end
+  if stuck and istouch and inside(x, y, stuckBox(G)) then newDeal() return end
   if inside(x, y, G.s[1], G.s[2], CW, CH) then
-    press = { pile = "s", x0 = x, y0 = y }
+    press = { pile = "s", x0 = x, y0 = y, t = 0 }
     return
   end
   local e = cardAt(G, x, y)
   if e and e.pile ~= "s" then
     press = { from = e.pile, index = e.index, card = e.card, x0 = x, y0 = y, ox = x - e.x, oy = y - e.y,
-      pickable = Logic.movable(g, e.pile, e.index) }
+      pickable = Logic.movable(g, e.pile, e.index), t = 0, touch = istouch, up = e.up }
     return
   end
   local pile = pileAt(G, x, y)
-  if pile then press = { pile = pile, x0 = x, y0 = y } end
+  if pile then press = { pile = pile, x0 = x, y0 = y, t = 0 } end
 end
 
 return M
