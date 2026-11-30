@@ -83,9 +83,12 @@ Registry.games = {
 }
 ```
 
-Un gioco che ha senso solo sul PC (es. il solitario, scomodo col dito) mette
-`desktopOnly = true` nella sua scheda (`init.lua`): sul telefono `main.lua` lo toglie dalla
-lista, quindi non compare nel launcher.
+Un gioco che ha senso solo sul PC mette `desktopOnly = true` nella sua scheda (`init.lua`): sul
+telefono `main.lua` lo toglie dalla lista, quindi non compare nel launcher (oggi nessuno lo usa).
+
+Uno stato che sul telefono funziona solo in orizzontale (es. il solitario, che non ha il disegno
+verticale) mette `landscape = true`: entrandoci `main.lua` blocca il telefono in orizzontale,
+uscendo torna la scelta di GRAPHICS > ORIENTATION. Sul PC non cambia nulla.
 
 ## 4. Gli stati
 

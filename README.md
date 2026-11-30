@@ -89,7 +89,8 @@ Artifacts**), or build it yourself with Android Studio's SDK:
 tools/build-android.sh --install   # build and install on a phone connected over USB
 ```
 
-Every game except Solitaire (desktop only) is playable by touch: tap, drag, swipe, long press for the Minesweeper flag, and
+Every game is playable by touch: tap, drag, swipe, long press for the Minesweeper flag or to send a
+Solitaire card home (Solitaire turns the phone sideways: landscape only), and
 Android's back gesture works like Esc. How to install the APK, sign it with your own key and
 the full list of gestures: [docs/android.md](docs/android.md) (Italian).
 
@@ -123,7 +124,7 @@ docs/                project wiki, in Italian
 ```bash
 love game                          # run from the repository
 love game --open snake             # open one game directly
-love tests/snake                   # rules tests (also tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, update, migrate)
+love tests/snake                   # rules tests (also tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, update, migrate)
 bash tests/plugin/check.sh         # manifest and catalog checks
 omarchy plugin validate "$PWD"     # the real validator, on Omarchy
 ```

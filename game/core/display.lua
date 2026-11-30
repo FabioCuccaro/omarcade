@@ -113,13 +113,18 @@ end
 -- conf.lua); una fissa resta nel verso delle sue misure: più larga
 -- che alta = orizzontale, più alta che larga = verticale.
 -- All'avvio la finestra è già AUTO: si cambia solo se serve.
+--
+-- force = "landscape": le schermate solo orizzontali (campo
+-- landscape = true nello stato, es. il solitario) bloccano il
+-- telefono in orizzontale; main.lua lo chiama a ogni cambio di
+-- schermata, quindi all'uscita torna la scelta di GRAPHICS.
 -- ---------------------------------------------------------
 local appliedOrientation = "auto"
 
-function M.applyOrientation()
+function M.applyOrientation(force)
   local os = love.system and love.system.getOS()
   if os ~= "Android" and os ~= "iOS" then return end
-  local o = M.values.orientation
+  local o = force or M.values.orientation
   if o == appliedOrientation then return end
   local w, h, flags = love.window.getMode()
   local lo, hi = math.min(w, h), math.max(w, h)

@@ -19,8 +19,12 @@ local Dot              = require("core.dotfont")
 local S                = require("games.solitaire.settings")
 local Scores           = require("games.solitaire.scores")
 local Cards            = require("games.solitaire.cards")
+local Platform         = require("core.platform")
 
 local M = {}
+
+-- Sul telefono solo in orizzontale (main.lua gira il telefono di lato)
+M.landscape = true
 
 local FRAME_W = 480
 local W = L.FIELD_W
@@ -139,7 +143,7 @@ function M.draw()
     chipBoxes[i] = { x = x, w = widths[i] }
     x = x + widths[i] + 8
   end
-  Ui.text("← →", x + 6, CHIP_Y + 2, Ui.C.mid, Fonts.tiny)
+  if not Platform.touch then Ui.text("← →", x + 6, CHIP_Y + 2, Ui.C.mid, Fonts.tiny) end
 
   -- I record di questa modalità
   local st = Scores.stats[S.DRAWS[draw].id]
@@ -161,7 +165,8 @@ function M.draw()
       { st.played > 0 and st.won / st.played or 0, "white", "WON",
         st.played > 0 and string.format("%d%%", math.floor(100 * st.won / st.played + 0.5)) or "--" },
       Ui.volumeKnob() },
-    { { "↑/↓", "SELECT" }, { "←/→", "MODE" }, { "ENTER", "OK" }, { "ESC", "BACK" } })
+    { { "↑/↓", "SELECT" }, { "←/→", "MODE" }, { "ENTER", "OK" }, { "ESC", "BACK" } },
+    { { "TAP", "SELECT" }, { "TAP PILL", "MODE" } })
 end
 
 function M.keypressed(key)
@@ -186,7 +191,7 @@ function M.keypressed(key)
   end
 end
 
-function M.mousepressed(x, y, button)
+function M.mousepressed(x, y, button, istouch)
   if button ~= 1 then return end
   local lx, ly = Arrange.toFrame(FRAME_W, x, y)
   if ly >= CHIP_Y - 6 and ly <= CHIP_Y + 24 then
@@ -196,6 +201,7 @@ function M.mousepressed(x, y, button)
   end
   local i = rowAt(x, y)
   if i then
+    if Ui.firstTap(istouch, i, selected) then selected = i return end
     selected = i
     choose(i)
   end

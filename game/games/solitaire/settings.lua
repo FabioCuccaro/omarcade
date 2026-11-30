@@ -48,7 +48,8 @@ S.TIME_BONUS        = 700   -- alla vittoria: + max(0, 700 - secondi)
 S.SLIDE_TIME   = 0.14   -- una carta che si sposta
 S.AUTO_STEP    = 0.08   -- auto-completamento: una carta ogni...
 S.HINT_TIME    = 2.6    -- quanto resta acceso un suggerimento
-S.DOUBLE_CLICK = 0.4    -- doppio clic: manda la carta in fondazione
+S.DOUBLE_CLICK = 0.4    -- doppio clic (o doppio tocco): manda la carta nel posto migliore
+S.LONG_PRESS   = 0.45   -- dito fermo su una carta: la manda in fondazione (come il tasto destro)
 S.DRAG_START   = 5      -- pixel prima che un clic diventi trascinamento
 S.OVER_TIME    = 0.6    -- a fine partita, Invio funziona dopo...
 

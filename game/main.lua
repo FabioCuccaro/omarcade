@@ -123,8 +123,12 @@ function love.load(args)
   if not check.frames then Screen.restoreWindow(winMode) end
   Screen.update()
   -- A ogni cambio di schermata la tela può cambiare forma (verticale
-  -- solo per le schermate che lo sanno fare)
-  StateManager.onSwitch = Screen.update
+  -- solo per le schermate che lo sanno fare), e sul telefono le
+  -- schermate solo orizzontali (landscape = true) lo girano di lato
+  StateManager.onSwitch = function(state)
+    Display.applyOrientation(state and state.landscape and "landscape" or nil)
+    Screen.update()
+  end
   Sfx.load()
 
   -- I giochi della piattaforma, nell'ordine della griglia.
@@ -144,8 +148,9 @@ function love.load(args)
     require("games.solitaire"),
   }
   -- Alcuni giochi sono pensati solo per il PC (desktopOnly = true nella
-  -- scheda, es. il solitario): sul telefono non entrano nella lista,
-  -- quindi non compaiono nel launcher e --open li ignora.
+  -- scheda): sul telefono non entrano nella lista, quindi non compaiono
+  -- nel launcher e --open li ignora. Oggi nessuno: il solitario sul
+  -- telefono c'è, ma solo in orizzontale (landscape = true nei suoi stati).
   if Platform.mobile then
     local list = {}
     for _, game in ipairs(Registry.games) do
