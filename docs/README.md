@@ -10,8 +10,8 @@ resta la guida completa dei comandi e di cosa si impara con ogni gioco; il
 ## Cos'è
 
 **OmArcade** è una piccola piattaforma di mini giochi scritta in **Lua** con
-**[LÖVE](https://love2d.org/) 11.5**. Ha l'aspetto di un piccolo synth hardware: corpo grigio chiaro, display bianco a griglia di punti, un solo colore
-di accento (arancione), scritte monospace, numeri a matrice di punti, manopole e suoni
+**[LÖVE](https://love2d.org/) 11.5**. Ha l'aspetto di un piccolo synth hardware: corpo grigio chiaro, display bianco a griglia di punti (o tutto
+quasi nero col tema scuro), un solo colore di accento (arancione), scritte monospace, numeri a matrice di punti, manopole e suoni
 sintetizzati nel codice. Si apre su una griglia di "cartucce": scegli il gioco con le frecce
 (o il mouse) e premi Invio.
 
@@ -28,7 +28,7 @@ animazioni guidate dai dati...), e tutto quello che è comune finisce nel "kit" 
 
 | Pagina | Di cosa parla |
 |--------|---------------|
-| [Giochi](giochi.md) | I giochi disponibili, i comandi principali e quelli in arrivo |
+| [Giochi](giochi.md) | I giochi disponibili e i comandi principali |
 | [Installazione](installazione.md) | Avvio dalla repo, Omarchy (Linux), Windows |
 | [Android](android.md) | L'APK per il telefono: scaricarlo, installarlo, firmarlo, compilarlo, giocare col dito |
 | [Struttura](struttura.md) | Come è organizzata la repo e come gira il motore |
@@ -57,7 +57,7 @@ love game --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake
 
 - **Fatti**: Pong, Tic Tac Toe, Minesweeper, 2048, Snake, Quatris, Checkers, Connect 4, Simon, Reversi, Breakout, Solitaire (solo PC). Interfaccia in inglese, finestra
   che si riempie a qualunque forma, schermo intero ricordato, record salvati, launcher a pagine
-  (non c'è più un limite di 6 giochi).
+  (non c'è più un limite di 6 giochi), tema chiaro o scuro (GRAPHICS > THEME).
 - **Installazione**: plugin di Omarchy (`omarchy plugin add ...`, icona nella barra) oppure
   un comando dalla repo (`tools/install-linux.sh`, poi `omarcade`);
   pacchetto `.exe` per Windows con `tools/build.sh win`; APK per Android da GitHub Actions o

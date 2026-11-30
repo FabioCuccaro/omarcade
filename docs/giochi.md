@@ -217,6 +217,6 @@ il primo suggerimento, e un flag per piattaforma.
 
 ## In arrivo
 
-**Solitaire** (solo su PC).
+I prossimi giochi sono ancora da decidere.
 
 Per aggiungerne uno vedi [Aggiungere un gioco](nuovo-gioco.md).

@@ -123,7 +123,7 @@ docs/                project wiki, in Italian
 ```bash
 love game                          # run from the repository
 love game --open snake             # open one game directly
-love tests/snake                   # rules tests (also tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, update, migrate)
+love tests/snake                   # rules tests (also tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, update, migrate)
 bash tests/plugin/check.sh         # manifest and catalog checks
 omarchy plugin validate "$PWD"     # the real validator, on Omarchy
 ```

@@ -9,7 +9,10 @@ Ogni gioco nuovo segue queste regole.
 
 ## Colori: solo grigi, arancioni, nero e bianco
 
-La palette è in `game/core/ui.lua` (`Ui.C`): cambi un colore lì e cambia ovunque.
+La palette è in `game/core/theme.lua` (i giochi la leggono come `Ui.C`): cambi un colore lì e
+cambia ovunque. I valori qui sotto sono del tema LIGHT; il tema DARK (GRAPHICS > THEME) usa gli
+stessi nomi con i ruoli rovesciati (corpo e display quasi neri, segni chiari, stesso arancione),
+vedi il [Manuale](manuale.md).
 
 | Nome | Hex | Uso |
 |------|-----|-----|

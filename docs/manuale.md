@@ -1,21 +1,22 @@
 # Manuale di OmArcade
 
 Tutti i giochi vivono in un'unica app, **OmArcade**, con l'aspetto di un piccolo strumento
-elettronico: corpo grigio chiaro, display bianco a griglia di punti, un solo colore di accento
-(arancione), scritte monospace, numeri a matrice di punti, manopole e suoni da mini synth.
+elettronico: corpo grigio chiaro, display bianco a griglia di punti (o quasi nero, col tema
+scuro di GRAPHICS > THEME), un solo colore di accento (arancione), scritte monospace, numeri a
+matrice di punti, manopole e suoni da mini synth.
 Si apre su una griglia di "cartucce": scegli il gioco con le frecce (o il mouse) e premi Invio.
 
 ```sh
 love game                 # dalla cartella del repository
-love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi, breakout)
+love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi, breakout, solitaire)
 ```
 
 | Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris | Checkers | Connect 4 | Simon | Reversi | Breakout | Solitaire |
-|----------|------|------|--------------|------|-------|---------|----------|----------|-------|------|------|
+|----------|------|------|--------------|------|-------|---------|----------|----------|-------|------|------|------|
 | ![launcher](screenshots/launcher.png) | ![pong](screenshots/pong-play.png) | ![tris](screenshots/tris-play.png) | ![mine](screenshots/mines-play.png) | ![2048](screenshots/2048-play.png) | ![snake](screenshots/snake-play.png) | ![quatris](screenshots/quatris-play.png) | ![checkers](screenshots/checkers-play.png) | ![connect4](screenshots/connect4-play.png) | ![simon](screenshots/simon-play.png) | ![reversi](screenshots/reversi-play.png) | ![breakout](screenshots/breakout-play.png) | ![solitaire](screenshots/solitaire-play.png) |
 
 Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il campo minato), **2048**, **Snake**,
-**Quatris** (il nostro Tetris), **Checkers** (la dama) **Connect 4** (il Forza 4), **Simon** (memoria di suoni), **Reversi** (l'Othello) **Breakout** (il muro di mattoni) e **Solitaire** (il solitario Klondike, solo PC). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
+**Quatris** (il nostro Tetris), **Checkers** (la dama), **Connect 4** (il Forza 4), **Simon** (memoria di suoni), **Reversi** (l'Othello), **Breakout** (il muro di mattoni) e **Solitaire** (il solitario Klondike, solo PC). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
 `mines`, `2048`, `snake`, `quatris`, `checkers`, `connect4`, `simon`, `reversi`, `breakout`, `solitaire`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
 
 ### Le pagine del launcher
