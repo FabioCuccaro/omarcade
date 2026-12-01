@@ -4,7 +4,7 @@
 --    lettura delle risposte di git (aggiornato, offline, login...).
 -- 2) Una prova vera con git, senza internet: crea in una cartella
 --    temporanea una repo "GitHub" finta (bare) e una copia locale,
---    poi controlla, aggiorna e ricontrolla usando il thread vero.
+--    poi controlla (senza mai cambiare i file) usando il thread vero.
 --    (Solo su Linux/macOS: servono git e una shell sh.)
 -- =========================================================
 -- Avvio dalla cartella della repo:  love tests/update
@@ -31,7 +31,6 @@ local function unit()
   local apk = { os = "Android", installer = "apk", ref = "abc1234" }
   Update.check(apk)
   check(Update.status == "apk", "su Android il controllo deve dire 'apk', non usare git")
-  check(not Update.canApply(apk, "available", {}), "su Android non si aggiorna da dentro il gioco")
   check(Update.manualHint(apk):find("APK", 1, true), "su Android il suggerimento deve parlare dell'APK")
   Update.status, Update.info, Update.ctx = "idle", {}, nil
 
@@ -40,10 +39,19 @@ local function unit()
   check(#steps == 5 and steps[3].id == "fetch", "passi del controllo sbagliati")
   check(steps[3].cmd:find("fetch --quiet --no-tags origin main", 1, true), "fetch senza origin main")
   check(steps[3].cmd:find("GIT_TERMINAL_PROMPT=0", 1, true), "git potrebbe chiedere la password")
-  check(Update.applySteps(ctx)[1].cmd:find("pull --ff-only origin main", 1, true), "dalla repo serve git pull")
   local inst = { os = "Linux", repo = "/r", ref = "abc", installer = "linux" }
-  check(Update.applySteps(inst)[1].cmd:find("install-linux.sh' --update --yes", 1, true),
-    "installato: serve lo script")
+  -- SICUREZZA: il gioco controlla soltanto. Nessun comando che cambia
+  -- i file o esegue codice scaricato (pull, merge, reset, script...).
+  check(Update.apply == nil and Update.applySteps == nil and Update.canApply == nil,
+    "il gioco non deve più poter installare aggiornamenti da solo")
+  for _, c in ipairs({ ctx, inst, { os = "Windows", repo = "C:/r", ref = "HEAD" },
+      { os = "Linux", repo = "/p", ref = "HEAD", installer = "omarchy", plugin = "x" } }) do
+    for _, st in ipairs(Update.checkSteps(c)) do
+      for _, bad in ipairs({ " pull", " merge", " reset", " checkout", "install-linux", "omarchy", "bash " }) do
+        check(not st.cmd:find(bad, 1, true), "comando vietato nel controllo: " .. bad .. " in " .. st.cmd)
+      end
+    end
+  end
 
   local function ok_(out) return { ok = true, out = out } end
   local function ko(out) return { ok = false, out = out } end
@@ -64,12 +72,7 @@ local function unit()
   check(s == "available" and info.behind == 3, "3 commit nuovi = aggiornamento")
   check(info.latest == "4f1c2d9" and info.date == "2026-11-28" and info.subject == "Snake | new game",
     "ultimo commit letto male")
-  check(Update.canApply(ctx, s, info), "dalla repo su main si può aggiornare")
   info.branch = "feature"
-  check(not Update.canApply(ctx, s, info), "su un altro ramo non si aggiorna da soli")
-  check(Update.canApply(inst, s, info), "installato su Linux si aggiorna con lo script")
-  check(not Update.canApply({ os = "Windows", repo = "C:/r", installer = "linux" }, s, info),
-    "lo script Linux non va su Windows")
 
   s = Update.interpret("check", with({ fetch = ok_(""), behind = ok_("?\n"),
     latest = ok_("b922a19|2026-11-28|x\n") }), ctx)
@@ -89,10 +92,7 @@ local function unit()
   s = Update.interpret("check", { ["local"] = ko("fatal: not a git repository\n") }, ctx)
   check(s == "norepo", "non è una repo = norepo")
 
-  s, info = Update.interpret("apply", { apply = ko("\nfatal: Not possible to fast-forward, aborting.\n") }, ctx)
-  check(s == "failed" and info.message == "fatal: Not possible to fast-forward, aborting.", "pull fallito")
-  check(Update.interpret("apply", { apply = ok_("Updating a..b\n") }, ctx) == "updated", "pull riuscito")
-  check(Update.manualHint(inst):find("omarcade --update", 1, true), "suggerimento per l'installato")
+  check(Update.manualHint(inst):find("git pull", 1, true), "suggerimento per l'installato")
 
   -- Installato come plugin di Omarchy: la repo è la cartella del plugin
   local id = "io.github.fabiocuccaro.omarcade"
@@ -100,10 +100,7 @@ local function unit()
   check(Update.pluginId("/home/me/.config/omarchy/plugins/" .. id) == id, "id del plugin dalla cartella")
   check(Update.pluginId("/home/me/LUA/game/..") == nil, "una repo normale non è un plugin")
   local plug = { os = "Linux", repo = "/p", ref = "HEAD", installer = "omarchy", plugin = id }
-  check(Update.applySteps(plug)[1].cmd == "omarchy plugin update '" .. id .. "' --yes",
-    "plugin: serve omarchy plugin update")
   check(Update.manualHint(plug):find("omarchy plugin update " .. id, 1, true), "suggerimento per il plugin")
-  check(Update.canApply(plug, "available", {}), "plugin: l'aggiornamento si può fare")
   check(Update.manualHint({}):find("GITHUB", 1, true), "suggerimento senza repo")
 end
 
@@ -155,18 +152,17 @@ local function integration()
   Update.check(ctx); wait()
   check(Update.status == "available" and Update.info.behind == 2, "2 commit nuovi (" .. Update.status .. ")")
   check(Update.info.subject == "third", "ultimo commit: third")
-  check(Update.apply(), "l'aggiornamento non parte"); wait()
-  check(Update.status == "updated", "git pull (" .. Update.status .. " " .. tostring(Update.info.message) .. ")")
-  check(sh("cat '" .. repo .. "/third.txt'"):find("third"), "il file nuovo non c'è")
-  Update.status = "idle"
+  -- il controllo non tocca i file: third.txt arriva solo col pull dell'utente
+  check(sh("test -e '" .. repo .. "/third.txt' && echo YES || echo NO"):find("NO"), "il controllo ha cambiato i file!")
+  sh("git -C '" .. repo .. "' pull -q --ff-only origin main")
   Update.check(ctx); wait()
-  check(Update.status == "uptodate", "dopo il pull: aggiornata")
+  check(Update.status == "uptodate", "dopo il pull a mano: aggiornata")
 
   -- Su un altro ramo: si vede l'aggiornamento ma non si installa da soli
   sh("cd '" .. repo .. "' && git checkout -q -b feature")
   commit(other, "fourth")
   Update.check(ctx); wait()
-  check(Update.status == "available" and not Update.apply(), "su feature: niente pull automatico")
+  check(Update.status == "available", "su feature: si vede l'aggiornamento")
   sh("cd '" .. repo .. "' && git checkout -q main")
 
   -- Copia installata (file VERSION con lo sha): conta dallo sha, non da HEAD

@@ -42,7 +42,17 @@ DARK (near-black body and display, same orange). The choice is saved.
 
 - Omarchy (the Quickshell-based shell) for the bar icon. The game itself runs on any Linux
   desktop, and on Windows.
-- [LÖVE](https://love2d.org) 11.5: the `love` package in Arch's `extra` repository.
+- **[LÖVE](https://love2d.org) 11.5, installed by you (manual step).** The plugin does not
+  install it. On Omarchy / Arch:
+
+  ```bash
+  sudo pacman -S love      # LÖVE 11.5, from the extra repository
+  love --version           # should print LOVE 11.5
+  ```
+
+  On other distributions use their `love` 11.5 package, or the AppImage from
+  [love2d.org](https://love2d.org). Without it the bar icon shows a notification saying
+  LÖVE is missing.
 
 ## Install
 
@@ -61,9 +71,10 @@ omarchy plugin update io.github.fabiocuccaro.omarcade
 omarchy plugin remove io.github.fabiocuccaro.omarcade
 ```
 
-You can also update from inside the game: **UPDATES** (key `U`) on the launcher checks
-GitHub and installs the new version. Scores and settings are kept in
-`~/.local/share/love/omarcade/` and survive updates and removal.
+**UPDATES** (key `U`) on the launcher only *checks* GitHub (`git fetch`, which changes no
+files and runs nothing) and tells you the command to type. OmArcade never installs or runs
+an update by itself: updates always go through `omarchy plugin update`, run by you. Scores
+and settings are kept in `~/.local/share/love/omarcade/` and survive updates and removal.
 
 ### Command and app menu entry (optional)
 
@@ -77,6 +88,8 @@ entry in the app launcher (Super + Space) are a separate, opt-in step:
 It installs everything under your home folder: `~/.local/bin/omarcade` (with `arcade` as an
 alias), `~/.local/share/applications/omarcade.desktop` and an icon. If LÖVE is missing it
 offers to install it with pacman and asks first. Remove it with `omarcade --uninstall`.
+After an `omarchy plugin update`, run the script again to refresh this copy
+(`omarcade --update` just prints these steps, it downloads and runs nothing).
 The window class is `omarcade`, for Hyprland window rules.
 
 ## Android

@@ -6,7 +6,7 @@
 #   tools/install-linux.sh --fullscreen     ... the command always starts fullscreen
 #   tools/install-linux.sh --windowed       ... the command always starts in a window
 #   tools/install-linux.sh --auto           ... like last time (F11), the default
-#   tools/install-linux.sh --update         get the new version, then reinstall
+#   tools/install-linux.sh --update         show how to update (runs nothing)
 #   tools/install-linux.sh --remove         uninstall (scores and settings stay)
 #   tools/install-linux.sh --remove --purge uninstall and delete scores too
 #   --yes                                   don't ask before installing LÖVE
@@ -14,8 +14,8 @@
 # È il modo "da repo". Dal catalogo di Omarchy basta
 #   omarchy plugin add <url-della-repo> --enable
 # (icona nella barra); questo script aggiunge, se vuoi, il comando
-# "omarcade" e la voce nel menu delle app. Lanciato dalla cartella del
-# plugin, --update usa "omarchy plugin update" invece di git pull.
+# "omarcade" e la voce nel menu delle app. --update non scarica niente:
+# stampa i comandi da lanciare tu (omarchy plugin update, o git pull).
 #
 # Senza sudo, tutto nella home:
 #   ~/.local/share/omarcade/game/      il gioco (copia della cartella game)
@@ -184,7 +184,7 @@ install() {
 # Created by tools/install-linux.sh: don't edit, it is rewritten on update.
 #   omarcade                 play (also: omarcade --open snake, --fullscreen, --windowed)
 #   omarcade --version       installed version
-#   omarcade --update        get the new version and reinstall
+#   omarcade --update        show how to update (runs nothing)
 #   omarcade --uninstall     uninstall
 set -e
 export SDL_VIDEO_X11_WMCLASS=omarcade SDL_VIDEO_WAYLAND_WMCLASS=omarcade SDL_APP_ID=omarcade
@@ -248,19 +248,18 @@ EOF
 case "$action" in
   install) install ;;
   update)
-    if [ -n "$PLUGIN_ID" ] && command -v omarchy >/dev/null; then
-      # la cartella è il plugin: lo aggiorna Omarchy (e lo rivalida)
-      upd=(omarchy plugin update "$PLUGIN_ID")
-      [ "$yes" = 1 ] && upd+=(--yes)
-      "${upd[@]}" || die "omarchy plugin update failed."
+    # Lo script NON scarica e NON esegue niente: dice solo i comandi.
+    # Così ogni aggiornamento passa da te (o dal flusso di Omarchy, che
+    # rivalida il plugin) e nessun codice appena scaricato parte da solo.
+    say "OmArcade never updates itself. To update:"
+    if [ -n "$PLUGIN_ID" ]; then
+      say "  1. omarchy plugin update $PLUGIN_ID"
+      say "  2. only if you use the omarcade command / menu entry:"
+      say "     bash $(printf '%q' "$ROOT/tools/install-linux.sh")"
     else
-      # sempre dalla repo pubblicata, mai da un altro remote della copia locale
-      git -C "$ROOT" pull --ff-only https://github.com/FabioCuccaro/omarcade.git main || die "git pull failed (local changes?)."
-    fi
-    # riparte con lo script appena scaricato, che può essere cambiato
-    args=()
-    [ -n "$mode" ] && args+=("$mode")
-    [ "$yes" = 1 ] && args+=(--yes)
-    exec bash "$ROOT/tools/install-linux.sh" "${args[@]}" ;;
+      say "  1. git -C $(printf '%q' "$ROOT") pull --ff-only"
+      say "     (look at what changed, e.g. git -C $(printf '%q' "$ROOT") log -p ORIG_HEAD..)"
+      say "  2. bash $(printf '%q' "$ROOT/tools/install-linux.sh")"
+    fi ;;
   remove)  remove ;;
 esac

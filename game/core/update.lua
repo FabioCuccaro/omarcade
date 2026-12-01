@@ -1,7 +1,17 @@
 -- =========================================================
 -- core/update.lua – "CHECK FOR UPDATES"
 -- Scopo: dire se su GitHub (ramo main) c'è una versione più nuova
--- di quella che stai usando e, se vuoi, installarla.
+-- di quella che stai usando, e come aggiornare.
+--
+-- SICUREZZA: OmArcade CONTROLLA soltanto. Non installa mai niente da
+-- solo: niente git pull, niente script scaricati, niente
+-- "omarchy plugin update" lanciato dal gioco. L'unico comando di rete
+-- è "git fetch", che scarica i commit nella cartella .git ma non
+-- cambia i file del gioco e non esegue niente di quello che scarica.
+-- Per aggiornare, la schermata UPDATES dice il comando da scrivere tu
+-- in un terminale (per il plugin: il flusso ufficiale di Omarchy,
+-- "omarchy plugin update <id>", che rivalida il plugin).
+-- (Richiesto dalla review di sicurezza del catalogo di Omarchy.)
 --
 -- Come funziona, in breve:
 --   * LÖVE non sa parlare HTTPS. Ma OmArcade viene sempre da una copia
@@ -22,7 +32,7 @@
 --     game/, e la versione è il suo HEAD.
 --   * Installato come plugin di Omarchy (omarchy plugin add): il plugin
 --     è una copia git della repo, in ~/.config/omarchy/plugins/<id>/.
---     Si controlla come dalla repo, ma si aggiorna con
+--     Si controlla come dalla repo; l'utente aggiorna con
 --     "omarchy plugin update <id>", che poi rivalida il plugin.
 --   * Altrimenti (es. omarcade.exe o .love scaricato): non c'è una repo,
 --     mostriamo solo dove scaricare la versione nuova.
@@ -43,7 +53,7 @@ M.PLUGIN_ID = "io.github.fabiocuccaro.omarcade"
 
 -- Stato attuale, letto dalla schermata UPDATES e dal launcher:
 --   idle, checking, uptodate, available, offline, auth, nogit,
---   norepo, error, updating, updated, failed, apk (telefono)
+--   norepo, error, apk (telefono)
 M.status = "idle"
 M.info = {}       -- dettagli: localShort, latest, date, subject, behind, message, branch
 M.ctx = nil       -- da dove arriviamo (vedi M.detect)
@@ -97,27 +107,11 @@ function M.checkSteps(ctx)
   }
 end
 
--- ---------------------------------------------------------
--- Il comando dell'aggiornamento:
---   installato su Linux -> lo script di installazione (git pull + reinstalla)
---   dalla repo          -> git pull (solo avanti veloce: non tocca il tuo lavoro)
--- ---------------------------------------------------------
-function M.applySteps(ctx)
-  if ctx.installer == "omarchy" then
-    return { { id = "apply", cmd = "omarchy plugin update " .. M.quote(ctx.plugin or M.PLUGIN_ID, ctx.os) .. " --yes" } }
-  end
-  if ctx.installer == "linux" then
-    local script = ctx.repo .. "/tools/install-linux.sh"
-    return { { id = "apply", cmd = "bash " .. M.quote(script, ctx.os) .. " --update --yes" } }
-  end
-  return { { id = "apply", cmd = git(ctx, "pull --ff-only " .. M.REMOTE .. " " .. M.BRANCH) } }
-end
-
 -- Cosa scrivere per aggiornare a mano
 function M.manualHint(ctx)
   if ctx and ctx.installer == "apk" then return "INSTALL THE NEW APK OVER THIS ONE (SEE docs/android.md)" end
   if not ctx or not ctx.repo then return "DOWNLOAD IT FROM " .. M.PAGE:upper() end
-  if ctx.installer == "linux" then return "RUN IN A TERMINAL: omarcade --update" end
+  if ctx.installer == "linux" then return "IN THE REPO: git pull, THEN tools/install-linux.sh" end
   if ctx.installer == "omarchy" then return "RUN IN A TERMINAL: omarchy plugin update " .. (ctx.plugin or M.PLUGIN_ID) end
   return "RUN IN THE REPO: git pull"
 end
@@ -215,13 +209,6 @@ function M.interpret(kind, results, ctx)
   local info = {}
   local function get(id) return results[id] end
 
-  if kind == "apply" then
-    local r = get("apply")
-    if r and r.ok then return "updated", info end
-    info.message = firstLine(r and r.out)
-    return "failed", info
-  end
-
   -- kind == "check"
   local r = get("local")
   if not r or not r.ok then
@@ -264,14 +251,6 @@ function M.interpret(kind, results, ctx)
   return "available", info
 end
 
--- Dalla repo, l'aggiornamento automatico ha senso solo sul ramo main
--- (su un altro ramo stai sviluppando: git pull lo fai tu)
-function M.canApply(ctx, status, info)
-  if status ~= "available" or not ctx or not ctx.repo then return false end
-  if ctx.installer == "linux" or ctx.installer == "omarchy" then return ctx.os == "Linux" end
-  return info.branch == nil or info.branch == M.BRANCH
-end
-
 -- ---------------------------------------------------------
 -- Parte del motore: thread e canale
 -- ---------------------------------------------------------
@@ -287,7 +266,7 @@ local function start(kind, list)
 end
 
 function M.busy()
-  return M.status == "checking" or M.status == "updating"
+  return M.status == "checking"
 end
 
 -- Avvia il controllo (non blocca: il risultato arriva in M.poll)
@@ -306,15 +285,6 @@ function M.check(ctx)
   start("check", M.checkSteps(M.ctx))
 end
 
--- Avvia l'aggiornamento (solo se c'è e si può fare)
-function M.apply()
-  if not M.canApply(M.ctx, M.status, M.info) then return false end
-  M.lastCheck = M.info
-  M.status = "updating"
-  start("apply", M.applySteps(M.ctx))
-  return true
-end
-
 -- Da chiamare in update(): legge i messaggi del thread
 function M.poll()
   if not channel then return end
@@ -323,10 +293,6 @@ function M.poll()
     if not msg then break end
     if msg.done then
       local status, info = M.interpret(job, results, M.ctx)
-      if job == "apply" then
-        info.latest = M.lastCheck and M.lastCheck.latest
-        info.localShort = M.lastCheck and M.lastCheck.localShort
-      end
       M.status, M.info = status, info
       print(string.format("Update: %s %s", status, info.message or ""))
       channel, thread = nil, nil
@@ -338,7 +304,7 @@ function M.poll()
   -- Il thread è andato in errore (non dovrebbe): lo diciamo
   local err = thread and thread:getError()
   if err then
-    M.status, M.info = (job == "apply") and "failed" or "error", { message = err }
+    M.status, M.info = "error", { message = err }
     channel, thread = nil, nil
   end
 end
@@ -348,22 +314,23 @@ function M.demo(status)
   M.ctx = { os = "Linux", repo = "/home/you/LUA", ref = "b922a19", installer = "linux" }
   M.status = status or "idle"
   M.info = { localShort = "b922a19", branch = "main" }
+  if status == "plugin" then
+    M.ctx = { os = "Linux", repo = "/home/you/.config/omarchy/plugins/" .. M.PLUGIN_ID, ref = "HEAD",
+      installer = "omarchy", plugin = M.PLUGIN_ID }
+    status = "available"
+    M.status = status
+  end
   if status == "apk" then
     M.ctx = { os = "Android", installer = "apk", ref = "b922a19", built = "2026-11-28" }
     M.info = {}
   end
-  if status == "available" or status == "updated" then
+  if status == "available" then
     M.info.latest, M.info.date, M.info.subject, M.info.behind = "4f1c2d9", "2026-11-28", "Snake", 3
   elseif status == "uptodate" then
     M.info.latest, M.info.date, M.info.subject, M.info.behind = "b922a19", "2026-11-28", "Merge pull request #14", 0
-  elseif status == "failed" or status == "error" then
-    M.info.message = "fatal: Not possible to fast-forward, aborting."
+  elseif status == "error" then
+    M.info.message = "fatal: unable to read FETCH_HEAD"
   end
-end
-
--- Riavvia OmArcade (dopo l'aggiornamento): LÖVE ricarica tutti i file
-function M.restart()
-  love.event.quit("restart")
 end
 
 return M

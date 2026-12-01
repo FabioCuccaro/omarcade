@@ -39,7 +39,7 @@ Fonti: [SUBMISSION.md](https://github.com/omacom/omarchy-plugin-marketplace/blob
 | Niente link simbolici nella cartella | sì (validate) | ✅ (controllato da `tests/plugin/check.sh`) |
 | README alla radice con installazione **e** rimozione | sì | ✅ |
 | File di licenza alla radice | sì (nessuna licenza imposta; gli esempi usano MIT) | ✅ MIT, da confermare (Fabio) |
-| Dipendenze esterne documentate | sì | ✅ LÖVE 11.5 nel README |
+| Dipendenze esterne documentate | sì | ✅ LÖVE 11.5 nel README, come passo manuale (`sudo pacman -S love`) |
 | Anteprima `preview.png/jpg/webp/avif` alla radice (facoltativa, max 50 MB / 40 MP) | sì | ✅ `preview.png` 1920x1080 |
 | Una categoria + da 1 a 3 tag | sì | proposta: categoria **Other**, tag **games** |
 
@@ -93,6 +93,32 @@ checkout detached del commit esatto prima di compilare, e `--update` scarica sem
 `https://github.com/FabioCuccaro/omarcade.git main`. Restano le capacità `remote-build`,
 `privilege`, `package-manager`, `installer`, da far accettare al maintainer. Dopo ogni
 correzione si modifica la issue esistente (non se ne apre un'altra) e il bot ricontrolla.
+
+### Seconda review (1/12/2026, commit `edc742f`)
+
+Il maintainer (HANCORE) ha segnalato un problema **high-severity supply-chain**: l'updater
+del gioco faceva `git fetch` di `main` (che cambia) e poi, su Linux, eseguiva lo
+`tools/install-linux.sh` appena scaricato (`git pull --ff-only ... main` + `exec bash`); dalla
+repo faceva `git pull` e basta. Codice remoto eseguito senza commit fisso né hash
+verificato. Ha chiesto di fissare e verificare il contenuto, **oppure** di togliere
+l'esecuzione automatica e usare il flusso ufficiale `omarchy plugin update`. Ha anche notato
+che LÖVE 11.5 va installato a mano.
+
+Scelta: togliere ogni esecuzione automatica (la strada più semplice da verificare).
+
+- `game/core/update.lua`: niente più `apply`/`applySteps`/`canApply`/`restart`. Restano solo
+  i comandi del controllo (`rev-parse`, `fetch`, `rev-list`, `log`), che non cambiano i file
+  e non eseguono codice scaricato. `tests/update` controlla che nessun comando del
+  controllo contenga `pull`, `merge`, `reset`, `checkout`, `bash`, `omarchy` o lo script.
+- `game/launcher/updates.lua`: niente pulsanti UPDATE e RESTART; con una versione nuova
+  mostra il comando da scrivere (per il plugin: `omarchy plugin update <id>`).
+- `tools/install-linux.sh --update` (e `omarcade --update`): stampa i passi, non fa più
+  `git pull` né `exec` dello script nuovo.
+- Android e Windows: già niente aggiornamento dal gioco (APK nuovo / download a mano).
+- README e `docs/installazione.md`: LÖVE 11.5 come dipendenza manuale, con il comando.
+
+Restano `sudo pacman -S love` (chiesto prima, solo se l'utente lancia lo script a mano) e
+`tools/build-android.sh` (strumento di sviluppo, love-android fissato al commit `55feb38`).
 
 ## Cosa manca per pubblicare (azioni di Fabio)
 

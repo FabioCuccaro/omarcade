@@ -403,7 +403,6 @@ function M.draw()
   -- Se un controllo ha trovato una versione nuova, lo diciamo anche qui
   local status = string.format("%02d GAMES · %02d SLOTS", #Registry.games, totalSlots())
   if Update.status == "available" then status = "UPDATE AVAILABLE · PRESS U" end
-  if Update.status == "updated" then status = "UPDATED · PRESS U TO RESTART" end
   Ui.header("OMARCADE", { { "GAMES", true }, { "UPDATES", Update.status == "available" }, { "GRAPHICS", false } }, status, true)
   Ui.panel()
 

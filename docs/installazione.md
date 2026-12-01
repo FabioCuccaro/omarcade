@@ -20,8 +20,16 @@ riempie qualunque forma.
 
 ## Omarchy (Arch + Hyprland)
 
-È la piattaforma principale. Serve LÖVE 11.5 (il pacchetto `love`, nel repository extra
-di Arch). Due modi, che si possono anche usare insieme:
+È la piattaforma principale. **LÖVE 11.5 va installato a mano** (il plugin non lo
+installa): è il pacchetto `love` nel repository extra di Arch.
+
+```sh
+sudo pacman -S love      # una volta sola
+love --version           # deve dire LOVE 11.5
+```
+
+Senza LÖVE l'icona nella barra mostra una notifica ("OmArcade needs LÖVE 11.5").
+Due modi di installare OmArcade, che si possono anche usare insieme:
 
 ### Dal catalogo dei plugin (icona nella barra)
 
@@ -35,14 +43,15 @@ già aperto). La repo stessa è il plugin: `manifest.json` e `BarWidget.qml` all
 il gioco in `game/`, il lanciatore in `bin/omarcade`.
 
 ```sh
-omarchy plugin update io.github.fabiocuccaro.omarcade   # aggiorna (o UPDATES dentro il gioco)
+omarchy plugin update io.github.fabiocuccaro.omarcade   # aggiorna (UPDATES nel gioco dice solo se serve)
 omarchy plugin remove io.github.fabiocuccaro.omarcade   # disinstalla (i record restano)
 ```
 
 `omarchy plugin add` non esegue mai codice del plugin, quindi il comando `omarcade` e la
 voce nel menu delle app non ci sono: se li vuoi, lancia una volta lo script qui sotto dalla
 cartella del plugin (`~/.config/omarchy/plugins/io.github.fabiocuccaro.omarcade/tools/install-linux.sh`).
-Da lì `omarcade --update` usa `omarchy plugin update`.
+Dopo ogni `omarchy plugin update` rilancia lo script, se vuoi che anche il comando
+`omarcade` usi la versione nuova (`omarcade --update` ti ricorda questi due passi).
 
 ### Dalla repo (comando e voce nel menu)
 
@@ -63,15 +72,34 @@ Poi trovi **OmArcade** con la sua icona nel menu delle app (`Super` + `Spazio`),
 |---------|---------|
 | `omarcade` | Gioca (anche `omarcade --open tris`) |
 | `omarcade --fullscreen` / `omarcade --windowed` | Questa volta a schermo intero / in finestra |
-| `omarcade --update` | `git pull` nella repo e reinstalla (i record restano) |
+| `omarcade --update` | Stampa i comandi per aggiornare (non scarica e non esegue niente) |
 | `omarcade --version` | Versione installata |
 | `omarcade --uninstall` | Disinstalla; i record restano |
 | `omarcade --uninstall --purge` | Disinstalla e cancella anche i record |
 
+### Aggiornare (e perché il gioco non si aggiorna da solo)
+
+La schermata **UPDATES** (tasto `U` nel launcher) fa solo un **controllo**: `git fetch origin
+main` e il confronto dei commit. `git fetch` scarica i commit dentro `.git` ma non cambia i
+file del gioco e non esegue niente. Se c'è una versione nuova, la schermata dice il comando
+da scrivere tu in un terminale:
+
+| Come l'hai installato | Comando |
+|-----------------------|---------|
+| Plugin di Omarchy | `omarchy plugin update io.github.fabiocuccaro.omarcade` (rivalida il plugin) |
+| Script dalla repo | `git pull --ff-only` nella repo, poi `tools/install-linux.sh` |
+| `love game` dalla repo | `git pull` |
+| Android | un APK nuovo (vedi [android.md](android.md)) |
+
+Fino al 30/11/2026 il pulsante UPDATE installava da solo (`git pull`, oppure lo script appena
+scaricato, oppure `omarchy plugin update --yes`). La review di sicurezza del catalogo
+(1/12/2026) l'ha segnalato: il gioco eseguiva codice preso da `main` senza un controllo. Ora
+ogni aggiornamento passa da un comando lanciato da te.
+
 ### Dal vecchio nome (Arcade)
 
-Chi aveva installato "Arcade" non deve fare niente di speciale: `arcade --update` (o UPDATE
-dentro il gioco) scarica la versione nuova e lo script nuovo
+Chi aveva installato "Arcade" non deve fare niente di speciale: `git pull` nella repo e poi
+`tools/install-linux.sh`. Lo script nuovo
 
 - installa `omarcade` e lascia `arcade` come alias;
 - toglie la vecchia voce di menu (`arcade.desktop`) e la vecchia icona;
@@ -89,7 +117,7 @@ Opzioni dello script di installazione:
 |---------|---------|
 | `--fullscreen` / `--windowed` | Il comando `omarcade` parte sempre in quel modo |
 | `--auto` | Come l'ultima volta (`F11`), è il default |
-| `--update` | `git pull`, poi reinstalla |
+| `--update` | Stampa i comandi per aggiornare (non scarica e non esegue niente) |
 | `--remove` (`--purge`) | Disinstalla (e cancella i salvataggi) |
 | `--yes` | Non chiede conferma prima di installare LÖVE |
 
