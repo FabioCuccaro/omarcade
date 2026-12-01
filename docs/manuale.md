@@ -76,7 +76,7 @@ game/
 │   ├── boardview.lua     -- scacchiera: misure, tocco, caselle, cursore, puntini
 │   ├── minimax.lua       -- negamax con alpha-beta per i giochi a turni a due
 │   ├── display.lua       -- impostazioni grafiche salvate: vsync, limite FPS, antialias
-│   ├── update.lua        -- controlla e installa gli aggiornamenti (via git)
+│   ├── update.lua        -- controlla gli aggiornamenti (git fetch; non installa mai niente)
 │   └── update_thread.lua -- ...in un thread, così la finestra non si blocca
 ├── launcher/launcher.lua -- la griglia dei giochi, a pagine da 6
 ├── launcher/updates.lua  -- la schermata UPDATES ("check for updates")
@@ -814,7 +814,7 @@ love tests/solitaire                                         # regole, punti, un
 love game --frames 60 --page 2 --shot pagina2.png          # il launcher sulla seconda pagina
 love game --frames 90 --press pagedown@20,right@40 --shot t.png        # "preme" tasti a certi frame
 love tests/update                                            # check for updates (con una repo git finta, senza rete)
-love game --frames 30 --open updates --update-status available --shot upd.png   # anche: idle, uptodate, offline, updated, failed
+love game --frames 30 --open updates --update-status available --shot upd.png   # anche: idle, uptodate, offline, error, plugin, apk
 ```
 
 Gli screenshot finiscono nella cartella dei salvataggi di LÖVE (`omarcade`).

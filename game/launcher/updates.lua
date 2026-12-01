@@ -5,9 +5,9 @@
 -- Mostra lo stato in grande (a punti), la versione che hai e
 -- quella su GitHub, e una lista di azioni come i menu dei giochi:
 --   CHECK    controlla adesso (solo quando lo chiedi tu)
---   UPDATE   installa la versione nuova (se c'è e si può)
---   RESTART  riavvia OmArcade dopo l'aggiornamento
 --   BACK     torna ai giochi
+-- Non installa niente: se c'è una versione nuova dice il comando
+-- da scrivere in un terminale (vedi core/update.lua, SICUREZZA).
 -- Il lavoro vero lo fa core/update.lua, in un thread.
 --
 -- In verticale (telefono dritto) il blocco prende la larghezza del
@@ -40,7 +40,6 @@ local WORDS = {
   idle = "UPDATES", checking = "CHECKING", uptodate = "UP TO DATE",
   available = "NEW VERSION", offline = "OFFLINE", auth = "SIGN IN",
   nogit = "NO GIT", norepo = "NO REPO", error = "ERROR",
-  updating = "UPDATING", updated = "RESTART", failed = "FAILED",
   apk = "NEW APK",
 }
 
@@ -53,7 +52,7 @@ local function sentence()
   end
   if s == "idle" then
     return "PRESS ENTER TO CHECK GITHUB FOR A NEWER VERSION.",
-      "NOTHING IS DOWNLOADED WITHOUT ASKING."
+      "IT ONLY CHECKS: OMARCADE NEVER INSTALLS ANYTHING ITSELF."
   elseif s == "checking" then
     return "ASKING GITHUB FOR THE LATEST VERSION OF MAIN" .. string.rep(".", math.floor(Ui.time * 3) % 4), ""
   elseif s == "uptodate" then
@@ -62,9 +61,12 @@ local function sentence()
     local n = info.behind
     local what = n and string.format("%d NEW %s ON MAIN.", n, n == 1 and "CHANGE" or "CHANGES")
       or "A NEWER VERSION IS ON MAIN."
-    if Update.canApply(ctx, s, info) then return what, "PRESS ENTER TO INSTALL IT." end
     if info.branch and info.branch ~= Update.BRANCH then
       return what, "YOU ARE ON BRANCH " .. info.branch:upper() .. ": SWITCH TO MAIN, THEN git pull"
+    end
+    -- plugin di Omarchy: il comando è lungo, va su una riga sua
+    if ctx and ctx.installer == "omarchy" then
+      return what .. " UPDATE IN A TERMINAL:", "omarchy plugin update " .. (ctx.plugin or Update.PLUGIN_ID)
     end
     return what, Update.manualHint(ctx)
   elseif s == "offline" then
@@ -77,13 +79,6 @@ local function sentence()
     return "THIS COPY DOES NOT COME FROM A GIT CLONE.", Update.manualHint(ctx)
   elseif s == "error" then
     return "SOMETHING WENT WRONG:", (info.message or "?")
-  elseif s == "updating" then
-    return "DOWNLOADING AND INSTALLING" .. string.rep(".", math.floor(Ui.time * 3) % 4),
-      "DON'T CLOSE OMARCADE."
-  elseif s == "updated" then
-    return "UPDATE INSTALLED.", "PRESS ENTER TO RESTART OMARCADE."
-  elseif s == "failed" then
-    return (info.message or "THE UPDATE DID NOT WORK."), Update.manualHint(ctx)
   end
   return "", ""
 end
@@ -92,14 +87,8 @@ end
 local function items()
   local s = Update.status
   local list = {}
-  if s == "updated" then
-    list[#list + 1] = { id = "restart", tag = "RESTART", text = "Reload OmArcade with the new version" }
-  end
-  if Update.canApply(Update.ctx, s, Update.info) then
-    list[#list + 1] = { id = "apply", tag = "UPDATE", text = "Download and install it now" }
-  end
   local apk = Update.ctx and Update.ctx.installer == "apk"
-  if s ~= "updated" and not apk then
+  if not apk then
     local text = "Check GitHub for a newer version"
     if Update.busy() then text = "Working..." elseif s ~= "idle" then text = "Check again" end
     list[#list + 1] = { id = "check", tag = "CHECK", text = text }
@@ -146,12 +135,6 @@ local function choose(index)
     if Update.busy() then Sfx.play("select", 0.5) return end
     Sfx.play("select")
     Update.check()
-  elseif item.id == "apply" then
-    Sfx.play("select")
-    Update.apply()
-  elseif item.id == "restart" then
-    Sfx.play("select")
-    Update.restart()
   end
 end
 
@@ -169,7 +152,7 @@ function M.update(dt)
   if Update.status ~= lastStatus then
     lastStatus = Update.status
     selected = 1
-    if Update.status == "uptodate" or Update.status == "updated" then Sfx.play("select") end
+    if Update.status == "uptodate" then Sfx.play("select") end
   end
   local list = items()
   if selected > #list then selected = #list end
@@ -207,7 +190,7 @@ function M.draw()
   Ui.panel()
 
   local bx, by, bw = block()
-  local hot = (s == "available" or s == "updated")
+  local hot = (s == "available")
   local word = WORDS[s] or s:upper()
   local a, b = sentence()
   local ctx = Update.ctx or {}
