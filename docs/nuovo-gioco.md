@@ -109,6 +109,8 @@ chiama solo quelle presenti; `update` riceve sempre il passo fisso di 1/60 s.
 - Per un gioco a griglia usa `core/arrange.lua`: sceglie da solo il modo con la griglia più grande.
 - Per un gioco da tavolo (dama, Reversi...) parti da Checkers: `core/board.lua` (le caselle),
   `core/boardview.lua` (disegno e tocco) e `core/minimax.lua` (il computer, con alpha-beta).
+  Per gli scacchi ci sono già le regole (`core/chess.lua`) e i pezzi (`core/chesspieces.lua`):
+  vedi Chess Puzzles.
 - `Esc` dal menu torna al launcher:
   `StateManager.switch(require("core.registry").launcher)`.
 - Rispetta lo [stile](stile.md): palette `Ui.C`, testi in inglese, suoni da `core/sfx.lua`.

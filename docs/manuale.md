@@ -8,16 +8,16 @@ Si apre su una griglia di "cartucce": scegli il gioco con le frecce (o il mouse)
 
 ```sh
 love game                 # dalla cartella del repository
-love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker)
+love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles)
 ```
 
-| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris | Checkers | Connect 4 | Simon | Reversi | Breakout | Solitaire | Flap | Codebreaker |
-|----------|------|------|--------------|------|-------|---------|----------|----------|-------|------|------|------|
-| ![launcher](screenshots/launcher.png) | ![pong](screenshots/pong-play.png) | ![tris](screenshots/tris-play.png) | ![mine](screenshots/mines-play.png) | ![2048](screenshots/2048-play.png) | ![snake](screenshots/snake-play.png) | ![quatris](screenshots/quatris-play.png) | ![checkers](screenshots/checkers-play.png) | ![connect4](screenshots/connect4-play.png) | ![simon](screenshots/simon-play.png) | ![reversi](screenshots/reversi-play.png) | ![breakout](screenshots/breakout-play.png) | ![solitaire](screenshots/solitaire-play.png) | ![flap](screenshots/flap-play.png) | ![codebreaker](screenshots/codebreaker-play.png) |
+| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris | Checkers | Connect 4 | Simon | Reversi | Breakout | Solitaire | Flap | Codebreaker | Chess Puzzles |
+|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|
+| ![launcher](screenshots/launcher.png) | ![pong](screenshots/pong-play.png) | ![tris](screenshots/tris-play.png) | ![mine](screenshots/mines-play.png) | ![2048](screenshots/2048-play.png) | ![snake](screenshots/snake-play.png) | ![quatris](screenshots/quatris-play.png) | ![checkers](screenshots/checkers-play.png) | ![connect4](screenshots/connect4-play.png) | ![simon](screenshots/simon-play.png) | ![reversi](screenshots/reversi-play.png) | ![breakout](screenshots/breakout-play.png) | ![solitaire](screenshots/solitaire-play.png) | ![flap](screenshots/flap-play.png) | ![codebreaker](screenshots/codebreaker-play.png) | ![chesspuzzles](screenshots/chesspuzzles-play.png) |
 
 Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il campo minato), **2048**, **Snake**,
-**Quatris** (il nostro Tetris), **Checkers** (la dama), **Connect 4** (il Forza 4), **Simon** (memoria di suoni), **Reversi** (l'Othello), **Breakout** (il muro di mattoni) **Solitaire** (il solitario Klondike; sul telefono solo in orizzontale), **Flap** (un tasto solo, passa tra le porte) e **Codebreaker** (indovina il codice). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
-`mines`, `2048`, `snake`, `quatris`, `checkers`, `connect4`, `simon`, `reversi`, `breakout`, `solitaire`, `flap`, `codebreaker`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
+**Quatris** (il nostro Tetris), **Checkers** (la dama), **Connect 4** (il Forza 4), **Simon** (memoria di suoni), **Reversi** (l'Othello), **Breakout** (il muro di mattoni) **Solitaire** (il solitario Klondike; sul telefono solo in orizzontale), **Flap** (un tasto solo, passa tra le porte), **Codebreaker** (indovina il codice) e **Chess Puzzles** (problemi di scacchi: matto in 1, 2, 3). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
+`mines`, `2048`, `snake`, `quatris`, `checkers`, `connect4`, `simon`, `reversi`, `breakout`, `solitaire`, `flap`, `codebreaker`, `chesspuzzles`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
 
 ### Le categorie e le pagine del launcher
 
@@ -818,6 +818,10 @@ love tests/breakout                                          # mattoni, rimbalzi
 love game --frames 3000 --open solitaire --demo            # Solitaire giocato dal computer (lento)
 love game --frames 60 --open solitaire --screen won --shot fine.png    # anche: play, pause, stuck
 love tests/solitaire                                         # regole, punti, undo, pesca 1 e 3, suggerimenti, auto e demo
+love game --frames 3000 --open chesspuzzles --demo         # Chess Puzzles risolti dal computer
+love game --frames 60 --open chesspuzzles --screen solved --shot fine.png # anche: play, hint, pause
+love tests/chess                                             # regole degli scacchi (perft, notazione, matto, risolutore)
+love tests/chesspuzzles                                      # i 40 problemi sono veri, e la logica di un problema
 love game --frames 60 --page 2 --shot pagina2.png          # il launcher sulla seconda pagina
 love game --frames 90 --press pagedown@20,right@40 --shot t.png        # "preme" tasti a certi frame
 love tests/update                                            # check for updates (con una repo git finta, senza rete)
