@@ -1,0 +1,63 @@
+# =========================================================
+# Test di OmArcade: a ogni push su main e a ogni pull request.
+# Lancia tutti i test delle regole (love tests/<nome>), il controllo del
+# plugin di Omarchy e una prova di avvio di ogni gioco, senza finestra
+# vera (xvfb) e senza audio. Nessun segreto, nessun permesso di scrittura.
+# =========================================================
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install LÖVE 11.5, xvfb, jq
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q love xvfb jq
+          love --version
+
+      - name: Rule tests
+        env:
+          SDL_AUDIODRIVER: dummy
+        run: |
+          fail=0
+          for dir in tests/*/; do
+            name="$(basename "$dir")"
+            [ -f "$dir/main.lua" ] || continue
+            echo "::group::love tests/$name"
+            if xvfb-run -a love "tests/$name"; then echo "ok: $name"; else echo "::error::tests/$name failed"; fail=1; fi
+            echo "::endgroup::"
+          done
+          exit $fail
+
+      - name: Omarchy plugin check
+        run: bash tests/plugin/check.sh
+
+      - name: Every game starts
+        env:
+          SDL_AUDIODRIVER: dummy
+        run: |
+          fail=0
+          ids=$(sed -n 's/^ *require("games\.\([a-z0-9]*\)"),.*/\1/p' game/main.lua)
+          for id in "" $ids; do
+            args=(--frames 60); [ -n "$id" ] && args+=(--open "$id" --demo)
+            out=$(xvfb-run -a love game "${args[@]}" 2>&1) || true
+            if echo "$out" | grep -q "RUN OK"; then echo "ok: ${id:-launcher}"; else echo "$out" | tail -20; echo "::error::${id:-launcher} did not start"; fail=1; fi
+          done
+          exit $fail

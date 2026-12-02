@@ -6,7 +6,7 @@ synthesised in code. Click the icon in the bar, pick a cartridge, play.
 
 ![OmArcade launcher](preview.png)
 
-> **Status: early (0.2.0).** New games get added over time.
+> **Status: early (0.3.0).** New games get added over time.
 
 ## Games
 
@@ -28,7 +28,7 @@ synthesised in code. Click the icon in the bar, pick a cartridge, play.
 | Reversi | Breakout | Solitaire |
 |---------|----------|-----------|
 | ![Reversi](docs/screenshots/reversi-play.png) | ![Breakout](docs/screenshots/breakout-play.png) | ![Solitaire](docs/screenshots/solitaire-play.png) |
-| Trap a line of discs and flip it, most discs wins. Legal moves shown as dots, CPU at three levels, 2 players, demo | Paddle, ball and eight patterned stages of bricks. Combos raise the multiplier, small power-ups, three ball speeds, demo | Klondike with dot-matrix cards, draw 1 or 3, unlimited undo, hints, auto-finish, demo. Desktop only |
+| Trap a line of discs and flip it, most discs wins. Legal moves shown as dots, CPU at three levels, 2 players, demo | Paddle, ball and eight patterned stages of bricks. Combos raise the multiplier, small power-ups, three ball speeds, demo | Klondike with dot-matrix cards, draw 1 or 3, unlimited undo, hints, auto-finish, demo. On the phone: landscape only |
 
 | Flap | Codebreaker | Chess Puzzles |
 |------|-------------|---------------|

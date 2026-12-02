@@ -97,6 +97,13 @@ function M.safeRef(ref)
   return "HEAD"
 end
 
+-- Il percorso della repo si può mettere in un comando? (Windows: no se
+-- contiene caratteri speciali di cmd.exe). Restituisce il percorso o nil.
+function M.safeRepo(repo, os)
+  if repo and os == "Windows" and repo:find('[%%&|<>^!"]') then return nil end
+  return repo
+end
+
 function M.checkSteps(ctx)
   local ref = M.safeRef(ctx.ref)
   local fetch = "-c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 fetch --quiet --no-tags "
@@ -180,6 +187,9 @@ function M.detect()
     end
   end
   if ctx.repo == "" then ctx.repo = nil end
+  -- Windows: cmd.exe non ha virgolette sicure per % & | < > ^ !; con
+  -- questi caratteri nel percorso niente controllo (resta il link al sito)
+  ctx.repo = M.safeRepo(ctx.repo, ctx.os)
   return ctx
 end
 
