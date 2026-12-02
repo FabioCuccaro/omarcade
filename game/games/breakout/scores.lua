@@ -10,6 +10,7 @@
 -- raggiunto e partite giocate. La demo non conta.
 -- =========================================================
 
+local Save = require("core.save")
 local M = {}
 
 local FILE = "breakout-record.txt"
@@ -39,7 +40,7 @@ local function save()
     local s = M.stats[id]
     out[#out + 1] = string.format("%s %d %d %d", id, s.best, s.stage, s.played)
   end
-  love.filesystem.write(FILE, table.concat(out, "\n") .. "\n")
+  Save.write(FILE, table.concat(out, "\n") .. "\n")
 end
 
 -- ---------------------------------------------------------

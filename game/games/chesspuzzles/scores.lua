@@ -11,6 +11,7 @@
 -- dopo non te lo toglie. La demo non conta.
 -- =========================================================
 
+local Save = require("core.save")
 local M = {}
 
 local FILE = "chesspuzzles-progress.txt"
@@ -33,7 +34,7 @@ local function save()
   table.sort(ids)
   local out = {}
   for _, id in ipairs(ids) do out[#out + 1] = id .. " " .. M.state[id] end
-  love.filesystem.write(FILE, table.concat(out, "\n") .. "\n")
+  Save.write(FILE, table.concat(out, "\n") .. "\n")
 end
 
 function M.get(id) return M.state[id] or 0 end

@@ -11,6 +11,7 @@
 -- senza vincerla, la serie di vittorie torna a zero.
 -- =========================================================
 
+local Save = require("core.save")
 local M = {}
 
 local FILE = "solitaire-record.txt"
@@ -50,7 +51,7 @@ local function save()
     for _, k in ipairs(KEYS) do row[#row + 1] = tostring(s[k]) end
     out[#out + 1] = table.concat(row, " ")
   end
-  love.filesystem.write(FILE, table.concat(out, "\n") .. "\n")
+  Save.write(FILE, table.concat(out, "\n") .. "\n")
 end
 
 -- Prima mossa di una partita

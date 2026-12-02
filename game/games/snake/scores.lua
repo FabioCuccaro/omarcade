@@ -8,6 +8,7 @@
 -- Una riga per modalità: punteggio migliore e lunghezza massima.
 -- =========================================================
 
+local Save = require("core.save")
 local M = {}
 
 local FILE = "snake-record.txt"
@@ -30,7 +31,7 @@ function M.load()
 end
 
 local function save()
-  love.filesystem.write(FILE, string.format("walls %d %d\nwrap %d %d\n",
+  Save.write(FILE, string.format("walls %d %d\nwrap %d %d\n",
     M.best.walls, M.len.walls, M.best.wrap, M.len.wrap))
 end
 

@@ -12,6 +12,7 @@
 -- Si può aprire e leggere (o "barare" cambiandolo!).
 -- =========================================================
 
+local Save = require("core.save")
 local M = {}
 
 local FILE = "mines-records.txt"
@@ -35,7 +36,7 @@ local function save()
     lines[#lines + 1] = string.format("%s %.1f", id, time)
   end
   table.sort(lines)   -- ordine fisso, così il file non cambia a caso
-  love.filesystem.write(FILE, table.concat(lines, "\n") .. "\n")
+  Save.write(FILE, table.concat(lines, "\n") .. "\n")
 end
 
 -- ---------------------------------------------------------

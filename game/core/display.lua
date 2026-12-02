@@ -30,6 +30,7 @@
 --                           è un gusto, non una questione di velocità.
 -- =========================================================
 
+local Save = require("core.save")
 local Theme = require("core.theme")
 
 local M = {}
@@ -87,7 +88,7 @@ function M.save()
   for _, key in ipairs({ "vsync", "fps", "antialias", "orientation", "theme" }) do
     lines[#lines + 1] = key .. " " .. M.label(key)
   end
-  love.filesystem.write(FILE, table.concat(lines, "\n") .. "\n")
+  Save.write(FILE, table.concat(lines, "\n") .. "\n")
 end
 
 -- ---------------------------------------------------------

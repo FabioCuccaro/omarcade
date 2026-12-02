@@ -9,6 +9,7 @@
 -- Una riga per velocità: sequenza più lunga ripetuta e partite giocate.
 -- =========================================================
 
+local Save = require("core.save")
 local M = {}
 
 local FILE = "simon-record.txt"
@@ -39,7 +40,7 @@ local function save()
   for _, id in ipairs(IDS) do
     out[#out + 1] = string.format("%s %d %d\n", id, M.best[id], M.played[id])
   end
-  love.filesystem.write(FILE, table.concat(out))
+  Save.write(FILE, table.concat(out))
 end
 
 -- ---------------------------------------------------------

@@ -116,6 +116,18 @@ function love.load()
   local h = Logic.hint(s)
   check(Logic.try(s, h.from, h.to) == "solved", "Réti: il suggerimento matta (Bd8#)")
 
+  -- Salvataggio che fallisce: non si perde in silenzio (core/save.lua)
+  local Scores = require("games.chesspuzzles.scores")
+  local Ui = require("core.ui")
+  local realWrite = love.filesystem.write
+  love.filesystem.write = function() return false, "disk full" end
+  Ui.toastText = nil
+  check(Scores.submit("test-fail", Scores.CLEAN) == true, "lo stato in memoria sale comunque")
+  check(Ui.toastText == "SAVE FAILED", "un salvataggio fallito mostra SAVE FAILED")
+  love.filesystem.write = realWrite
+  check(require("core.save").write("chesspuzzles-test.txt", "ok\n"), "un salvataggio riuscito restituisce true")
+  love.filesystem.remove("chesspuzzles-test.txt")
+
   print(string.format("tempo %.1f s", love.timer.getTime() - t0))
   print(ok and "LOGIC OK" or "LOGIC FAIL")
   love.event.quit(ok and 0 or 1)
