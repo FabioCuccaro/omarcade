@@ -147,9 +147,9 @@ Due regole valgono ovunque, per non far partire niente per sbaglio:
 
 | Dove | Gesto |
 |------|-------|
-| Ovunque | **Indietro** di Android = `Esc`: partita → menu → launcher → esci |
+| Ovunque | **Indietro** di Android = `Esc`: partita → menu → categoria → categorie → esci |
 | Ovunque | Tocca la manopola **VOL**: metà sinistra abbassa, destra alza |
-| Launcher | Tocca una cartuccia per sceglierla, di nuovo per giocare; trascina di lato per cambiare pagina |
+| Launcher | Tocca una categoria o un gioco per sceglierlo, di nuovo per aprirlo; trascina per cambiare pagina; **< BACK** in basso torna alle categorie |
 | Menu | Tocca una riga per sceglierla, di nuovo per confermare; Tic Tac Toe, Checkers, Connect 4 e Reversi: tocca le pillole del livello; Simon e Breakout quelle della velocità |
 | Pong | Trascina: la racchetta segue il dito. In 2P ognuno usa la sua metà dello schermo (due dita insieme). **PAUSE** in alto |
 | Tic Tac Toe | Tocca la casella |

@@ -19,16 +19,25 @@ Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il cam
 **Quatris** (il nostro Tetris), **Checkers** (la dama), **Connect 4** (il Forza 4), **Simon** (memoria di suoni), **Reversi** (l'Othello), **Breakout** (il muro di mattoni) **Solitaire** (il solitario Klondike; sul telefono solo in orizzontale), **Flap** (un tasto solo, passa tra le porte) e **Codebreaker** (indovina il codice). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
 `mines`, `2048`, `snake`, `quatris`, `checkers`, `connect4`, `simon`, `reversi`, `breakout`, `solitaire`, `flap`, `codebreaker`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
 
-### Le pagine del launcher
+### Le categorie e le pagine del launcher
 
-I giochi stanno in **pagine da 6 slot** (3 x 2, oppure 2 x 3 se la finestra è alta), messe in fila
+Il launcher si apre sulle **categorie** (ARCADE, LOGIC, CARDS, BOARD, ALL GAMES): ogni cartuccia
+mostra le icone dei primi quattro giochi e quanti ne ha. `Invio` (o un tocco) la apre, `Esc`
+(BACK sul telefono, `Backspace` o il tasto destro) torna alle categorie. Tornando da una partita
+si resta nella categoria da cui si è partiti.
+
+| Categorie | ARCADE | Verticale, tema scuro |
+|-----------|--------|-----------------------|
+| ![categorie](screenshots/launcher.png) | ![arcade](screenshots/launcher-category.png) | ![verticale](screenshots/launcher-portrait-dark.png) |
+
+Dentro una categoria i giochi stanno in **pagine da 6 slot** (3 x 2, oppure 2 x 3 se la finestra è alta), messe in fila
 come su un nastro: c'è sempre almeno uno slot libero, e quando i giochi riempiono una pagina ne
 compare una nuova da sola. Sotto la griglia un indicatore a punti (la pagina attuale è la "pillola"
 arancione) e `PAGE 01 / 02`; ai lati due frecce a punti, spente se da quella parte non c'è niente.
 
-| Pagina 1 | Pagina 2 |
-|----------|----------|
-| ![pagina 1](screenshots/launcher.png) | ![pagina 2](screenshots/launcher-page2.png) |
+| ALL GAMES, pagina 2 |
+|---------------------|
+| ![pagina 2](screenshots/launcher-page2.png) |
 
 | Comando | Azione |
 |---------|--------|
@@ -37,7 +46,8 @@ arancione) e `PAGE 01 / 02`; ai lati due frecce a punti, spente se da quella par
 | Rotella del mouse / due dita sul touchpad | Sfoglia le pagine |
 | Clic sulle frecce ai lati | Sfoglia le pagine |
 | Trascina di lato (mouse o dito) | Sfoglia le pagine; un tocco fermo su una carta la apre |
-| `1`-`6` | Apre lo slot della pagina che stai guardando |
+| `1`-`6` | Apre lo slot (o la categoria) della pagina che stai guardando |
+| `Esc`, `Backspace`, tasto destro | Da una categoria torna alle categorie |
 | `Home` / `End` | Primo gioco / ultimo gioco |
 
 ## Comandi comuni

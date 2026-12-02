@@ -16,6 +16,7 @@ local Game = {
   id    = "simon",
   title = "SIMON",
   info  = "LISTEN · REPEAT · 1P",
+  category = "logic",
 }
 
 function Game.load()

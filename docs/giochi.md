@@ -2,8 +2,21 @@
 
 [← Wiki](README.md)
 
-Il launcher mostra i giochi in **pagine da 6 slot** e ne aggiunge una da solo quando servono,
-quindi non c'è un limite: con 14 giochi le prime due pagine sono piene (la seconda ha Checkers, Connect 4, Simon, Reversi, Breakout e Solitaire) e la terza ha Flap, Codebreaker e quattro slot liberi.
+Il launcher si apre sulle **categorie**; ogni gioco sceglie la sua con `category = "..."` nella
+scheda (`games/<id>/init.lua`), e ALL GAMES li ha tutti:
+
+| Categoria | Giochi |
+|-----------|--------|
+| ARCADE | Pong, Snake, Quatris, Breakout, Flap |
+| LOGIC | Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker |
+| CARDS | Solitaire |
+| BOARD | Checkers, Connect 4, Reversi |
+| ALL GAMES | tutti e 14, nell'ordine di `main.lua` |
+
+Dentro una categoria i giochi stanno in **pagine da 6 slot**, e ne compare una nuova da sola
+quando servono, quindi non c'è un limite. `Esc` (BACK sul telefono, o il tasto destro) torna
+alle categorie. Le categorie sono elencate in `game/launcher/categories.lua`: per aggiungerne una
+basta una riga.
 Si sfoglia con `PgUp`/`PgDn` (o `Q`/`E`), con la rotella, con le frecce ai lati o trascinando
 di lato; `←`/`→` oltre il bordo passano alla pagina vicina.
 Gli id (usati da `--open` e come nomi delle cartelle in `game/games/`) sono rimasti

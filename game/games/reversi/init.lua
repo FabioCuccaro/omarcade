@@ -16,6 +16,7 @@ local Game = {
   id    = "reversi",
   title = "REVERSI",
   info  = "FLIP · 1-2P",
+  category = "board",
 }
 
 function Game.load()

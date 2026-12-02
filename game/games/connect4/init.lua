@@ -15,6 +15,7 @@ local Game = {
   id    = "connect4",
   title = "CONNECT 4",
   info  = "DROP · 1-2P",
+  category = "board",
 }
 
 function Game.load()

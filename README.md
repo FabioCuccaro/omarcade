@@ -35,8 +35,14 @@ synthesised in code. Click the icon in the bar, pick a cartridge, play.
 | ![Flap](docs/screenshots/flap-play.png) | ![Codebreaker](docs/screenshots/codebreaker-play.png) |
 | One button: flap through the gates. Three speeds, demo | Crack the secret code: orange mark = right place, ring = wrong place. Three levels, demo |
 
-Every game keeps its own high scores and settings. The launcher grows by pages of six
-cartridges, so there is room for more.
+Every game keeps its own high scores and settings. The launcher opens on five
+**categories** (ARCADE, LOGIC, CARDS, BOARD and ALL GAMES); each one holds its games in
+pages of six cartridges, so there is room for more. Esc (or BACK on the phone, or a
+right click) goes back to the categories.
+
+| Categories | Inside a category |
+|------------|-------------------|
+| ![Categories](docs/screenshots/launcher.png) | ![Arcade](docs/screenshots/launcher-category.png) |
 
 **Dark theme.** GRAPHICS > THEME switches between LIGHT (grey body, white display) and
 DARK (near-black body and display, same orange). The choice is saved.
@@ -119,7 +125,8 @@ the full list of gestures: [docs/android.md](docs/android.md) (Italian).
 | Arrows / WASD + Enter | Choose and confirm (the mouse works too) |
 | `1`-`9` | Pick directly |
 | PgUp / PgDn, wheel | Launcher pages |
-| Esc | Back: game → game menu → launcher → quit |
+| Esc, right click (launcher) | From a category back to the categories |
+| Esc | Back: game → game menu → category → categories → quit |
 | `-` / `+` | Volume (the orange knob) |
 | F11 or Alt+Enter | Fullscreen (remembered) |
 | `U` (launcher) | Updates |

@@ -14,6 +14,7 @@ local Game = {
   id    = "snake",
   title = "SNAKE",
   info  = "EAT · GROW · 1P",
+  category = "arcade",
 }
 
 function Game.load()

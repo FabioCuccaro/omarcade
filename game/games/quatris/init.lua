@@ -16,6 +16,7 @@ local Game = {
   id    = "quatris",
   title = "QUATRIS",
   info  = "LINES · 1P",
+  category = "arcade",
 }
 
 function Game.load()

@@ -47,9 +47,9 @@ love game --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake
 | Tasto | Azione |
 |-------|--------|
 | Frecce / `WASD` + `Invio` | Scegli e conferma (anche col mouse) |
-| `1`-`9` | Scelta diretta (nel launcher: slot della pagina) |
+| `1`-`9` | Scelta diretta (nel launcher: categoria o slot della pagina) |
 | `PgUp` / `PgDn`, rotella | Pagine del launcher (6 giochi per pagina, senza limite) |
-| `Esc` | Indietro: partita → menu del gioco → launcher → esci |
+| `Esc` | Indietro: partita → menu del gioco → categoria → categorie → esci |
 | `-` / `+` | Volume (la manopola arancione) |
 | `F11` o `Alt`+`Invio` | Schermo intero (ricordato al prossimo avvio) |
 

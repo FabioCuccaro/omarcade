@@ -14,6 +14,7 @@ local Game = {
   id    = "tris",
   title = "TIC TAC TOE",
   info  = "3 IN A ROW · 1-2P",
+  category = "logic",
 }
 
 function Game.load()

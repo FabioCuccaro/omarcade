@@ -20,6 +20,7 @@ local Game = {
   id    = "pong",
   title = "PONG",
   info  = "PADDLES · 1-2P",
+  category = "arcade",
 }
 
 function Game.load()

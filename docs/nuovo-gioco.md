@@ -33,6 +33,7 @@ local Game = {
   id    = "snake",          -- usato da --open e come nome della cartella
   title = "SNAKE",          -- in inglese, maiuscolo
   info  = "EAT · 1P",       -- riga piccola sotto il titolo nella cartuccia
+  category = "arcade",      -- arcade / logic / cards / board (launcher/categories.lua)
 }
 
 function Game.load()        -- UNA volta all'avvio: stati e suoni

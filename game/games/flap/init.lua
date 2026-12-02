@@ -16,6 +16,7 @@ local Game = {
   id    = "flap",
   title = "FLAP",
   info  = "ONE BUTTON · 1P",
+  category = "arcade",
 }
 
 function Game.load()
