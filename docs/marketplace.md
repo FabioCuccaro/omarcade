@@ -120,17 +120,43 @@ Scelta: togliere ogni esecuzione automatica (la strada più semplice da verifica
 Restano `sudo pacman -S love` (chiesto prima, solo se l'utente lancia lo script a mano) e
 `tools/build-android.sh` (strumento di sviluppo, love-android fissato al commit `55feb38`).
 
-## Cosa manca per pubblicare (azioni di Fabio)
+## Verifica contro publish.html (2/12/2026, versione 0.3.0)
 
-1. **Rinominare la repo** in `omarcade` (vedi sotto).
-2. **Renderla pubblica.** Prima controlla che non ci sia niente di privato nella storia di git
-   (la storia resta visibile).
-3. **Confermare la licenza** MIT (il font JetBrains Mono ha già la sua licenza OFL in
-   `game/assets/fonts/`).
-4. Provare su Omarchy: `omarchy plugin validate ~/omarcade`, poi
-   `omarchy plugin add https://github.com/FabioCuccaro/omarcade.git --enable`, clic
-   sull'icona, UPDATES.
-5. Inviare la issue "Submit plugin" (categoria Other, tag games).
+Controllo punto per punto della pagina [publish.html](https://plugins.omarchy.org/publish.html) (prompt per agenti, passi 03 e 04, tabella del manifest, baseline di sicurezza).
+
+| Regola | OmArcade |
+|--------|----------|
+| `schemaVersion` 1, `id` namespaced fuori da `omarchy.*` | ✅ `io.github.fabiocuccaro.omarcade` |
+| `name`, `version` (≤ 64 caratteri), `author`, `description`, `license` SPDX | ✅ `0.3.0`, `MIT` |
+| `kinds` e un `entryPoints` relativo per ogni kind | ✅ `bar-widget` → `BarWidget.qml` |
+| `barWidget` con `displayName`, `category`, `allowMultiple`, `defaultSection` valido | ✅ `defaultSection: "right"` (valori ammessi: left, centerBegin, center, centerEnd, tray, right) |
+| README con installazione, uso, dipendenze, rimozione | ✅ sezioni Requirements, Install, Controls; rimozione con `omarchy plugin remove` e `omarcade --uninstall` |
+| `LICENSE` alla radice, nessun link simbolico | ✅ (anche `tests/plugin/check.sh` in CI) |
+| Anteprima alla radice | ✅ `preview.png` |
+| Barre verticali e orizzontali | ✅ l'icona è un `BarIconButton`, che cambia da sola misure tra barra orizzontale e verticale |
+| Barre trasparenti | ✅ l'icona è disegnata con `button.foreground`, cioè `bar.barForeground` della shell, non con colori fissi |
+| Niente `curl`/`wget` in pipe a una shell | ✅ |
+| Niente `cargo install --git` o git remoto eseguito senza commit fisso | ✅ l'updater fa solo `git fetch`; `tools/build-android.sh` fissa love-android al commit `55feb38` |
+| Niente regole sudoers `NOPASSWD` con wildcard | ✅ nessuna regola sudoers |
+| Niente file PID in `/tmp` per controlli con privilegi | ✅ nessun file in `/tmp` |
+| `omarchy plugin validate` | ✅ passa (script `bin/omarchy-plugin-validate` del ramo `quattro`) |
+| `qmllint` stretto | ✅ 0 avvisi con qmllint 6.12.1 e `--max-warnings 0` (dopo il ritocco di `BarWidget.qml`: `pragma ComponentBehavior: Bound`, `required property int index`, niente `parent.*` dentro il Repeater) |
+
+Nota su qmllint: il comando della pagina (`qmllint -I "$OMARCHY_PATH/shell"`) non trova `import qs.Ui`, perché `qs` è il nome che Quickshell dà alla cartella `shell/`. Per una prova vera serve una cartella con un link `qs` → `$OMARCHY_PATH/shell`, come fa il test `qmllint-test.sh` di Omarchy:
+
+```sh
+d=$(mktemp -d) && ln -s "$OMARCHY_PATH/shell" "$d/qs"
+/usr/lib/qt6/bin/qmllint -I "$d" --max-warnings 0 ~/.config/omarchy/plugins/io.github.fabiocuccaro.omarcade/BarWidget.qml
+```
+
+Capacità che la baseline segnala comunque (non errori, già spiegate al maintainer): `installer` e `package-manager`/`privilege` per `tools/install-linux.sh` (chiede prima di `sudo pacman -S --needed love`), `remote-build` per `tools/build-android.sh` (strumento di sviluppo, commit fisso).
+
+## Cosa resta (azioni di Fabio)
+
+Repo rinominata e pubblica, licenza MIT confermata, issue [#16212](https://github.com/omacom/omarchy-plugin-marketplace/issues/16212) già aperta: questi passi sono fatti.
+
+1. Provare su Omarchy reale: `omarchy plugin update io.github.fabiocuccaro.omarcade` (o `omarchy plugin add https://github.com/FabioCuccaro/omarcade.git --enable`), poi `omarchy plugin validate ~/.config/omarchy/plugins/io.github.fabiocuccaro.omarcade`, qmllint come sopra, `omarchy-shell shell rescanPlugins && omarchy plugin list --json`. Clic sull'icona in una barra orizzontale e in una verticale, con barra trasparente; UPDATES.
+2. Aggiornare il testo della issue #16212 con `catalogo/submission.md` (conteggi, versione, UPDATES che fa solo il controllo) e chiedere al bot di ricontrollare l'ultimo commit di `main`.
 
 ## Rinominare la repo (passo manuale)
 

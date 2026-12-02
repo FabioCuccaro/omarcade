@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Ui
 
@@ -22,39 +23,42 @@ BarWidget {
       // A tiny console: body outline, a 3x2 dot-matrix display and one knob.
       // Drawn in the bar's foreground so it follows the Omarchy theme.
       Item {
+        id: icon
         readonly property real stroke: Math.max(1.5, width / 12)
         readonly property real dot: Math.max(1.5, width / 9)
         Rectangle {
           anchors.fill: parent
-          anchors.margins: parent.stroke / 2
+          anchors.margins: icon.stroke / 2
           radius: width * 0.18
           color: "transparent"
-          border.width: parent.stroke
+          border.width: icon.stroke
           border.color: button.foreground
         }
         Repeater {
           model: 6
           Rectangle {
-            width: parent.dot
-            height: parent.dot
+            required property int index
+            width: icon.dot
+            height: icon.dot
             radius: width / 2
-            x: parent.width * (0.27 + (index % 3) * 0.23) - width / 2
-            y: parent.height * (0.32 + Math.floor(index / 3) * 0.2) - height / 2
+            x: icon.width * (0.27 + (index % 3) * 0.23) - width / 2
+            y: icon.height * (0.32 + Math.floor(index / 3) * 0.2) - height / 2
             color: button.foreground
           }
         }
         Rectangle {
-          width: parent.width * 0.2
+          width: icon.width * 0.2
           height: width
           radius: width / 2
-          x: parent.width * 0.27 - width / 2
-          y: parent.height * 0.74 - height / 2
+          x: icon.width * 0.27 - width / 2
+          y: icon.height * 0.74 - height / 2
           color: button.foreground
         }
       }
     }
     onPressed: function(b) {
-      if (root.bar) root.bar.run("'" + root.launcher.replace(/'/g, "'\\''") + "'")
+      // button.bar is the same host bar as root.bar, typed var: qmllint can see run().
+      if (button.bar) button.bar.run("'" + root.launcher.replace(/'/g, "'\\''") + "'")
     }
   }
 }
