@@ -5,7 +5,7 @@
   "version": "0.2.0",
   "author": "Fabio Cuccaro",
   "license": "MIT",
-  "description": "A pocket game console for Omarchy: twelve small games (Pong, Snake, Quatris, 2048, Minesweeper, Solitaire, Checkers, Reversi and more) in one LÖVE app, styled like a grey synth with a dot-matrix display. Requires LÖVE 11.5, installed separately (sudo pacman -S love).",
+  "description": "A pocket game console for Omarchy: fourteen small games (Pong, Snake, Quatris, 2048, Minesweeper, Solitaire, Checkers, Reversi, Flap, Codebreaker and more) in one LÖVE app, styled like a grey synth with a dot-matrix display. Requires LÖVE 11.5, installed separately (sudo pacman -S love).",
   "kinds": [
     "bar-widget"
   ],
