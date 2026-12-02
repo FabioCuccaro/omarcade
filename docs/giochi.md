@@ -8,7 +8,7 @@ scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che c
 | Categoria | Giochi |
 |-----------|--------|
 | ARCADE | Pong, Snake, Quatris, Breakout, Flap, Invaders |
-| LOGIC | Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words |
+| LOGIC | Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words, Crates, Lights, Slide |
 | CARDS | Solitaire |
 | BOARD | Checkers, Connect 4, Reversi |
 
@@ -40,6 +40,9 @@ quelli originali, così i record già salvati non si perdono.
 | Chess Puzzles | `chesspuzzles` | `games/chesspuzzles/` | per ogni problema: soluzione vista, risolto con aiuto, risolto al primo colpo |
 | Words | `words` | `games/words/` | giocate, vinte, serie attuale e migliore, vinte in 1-7 tentativi, per livello; più la parola lasciata a metà |
 | Invaders | `invaders` | `games/invaders/` | punti migliori, ondata più alta e partite, per velocità |
+| Crates | `crates` | `games/crates/` | meno passi per ogni livello finito (sblocca il successivo) |
+| Lights | `lights` | `games/lights/` | meno pressioni per ogni livello finito (sblocca il successivo) |
+| Slide | `slide` | `games/slide/` | meno mosse, tempo migliore e partite risolte, per misura |
 
 I comandi completi e "cosa si impara" con ogni gioco sono nel [Manuale](manuale.md).
 
@@ -354,3 +357,83 @@ finché il dito è giù. Demo, anche in verticale.
 **Si impara**: una formazione che si muove tutta insieme, velocità legata a quanti nemici restano,
 colpi veloci controllati su tutto il tratto percorso (così non "saltano" i mattoncini da 2 px),
 protezioni fatte di celle, e una demo che scansa i colpi.
+
+## I tre giochi "a mosse": Crates, Lights, Slide
+
+Tre rompicapi della categoria LOGIC che hanno in comune una cosa: si gioca a mosse, e **ogni mossa
+si può annullare senza limiti**. La storia sta in `core/history.lua`: una pila di "fotografie"
+dello stato con un cursore, `push` dopo ogni mossa, `undo` e `redo` per muoversi, `reset` che torna
+all'inizio ma come mossa nuova (quindi anche il RESET si annulla). Una mossa nuova dopo qualche UNDO
+butta via il "futuro", come in un editor. È il primo pezzo riusabile per un gioco col riavvolgimento
+del tempo: la barra HISTORY a destra mostra quanti passi ci sono indietro e avanti.
+
+In tutti e tre: pillole UNDO / REDO / RESET in alto (toccabili), tasti `U` (o `Z`, `Backspace`),
+`Y`, `R`; `P` pausa; demo; tema chiaro e scuro; disegno verticale per il telefono. Il menu è lo
+stesso per i tre (`core/levelmenu.lua`), e anche i record (`core/levelscores.lua`).
+
+Il requisito più importante: **ogni livello si prova risolvibile in automatico** nei test, con un
+risolutore vero.
+
+### Crates
+
+| Menu | Partita | Finito |
+|------|---------|--------|
+| ![menu](screenshots/crates-menu.png) | ![partita](screenshots/crates-play.png) | ![fine](screenshots/crates-gameover.png) |
+
+| Tema scuro | Telefono in verticale |
+|------------|-----------------------|
+| ![scuro](screenshots/crates-dark.png) | ![verticale](screenshots/crates-tall.png) |
+
+Spingi tutte le casse sui bersagli (i cerchi arancio). Si spinge e basta, non si tira, e due casse in
+fila non si muovono: una cassa in un angolo è persa, ma UNDO rimedia. 14 livelli scritti a mano in
+`games/crates/levels.lua` (formato XSB: `#` muro, `.` bersaglio, `$` cassa, `@` giocatore), dal
+tutorial da 2 passi a uno da 59. Si sblocca un livello alla volta. Frecce/WASD (tenute giù
+ripetono); col dito o il mouse un tocco su una casella ci cammina per la strada più corta, un tocco
+su una cassa vicina la spinge, uno swipe fa un passo. Il record è il minimo di passi; il **par** è il
+minimo possibile, e chi lo raggiunge vede PERFECT. La demo segue la soluzione più corta.
+
+**Si impara**: stato piccolo (giocatore + casse) separato dal livello fisso, BFS per la strada del
+tocco, BFS sugli stati come risolutore (con le caselle "morte" calcolate al contrario per tagliare le
+spinte inutili). `love tests/crates` rifà la ricerca per ogni livello e controlla che il par scritto
+sia davvero il minimo.
+
+### Lights
+
+| Menu | Partita | Finito |
+|------|---------|--------|
+| ![menu](screenshots/lights-menu.png) | ![partita](screenshots/lights-play.png) | ![fine](screenshots/lights-gameover.png) |
+
+| Tema scuro | Telefono in verticale |
+|------------|-----------------------|
+| ![scuro](screenshots/lights-dark.png) | ![verticale](screenshots/lights-tall.png) |
+
+Una griglia 5x5 di tasti: premerne uno cambia lui e i quattro vicini. Si vince spegnendo tutto. 50
+livelli, uguali per tutti, costruiti al contrario (dalla griglia spenta si "premono" alcune caselle a
+caso), quindi sempre risolvibili; più si sale più pressioni servono. `H` (o la pillola HINT) mostra
+un tasto della soluzione più corta da dove sei. Frecce + `Invio`, oppure tocco.
+
+**Si impara**: il gioco è un sistema di equazioni XOR (ogni tasto si preme 0 o 1 volte, l'ordine
+non conta) e lo risolve l'eliminazione di Gauss modulo 2; nel 5x5 ci sono sempre 4 soluzioni e si
+tiene la più corta (il par). Un generatore di numeri casuali scritto a mano tiene i livelli uguali su
+ogni PC.
+
+### Slide
+
+| Menu | Partita | Risolto |
+|------|---------|---------|
+| ![menu](screenshots/slide-menu.png) | ![partita](screenshots/slide-play.png) | ![fine](screenshots/slide-gameover.png) |
+
+| Tema scuro | Telefono in verticale |
+|------------|-----------------------|
+| ![scuro](screenshots/slide-dark.png) | ![verticale](screenshots/slide-tall.png) |
+
+Le tessere scorrevoli: rimettile in ordine facendole scivolare nel buco. 3x3, **4x4** (il classico
+gioco del quindici) o 5x5. Le frecce spingono nel buco la tessera vicina; col dito si tocca una
+tessera della riga o colonna del buco (scivolano anche quelle in mezzo) o si fa uno swipe. Contano
+mosse e tempo; il punto arancio dice che una tessera è al suo posto. La demo mescola con poche mosse
+e poi trova la strada più corta.
+
+**Si impara**: metà delle disposizioni sono impossibili, e una regola di parità (inversioni, più la
+riga del buco nelle griglie pari) dice quali: il mescolamento ne sceglie una a caso e, se è
+impossibile, scambia due tessere. Il risolutore è IDA* con la distanza Manhattan e i conflitti in
+linea.
