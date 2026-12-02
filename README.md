@@ -145,7 +145,7 @@ BarWidget.qml        bar icon, runs bin/omarcade
 bin/omarcade         launcher: love game/, or focus the open window
 game/                the LÖVE game: core/ shared kit, launcher/, games/<id>/
 tests/               rules tests (love tests/<id>) and the plugin check
-tools/               install-linux.sh, build.sh (.love / Windows), build-android.sh, make-icon.py
+tools/               install-linux.sh, build.sh (.love / Windows), build-android.sh, android-key.sh, make-icon.py
 android/res/         Android app icon
 .github/workflows/   android.yml: the APK on GitHub Actions
 docs/                project wiki, in Italian

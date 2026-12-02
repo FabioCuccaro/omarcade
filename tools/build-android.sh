@@ -2,9 +2,11 @@
 # =========================================================
 # tools/build-android.sh – crea l'APK di OmArcade per Android
 #
-#   tools/build-android.sh                 -> APK "dev" (firma di debug)
-#   tools/build-android.sh dev --install   -> ... e lo installa col cavo (adb)
-#   tools/build-android.sh release         -> APK con la TUA chiave (vedi sotto)
+#   tools/build-android.sh                 -> APK con la TUA chiave se c'è
+#                                             (tools/android-key.sh), se no "dev"
+#   tools/build-android.sh --install       -> ... e lo installa col cavo (adb)
+#   tools/build-android.sh dev             -> forza l'APK "dev" (firma di debug)
+#   tools/build-android.sh release         -> forza l'APK con la TUA chiave
 #
 # Come funziona: LÖVE per Android è un'app vuota (il progetto ufficiale
 # love-android, versione 11.5a) che all'avvio apre il file game.love che
@@ -32,7 +34,10 @@
 #            firmato con la chiave di debug di QUESTO computer
 #            (~/.android/debug.keystore, la crea Android Studio)
 #   release  id io.github.fabiocuccaro.omarcade, nome "OmArcade",
-#            firmato con la tua chiave personale. Servono:
+#            firmato con la tua chiave personale, la STESSA dei secret di
+#            GitHub: APK del PC e APK di Actions si aggiornano a vicenda.
+#            La crea tools/android-key.sh in ~/.config/omarcade/android/
+#            e lo script la trova da solo. Oppure, a mano:
 #              OMARCADE_KEYSTORE        file .jks (o .keystore)
 #              OMARCADE_KEYSTORE_PASS   password del file
 #              OMARCADE_KEY_ALIAS       nome della chiave (es. omarcade)
@@ -52,7 +57,7 @@ LA_COMMIT="55feb38fa144f4734c26742389f279fb07d955c0"
 NDK_VERSION="25.2.9519653"
 APP_ID="io.github.fabiocuccaro.omarcade"
 
-MODE="dev"
+MODE=""
 INSTALL=0
 for a in "$@"; do
   case "$a" in
@@ -66,6 +71,16 @@ done
 
 say() { printf '\033[1;33m==>\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31mERRORE:\033[0m %s\n' "$*" >&2; exit 1; }
+
+# La chiave fatta da tools/android-key.sh (se non arriva già dalle variabili)
+KEY_ENV="${OMARCADE_KEY_DIR:-$HOME/.config/omarcade/android}/key.env"
+if [ -z "${OMARCADE_KEYSTORE:-}" ] && [ -f "$KEY_ENV" ] && [ "$MODE" != "dev" ]; then
+  # shellcheck disable=SC1090
+  set -a; . "$KEY_ENV"; set +a
+fi
+if [ -z "$MODE" ]; then
+  if [ -n "${OMARCADE_KEYSTORE:-}" ]; then MODE="release"; else MODE="dev"; fi
+fi
 
 # ---------------------------------------------------------
 # 1) Strumenti: SDK, NDK, Java 17
@@ -147,11 +162,21 @@ git -C "$LA" clean --quiet -fd app/src/main/res app/src/embed/assets
 
 # ---------------------------------------------------------
 # 3) Versione: quella di manifest.json + il commit
-#    versionCode (numero che deve sempre crescere) = numero di commit
+#    versionCode (Android rifiuta un APK con un numero PIÙ BASSO di quello
+#    installato) = minuti dal 2024-01-01 alla data del commit. Così cresce
+#    sempre, ed è lo stesso numero su GitHub (main o PR) e sul PC per lo
+#    stesso commit. Prima era il numero di commit (~300): il nuovo è molto
+#    più grande, quindi va bene anche sopra i vecchi APK.
 # ---------------------------------------------------------
 VERSION="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$ROOT/manifest.json" | head -n1)"
 SHA="$(git -C "$ROOT" rev-parse --short=7 HEAD 2>/dev/null || echo unknown)"
-CODE="$(git -C "$ROOT" rev-list --count HEAD 2>/dev/null || echo 1)"
+CT="$(git -C "$ROOT" log -1 --format=%ct HEAD 2>/dev/null || date +%s)"
+CODE=$(( (CT - 1704067200) / 60 ))
+# Modifiche non ancora nel commit: il numero di adesso, per aggiornare sopra
+if [ -n "$(git -C "$ROOT" status --porcelain -- game 2>/dev/null)" ]; then
+  NOW=$(( ($(date +%s) - 1704067200) / 60 ))
+  if [ "$NOW" -gt "$CODE" ]; then CODE=$NOW; fi
+fi
 DATE="$(date -u +%Y-%m-%d)"
 if [ -n "$(git -C "$ROOT" status --porcelain -- game 2>/dev/null)" ]; then SHA="$SHA+"; fi
 

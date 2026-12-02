@@ -11,9 +11,11 @@
 # Firma:
 #   * con i secret ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
 #     ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD -> APK "OmArcade" firmato
-#     con la tua chiave (si aggiorna sopra il vecchio, sempre);
-#   * senza secret -> APK "OmArcade dev" con una
-#     chiave di debug tenuta nella cache di Actions.
+#     con la tua chiave (si aggiorna sopra il vecchio, sempre, anche sopra
+#     quelli fatti sul PC). I secret li crea tools/android-key.sh;
+#   * senza secret -> APK "OmArcade dev" con una chiave di debug tenuta
+#     nella cache di Actions. NON è stabile: la cache scade, le PR possono
+#     averne una loro, e il PC ha un'altra chiave di debug. Solo per prove.
 # Le chiavi non stanno MAI nella repo.
 # =========================================================
 name: Android APK
@@ -50,7 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0          # il numero di commit fa da versionCode
+          fetch-depth: 1          # versionCode = data del commit (tools/build-android.sh)
 
       - uses: actions/setup-java@v4
         with:
@@ -88,7 +90,7 @@ jobs:
             echo "mode=release" >> "$GITHUB_OUTPUT"
           else
             echo "mode=dev" >> "$GITHUB_OUTPUT"
-            echo "::warning::Nessun secret ANDROID_KEYSTORE_BASE64: creo l'APK 'OmArcade dev' (chiave di debug). Vedi docs/android.md"
+            echo "::warning::Nessun secret ANDROID_KEYSTORE_BASE64: creo l'APK 'OmArcade dev' (chiave di debug che può cambiare: l'aggiornamento sopra il vecchio può fallire). Per una firma fissa: tools/android-key.sh, vedi docs/android.md"
           fi
 
       - name: Compila l'APK

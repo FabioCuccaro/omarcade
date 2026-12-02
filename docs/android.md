@@ -42,8 +42,9 @@ scaricare l'APK dalla pagina del run (la chiave invece resta nei secret, non si 
 
 **Aggiornare**: installa l'APK nuovo sopra quello vecchio, con lo stesso procedimento. Record e
 impostazioni restano. Funziona solo se i due APK sono firmati con **la stessa chiave** (vedi
-sotto): se Android dice *"app non installata"* o *"in conflitto"*, la chiave è cambiata e
-bisogna disinstallare prima (perdendo i record).
+sotto): se Android dice *"app non installata"* o *"in conflitto"*, la chiave è cambiata.
+Succede con gli APK **dev** (chiave di debug che cambia): passa alla chiave fissa, vedi
+[Passare alla chiave fissa](#passare-alla-chiave-fissa-unultima-disinstallazione).
 
 Nel gioco, **UPDATES** sul telefono non usa git: dice solo quale versione hai (commit e data
 della build) e ricorda di installare l'APK nuovo.
@@ -51,37 +52,62 @@ della build) e ricorda di installare l'APK nuovo.
 ## La chiave per firmare (una volta sola)
 
 Android installa solo APK firmati, e aggiorna un'app solo con un APK firmato **dalla stessa
-chiave**. La chiave è un file tuo: **non va mai nella repo**. GitHub la tiene nei *secret*.
+chiave** e con un *versionCode* uguale o più alto. Se l'aggiornamento fallisce e devi
+disinstallare, quasi sempre è la chiave: per questo serve **una** chiave tua, la stessa su
+GitHub e sul PC. È un file tuo: **non va mai nella repo** (che è pubblica); GitHub la tiene
+nei *secret*, che nessuno vede.
 
-1. Crea la chiave sul PC (keytool c'è in ogni JDK, per esempio
-   `/usr/lib/jvm/java-17-openjdk/bin/keytool` dopo `sudo pacman -S jdk17-openjdk`):
+Sul PC, dalla cartella della repo (serve un JDK, per esempio `sudo pacman -S jdk17-openjdk`):
 
-   ```bash
-   keytool -genkeypair -v -keystore ~/omarcade.jks -alias omarcade \
-     -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=OmArcade"
-   ```
+```bash
+tools/android-key.sh
+```
 
-   Ti chiede una password: scegline una e segnala nel tuo gestore di password.
-   **Fai una copia di `~/omarcade.jks`** (chiavetta, gestore di password): se la perdi,
-   il prossimo APK non si installa sopra il vecchio. Per il Play Store, un giorno, servirà
-   proprio questa.
+Lo script, una volta sola:
 
-2. Mettila nei secret della repo: **Settings → Secrets and variables → Actions → New repository
-   secret**, quattro volte:
+1. crea la chiave in `~/.config/omarcade/android/omarcade.jks` con una password lunga a caso,
+   salvata accanto in `key.env` (leggibili solo da te). Se la chiave c'è già non la rifà;
+2. se `gh` è installato e collegato (`gh auth login`), carica da solo i 4 secret sulla repo.
+   Altrimenti stampa i valori da incollare in **Settings → Secrets and variables → Actions →
+   New repository secret**:
 
    | Nome | Valore |
    |------|--------|
-   | `ANDROID_KEYSTORE_BASE64` | l'uscita di `base64 -w0 ~/omarcade.jks` |
-   | `ANDROID_KEYSTORE_PASSWORD` | la password del file |
+   | `ANDROID_KEYSTORE_BASE64` | la chiave in base64 (lo script la scrive in un file `.txt`, da cancellare dopo) |
+   | `ANDROID_KEYSTORE_PASSWORD` | la password |
    | `ANDROID_KEY_ALIAS` | `omarcade` |
-   | `ANDROID_KEY_PASSWORD` | la password della chiave (con keytool di solito è la stessa) |
+   | `ANDROID_KEY_PASSWORD` | la stessa password |
 
-3. Rilancia **Actions → Android APK → Run workflow**: l'artifact ora si chiama
-   `omarcade-android-release` e contiene `omarcade-<versione>-<commit>.apk`.
+3. **Fai una copia** della cartella `~/.config/omarcade/android/` (gestore di password,
+   chiavetta): se la perdi, il prossimo APK non si installa sopra il vecchio. Per il Play Store,
+   un giorno, servirà proprio questa.
+
+Poi **Actions → Android APK → Run workflow**: l'artifact ora si chiama
+`omarcade-android-release` e contiene `omarcade-<versione>-<commit>.apk`. Da qui in poi ogni
+build (main, PR della repo, PC) ha la stessa firma.
+
+Il *versionCode* è il numero di minuti dal 2024 alla data del commit: cresce sempre, ed è lo
+stesso per lo stesso commit su GitHub e sul PC. Quindi un APK più nuovo va sempre sopra; uno
+**più vecchio** (per esempio l'APK di una PR aperta prima dell'ultimo merge, dopo aver messo
+quello di main) Android lo rifiuta: prendi quello più recente.
 
 Senza secret il workflow funziona lo stesso, ma crea **OmArcade dev**: un'app separata
-(id `...omarcade.dev`), firmata con una chiave di debug che GitHub tiene in cache. Va bene per
-provare, ma se la cache scade (7 giorni senza build) la chiave cambia.
+(id `...omarcade.dev`), firmata con una chiave di debug che GitHub tiene in cache. Non è
+stabile: la cache scade (7 giorni senza build), una PR può averne una sua, e l'APK dev fatto
+sul PC ha un'altra chiave ancora. Va bene solo per provare.
+
+### Passare alla chiave fissa: un'ultima disinstallazione
+
+L'app che hai adesso (**OmArcade dev**) è firmata con una chiave di debug: nessun APK nuovo
+può "adottarla". Il passaggio si fa una volta sola:
+
+1. crea la chiave e i secret (sopra), lancia il workflow, scarica `omarcade-android-release`;
+2. installa **OmArcade** (senza "dev"): è un'app diversa, convive con la vecchia;
+3. quando ti va bene, disinstalla **OmArcade dev**. I suoi record e le impostazioni (tema,
+   orientamento, volume) stanno nella cartella privata di quell'app e **si perdono**: Android
+   non lascia copiarli in un'altra app senza root. Annota i record che ti interessano.
+
+Da lì in poi: aggiorni sempre sopra, e record e impostazioni restano.
 
 ## Compilarlo sul PC con Android Studio
 
@@ -107,7 +133,8 @@ per la build.
 Poi dalla cartella della repo:
 
 ```bash
-tools/build-android.sh                # build/omarcade-dev.apk
+tools/build-android.sh                # con la chiave di tools/android-key.sh: build/omarcade-<versione>-<commit>.apk
+                                      # senza chiave: build/omarcade-dev.apk
 tools/build-android.sh --install      # ... e lo installa sul telefono collegato (adb)
 ```
 
@@ -121,13 +148,10 @@ Per `--install` sul telefono: Impostazioni → Info sul telefono → tocca 7 vol
 accetta la richiesta sul telefono. Con l'**emulatore** (Android Studio → Device Manager →
 un telefono con API 34) basta avviarlo prima: adb lo vede come un telefono.
 
-L'APK **dev** è un'app separata da quella "vera": puoi averle tutte e due sul telefono, con
-record separati. Per un APK con la tua chiave anche dal PC:
-
-```bash
-OMARCADE_KEYSTORE=~/omarcade.jks OMARCADE_KEY_ALIAS=omarcade \
-OMARCADE_KEYSTORE_PASS=... tools/build-android.sh release --install
-```
+Se hai fatto `tools/android-key.sh`, lo script trova la chiave da solo e crea **OmArcade**
+con la stessa firma degli APK di GitHub: puoi installare uno sopra l'altro, nei due sensi.
+`tools/build-android.sh dev` forza l'APK **dev**: un'app separata da quella "vera" (puoi averle
+tutte e due sul telefono, con record separati), firmata con la chiave di debug di questo PC.
 
 ## Come si gioca col dito
 
