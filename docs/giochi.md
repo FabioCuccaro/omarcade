@@ -3,7 +3,7 @@
 [← Wiki](README.md)
 
 Il launcher mostra i giochi in **pagine da 6 slot** e ne aggiunge una da solo quando servono,
-quindi non c'è un limite: con 12 giochi le prime due pagine sono piene (la seconda ha Checkers, Connect 4, Simon, Reversi, Breakout e Solitaire) e la terza ha gli slot liberi.
+quindi non c'è un limite: con 14 giochi le prime due pagine sono piene (la seconda ha Checkers, Connect 4, Simon, Reversi, Breakout e Solitaire) e la terza ha Flap, Codebreaker e quattro slot liberi.
 Si sfoglia con `PgUp`/`PgDn` (o `Q`/`E`), con la rotella, con le frecce ai lati o trascinando
 di lato; `←`/`→` oltre il bordo passano alla pagina vicina.
 Gli id (usati da `--open` e come nomi delle cartelle in `game/games/`) sono rimasti
@@ -23,6 +23,8 @@ quelli originali, così i record già salvati non si perdono.
 | Reversi | `reversi` | `games/reversi/` | vinte, perse, patte e vittoria più larga, per livello |
 | Breakout | `breakout` | `games/breakout/` | punti migliori, livello più alto e partite, per velocità |
 | Solitaire | `solitaire` | `games/solitaire/` | giocate, vinte, serie, punti, tempo e mosse migliori, per DRAW 1 e DRAW 3 |
+| Flap | `flap` | `games/flap/` | porte migliori e partite giocate, per velocità |
+| Codebreaker | `codebreaker` | `games/codebreaker/` | giocate, vinte e meno tentativi, per livello |
 
 I comandi completi e "cosa si impara" con ogni gioco sono nel [Manuale](manuale.md).
 
@@ -215,6 +217,36 @@ tocco o tocco lungo mandano in fondazione.
 **Si impara**: regole come dati puri con undo a "fotografie" della partita, posizioni calcolate da
 una sola funzione (così ogni mossa, pesca o undo fa scivolare le carte da sola), un "bot" che è solo
 il primo suggerimento, e una schermata che blocca il verso del telefono.
+
+## Flap
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/flap-menu.png) | ![partita](screenshots/flap-play.png) | ![fine](screenshots/flap-gameover.png) |
+
+Un tasto solo: un quadratino arancione batte le ali (`Spazio`, `↑`, `Invio`, clic o tocco ovunque
+nel display) e deve passare in mezzo alle porte che scorrono. Il cielo ferma, la terra e le colonne
+no. Tre velocità (**SLOW**, **NORMAL**, **FAST**: scorrimento e varco), ogni 10 porte si accelera un
+poco. `P` pausa, demo. Anche in verticale sul telefono.
+
+**Si impara**: gravità e impulso a passo fisso, porte generate a caso ma "giuste" (il varco non
+salta mai troppo), una demo che gioca con una regola di una riga e sbaglia apposta.
+
+## Codebreaker
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/codebreaker-menu.png) | ![partita](screenshots/codebreaker-play.png) | ![fine](screenshots/codebreaker-gameover.png) |
+
+Il computer sceglie un codice segreto; hai 10 tentativi. Dopo ogni tentativo un segnalino
+**arancione** = simbolo giusto al posto giusto, un **anello** = simbolo giusto al posto sbagliato.
+I sei simboli si distinguono per tono (nero, grigi, arancioni, bianco) e numero, niente colori
+arcobaleno. **EASY** 4 pioli senza ripetizioni, **NORMAL** 4 con ripetizioni, **HARD** 5 con
+ripetizioni. Tasti `1`-`6`, `←`/`→` il posto, `↑`/`↓` cambiano il simbolo, `Backspace`, `Invio`.
+Col dito o il mouse: il tastierino sotto la griglia (1-6, DEL, OK). Demo, anche in verticale.
+
+**Si impara**: contare giusti e vicini con i simboli ripetuti, e una demo che prova sempre un
+codice ancora possibile (in media 4-5 tentativi).
 
 ## In arrivo
 

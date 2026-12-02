@@ -1,6 +1,6 @@
 # OmArcade
 
-A pocket game console for [Omarchy](https://omarchy.org). Twelve small games in one app,
+A pocket game console for [Omarchy](https://omarchy.org). Fourteen small games in one app,
 styled like a grey synth: dot-matrix display, one orange accent, knobs, and sounds
 synthesised in code. Click the icon in the bar, pick a cartridge, play.
 
@@ -29,6 +29,11 @@ synthesised in code. Click the icon in the bar, pick a cartridge, play.
 |---------|----------|-----------|
 | ![Reversi](docs/screenshots/reversi-play.png) | ![Breakout](docs/screenshots/breakout-play.png) | ![Solitaire](docs/screenshots/solitaire-play.png) |
 | Trap a line of discs and flip it, most discs wins. Legal moves shown as dots, CPU at three levels, 2 players, demo | Paddle, ball and eight patterned stages of bricks. Combos raise the multiplier, small power-ups, three ball speeds, demo | Klondike with dot-matrix cards, draw 1 or 3, unlimited undo, hints, auto-finish, demo. Desktop only |
+
+| Flap | Codebreaker |
+|------|-------------|
+| ![Flap](docs/screenshots/flap-play.png) | ![Codebreaker](docs/screenshots/codebreaker-play.png) |
+| One button: flap through the gates. Three speeds, demo | Crack the secret code: orange mark = right place, ring = wrong place. Three levels, demo |
 
 Every game keeps its own high scores and settings. The launcher grows by pages of six
 cartridges, so there is room for more.
@@ -137,7 +142,7 @@ docs/                project wiki, in Italian
 ```bash
 love game                          # run from the repository
 love game --open snake             # open one game directly
-love tests/snake                   # rules tests (also tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, update, migrate)
+love tests/snake                   # rules tests (also tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, update, migrate)
 bash tests/plugin/check.sh         # manifest and catalog checks
 omarchy plugin validate "$PWD"     # the real validator, on Omarchy
 ```
