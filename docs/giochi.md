@@ -3,7 +3,7 @@
 [← Wiki](README.md)
 
 Il launcher si apre sulle **categorie**; ogni gioco sceglie la sua con `category = "..."` nella
-scheda (`games/<id>/init.lua`), e ALL GAMES li ha tutti:
+scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che compare solo se serve:
 
 | Categoria | Giochi |
 |-----------|--------|
@@ -11,7 +11,6 @@ scheda (`games/<id>/init.lua`), e ALL GAMES li ha tutti:
 | LOGIC | Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker |
 | CARDS | Solitaire |
 | BOARD | Checkers, Connect 4, Reversi |
-| ALL GAMES | tutti e 14, nell'ordine di `main.lua` |
 
 Dentro una categoria i giochi stanno in **pagine da 6 slot**, e ne compare una nuova da sola
 quando servono, quindi non c'è un limite. `Esc` (BACK sul telefono, o il tasto destro) torna

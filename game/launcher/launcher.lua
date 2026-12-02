@@ -11,8 +11,8 @@
 -- con ←/→. C'è sempre almeno uno slot libero: quando i giochi
 -- riempiono una pagina, ne compare una nuova.
 --
--- Due livelli: prima le CATEGORIE (ARCADE, LOGIC, CARDS, BOARD,
--- ALL GAMES, vedi launcher/categories.lua), poi i giochi di quella
+-- Due livelli: prima le CATEGORIE (ARCADE, LOGIC, CARDS, BOARD:
+-- vedi launcher/categories.lua), poi i giochi di quella
 -- scelta. La griglia è la stessa: una categoria ha title, info e
 -- icon come un gioco. ESC (o BACK sul telefono, o il tasto destro)
 -- torna dai giochi alle categorie.
@@ -44,7 +44,7 @@ M.portrait = true
 -- Ogni pagina ha 6 slot. Di solito 3 colonne x 2 righe; se la
 -- finestra è alta e stretta (es. affiancata ad altre in Hyprland)
 -- diventa 2 x 3.
-local PER_PAGE = 6
+local PER_PAGE = 6         -- (sulla schermata delle categorie: quante sono, vedi rebuild)
 local COLS, ROWS = 3, 2
 local CARD_W, CARD_H = 261, 112   -- (in verticale le decide relayoutTall)
 local GAP = 16
@@ -72,10 +72,14 @@ local cat = nil
 local items = {}
 local function rebuild()
   items = cat and cat.games or Categories.list()
+  -- Le categorie stanno in una pagina sola, senza slot vuoti (fino a 6)
+  PER_PAGE = (not cat and #items <= 6) and math.max(1, #items) or 6
 end
+local function catScreen() return not cat and PER_PAGE ~= 6 end
 
 -- Quante pagine: sempre almeno uno slot libero per il prossimo gioco
 local function pageCount()
+  if catScreen() then return 1 end
   return math.floor(#items / PER_PAGE) + 1
 end
 
@@ -93,7 +97,7 @@ local function relayoutTall(px, py, fw, fh)
   ZOOM = 1
   CARD_W = fw - 2 * 16
   local free = fh - 24 - TITLE_H - DOTS_H - (ROWS - 1) * GAP
-  CARD_H = math.floor(math.max(76, math.min(104, free / ROWS)))
+  CARD_H = math.floor(math.max(76, math.min(catScreen() and 140 or 104, free / ROWS)))
   GRID_W = CARD_W
   GRID_H = ROWS * CARD_H + (ROWS - 1) * GAP
   GRID_Y = TOP + TITLE_H
@@ -114,7 +118,12 @@ local function relayout()
   PAGE_DY = 0
 
   if fh > fw * 0.75 then COLS = 2 else COLS = 3 end
-  ROWS = PER_PAGE / COLS
+  -- 4 categorie: 2 x 2 con schede larghe quanto 3 colonne di giochi
+  if catScreen() and PER_PAGE <= 4 then
+    if COLS == 3 then CARD_W = (3 * CARD_W + GAP) / 2 end
+    COLS = math.min(2, PER_PAGE)
+  end
+  ROWS = math.ceil(PER_PAGE / COLS)
 
   GRID_W = COLS * CARD_W + (COLS - 1) * GAP
   GRID_H = ROWS * CARD_H + (ROWS - 1) * GAP
@@ -523,7 +532,7 @@ function M.draw()
     drawArrow(GRID_X - SIDE / 2 - 2, cy, -1, currentPage() > 1)
     drawArrow(GRID_X + GRID_W + SIDE / 2 + 2, cy, 1, currentPage() < pageCount())
   end
-  drawPageDots(GRID_Y + GRID_H + 18)
+  if not catScreen() then drawPageDots(GRID_Y + GRID_H + 18) end
 
   Fonts.use(Screen.scale)
   love.graphics.pop()
@@ -591,6 +600,7 @@ function M.keypressed(key)
     if not back() and key == "escape" then love.event.quit() end
     return
   end
+  selected = math.max(1, math.min(selected, totalSlots()))   -- griglie non piene
   if selected ~= before then Sfx.play("move") end
 end
 

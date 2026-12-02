@@ -35,8 +35,8 @@ synthesised in code. Click the icon in the bar, pick a cartridge, play.
 | ![Flap](docs/screenshots/flap-play.png) | ![Codebreaker](docs/screenshots/codebreaker-play.png) |
 | One button: flap through the gates. Three speeds, demo | Crack the secret code: orange mark = right place, ring = wrong place. Three levels, demo |
 
-Every game keeps its own high scores and settings. The launcher opens on five
-**categories** (ARCADE, LOGIC, CARDS, BOARD and ALL GAMES); each one holds its games in
+Every game keeps its own high scores and settings. The launcher opens on four
+**categories** (ARCADE, LOGIC, CARDS and BOARD); each one holds its games in
 pages of six cartridges, so there is room for more. Esc (or BACK on the phone, or a
 right click) goes back to the categories.
 

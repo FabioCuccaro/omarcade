@@ -3,7 +3,7 @@
 -- Il launcher apre prima le CATEGORIE, poi i giochi di quella
 -- scelta. Ogni gioco dice la sua nella scheda (games/*/init.lua):
 --   category = "arcade"
--- Un gioco con una categoria che qui non c'è compare solo in ALL GAMES.
+-- Un gioco senza categoria (o con una che qui non c'è) finisce in OTHER.
 -- Per una categoria nuova basta una riga in LIST.
 -- =========================================================
 
@@ -16,15 +16,17 @@ local LIST = {
   { id = "logic",  title = "LOGIC" },
   { id = "cards",  title = "CARDS" },
   { id = "board",  title = "BOARD" },
-  { id = "all",    title = "ALL GAMES", all = true },
+  { id = "other",  title = "OTHER", other = true },   -- solo se serve
 }
 
 -- I giochi di una categoria, nell'ordine di main.lua
 function M.games(cat)
-  if cat.all then return Registry.games end
+  local known = {}
+  for _, c in ipairs(LIST) do if not c.other then known[c.id] = true end end
   local list = {}
   for _, game in ipairs(Registry.games) do
-    if game.category == cat.id then list[#list + 1] = game end
+    local id = known[game.category] and game.category or "other"
+    if id == cat.id then list[#list + 1] = game end
   end
   return list
 end
@@ -38,7 +40,7 @@ function M.list()
     local games = M.games(cat)
     if #games > 0 then
       out[#out + 1] = {
-        id = cat.id, title = cat.title, games = games, all = cat.all,
+        id = cat.id, title = cat.title, games = games,
         info = string.format("%02d GAME%s", #games, #games == 1 and "" or "S"),
         icon = function(x, y, w, h) M.icon(games, x, y, w, h) end,
       }
