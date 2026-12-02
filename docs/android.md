@@ -140,7 +140,7 @@ Due regole valgono ovunque, per non far partire niente per sbaglio:
   seleziona la cartuccia o la riga (si illumina d'arancio), il secondo la apre. Col mouse basta
   un clic, come prima;
 - **indietro a metà partita non butta via la partita**: nei giochi con la pausa (Pong, Snake,
-  Quatris, Checkers, Connect 4, Simon, Reversi, Breakout, Solitaire, Flap, Codebreaker) il primo *indietro* mette in pausa, il secondo torna al menu
+  Quatris, Checkers, Connect 4, Simon, Reversi, Breakout, Solitaire, Flap, Codebreaker, Chess Puzzles) il primo *indietro* mette in pausa, il secondo torna al menu
   (in pausa c'è anche la pillola **MENU** in alto);
   negli altri (Tic Tac Toe, Minesweeper, 2048) compare *BACK AGAIN TO LEAVE* e serve un
   secondo *indietro* entro 2 secondi.
@@ -164,6 +164,7 @@ Due regole valgono ovunque, per non far partire niente per sbaglio:
 | Breakout | Trascina (anche sotto il campo): la racchetta segue il dito; alza il dito per lanciare la palla; **PAUSE** in alto |
 | Flap | Tocca ovunque nel display per battere le ali; **PAUSE** in alto |
 | Codebreaker | Tocca i tasti 1-6 sotto la griglia, **DEL** e **OK**; tocca un posto della riga per sceglierlo (di nuovo per svuotarlo) |
+| Chess Puzzles | Tocca un tuo pezzo (si solleva, compaiono i puntini), poi la casella; **HINT**, **SOLUTION**, **RETRY**, **NEXT** a destra (in verticale sotto la scacchiera) |
 | Solitaire | Solo in orizzontale (il telefono si gira di lato da solo). Trascina le carte, oppure tocca la carta e poi la pila; **doppio tocco** = la manda nel posto migliore, **tocco lungo** = in fondazione (la carta si riempie d'arancio, poi vibra); tocco sul mazzo = pesca; **UNDO**, **HINT** e **PAUSE** in alto. Senza mosse: tocca il riquadro *NO MORE MOVES* per una nuova mano |
 | Fine partita | Un tocco = nuova partita |
 

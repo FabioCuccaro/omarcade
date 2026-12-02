@@ -81,15 +81,18 @@ function M:drawSquares(checkered, isDark)
   love.graphics.rectangle("line", self.x - 0.5, self.y - 0.5, self.w + 1, self.h + 1)
 end
 
--- Lettere sotto e numeri a sinistra (a1 in basso a sinistra)
-function M:drawLabels()
+-- Lettere sotto e numeri a sinistra (a1 in basso a sinistra).
+-- flipped = true: scacchiera girata (il Nero in basso, h8 in basso a sinistra)
+function M:drawLabels(flipped)
   local cell = self.cell
   for c = 1, self.cols do
-    Ui.text(string.char(96 + c), self.x + (c - 1) * cell, self.y + self.h + 3,
+    local f = flipped and (self.cols - c + 1) or c
+    Ui.text(string.char(96 + f), self.x + (c - 1) * cell, self.y + self.h + 3,
       Ui.C.mid, Fonts.tiny, "center", cell)
   end
   for r = 1, self.rows do
-    Ui.text(tostring(self.rows - r + 1), self.x - 22, self.y + (r - 1) * cell + cell / 2 - 7,
+    local n = flipped and r or (self.rows - r + 1)
+    Ui.text(tostring(n), self.x - 22, self.y + (r - 1) * cell + cell / 2 - 7,
       Ui.C.mid, Fonts.tiny, "center", 16)
   end
 end

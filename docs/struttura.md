@@ -46,6 +46,8 @@ omarcade/                 -- la radice della repo è anche il plugin di Omarchy
 | `dotfont.lua` | Testo e numeri a matrice di punti 5x7 |
 | `board.lua` | Scacchiera a caselle, senza grafica: colonna/riga, passi (diagonali, ortogonali, 8 direzioni), copia, nomi `a1`..`h8` |
 | `boardview.lua` | Disegno e tocco di una scacchiera: casella sotto il mouse, caselle a scacchi, coordinate, cursore, puntini, ultima mossa |
+| `chess.lua` | Le regole degli scacchi senza grafica: FEN, mosse legali, scacco/matto/stallo, arrocco, en passant, promozione, notazione, risolutore "matto in n" |
+| `chesspieces.lua` | I pezzi degli scacchi disegnati a punti 9x9 |
 | `minimax.lua` | Negamax con alpha-beta per i giochi a turni a due; può pensare "a fette" in una coroutine |
 | `arrange.lua` | Per i giochi a griglia: colonne ai lati e griglia ingrandita, oppure griglia sopra e colonne sotto |
 | `sfx.lua` | Mini synth: `pluck`, `bell` (FM), `arp`, `click`; suoni comuni `move`, `select`, `win`, `lose` |

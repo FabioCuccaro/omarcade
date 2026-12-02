@@ -1,6 +1,6 @@
 # OmArcade
 
-A pocket game console for [Omarchy](https://omarchy.org). Fourteen small games in one app,
+A pocket game console for [Omarchy](https://omarchy.org). Fifteen small games in one app,
 styled like a grey synth: dot-matrix display, one orange accent, knobs, and sounds
 synthesised in code. Click the icon in the bar, pick a cartridge, play.
 
@@ -30,10 +30,10 @@ synthesised in code. Click the icon in the bar, pick a cartridge, play.
 | ![Reversi](docs/screenshots/reversi-play.png) | ![Breakout](docs/screenshots/breakout-play.png) | ![Solitaire](docs/screenshots/solitaire-play.png) |
 | Trap a line of discs and flip it, most discs wins. Legal moves shown as dots, CPU at three levels, 2 players, demo | Paddle, ball and eight patterned stages of bricks. Combos raise the multiplier, small power-ups, three ball speeds, demo | Klondike with dot-matrix cards, draw 1 or 3, unlimited undo, hints, auto-finish, demo. Desktop only |
 
-| Flap | Codebreaker |
-|------|-------------|
-| ![Flap](docs/screenshots/flap-play.png) | ![Codebreaker](docs/screenshots/codebreaker-play.png) |
-| One button: flap through the gates. Three speeds, demo | Crack the secret code: orange mark = right place, ring = wrong place. Three levels, demo |
+| Flap | Codebreaker | Chess Puzzles |
+|------|-------------|---------------|
+| ![Flap](docs/screenshots/flap-play.png) | ![Codebreaker](docs/screenshots/codebreaker-play.png) | ![Chess Puzzles](docs/screenshots/chesspuzzles-play.png) |
+| One button: flap through the gates. Three speeds, demo | Crack the secret code: orange mark = right place, ring = wrong place. Three levels, demo | 40 checkmate problems: mate in 1, 2 or 3, from famous games, traps and classic patterns. Hints, solution, progress saved, demo |
 
 Every game keeps its own high scores and settings. The launcher opens on four
 **categories** (ARCADE, LOGIC, CARDS and BOARD); each one holds its games in

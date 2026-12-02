@@ -8,7 +8,7 @@ scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che c
 | Categoria | Giochi |
 |-----------|--------|
 | ARCADE | Pong, Snake, Quatris, Breakout, Flap |
-| LOGIC | Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker |
+| LOGIC | Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles |
 | CARDS | Solitaire |
 | BOARD | Checkers, Connect 4, Reversi |
 
@@ -37,6 +37,7 @@ quelli originali, così i record già salvati non si perdono.
 | Solitaire | `solitaire` | `games/solitaire/` | giocate, vinte, serie, punti, tempo e mosse migliori, per DRAW 1 e DRAW 3 |
 | Flap | `flap` | `games/flap/` | porte migliori e partite giocate, per velocità |
 | Codebreaker | `codebreaker` | `games/codebreaker/` | giocate, vinte e meno tentativi, per livello |
+| Chess Puzzles | `chesspuzzles` | `games/chesspuzzles/` | per ogni problema: soluzione vista, risolto con aiuto, risolto al primo colpo |
 
 I comandi completi e "cosa si impara" con ogni gioco sono nel [Manuale](manuale.md).
 
@@ -259,6 +260,43 @@ Col dito o il mouse: il tastierino sotto la griglia (1-6, DEL, OK). Demo, anche 
 
 **Si impara**: contare giusti e vicini con i simboli ripetuti, e una demo che prova sempre un
 codice ancora possibile (in media 4-5 tentativi).
+
+## Chess Puzzles
+
+| Menu | Problema (con HINT) | Matto |
+|------|---------------------|-------|
+| ![menu](screenshots/chesspuzzles-menu.png) | ![partita](screenshots/chesspuzzles-play.png) | ![matto](screenshots/chesspuzzles-solved.png) |
+
+| Tema scuro | Telefono in verticale |
+|------------|-----------------------|
+| ![scuro](screenshots/chesspuzzles-dark.png) | ![verticale](screenshots/chesspuzzles-tall.png) |
+
+Problemi di scacchi: dalla posizione data, **dai matto in 1, 2 o 3 mosse** qualunque cosa risponda
+l'avversario. 40 problemi in tre gruppi (16 matto in 1, 13 in 2, 11 in 3): trappole d'apertura
+(Fool's mate, Légal, Kieninger, Stafford...), finali di partite famose (Opera 1858, Partita
+Immortale 1851, Réti-Tartakower 1910, Teed 1896, Schulder-Boden 1853) e schemi classici
+(corridoio, Anastasia, arabo, Boden, epaulette, Philidor) più qualche studio composto per OMARCADE.
+Qualche problema lo risolve il Nero: la scacchiera si gira.
+
+Nel menu tocca un gruppo (o `Tab`, `1`-`3`) e una piastrella (frecce + `Invio`): piena arancione =
+risolto al primo colpo, bordo arancione = risolto con un aiuto, lineetta = soluzione vista. In
+partita tocca un tuo pezzo e poi una casella (o frecce + `Invio`). La prima mossa deve essere la
+"chiave" (è l'unica che funziona); l'ultima va bene se dà matto, anche se non è quella scritta; in
+mezzo va bene ogni mossa che tiene il matto forzato. L'avversario risponde da solo. A destra:
+**HINT** (`H`: prima il pezzo, poi la casella), **SOLUTION** (`S`: il computer finisce),
+**RETRY** (`R`), **NEXT** (`N`). `P` pausa, demo (il computer risolve un problema dopo l'altro),
+anche in verticale sul telefono.
+
+Le regole degli scacchi sono in `core/chess.lua` (FEN, mosse legali, scacco, matto, stallo, arrocco,
+en passant, promozione, notazione SAN e un risolutore "matto in n"), i pezzi a punti in
+`core/chesspieces.lua`: serviranno alla partita a due e a quella contro il computer.
+`love tests/chess` confronta il generatore di mosse con i valori "perft" noti;
+`love tests/chesspuzzles` controlla col risolutore che ogni problema sia vero (soluzione legale
+che finisce in matto, nessun matto più corto, chiave unica).
+
+**Si impara**: rappresentare la scacchiera, mosse pseudo-legali + "il re resta al sicuro?",
+perft per scovare gli errori, e una ricerca completa con tagli (basta una difesa che regge
+per scartare una mossa).
 
 ## In arrivo
 
