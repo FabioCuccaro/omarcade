@@ -15,6 +15,7 @@ local Game = {
   id    = "breakout",
   title = "BREAKOUT",
   info  = "BREAK · 1P",
+  category = "arcade",
 }
 
 function Game.load()

@@ -17,6 +17,7 @@ local Game = {
   id    = "solitaire",
   title = "SOLITAIRE",
   info  = "CARDS · 1P",
+  category = "cards",
 }
 
 function Game.load()

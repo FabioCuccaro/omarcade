@@ -11,9 +11,16 @@
 -- con ←/→. C'è sempre almeno uno slot libero: quando i giochi
 -- riempiono una pagina, ne compare una nuova.
 --
+-- Due livelli: prima le CATEGORIE (ARCADE, LOGIC, CARDS, BOARD,
+-- ALL GAMES, vedi launcher/categories.lua), poi i giochi di quella
+-- scelta. La griglia è la stessa: una categoria ha title, info e
+-- icon come un gioco. ESC (o BACK sul telefono, o il tasto destro)
+-- torna dai giochi alle categorie.
+--
 -- Il launcher NON conosce i giochi uno per uno: legge la lista
 -- Registry.games e per ognuno usa solo i campi comuni
--- (title, info, icon, start). Aggiungere un gioco = una riga in main.lua.
+-- (title, info, icon, start, category). Aggiungere un gioco = una
+-- riga in main.lua + category = "..." nella sua scheda.
 -- =========================================================
 
 local Registry     = require("core.registry")
@@ -27,6 +34,7 @@ local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
 local Dot          = require("core.dotfont")
 local Update       = require("core.update")
+local Categories   = require("launcher.categories")
 
 local M = {}
 
@@ -58,9 +66,17 @@ local PAGE_DX = 0         -- distanza tra una pagina e la successiva sul "nastro
 local PAGE_DY = 0         -- (in verticale il nastro scorre in giù: PAGE_DY, e PAGE_DX = 0)
 local TALL = false        -- disegno verticale (una colonna)
 
+-- Cosa mostra la griglia: le categorie (cat = nil) o i giochi della
+-- categoria aperta (cat = la categoria). Ricostruita a ogni entrata.
+local cat = nil
+local items = {}
+local function rebuild()
+  items = cat and cat.games or Categories.list()
+end
+
 -- Quante pagine: sempre almeno uno slot libero per il prossimo gioco
 local function pageCount()
-  return math.floor(#Registry.games / PER_PAGE) + 1
+  return math.floor(#items / PER_PAGE) + 1
 end
 
 local function totalSlots()
@@ -176,9 +192,18 @@ local function arrowAt(x, y)
   return nil
 end
 
+local catSelected = 1     -- la categoria da riscegliere tornando indietro
+
 local function open(index)
-  local game = Registry.games[index]
-  if game then
+  local game = items[index]
+  if game and not cat then
+    -- una categoria: dentro si parte dal primo gioco
+    Sfx.play("select")
+    catSelected, cat = index, game
+    rebuild()
+    selected, scroll = 1, 1
+    cursor.x, cursor.y = localPos(1)
+  elseif game then
     Sfx.play("select")
     print("Launcher: apro " .. game.title)
     WinTitle.game(game)         -- titolo della finestra: "OMARCADE · NOME"
@@ -201,6 +226,21 @@ local function turnPage(d)
   return true
 end
 
+-- Dai giochi alle categorie (ESC, BACK, tasto destro)
+local function back()
+  if not cat then return false end
+  Sfx.play("move", 0.9)
+  local id = cat.id
+  cat = nil
+  rebuild()
+  selected = catSelected
+  -- la categoria potrebbe essere cambiata di posto (sempre la stessa, di solito)
+  for i, c in ipairs(items) do if c.id == id then selected = i end end
+  scroll = currentPage()
+  cursor.x, cursor.y = localPos(selected)
+  return true
+end
+
 -- La schermata UPDATES ("check for updates"), vedi launcher/updates.lua
 local function openUpdates()
   Sfx.play("select")
@@ -213,6 +253,17 @@ local function openGraphics()
   StateManager.switch(require("launcher.graphics"))
 end
 
+-- Per gli screenshot: love game --category arcade
+function M.showCategory(id)
+  cat = nil
+  rebuild()
+  for i, c in ipairs(items) do
+    if c.id == id then catSelected, cat = i, c end
+  end
+  rebuild()
+  selected, scroll = 1, 1
+end
+
 -- Per gli screenshot: love game --page 2
 function M.showPage(n)
   n = math.max(1, math.min(pageCount(), n))
@@ -223,6 +274,11 @@ end
 function M.enter(previousState, params)
   print("Entered state: launcher")
   WinTitle.reset()
+  -- le liste si rifanno (la categoria aperta resta aperta tornando da un gioco)
+  if cat then
+    for _, c in ipairs(Categories.list()) do if c.id == cat.id then cat = c end end
+  end
+  rebuild()
   relayout()
   selected = math.min(selected, totalSlots())
   scroll = currentPage()
@@ -282,7 +338,7 @@ end
 -- Una carta: riquadro icona a sinistra, testi a destra.
 -- ---------------------------------------------------------
 local function drawCard(i, x, y)
-  local game = Registry.games[i]
+  local game = items[i]
   local active = (i == selected)
 
   love.graphics.setColor(Ui.C.white)
@@ -323,14 +379,15 @@ local function drawCard(i, x, y)
       Ui.text(game.title, tx, my + 18, Ui.C.ink, titleFont)
       Ui.text(game.info, tx, my + 44, Ui.C.mid, Fonts.tiny)
       if active then
-        local text = Platform.touch and "TAP  PLAY" or "ENTER  PLAY"
+        local text = (Platform.touch and "TAP  " or "ENTER  ") .. (cat and "PLAY" or "OPEN")
         local w = Fonts.width(Fonts.tiny, text) + 16
         Ui.chip(text, x + CARD_W - w - 12, y + (CARD_H - 24) / 2, true, 24)
       end
     else
       Ui.text(game.title, tx, y + 34, Ui.C.ink, titleFont)
       Ui.text(game.info, tx, y + 60, Ui.C.mid, Fonts.tiny)
-      Ui.chip(active and (Platform.touch and "TAP  PLAY" or "ENTER  PLAY") or "READY", tx, y + CARD_H - 30, active)
+      Ui.chip(active and ((Platform.touch and "TAP  " or "ENTER  ") .. (cat and "PLAY" or "OPEN")) or "READY",
+        tx, y + CARD_H - 30, active)
     end
   else
     -- Slot libero: una crocetta al centro e la scritta
@@ -375,7 +432,7 @@ local function drawPageDots(y)
       x = x + dw + 8
     end
     if n > 1 then
-      Ui.text(Platform.touch and "SWIPE UP FOR MORE GAMES" or "PGUP / PGDN · WHEEL · SWIPE UP",
+      Ui.text(Platform.touch and "SWIPE UP FOR MORE" or "PGUP / PGDN · WHEEL · SWIPE UP",
         GRID_X, y + 14, Ui.C.mid, Fonts.tiny, "center", GRID_W)
     end
     return
@@ -394,14 +451,15 @@ local function drawPageDots(y)
   Ui.text(string.format("PAGE %02d / %02d", currentPage(), n), GRID_X, y - 4, Ui.C.mid, Fonts.tiny,
     "right", GRID_W)
   if n > 1 then
-    Ui.text(Platform.touch and "SWIPE FOR MORE GAMES" or "PGUP / PGDN · WHEEL · SWIPE", GRID_X, y - 4, Ui.C.line, Fonts.tiny)
+    Ui.text(Platform.touch and "SWIPE FOR MORE" or "PGUP / PGDN · WHEEL · SWIPE", GRID_X, y - 4, Ui.C.line, Fonts.tiny)
   end
 end
 
 function M.draw()
   relayout()
   -- Se un controllo ha trovato una versione nuova, lo diciamo anche qui
-  local status = string.format("%02d GAMES · %02d SLOTS", #Registry.games, totalSlots())
+  local status = cat and string.format("%s · %02d GAMES", cat.title, #items)
+    or string.format("%02d GAMES · %02d CATEGORIES", #Registry.games, #items)
   if Update.status == "available" then status = "UPDATE AVAILABLE · PRESS U" end
   Ui.header("OMARCADE", { { "GAMES", true }, { "UPDATES", Update.status == "available" }, { "GRAPHICS", false } }, status, true)
   Ui.panel()
@@ -412,16 +470,18 @@ function M.draw()
   -- Font ricreati per l'ingrandimento, così il testo resta nitido
   Fonts.use(Screen.scale * ZOOM)
 
-  local game = Registry.games[selected]
+  local game = items[selected]
   local label = game and ("> " .. game.title) or "> EMPTY SLOT"
+  -- dentro una categoria il titolo a punti è il suo nome
+  local title = cat and cat.title or "OMARCADE"
   if TALL then
     -- In verticale: titolo a punti centrato, sotto il gioco scelto
-    Dot.drawCentered("OMARCADE", GRID_X + GRID_W / 2, TOP + 8, 6, Ui.C.ink, Ui.C.ghost)
+    Dot.drawCentered(title, GRID_X + GRID_W / 2, TOP + 8, 6, Ui.C.ink, Ui.C.ghost)
     Ui.text(label, GRID_X, TOP + 60, Ui.C.accent, Fonts.medium, "center", GRID_W)
   else
-    Dot.draw("OMARCADE", GRID_X, TOP + 28, 6, Ui.C.ink, Ui.C.ghost)
+    Dot.draw(title, GRID_X, TOP + 28, 6, Ui.C.ink, Ui.C.ghost)
     Ui.text(label, GRID_X, TOP + 40, Ui.C.accent, Fonts.medium, "right", GRID_W)
-    Ui.text("CHOOSE A GAME", GRID_X, TOP + 62, Ui.C.mid, Fonts.tiny, "right", GRID_W)
+    Ui.text(cat and (Platform.touch and "CHOOSE A GAME" or "CHOOSE A GAME · ESC BACK") or "CHOOSE A CATEGORY", GRID_X, TOP + 62, Ui.C.mid, Fonts.tiny, "right", GRID_W)
   end
 
   -- Il nastro delle pagine, ritagliato sul display: le pagine
@@ -474,8 +534,9 @@ function M.draw()
         string.format("%d/%d", currentPage(), pageCount()) },
       { (Ui.time * 0.1) % 1, "white", "T", string.format("%03d", math.floor(Ui.time) % 1000) },
       Ui.volumeKnob() },
-    { { "ARROWS", "SELECT" }, { "PGUP/DN", "PAGE" }, { "ENTER", "PLAY" }, { "U", "UPDATES" }, { "ESC", "QUIT" } },
-    { { "TAP", "PLAY" }, { "SWIPE", "PAGE" } })
+    cat and { { "ARROWS", "SELECT" }, { "PGUP/DN", "PAGE" }, { "ENTER", "PLAY" }, { "ESC", "BACK" } }
+      or { { "ARROWS", "SELECT" }, { "PGUP/DN", "PAGE" }, { "ENTER", "OPEN" }, { "U", "UPDATES" }, { "ESC", "QUIT" } },
+    { { "TAP", cat and "PLAY" or "OPEN" }, { "SWIPE", "PAGE" } })
 end
 
 function M.keypressed(key)
@@ -515,7 +576,7 @@ function M.keypressed(key)
   elseif key == "home" then
     selected = 1
   elseif key == "end" then
-    selected = math.max(1, #Registry.games)
+    selected = math.max(1, #items)
   elseif key == "return" or key == "kpenter" or key == "space" then
     open(selected)
   elseif tonumber(key) and tonumber(key) >= 1 and tonumber(key) <= PER_PAGE then
@@ -526,13 +587,16 @@ function M.keypressed(key)
     openUpdates()
   elseif key == "g" then
     openGraphics()
-  elseif key == "escape" then
-    love.event.quit()
+  elseif key == "escape" or key == "backspace" then
+    if not back() and key == "escape" then love.event.quit() end
+    return
   end
   if selected ~= before then Sfx.play("move") end
 end
 
 function M.mousepressed(x, y, button, istouch)
+  -- tasto destro (o "indietro" del mouse): dai giochi alle categorie
+  if button == 2 or button == 4 then back() return end
   if button ~= 1 then return end
   -- La pillola UPDATES in alto apre la schermata degli aggiornamenti
   if Ui.chipAt(x, y) == 2 then openUpdates() return end

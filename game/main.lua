@@ -95,6 +95,8 @@ function love.load(args)
     if a == "--screen" then opts.screen = args[i + 1] end
     -- solo per gli screenshot: --page 2 apre il launcher sulla seconda pagina
     if a == "--page" then opts.page = tonumber(args[i + 1]) end
+    -- solo per gli screenshot: --category arcade apre quella categoria
+    if a == "--category" then opts.category = args[i + 1] end
     -- solo per gli screenshot: --open updates --update-status available
     if a == "--update-status" then Update.demo(args[i + 1]) end
     -- controlla gli aggiornamenti appena parte (es. omarcade --check-updates)
@@ -132,7 +134,8 @@ function love.load(args)
   Sfx.load()
 
   -- I giochi della piattaforma, nell'ordine della griglia.
-  -- Per aggiungerne uno: crea games/nome/init.lua e mettilo qui.
+  -- Per aggiungerne uno: crea games/nome/init.lua e mettilo qui
+  -- (nella scheda, category = "arcade" / "logic" / "cards" / "board").
   Registry.games = {
     require("games.pong"),
     require("games.tris"),
@@ -183,6 +186,7 @@ function love.load(args)
       return
     end
   end
+  if opts.category then Registry.launcher.showCategory(opts.category) end
   if opts.page then Registry.launcher.showPage(opts.page) end
   StateManager.switch(Registry.launcher)
 end

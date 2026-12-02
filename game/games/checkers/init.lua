@@ -16,6 +16,7 @@ local Game = {
   id    = "checkers",
   title = "CHECKERS",
   info  = "JUMP · 1-2P",
+  category = "board",
 }
 
 function Game.load()

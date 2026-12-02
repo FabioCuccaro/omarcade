@@ -19,6 +19,7 @@ local Game = {
   id    = "2048",
   title = "2048",
   info  = "MERGE · 1P",
+  category = "logic",
 }
 
 function Game.load()

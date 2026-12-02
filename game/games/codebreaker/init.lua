@@ -17,6 +17,7 @@ local Game = {
   id    = "codebreaker",
   title = "CODEBREAKER",
   info  = "GUESS THE CODE · 1P",
+  category = "logic",
 }
 
 function Game.load()

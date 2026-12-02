@@ -15,6 +15,7 @@ local Game = {
   id    = "mines",
   title = "MINESWEEPER",
   info  = "LOGIC · 1P",
+  category = "logic",
 }
 
 function Game.load()
