@@ -7,8 +7,8 @@ scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che c
 
 | Categoria | Giochi |
 |-----------|--------|
-| ARCADE | Pong, Snake, Quatris, Breakout, Flap |
-| LOGIC | Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles |
+| ARCADE | Pong, Snake, Quatris, Breakout, Flap, Invaders |
+| LOGIC | Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words |
 | CARDS | Solitaire |
 | BOARD | Checkers, Connect 4, Reversi |
 
@@ -38,6 +38,8 @@ quelli originali, così i record già salvati non si perdono.
 | Flap | `flap` | `games/flap/` | porte migliori e partite giocate, per velocità |
 | Codebreaker | `codebreaker` | `games/codebreaker/` | giocate, vinte e meno tentativi, per livello |
 | Chess Puzzles | `chesspuzzles` | `games/chesspuzzles/` | per ogni problema: soluzione vista, risolto con aiuto, risolto al primo colpo |
+| Words | `words` | `games/words/` | giocate, vinte, serie attuale e migliore, vinte in 1-7 tentativi, per livello; più la parola lasciata a metà |
+| Invaders | `invaders` | `games/invaders/` | punti migliori, ondata più alta e partite, per velocità |
 
 I comandi completi e "cosa si impara" con ogni gioco sono nel [Manuale](manuale.md).
 
@@ -303,3 +305,52 @@ per scartare una mossa).
 I prossimi giochi sono ancora da decidere.
 
 Per aggiungerne uno vedi [Aggiungere un gioco](nuovo-gioco.md).
+
+## Words
+
+| Menu | Partita | Indovinata |
+|------|---------|------------|
+| ![menu](screenshots/words-menu.png) | ![partita](screenshots/words-play.png) | ![fine](screenshots/words-gameover.png) |
+
+| Tema scuro | Telefono in verticale |
+|------------|-----------------------|
+| ![scuro](screenshots/words-dark.png) | ![verticale](screenshots/words-tall.png) |
+
+Indovina la **parola inglese di cinque lettere**. Dopo ogni tentativo le caselle si girano:
+**arancione** = lettera giusta al posto giusto, **arancio chiaro con il bordo** = lettera che c'è ma
+altrove, **grigio** = lettera che non c'è. Le lettere doppie contano giuste (una E sola nel segreto
+colora una E sola). La tastiera a schermo, a matrice di punti, prende gli stessi colori.
+**EASY** 7 tentativi, **NORMAL** 6, **HARD** 6 e gli indizi vanno usati (una lettera arancione resta
+al suo posto, una arancio chiaro deve esserci). Tasti `A`-`Z`, `Backspace`, `Invio`; `Tab` pausa
+(`P` è una lettera); col dito o il mouse la tastiera sotto le caselle. Si salvano serie e
+distribuzione dei tentativi per livello, e la parola lasciata a metà: `Esc` torna al menu e PLAY la
+riprende (RESTART dalla pausa invece la conta persa). Demo, anche in verticale.
+
+Le parole sono in `games/words/wordlist.lua`: 710 segreti comuni scelti a mano, più circa 4000
+parole accettate come tentativo dalla lista SCOWL (licenza libera, scritta nel file).
+
+**Si impara**: il conteggio in due passate per le lettere doppie, filtrare le parole ancora
+possibili (la demo vince in media in 3-4 tentativi), salvare e riprendere una partita a metà.
+
+## Invaders
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/invaders-menu.png) | ![partita](screenshots/invaders-play.png) | ![fine](screenshots/invaders-gameover.png) |
+
+| Tema scuro | Telefono in verticale |
+|------------|-----------------------|
+| ![scuro](screenshots/invaders-dark.png) | ![verticale](screenshots/invaders-tall.png) |
+
+Ferma le ondate di alieni prima che arrivino giù. 40 alieni in 5 file marciano a scatti, al bordo
+scendono e si girano, e più ne abbatti più vanno veloci (la marcia suona quattro note che
+accelerano). Un colpo alla volta, ma veloce; quattro **protezioni** che si sbriciolano (anche coi
+loro colpi, e quando gli alieni ci passano sopra); la **nave misteriosa** in alto vale 50-300
+punti; un cannone in più a 1500 punti. Ogni ondata parte un po' più in basso. Tre velocità
+(SLOW, NORMAL, FAST). `←`/`→` (o `A`/`D`, o il mouse) muovono, `Spazio` spara (tenuto giù spara
+appena può), `P` pausa. Sul telefono il cannone segue il dito (conta solo la x) e spara da solo
+finché il dito è giù. Demo, anche in verticale.
+
+**Si impara**: una formazione che si muove tutta insieme, velocità legata a quanti nemici restano,
+colpi veloci controllati su tutto il tratto percorso (così non "saltano" i mattoncini da 2 px),
+protezioni fatte di celle, e una demo che scansa i colpi.

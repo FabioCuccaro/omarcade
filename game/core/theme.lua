@@ -44,6 +44,7 @@ M.SETS = {
     cardDot  = {0.930, 0.930, 0.918, 1}, -- punti spenti sulla carta
     cardBack = {0.900, 0.900, 0.888, 1}, -- il dorso delle carte
     backDot  = {0.760, 0.760, 0.745, 1}, -- i punti del dorso
+    absent = {0.800, 0.800, 0.784, 1},  -- WORDS: lettera che non c'è (diversa dalle caselle vuote)
     sheen  = { 1, 1, 1, 1 }, -- riflesso sui pezzi scuri (si usa con poca alpha)
     -- Le pedine di Checkers, Connect 4 e Reversi sono "oggetti": le
     -- DARK restano scure e le LIGHT chiare in tutti e due i temi,
@@ -70,6 +71,7 @@ M.SETS = {
     cardDot  = hex("333331"),
     cardBack = hex("232322"),
     backDot  = hex("3E3E3C"),
+    absent = hex("50504E"),  -- più chiaro delle caselle vuote (che qui sono quasi nere)
     sheen  = { 0, 0, 0, 1 },
     stoneDark  = hex("0C0C0C"),
     stoneLight = hex("E8E8E4"),

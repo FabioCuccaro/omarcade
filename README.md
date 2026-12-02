@@ -1,12 +1,12 @@
 # OmArcade
 
-A pocket game console for [Omarchy](https://omarchy.org). Fifteen small games in one app,
+A pocket game console for [Omarchy](https://omarchy.org). Seventeen small games in one app,
 styled like a grey synth: dot-matrix display, one orange accent, knobs, and sounds
 synthesised in code. Click the icon in the bar, pick a cartridge, play.
 
 ![OmArcade launcher](preview.png)
 
-> **Status: early (0.3.0).** New games get added over time.
+> **Status: early (0.4.0).** New games get added over time.
 
 ## Games
 
@@ -34,6 +34,11 @@ synthesised in code. Click the icon in the bar, pick a cartridge, play.
 |------|-------------|---------------|
 | ![Flap](docs/screenshots/flap-play.png) | ![Codebreaker](docs/screenshots/codebreaker-play.png) | ![Chess Puzzles](docs/screenshots/chesspuzzles-play.png) |
 | One button: flap through the gates. Three speeds, demo | Crack the secret code: orange mark = right place, ring = wrong place. Three levels, demo | 40 checkmate problems: mate in 1, 2 or 3, from famous games, traps and classic patterns. Hints, solution, progress saved, demo |
+
+| Words | Invaders |
+|-------|----------|
+| ![Words](docs/screenshots/words-play.png) | ![Invaders](docs/screenshots/invaders-play.png) |
+| Guess the five letter English word in six tries, with a dot-matrix on-screen keyboard. EASY (7 tries), NORMAL, HARD (hints must be used), streaks and a half-played word kept for later, demo | Stop the marching waves: four shields that crumble, a mystery saucer, an extra cannon at 1500 points, three alien speeds, demo |
 
 Every game keeps its own high scores and settings. The launcher opens on four
 **categories** (ARCADE, LOGIC, CARDS and BOARD); each one holds its games in
@@ -149,7 +154,7 @@ docs/                project wiki, in Italian
 ```bash
 love game                          # run from the repository
 love game --open snake             # open one game directly
-love tests/snake                   # rules tests (also tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, update, migrate)
+love tests/snake                   # rules tests (also tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, chess, update, migrate)
 bash tests/plugin/check.sh         # manifest and catalog checks
 omarchy plugin validate "$PWD"     # the real validator, on Omarchy
 ```
