@@ -17,6 +17,28 @@ local Game = {
   title = "QUATRIS",
   info  = "LINES · 1P",
   category = "arcade",
+  -- Le regole (schermata RULES, vedi core/rules.lua)
+  rules = {
+    { "GOAL",
+      "Fit the falling pieces together.",
+      "A full row clears. Don't reach the top.",
+    },
+    { "KEYS",
+      "←/→ move · ↑ or X rotate · Z rotate back",
+      "↓ soft drop · SPACE hard drop",
+      "C hold the piece · P pause · R restart",
+    },
+    { "TOUCH",
+      "Drag to move · tap to rotate",
+      "Drag down = soft drop · flick = drop",
+      "Tap the HOLD box to hold",
+    },
+    { "SCORE",
+      "1-4 rows: 100 / 300 / 500 / 800 x level",
+      "Combos and back-to-back QUATRIS add more.",
+      "The level goes up every 10 rows.",
+    },
+  },
 }
 
 function Game.load()

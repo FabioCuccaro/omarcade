@@ -15,6 +15,25 @@ local Game = {
   title = "TIC TAC TOE",
   info  = "3 IN A ROW · 1-2P",
   category = "logic",
+  -- Le regole (schermata RULES, vedi core/rules.lua)
+  rules = {
+    { "GOAL",
+      "Get three marks in a row, column",
+      "or diagonal before your opponent.",
+      "Win 3 of 5 rounds to win the match.",
+    },
+    { "KEYS",
+      "Arrows move · ENTER marks the cell",
+      "1-9 mark a cell directly · ESC menu",
+    },
+    { "TOUCH",
+      "Tap a cell to place your mark",
+    },
+    { "MODES",
+      "VS CPU at three levels, or two players",
+      "on the same screen. Who starts alternates.",
+    },
+  },
 }
 
 function Game.load()

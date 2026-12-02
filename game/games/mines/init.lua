@@ -16,6 +16,28 @@ local Game = {
   title = "MINESWEEPER",
   info  = "LOGIC · 1P",
   category = "logic",
+  -- Le regole (schermata RULES, vedi core/rules.lua)
+  rules = {
+    { "GOAL",
+      "Open every safe cell without",
+      "touching a mine.",
+      "A number tells how many mines touch it.",
+    },
+    { "KEYS",
+      "Arrows move · SPACE open · F flag",
+      "R new game · ESC menu",
+    },
+    { "MOUSE",
+      "Left click opens · right click flags",
+    },
+    { "TOUCH",
+      "Tap opens · hold flags a cell",
+    },
+    { "LEVELS",
+      "EASY 9x9 · MEDIUM 16x16 · EXPERT 30x16",
+      "The best times are saved per level.",
+    },
+  },
 }
 
 function Game.load()

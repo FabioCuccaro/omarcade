@@ -20,7 +20,8 @@
 --     choose = function(id, i) ... end,       -- PLAY / DEMO scelti
 --   })
 --   Menu.selection = 3   -- (facoltativo) la scelta di partenza
--- La voce con id "back" torna sempre al launcher.
+-- La voce con id "back" torna sempre al launcher, "rules" apre le
+-- regole del gioco (core/rules.lua).
 -- =========================================================
 
 local PlatformRegistry = require("core.registry")
@@ -33,6 +34,7 @@ local Sfx              = require("core.sfx")
 local Ui               = require("core.ui")
 local Arrange          = require("core.arrange")
 local Dot              = require("core.dotfont")
+local Rules            = require("core.rules")
 
 local F = {}
 
@@ -41,7 +43,7 @@ local W = L.FIELD_W
 local LIST_X = W / 2 - 230
 local LIST_W = 460
 local LIST_Y = 140
-local ROW_H = 34
+local ROW_H = 28   -- 28 e non 34: c'è la riga RULES in più
 local SEL_Y = 254
 
 function F.new(cfg)
@@ -68,6 +70,10 @@ function F.new(cfg)
 
   local function choose(index)
     local item = cfg.items[index]
+    if item.id == "rules" then
+      Rules.open()
+      return
+    end
     if item.id == "back" then
       Sfx.play("select", 0.5)
       StateManager.switch(PlatformRegistry.launcher)
@@ -117,7 +123,7 @@ function F.new(cfg)
       Ui.C.mid, Fonts.tiny, "center", Screen.portrait and FRAME_W or W)
 
     love.graphics.setColor(Ui.C.accent)
-    love.graphics.rectangle("fill", LIST_X - 4, cursorY - 6, LIST_W, ROW_H - 6, 3)
+    love.graphics.rectangle("fill", LIST_X - 4, cursorY - 4, LIST_W, ROW_H - 6, 3)
     for i, item in ipairs(cfg.items) do
       local y = LIST_Y + (i - 1) * ROW_H
       local active = (i == selected)

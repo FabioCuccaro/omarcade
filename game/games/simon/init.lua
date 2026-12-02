@@ -17,6 +17,28 @@ local Game = {
   title = "SIMON",
   info  = "LISTEN · REPEAT · 1P",
   category = "logic",
+  -- Le regole (schermata RULES, vedi core/rules.lua)
+  rules = {
+    { "GOAL",
+      "Watch the pads light up, then repeat",
+      "the sequence. One more pad each round.",
+    },
+    { "KEYS",
+      "1-4 or arrows press the pads",
+      "P pause · R new game · ESC menu",
+    },
+    { "TOUCH",
+      "Tap the pads",
+    },
+    { "SCORE",
+      "The longest sequence you repeated.",
+      "A wrong pad or a late press ends it.",
+    },
+    { "FREE",
+      "FREE mode: play the pads like a synth.",
+      "ENTER plays the loop · C clears it",
+    },
+  },
 }
 
 function Game.load()

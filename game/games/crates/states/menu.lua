@@ -17,6 +17,7 @@ M = require("core.levelmenu").new({
   items = {
     { id = "play", tag = "PLAY", text = "Push the crates, level by level" },
     { id = "demo", tag = "DEMO", text = "The computer shows the shortest way" },
+    { id = "rules", tag = "RULES", text = "How to play · keys · scoring" },
     { id = "back", tag = "BACK", text = "Back to the game collection" },
   },
   label = "LEVEL",

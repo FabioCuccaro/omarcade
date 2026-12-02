@@ -18,6 +18,29 @@ local Game = {
   title = "INVADERS",
   info  = "DEFEND · 1P",
   category = "arcade",
+  -- Le regole (schermata RULES, vedi core/rules.lua)
+  rules = {
+    { "GOAL",
+      "Shoot every invader before they land.",
+      "Hide behind the bunkers. 3 lives.",
+    },
+    { "KEYS",
+      "←/→ or A/D move · SPACE or ↑ fire",
+      "P pause · ESC menu",
+    },
+    { "MOUSE",
+      "The cannon follows the pointer",
+      "Click to fire",
+    },
+    { "TOUCH",
+      "The cannon follows your finger",
+      "and fires by itself",
+    },
+    { "SCORE",
+      "Invaders 10 to 30 · UFO up to 300",
+      "Extra life at 1500 points",
+    },
+  },
 }
 
 function Game.load()

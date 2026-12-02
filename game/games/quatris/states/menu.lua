@@ -10,6 +10,7 @@
 local Registry         = require("games.quatris.registry")
 local PlatformRegistry = require("core.registry")   -- per tornare al launcher
 local StateManager     = require("core.state_manager")
+local Rules            = require("core.rules")
 local L                = require("core.layout")
 local Fonts            = require("core.fonts")
 local Screen           = require("core.screen")
@@ -36,6 +37,7 @@ local ITEMS = {
   { id = "play",  tag = "PLAY",  text = "Marathon · faster every 10 lines" },
   { id = "level", tag = "LEVEL", text = "" },     -- il testo lo scrive draw()
   { id = "demo",  tag = "DEMO",  text = "The computer plays by itself" },
+  { id = "rules",  tag = "RULES",   text = "How to play · keys · scoring" },
   { id = "back",  tag = "BACK",  text = "Back to the game collection" },
 }
 
@@ -45,7 +47,7 @@ local lastMouse = { x = -1, y = -1 }
 
 -- Posizioni (coordinate del display). In verticale la lista è larga
 -- quanto il display, con righe più alte per il pollice.
-local LIST_X, LIST_W, LIST_Y, ROW_H = 0, 460, 150, 34
+local LIST_X, LIST_W, LIST_Y, ROW_H = 0, 460, 150, 28
 local TOP = 0             -- dove inizia il titolo
 local DESC_X = 140        -- dove inizia la descrizione nella riga
 
@@ -61,7 +63,7 @@ local function relayout()
   else
     TOP = 0
     LIST_X, LIST_W = W / 2 - 230, 460
-    LIST_Y, ROW_H = 150, 34
+    LIST_Y, ROW_H = 150, 28
     DESC_X = 140
   end
 end
@@ -80,6 +82,10 @@ end
 
 local function choose(index)
   local item = ITEMS[index]
+  if item.id == "rules" then
+    Rules.open()
+    return
+  end
   if item.id == "back" then
     Sfx.play("select", 0.5)
     StateManager.switch(PlatformRegistry.launcher)
@@ -148,7 +154,7 @@ function M.draw()
   if tall then
     love.graphics.rectangle("fill", LIST_X, cursorY, LIST_W, ROW_H - 6, 4)
   else
-    love.graphics.rectangle("fill", LIST_X - 4, cursorY - 6, LIST_W, ROW_H - 6, 3)
+    love.graphics.rectangle("fill", LIST_X - 4, cursorY - 4, LIST_W, ROW_H - 6, 3)
   end
 
   for i, item in ipairs(ITEMS) do

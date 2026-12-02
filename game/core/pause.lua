@@ -4,6 +4,7 @@
 -- compare "PAUSED" e tre pulsanti grandi, a portata di pollice:
 --   RESUME   riprende la partita
 --   RESTART  ricomincia da capo
+--   RULES    le regole del gioco (core/rules.lua), poi si torna qui
 --   MENU     torna al menu del gioco
 --
 -- Come si usa in uno stato di gioco:
@@ -11,7 +12,8 @@
 --   Pause.draw("QUATRIS · LEVEL 05")   dopo il resto (coordinate della tela)
 --   local a = Pause.keypressed(key)    "resume" | "restart" | "menu" | nil
 --   local a = Pause.mousepressed(x, y) idem, per clic e tocchi
--- Cosa fare con la risposta lo decide il gioco.
+-- Cosa fare con la risposta lo decide il gioco. RULES no: lo gestisce
+-- la pausa da sola (apre la schermata delle regole e restituisce nil).
 --
 -- Tastiera: ↑/↓ scelgono, Invio conferma. Col dito basta un tocco:
 -- i pulsanti sono grandi e la pausa stessa protegge dagli sbagli.
@@ -22,17 +24,25 @@ local Fonts  = require("core.fonts")
 local Sfx    = require("core.sfx")
 local Ui     = require("core.ui")
 local Dot    = require("core.dotfont")
+local Rules  = require("core.rules")
 
 local M = {}
 
 M.ITEMS = {
   { id = "resume",  text = "RESUME" },
+  { id = "rules",   text = "RULES" },
   { id = "restart", text = "RESTART" },
   { id = "menu",    text = "MENU" },
 }
 
-local BUTTON_H = 56
 local GAP = 10
+
+-- Pulsanti alti 56, un po' più bassi se il display è basso (telefono
+-- in orizzontale: 4 pulsanti + titolo devono stare in 360 px)
+local function buttonH()
+  local _, _, _, fh = Screen.field()
+  return fh < 420 and 46 or 56
+end
 
 local selected = 1
 local rects = {}           -- dove sono i pulsanti (ultimo disegno)
@@ -51,7 +61,7 @@ end
 local function block()
   local fx, fy, fw, fh = Screen.field()
   local bw = math.min(fw - 48, 360)
-  local blockH = 70 + 32 + #M.ITEMS * (BUTTON_H + GAP) - GAP
+  local blockH = 70 + 32 + #M.ITEMS * (buttonH() + GAP) - GAP
   local center = Screen.portrait and (fy + fh * 0.55) or (fy + fh / 2)
   local top = math.max(fy + 16, math.floor(center - blockH / 2))
   return fx + (fw - bw) / 2, top, bw
@@ -92,6 +102,7 @@ function M.draw(info)
   if info then Ui.text(info, x - 40, y + 56, Ui.C.mid, Fonts.tiny, "center", w + 80) end
 
   rects = {}
+  local BUTTON_H = buttonH()
   local by = y + 102
   for i, item in ipairs(M.ITEMS) do
     local on = (i == selected)
@@ -120,9 +131,19 @@ function M.keypressed(key)
     selected = selected % #M.ITEMS + 1
     Sfx.play("move")
   elseif key == "return" or key == "kpenter" or key == "space" then
-    return M.ITEMS[selected].id
+    return M.choose(selected)
   end
   return nil
+end
+
+-- RULES si apre qui; le altre scelte le decide il gioco
+function M.choose(i)
+  local id = M.ITEMS[i].id
+  if id == "rules" then
+    Rules.open()
+    return nil
+  end
+  return id
 end
 
 -- Clic o tocco su un pulsante: restituisce l'azione (o nil)
@@ -130,7 +151,7 @@ function M.mousepressed(x, y)
   local i = itemAt(x, y)
   if not i then return nil end
   selected = i
-  return M.ITEMS[i].id
+  return M.choose(i)
 end
 
 return M

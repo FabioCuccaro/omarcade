@@ -4,6 +4,7 @@
 -- gruppo come piastrelle numerate: si accendono quando li risolvi.
 --   ←/→/↑/↓      sceglie il problema       TAB o 1-3  cambia gruppo
 --   ENTER        apre il problema          D          demo
+--   R            le regole (core/rules.lua)
 --   ESC          torna al launcher
 -- Col dito: tocca un gruppo; sulle piastrelle il primo tocco sceglie,
 -- il secondo apre. PLAY / DEMO in basso.
@@ -23,6 +24,7 @@ local S                = require("games.chesspuzzles.settings")
 local Scores           = require("games.chesspuzzles.scores")
 local Puzzles          = require("games.chesspuzzles.puzzles")
 local Pieces           = require("core.chesspieces")
+local Rules            = require("core.rules")
 
 local M = {}
 
@@ -162,7 +164,7 @@ local function drawTile(k, e, x, y, active)
 end
 
 local function drawButtons()
-  local labels = { { "PLAY", true }, { "DEMO", false } }
+  local labels = { { "PLAY", true }, { "DEMO", false }, { "RULES", false } }
   local widths, total = {}, 0
   for i, b in ipairs(labels) do
     widths[i] = Fonts.width(Fonts.tiny, b[1]) + 16
@@ -236,7 +238,7 @@ function M.draw()
       { sel / #list, "mid", "NO.", string.format("%02d", sel) },
       { solved / #Puzzles, "white", "DONE", string.format("%02d", solved) },
       Ui.volumeKnob() },
-    { { "ARROWS", "SELECT" }, { "TAB", "GROUP" }, { "ENTER", "PLAY" }, { "D", "DEMO" }, { "ESC", "BACK" } },
+    { { "ARROWS", "SELECT" }, { "TAB", "GROUP" }, { "ENTER", "PLAY" }, { "D", "DEMO" }, { "R", "RULES" }, { "ESC", "BACK" } },
     { { "TAP", "CHOOSE" } })
 end
 
@@ -261,6 +263,8 @@ function M.keypressed(key)
     play()
   elseif key == "d" then
     demo()
+  elseif key == "r" then
+    Rules.open()
   elseif key == "escape" then
     back()
   end
@@ -281,7 +285,9 @@ function M.mousepressed(x, y, button, istouch)
   if ly >= BTN_Y - 8 and ly <= BTN_Y + 32 then
     for _, b in ipairs(buttonBoxes) do
       if lx >= b.x - 4 and lx <= b.x + b.w + 4 then
-        if b.id == "PLAY" then play() else demo() end
+        if b.id == "PLAY" then play()
+        elseif b.id == "RULES" then Rules.open()
+        else demo() end
         return
       end
     end

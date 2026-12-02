@@ -216,6 +216,7 @@ local function open(index)
     Sfx.play("select")
     print("Launcher: apro " .. game.title)
     WinTitle.game(game)         -- titolo della finestra: "OMARCADE · NOME"
+    Registry.current = game     -- per la schermata RULES
     game.start()
   else
     Sfx.play("select", 0.5)   -- slot vuoto: nota più bassa, non succede nulla

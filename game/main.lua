@@ -188,6 +188,7 @@ function love.load(args)
   for _, game in ipairs(Registry.games) do
     if game.id == gameId then
       require("core.wintitle").game(game)
+      Registry.current = game
       game.start(opts)
       return
     end

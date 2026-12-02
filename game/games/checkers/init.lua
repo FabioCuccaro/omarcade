@@ -17,6 +17,31 @@ local Game = {
   title = "CHECKERS",
   info  = "JUMP · 1-2P",
   category = "board",
+  -- Le regole (schermata RULES, vedi core/rules.lua)
+  rules = {
+    { "GOAL",
+      "Take all the enemy pieces or leave",
+      "them with no move. You are DARK.",
+    },
+    { "MOVES",
+      "Pieces move one square forward on the",
+      "diagonal. Jump to capture: captures",
+      "are forced, and multi-jumps go on.",
+      "At the far row a piece becomes a KING",
+      "and moves forward and back.",
+    },
+    { "KEYS",
+      "Arrows move · ENTER pick / move",
+      "TAB next piece · BKSP cancel · P pause",
+    },
+    { "TOUCH",
+      "Tap a piece, then tap an orange dot",
+    },
+    { "DRAW",
+      "80 turns with no capture and no",
+      "plain piece moving forward.",
+    },
+  },
 }
 
 function Game.load()

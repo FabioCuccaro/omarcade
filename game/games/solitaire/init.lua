@@ -18,6 +18,31 @@ local Game = {
   title = "SOLITAIRE",
   info  = "CARDS · 1P",
   category = "cards",
+  -- Le regole (schermata RULES, vedi core/rules.lua)
+  rules = {
+    { "GOAL",
+      "Move all 52 cards to the four",
+      "foundations, by suit, from A to K.",
+    },
+    { "MOVES",
+      "Tableau: build down, alternating colour.",
+      "Only a K goes into an empty column.",
+      "DRAW 1 or DRAW 3 from the stock.",
+    },
+    { "KEYS",
+      "←/→ pile · ↑/↓ how many cards",
+      "ENTER take / drop · SPACE draw",
+      "F to foundation · Z undo · H hint",
+    },
+    { "MOUSE",
+      "Drag cards · click the stock to draw",
+      "Double click or right click: foundation",
+    },
+    { "TOUCH",
+      "Drag · double tap = best move",
+      "Long press = foundation",
+    },
+  },
 }
 
 function Game.load()

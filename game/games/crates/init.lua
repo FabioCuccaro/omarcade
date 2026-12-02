@@ -16,6 +16,27 @@ local Game = {
   title = "CRATES",
   info  = "PUSH · 1P",
   category = "logic",
+  -- Le regole (schermata RULES, vedi core/rules.lua)
+  rules = {
+    { "GOAL",
+      "Push every crate onto a target.",
+      "You can push, never pull, one at a time.",
+    },
+    { "KEYS",
+      "Arrows or WASD walk and push",
+      "U undo · Y redo · R reset level",
+      "N next level · P pause · ESC menu",
+    },
+    { "TOUCH",
+      "Tap a square: walk there",
+      "Tap a crate next to you: push it",
+      "Swipe: one step",
+    },
+    { "SCORE",
+      "Fewer moves is better. PAR is the best",
+      "known solution. Finish to unlock the next.",
+    },
+  },
 }
 
 function Game.load()

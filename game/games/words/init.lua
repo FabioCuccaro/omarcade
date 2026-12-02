@@ -18,6 +18,29 @@ local Game = {
   title = "WORDS",
   info  = "5 LETTERS · 1P",
   category = "logic",
+  -- Le regole (schermata RULES, vedi core/rules.lua)
+  rules = {
+    { "GOAL",
+      "Guess the secret 5-letter word.",
+      "Each try must be a real word.",
+    },
+    { "CLUES",
+      "Orange: right letter, right place.",
+      "Orange border: in the word, wrong place.",
+      "Grey: not in the word.",
+    },
+    { "KEYS",
+      "A-Z type · BKSP delete · ENTER try",
+      "TAB pause (P is a letter) · ESC menu",
+    },
+    { "TOUCH",
+      "Type on the keyboard under the grid",
+    },
+    { "LEVELS",
+      "EASY 7 tries · NORMAL 6 tries",
+      "HARD 6 tries, found letters must be used",
+    },
+  },
 }
 
 function Game.load()

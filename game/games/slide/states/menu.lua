@@ -23,6 +23,7 @@ local M = require("core.levelmenu").new({
   items = {
     { id = "play", tag = "PLAY", text = "Put the tiles back in order" },
     { id = "demo", tag = "DEMO", text = "The computer searches the shortest way" },
+    { id = "rules", tag = "RULES", text = "How to play · keys · scoring" },
     { id = "back", tag = "BACK", text = "Back to the game collection" },
   },
   label = "SIZE",

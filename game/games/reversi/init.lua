@@ -17,6 +17,26 @@ local Game = {
   title = "REVERSI",
   info  = "FLIP · 1-2P",
   category = "board",
+  -- Le regole (schermata RULES, vedi core/rules.lua)
+  rules = {
+    { "GOAL",
+      "Have more discs than your opponent",
+      "when no one can move. You are DARK.",
+    },
+    { "MOVES",
+      "Place a disc so it closes a line of",
+      "enemy discs: they all flip to your colour.",
+      "Grey dots show legal moves.",
+      "No legal move: you PASS.",
+    },
+    { "KEYS",
+      "Arrows move · ENTER place",
+      "TAB next legal move · P pause",
+    },
+    { "TOUCH",
+      "Tap a dot to preview, tap again to place",
+    },
+  },
 }
 
 function Game.load()

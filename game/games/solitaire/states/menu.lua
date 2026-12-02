@@ -9,6 +9,7 @@
 local Registry         = require("games.solitaire.registry")
 local PlatformRegistry = require("core.registry")   -- per tornare al launcher
 local StateManager     = require("core.state_manager")
+local Rules            = require("core.rules")
 local L                = require("core.layout")
 local Fonts            = require("core.fonts")
 local Screen           = require("core.screen")
@@ -32,6 +33,7 @@ local W = L.FIELD_W
 local ITEMS = {
   { id = "play", tag = "PLAY", text = "A new deal, Klondike rules" },
   { id = "demo", tag = "DEMO", text = "The computer plays by itself" },
+  { id = "rules", tag = "RULES",  text = "How to play · keys · scoring" },
   { id = "back", tag = "BACK", text = "Back to the game collection" },
 }
 
@@ -44,7 +46,7 @@ local chipBoxes = {}
 local LIST_X = W / 2 - 220
 local LIST_W = 440
 local LIST_Y = 124
-local ROW_H = 34
+local ROW_H = 28   -- 28 e non 34: c'è la riga RULES in più
 local CHIP_Y = 240
 
 function M.enter()
@@ -55,6 +57,10 @@ end
 
 local function choose(index)
   local item = ITEMS[index]
+  if item.id == "rules" then
+    Rules.open()
+    return
+  end
   if item.id == "back" then
     Sfx.play("select", 0.5)
     StateManager.switch(PlatformRegistry.launcher)
@@ -118,7 +124,7 @@ function M.draw()
     0, 90, Ui.C.mid, Fonts.tiny, "center", W)
 
   love.graphics.setColor(Ui.C.accent)
-  love.graphics.rectangle("fill", LIST_X - 4, cursorY - 6, LIST_W, ROW_H - 6, 3)
+  love.graphics.rectangle("fill", LIST_X - 4, cursorY - 4, LIST_W, ROW_H - 6, 3)
   for i, item in ipairs(ITEMS) do
     local y = LIST_Y + (i - 1) * ROW_H
     local active = (i == selected)

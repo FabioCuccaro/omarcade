@@ -15,6 +15,25 @@ local Game = {
   title = "SNAKE",
   info  = "EAT · GROW · 1P",
   category = "arcade",
+  -- Le regole (schermata RULES, vedi core/rules.lua)
+  rules = {
+    { "GOAL",
+      "Eat the orange food to grow.",
+      "Don't bite yourself.",
+      "WALLS: the edges kill. WRAP: you pass",
+      "through and come out on the other side.",
+    },
+    { "KEYS",
+      "Arrows turn · P pause · R new game",
+      "ESC menu",
+    },
+    { "TOUCH",
+      "Swipe to turn · PAUSE in the top bar",
+    },
+    { "SCORE",
+      "Food = 10 x level. Faster every 5 food.",
+    },
+  },
 }
 
 function Game.load()

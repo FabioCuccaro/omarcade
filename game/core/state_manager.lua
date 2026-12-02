@@ -9,6 +9,11 @@ local M = {}
 -- Stato corrente attivo (tabella con funzioni tipo: update, draw, keypressed, enter, leave)
 local currentState = nil
 
+-- Una schermata "sopra" (oggi solo RULES, vedi core/rules.lua): se c'è,
+-- viene disegnata dopo lo stato e riceve lei tasti, clic e rotella.
+-- Lo stato sotto continua a fare update (in pausa o nel menu è fermo).
+M.overlay = nil
+
 -- ---------------------------------------------------------
 -- Scopo: cambiare lo stato corrente in modo centralizzato.
 -- Quando viene chiamata: quando vuoi passare a un'altra "schermata/test".
@@ -29,6 +34,7 @@ function M.switch(newState, params)
   end
 
   currentState = newState
+  M.overlay = nil
 
   -- Prima di entrare: la tela prende la forma giusta per il nuovo
   -- stato (verticale o orizzontale, vedi core/screen.lua)
@@ -49,6 +55,7 @@ function M.update(dt)
   if currentState and currentState.update then
     currentState.update(dt)
   end
+  if M.overlay and M.overlay.update then M.overlay.update(dt) end
 end
 
 -- ---------------------------------------------------------
@@ -59,6 +66,7 @@ function M.draw()
   if currentState and currentState.draw then
     currentState.draw()
   end
+  if M.overlay then M.overlay.draw() end
 end
 
 -- ---------------------------------------------------------
@@ -68,6 +76,10 @@ end
 --   key = string del tasto premuto
 -- ---------------------------------------------------------
 function M.keypressed(key)
+  if M.overlay then
+    if M.overlay.keypressed then M.overlay.keypressed(key) end
+    return
+  end
   if currentState and currentState.keypressed then
     currentState.keypressed(key)
   end
@@ -79,6 +91,10 @@ end
 -- istouch = true se è un dito sullo schermo (telefono).
 -- ---------------------------------------------------------
 function M.mousepressed(x, y, button, istouch)
+  if M.overlay then
+    if M.overlay.mousepressed then M.overlay.mousepressed(x, y, button, istouch) end
+    return
+  end
   if currentState and currentState.mousepressed then
     currentState.mousepressed(x, y, button, istouch)
   end
@@ -89,6 +105,10 @@ end
 -- dita del touchpad) allo stato corrente. dy > 0 = verso l'alto.
 -- ---------------------------------------------------------
 function M.wheelmoved(dx, dy)
+  if M.overlay then
+    if M.overlay.wheelmoved then M.overlay.wheelmoved(dx, dy) end
+    return
+  end
   if currentState and currentState.wheelmoved then
     currentState.wheelmoved(dx, dy)
   end
