@@ -154,6 +154,9 @@ function love.load(args)
     require("games.chesspuzzles"),
     require("games.words"),
     require("games.invaders"),
+    require("games.crates"),
+    require("games.lights"),
+    require("games.slide"),
   }
   -- Alcuni giochi sono pensati solo per il PC (desktopOnly = true nella
   -- scheda): sul telefono non entrano nella lista, quindi non compaiono

@@ -49,6 +49,9 @@ omarcade/                 -- la radice della repo è anche il plugin di Omarchy
 | `chess.lua` | Le regole degli scacchi senza grafica: FEN, mosse legali, scacco/matto/stallo, arrocco, en passant, promozione, notazione, risolutore "matto in n" |
 | `chesspieces.lua` | I pezzi degli scacchi disegnati a punti 9x9 |
 | `minimax.lua` | Negamax con alpha-beta per i giochi a turni a due; può pensare "a fette" in una coroutine |
+| `history.lua` | La storia delle mosse: pila di stati con `push`, `undo`, `redo`, `reset` (che si annulla), `seek`; senza `love.*` (CRATES, LIGHTS, SLIDE) |
+| `levelmenu.lua` | Il menu dei giochi a livelli: PLAY / DEMO / BACK e il selettore ◀ livello ▶ con i livelli da sbloccare |
+| `levelscores.lua` | Record "chiave valore" su file, più basso è meglio (minimo di passi per livello, tempo...) |
 | `arrange.lua` | Per i giochi a griglia: colonne ai lati e griglia ingrandita, oppure griglia sopra e colonne sotto |
 | `sfx.lua` | Mini synth: `pluck`, `bell` (FM), `arp`, `click`; suoni comuni `move`, `select`, `win`, `lose` |
 
