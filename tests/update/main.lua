@@ -20,6 +20,12 @@ end
 -- 1) Parti pure
 -- ---------------------------------------------------------
 local function unit()
+  -- un "sha" strano nel file VERSION non entra nei comandi della shell
+  check(Update.safeRef("b922a19") == "b922a19" and Update.safeRef("HEAD") == "HEAD", "safeRef: sha e HEAD passano")
+  check(Update.safeRef("x; rm -rf ~") == "HEAD" and Update.safeRef(nil) == "HEAD" and Update.safeRef("$(id)") == "HEAD", "safeRef: il resto diventa HEAD")
+  for _, st in ipairs(Update.checkSteps({ os = "Linux", repo = "/tmp/r", ref = "abc; touch /tmp/x" })) do
+    check(not st.cmd:find("touch", 1, true), "checkSteps non contiene il ref non valido")
+  end
   local v = Update.parseVersionFile("sha=abc123\nrepo=/home/me/My Games/LUA\r\ninstaller=linux\n")
   check(v.sha == "abc123" and v.repo == "/home/me/My Games/LUA" and v.installer == "linux",
     "file VERSION letto male")

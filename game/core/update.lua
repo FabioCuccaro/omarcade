@@ -89,8 +89,16 @@ end
 -- I comandi del controllo, in ordine. Ognuno ha un nome (id)
 -- che M.interpret usa per leggere la sua uscita.
 -- ---------------------------------------------------------
+-- Un commit valido per git: solo cifre esadecimali (4-40), oppure HEAD.
+-- Il valore arriva da un file (VERSION) e finisce in un comando della
+-- shell: qualunque altra cosa diventa HEAD, così niente può "uscire".
+function M.safeRef(ref)
+  if type(ref) == "string" and (ref == "HEAD" or ref:match("^%x%x%x%x+$")) and #ref <= 40 then return ref end
+  return "HEAD"
+end
+
 function M.checkSteps(ctx)
-  local ref = ctx.ref or "HEAD"
+  local ref = M.safeRef(ctx.ref)
   local fetch = "-c http.lowSpeedLimit=1000 -c http.lowSpeedTime=15 fetch --quiet --no-tags "
     .. M.REMOTE .. " " .. M.BRANCH
   -- se c'è il comando timeout (Linux), al massimo 40 secondi
