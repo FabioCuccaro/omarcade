@@ -23,6 +23,9 @@ local function unit()
   -- un "sha" strano nel file VERSION non entra nei comandi della shell
   check(Update.safeRef("b922a19") == "b922a19" and Update.safeRef("HEAD") == "HEAD", "safeRef: sha e HEAD passano")
   check(Update.safeRef("x; rm -rf ~") == "HEAD" and Update.safeRef(nil) == "HEAD" and Update.safeRef("$(id)") == "HEAD", "safeRef: il resto diventa HEAD")
+  check(Update.safeRepo([[C:\Games\omarcade]], "Windows") == [[C:\Games\omarcade]], "safeRepo: percorso normale")
+  check(Update.safeRepo([[C:\a&calc\omarcade]], "Windows") == nil and Update.safeRepo("C:\\100%\\x", "Windows") == nil, "safeRepo: & e % su Windows no")
+  check(Update.safeRepo("/home/me/a&b", "Linux") == "/home/me/a&b", "safeRepo: su Linux le virgolette bastano")
   for _, st in ipairs(Update.checkSteps({ os = "Linux", repo = "/tmp/r", ref = "abc; touch /tmp/x" })) do
     check(not st.cmd:find("touch", 1, true), "checkSteps non contiene il ref non valido")
   end

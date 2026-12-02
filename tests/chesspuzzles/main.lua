@@ -133,6 +133,10 @@ function love.load()
   check(Ui.toastText == "SAVE FAILED", "un salvataggio fallito mostra SAVE FAILED")
   love.filesystem.write = realWrite
   check(require("core.save").write("chesspuzzles-test.txt", "ok\n"), "un salvataggio riuscito restituisce true")
+  check(love.filesystem.read("chesspuzzles-test.txt") == "ok\n" and not love.filesystem.getInfo("chesspuzzles-test.txt.tmp"),
+    "salvataggio atomico: file giusto, niente .tmp rimasto")
+  check(require("core.save").write("chesspuzzles-test.txt", "two\n") and love.filesystem.read("chesspuzzles-test.txt") == "two\n",
+    "salvataggio atomico sopra un file che c'è già")
   love.filesystem.remove("chesspuzzles-test.txt")
 
   print(string.format("tempo %.1f s", love.timer.getTime() - t0))
