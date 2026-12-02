@@ -34,6 +34,11 @@ local Game = {
   title = "SNAKE",          -- in inglese, maiuscolo
   info  = "EAT · 1P",       -- riga piccola sotto il titolo nella cartuccia
   category = "arcade",      -- arcade / logic / cards / board (launcher/categories.lua)
+  rules = {                 -- schermata RULES (core/rules.lua), in inglese
+    { "GOAL", "Eat the orange food to grow." },
+    { "KEYS", "Arrows turn · P pause · ESC menu" },
+    { "TOUCH", "Swipe to turn" },
+  },
 }
 
 function Game.load()        -- UNA volta all'avvio: stati e suoni
@@ -162,3 +167,14 @@ Si lancia dalla cartella della repo con `love tests/snake`.
 - Screenshot in `docs/screenshots/` (`snake-menu.png`, `snake-play.png`, `snake-gameover.png`).
 - Una sezione nel [Manuale](manuale.md) con comandi e "cosa si impara", e una riga nella tabella dei giochi del [README](../README.md) (in inglese).
 - Una riga nella pagina [Giochi](giochi.md) di questa wiki.
+
+## Le regole (RULES)
+
+Ogni scheda ha `rules`: sezioni `{ "TITOLO", "riga", "riga", ... }` (scopo, comandi
+tastiera e touch, punteggio). Le righe non vanno a capo da sole: devono stare in
+`Rules.TEXT_W` pixel (circa 42 caratteri), e `love tests/rules` lo controlla per
+tutti i giochi. La schermata si apre da sola dalla pausa comune (pulsante RULES di
+`core/pause.lua`); nel menu del gioco basta una riga
+`{ id = "rules", tag = "RULES", text = "How to play · keys · scoring" }` prima di BACK
+e, in `choose()`, `if item.id == "rules" then Rules.open() return end`
+(i menu a livelli di `core/levelmenu.lua` lo fanno già).

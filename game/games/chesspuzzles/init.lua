@@ -19,6 +19,30 @@ local Game = {
   title = "CHESS PUZZLES",
   info  = "MATE IN 1-2-3 · 1P",
   category = "logic",
+  -- Le regole (schermata RULES, vedi core/rules.lua)
+  rules = {
+    { "GOAL",
+      "Find the checkmate: mate in 1, 2 or 3.",
+      "Every move you play must force it.",
+    },
+    { "MOVES",
+      "Right move: the opponent answers.",
+      "Wrong move: the piece goes back.",
+    },
+    { "KEYS",
+      "Arrows move · ENTER pick / move",
+      "BKSP cancel · H hint · N next puzzle",
+      "P pause · ESC menu",
+    },
+    { "TOUCH",
+      "Tap a piece, then tap a square",
+      "Buttons: HINT, SOLUTION, RETRY, NEXT",
+    },
+    { "SCORE",
+      "Solved alone: orange tile in the menu.",
+      "With a hint or the solution: it shows.",
+    },
+  },
 }
 
 function Game.load()

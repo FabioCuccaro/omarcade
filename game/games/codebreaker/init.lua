@@ -18,6 +18,30 @@ local Game = {
   title = "CODEBREAKER",
   info  = "GUESS THE CODE · 1P",
   category = "logic",
+  -- Le regole (schermata RULES, vedi core/rules.lua)
+  rules = {
+    { "GOAL",
+      "Find the secret code of 4 symbols",
+      "(5 in HARD) in 10 tries.",
+    },
+    { "CLUES",
+      "Orange dot: right symbol, right place.",
+      "Ring: right symbol, wrong place.",
+      "Small grey dot: not in the code.",
+    },
+    { "KEYS",
+      "1-6 put a symbol · ←/→ move the slot",
+      "↑/↓ change it · BKSP delete · ENTER try",
+    },
+    { "TOUCH",
+      "Use the keypad: 1-6, DEL, OK",
+      "Tap a slot in the row to pick it",
+    },
+    { "LEVELS",
+      "EASY: no repeats. NORMAL: repeats.",
+      "HARD: 5 symbols, with repeats.",
+    },
+  },
 }
 
 function Game.load()

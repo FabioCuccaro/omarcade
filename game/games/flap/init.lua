@@ -17,6 +17,24 @@ local Game = {
   title = "FLAP",
   info  = "ONE BUTTON · 1P",
   category = "arcade",
+  -- Le regole (schermata RULES, vedi core/rules.lua)
+  rules = {
+    { "GOAL",
+      "Fly through the gaps between pillars.",
+      "Touching a pillar or the floor ends it.",
+    },
+    { "KEYS",
+      "SPACE, ↑ or ENTER flap · P pause",
+      "R new game · ESC menu",
+    },
+    { "TOUCH",
+      "Tap anywhere on the display to flap",
+    },
+    { "SCORE",
+      "One point per pillar passed.",
+      "It gets faster as the score grows.",
+    },
+  },
 }
 
 function Game.load()

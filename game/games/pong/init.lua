@@ -21,6 +21,25 @@ local Game = {
   title = "PONG",
   info  = "PADDLES · 1-2P",
   category = "arcade",
+  -- Le regole (schermata RULES, vedi core/rules.lua)
+  rules = {
+    { "GOAL",
+      "Hit the ball past the other paddle.",
+      "First to 5 points wins the match.",
+    },
+    { "KEYS",
+      "W/S move your paddle (A/D if vertical)",
+      "2P: player two uses ↑/↓ (←/→)",
+      "P pause · ESC menu",
+    },
+    { "TOUCH",
+      "Drag in your half to move your paddle",
+      "2P: lay the phone flat between you",
+    },
+    { "TIP",
+      "Hit with the paddle edge for a sharp angle",
+    },
+  },
 }
 
 function Game.load()

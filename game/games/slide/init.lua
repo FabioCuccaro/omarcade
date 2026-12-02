@@ -18,6 +18,26 @@ local Game = {
   title = "SLIDE",
   info  = "IN ORDER · 1P",
   category = "logic",
+  -- Le regole (schermata RULES, vedi core/rules.lua)
+  rules = {
+    { "GOAL",
+      "Put the tiles in order, 1 to the last,",
+      "with the hole in the bottom right corner.",
+    },
+    { "KEYS",
+      "Arrows or WASD slide a tile into the hole",
+      "(↑ moves up the tile below it)",
+      "U undo · Y redo · R reset · N new · P pause",
+    },
+    { "TOUCH",
+      "Tap a tile in the hole's row or column",
+      "(the tiles between slide too) or swipe",
+    },
+    { "SCORE",
+      "Fewer moves and less time is better.",
+      "Sizes: 3x3, 4x4 and 5x5.",
+    },
+  },
 }
 
 function Game.load()

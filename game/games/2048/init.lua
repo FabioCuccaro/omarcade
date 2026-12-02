@@ -20,6 +20,24 @@ local Game = {
   title = "2048",
   info  = "MERGE · 1P",
   category = "logic",
+  -- Le regole (schermata RULES, vedi core/rules.lua)
+  rules = {
+    { "GOAL",
+      "Slide the tiles: two equal tiles merge",
+      "into one. Reach the 2048 tile.",
+    },
+    { "KEYS",
+      "Arrows slide all tiles · U undo",
+      "R new game · ESC menu",
+    },
+    { "TOUCH",
+      "Swipe to slide · UNDO in the top bar",
+    },
+    { "SCORE",
+      "Each merge adds the new tile value.",
+      "Game over when no tile can move.",
+    },
+  },
 }
 
 function Game.load()

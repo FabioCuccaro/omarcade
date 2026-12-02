@@ -16,6 +16,23 @@ local Game = {
   title = "CONNECT 4",
   info  = "DROP · 1-2P",
   category = "board",
+  -- Le regole (schermata RULES, vedi core/rules.lua)
+  rules = {
+    { "GOAL",
+      "Drop discs to make four in a row:",
+      "across, down or diagonal. You are DARK.",
+    },
+    { "KEYS",
+      "←/→ choose the column · ENTER drop",
+      "1-7 drop directly · P pause · ESC menu",
+    },
+    { "TOUCH",
+      "Tap a column to drop the disc",
+    },
+    { "DRAW",
+      "The grid is full and no one has four.",
+    },
+  },
 }
 
 function Game.load()

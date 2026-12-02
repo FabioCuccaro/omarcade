@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.fabiocuccaro.omarcade",
   "name": "OmArcade",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "author": "Fabio Cuccaro",
   "license": "MIT",
   "description": "A pocket game console for Omarchy: twenty small games (Pong, Snake, Quatris, Invaders, 2048, Minesweeper, Words, Crates, Solitaire, Checkers, Reversi, Flap, Codebreaker, Chess Puzzles and more) in one LÖVE app, styled like a grey synth with a dot-matrix display. Requires LÖVE 11.5, installed separately (sudo pacman -S love).",

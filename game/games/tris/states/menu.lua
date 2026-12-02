@@ -9,6 +9,7 @@
 local Registry         = require("games.tris.registry")
 local PlatformRegistry = require("core.registry")   -- per tornare al launcher
 local StateManager     = require("core.state_manager")
+local Rules            = require("core.rules")
 local L                = require("core.layout")
 local Fonts            = require("core.fonts")
 local Sfx              = require("core.sfx")
@@ -33,6 +34,7 @@ local ITEMS = {
   { id = "cpu",  tag = "CPU",  text = "You (X) vs the computer (O)" },
   { id = "2p",   tag = "2P",   text = "Two players, taking turns" },
   { id = "demo", tag = "DEMO", text = "The computer plays by itself" },
+  { id = "rules", tag = "RULES",  text = "How to play · keys · scoring" },
   { id = "back", tag = "BACK", text = "Back to the game collection" },
 }
 
@@ -41,7 +43,7 @@ local level = S.DEFAULT_LEVEL
 local cursorY = 0
 
 local LIST_Y = 170
-local ROW_H = 34
+local ROW_H = 28   -- 28 e non 34: c'è la riga RULES in più
 local levelRects = {}  -- le pillole della difficoltà (coordinate del display), per il tocco
 local lastMouse = { x = -1, y = -1 }
 
@@ -69,6 +71,10 @@ end
 
 local function choose(index)
   local item = ITEMS[index]
+  if item.id == "rules" then
+    Rules.open()
+    return
+  end
   if item.id == "back" then
     Sfx.play("select", 0.5)
     StateManager.switch(PlatformRegistry.launcher)
@@ -112,7 +118,7 @@ function M.draw()
 
   local listX = W / 2 - 200
   love.graphics.setColor(Ui.C.accent)
-  love.graphics.rectangle("fill", listX - 4, cursorY - 6, 400, ROW_H - 6, 3)
+  love.graphics.rectangle("fill", listX - 4, cursorY - 4, 400, ROW_H - 6, 3)
 
   for i, item in ipairs(ITEMS) do
     local y = LIST_Y + (i - 1) * ROW_H

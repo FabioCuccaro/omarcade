@@ -17,6 +17,27 @@ local Game = {
   title = "LIGHTS",
   info  = "SWITCH OFF · 1P",
   category = "logic",
+  -- Le regole (schermata RULES, vedi core/rules.lua)
+  rules = {
+    { "GOAL",
+      "Turn every light off.",
+      "Pressing a key flips it and the keys",
+      "above, below, left and right of it.",
+    },
+    { "KEYS",
+      "Arrows or WASD move · ENTER press",
+      "U undo · Y redo · R reset · H hint",
+      "N next level · P pause · ESC menu",
+    },
+    { "TOUCH",
+      "Tap a key to press it",
+      "UNDO, REDO, RESET, HINT in the top bar",
+    },
+    { "SCORE",
+      "Fewer presses is better. PAR is the",
+      "fewest possible. Finish to unlock next.",
+    },
+  },
 }
 
 function Game.load()

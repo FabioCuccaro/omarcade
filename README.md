@@ -6,7 +6,7 @@ synthesised in code. Click the icon in the bar, pick a cartridge, play.
 
 ![OmArcade launcher](preview.png)
 
-> **Status: early (0.5.0).** New games get added over time.
+> **Status: early (0.6.0).** New games get added over time.
 
 ## Games
 
@@ -45,7 +45,9 @@ synthesised in code. Click the icon in the bar, pick a cartridge, play.
 | ![Crates](docs/screenshots/crates-play.png) | ![Lights](docs/screenshots/lights-play.png) | ![Slide](docs/screenshots/slide-play.png) |
 | Push every crate onto a target: 14 hand-made levels, tap to walk, unlimited undo and redo, par for each level, demo | Switch off the 5x5 grid: every key flips itself and its neighbours. 50 levels, always solvable, hints, unlimited undo, demo | Sliding tiles in 3x3, 4x4 or 5x5, always solvable, moves and time, unlimited undo, demo |
 
-Every game keeps its own high scores and settings. The launcher opens on four
+Every game keeps its own high scores and settings, and explains itself: RULES in
+its menu (or in the pause menu, mid-game) shows the goal, the keys, the touch
+gestures and the scoring. The launcher opens on four
 **categories** (ARCADE, LOGIC, CARDS and BOARD); each one holds its games in
 pages of six cartridges, so there is room for more. Esc (or BACK on the phone, or a
 right click) goes back to the categories.
@@ -159,7 +161,7 @@ docs/                project wiki, in Italian
 ```bash
 love game                          # run from the repository
 love game --open snake             # open one game directly
-love tests/snake                   # rules tests (also tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, crates, lights, slide, history, chess, update, migrate)
+love tests/snake                   # rules tests (also rules, tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, crates, lights, slide, history, chess, update, migrate)
 bash tests/plugin/check.sh         # manifest and catalog checks
 omarchy plugin validate "$PWD"     # the real validator, on Omarchy
 ```
