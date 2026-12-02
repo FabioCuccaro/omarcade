@@ -21,7 +21,8 @@ Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il cam
 
 ### Le categorie e le pagine del launcher
 
-Il launcher si apre sulle **categorie** (ARCADE, LOGIC, CARDS, BOARD, ALL GAMES): ogni cartuccia
+Il launcher si apre sulle **categorie** (ARCADE, LOGIC, CARDS, BOARD), in una sola pagina 2 x 2
+senza slot vuoti (in verticale una colonna): ogni cartuccia
 mostra le icone dei primi quattro giochi e quanti ne ha. `Invio` (o un tocco) la apre, `Esc`
 (BACK sul telefono, `Backspace` o il tasto destro) torna alle categorie. Tornando da una partita
 si resta nella categoria da cui si è partiti.
@@ -34,10 +35,6 @@ Dentro una categoria i giochi stanno in **pagine da 6 slot** (3 x 2, oppure 2 x 
 come su un nastro: c'è sempre almeno uno slot libero, e quando i giochi riempiono una pagina ne
 compare una nuova da sola. Sotto la griglia un indicatore a punti (la pagina attuale è la "pillola"
 arancione) e `PAGE 01 / 02`; ai lati due frecce a punti, spente se da quella parte non c'è niente.
-
-| ALL GAMES, pagina 2 |
-|---------------------|
-| ![pagina 2](screenshots/launcher-page2.png) |
 
 | Comando | Azione |
 |---------|--------|
