@@ -9,6 +9,7 @@
 -- Una riga per velocità: porte migliori e partite giocate.
 -- =========================================================
 
+local Save = require("core.save")
 local M = {}
 
 local FILE = "flap-record.txt"
@@ -38,7 +39,7 @@ local function save()
   for _, id in ipairs(IDS) do
     out[#out + 1] = string.format("%s %d %d\n", id, M.best[id], M.played[id])
   end
-  love.filesystem.write(FILE, table.concat(out))
+  Save.write(FILE, table.concat(out))
 end
 
 -- A fine partita: true se le porte sono un nuovo record

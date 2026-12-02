@@ -25,6 +25,7 @@
 -- la volta dopo il gioco riparte a schermo intero.
 -- =========================================================
 
+local Save = require("core.save")
 local L        = require("core.layout")
 local Fonts    = require("core.fonts")
 local Platform = require("core.platform")
@@ -122,7 +123,7 @@ function M.toggleFullscreen()
   if Platform.mobile then return end
   local full = not love.window.getFullscreen()
   love.window.setFullscreen(full, "desktop")
-  love.filesystem.write(FILE, "fullscreen " .. (full and 1 or 0) .. "\n")
+  Save.write(FILE, "fullscreen " .. (full and 1 or 0) .. "\n")
 end
 
 -- ---------------------------------------------------------

@@ -11,6 +11,7 @@
 -- Le partite a 2 giocatori e la demo non contano.
 -- =========================================================
 
+local Save = require("core.save")
 local M = {}
 
 local FILE = "reversi-record.txt"
@@ -41,7 +42,7 @@ local function save()
     local s = M.stats[id]
     out[#out + 1] = string.format("%s %d %d %d %d", id, s.wins, s.losses, s.draws, s.best)
   end
-  love.filesystem.write(FILE, table.concat(out, "\n") .. "\n")
+  Save.write(FILE, table.concat(out, "\n") .. "\n")
 end
 
 -- ---------------------------------------------------------

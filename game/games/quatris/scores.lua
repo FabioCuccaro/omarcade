@@ -10,6 +10,7 @@
 -- partite diverse: ognuno è un record a sé).
 -- =========================================================
 
+local Save = require("core.save")
 local M = {}
 
 local FILE = "quatris-record.txt"
@@ -26,7 +27,7 @@ function M.load()
 end
 
 local function save()
-  love.filesystem.write(FILE, string.format("best %d\nlines %d\nlevel %d\n", M.best, M.lines, M.level))
+  Save.write(FILE, string.format("best %d\nlines %d\nlevel %d\n", M.best, M.lines, M.level))
 end
 
 -- ---------------------------------------------------------

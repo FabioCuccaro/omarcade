@@ -8,6 +8,7 @@
 -- tentativi con cui hai trovato il codice (0 = mai). La demo non conta.
 -- =========================================================
 
+local Save = require("core.save")
 local M = {}
 
 local FILE = "codebreaker-record.txt"
@@ -37,7 +38,7 @@ local function save()
     local s = M.stats[id]
     out[#out + 1] = string.format("%s %d %d %d", id, s.played, s.won, s.best)
   end
-  love.filesystem.write(FILE, table.concat(out, "\n") .. "\n")
+  Save.write(FILE, table.concat(out, "\n") .. "\n")
 end
 
 -- A fine partita. Restituisce true se i tentativi sono un nuovo record.

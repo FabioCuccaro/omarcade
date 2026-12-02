@@ -8,6 +8,7 @@
 -- best = punteggio migliore, tile = tessera più grande mai fatta.
 -- =========================================================
 
+local Save = require("core.save")
 local M = {}
 
 local FILE = "2048-record.txt"
@@ -26,7 +27,7 @@ function M.load()
 end
 
 local function save()
-  love.filesystem.write(FILE, string.format("best %d\ntile %d\n", M.best, M.tile))
+  Save.write(FILE, string.format("best %d\ntile %d\n", M.best, M.tile))
 end
 
 -- ---------------------------------------------------------

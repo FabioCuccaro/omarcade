@@ -11,6 +11,7 @@
 -- dopo non te lo toglie. La demo non conta.
 -- =========================================================
 
+local Save = require("core.save")
 local M = {}
 
 local FILE = "chesspuzzles-progress.txt"
@@ -23,7 +24,9 @@ function M.load()
   if not love.filesystem.getInfo(FILE) then return end
   for line in love.filesystem.lines(FILE) do
     local id, st = line:match("^(%S+)%s+(%d)")
-    if id then M.state[id] = tonumber(st) end
+    -- (uno stato fuori da 1-3, file rovinato o scritto a mano, si ignora)
+    st = tonumber(st)
+    if id and st and st >= M.SEEN and st <= M.CLEAN then M.state[id] = st end
   end
 end
 
@@ -33,7 +36,7 @@ local function save()
   table.sort(ids)
   local out = {}
   for _, id in ipairs(ids) do out[#out + 1] = id .. " " .. M.state[id] end
-  love.filesystem.write(FILE, table.concat(out, "\n") .. "\n")
+  Save.write(FILE, table.concat(out, "\n") .. "\n")
 end
 
 function M.get(id) return M.state[id] or 0 end
