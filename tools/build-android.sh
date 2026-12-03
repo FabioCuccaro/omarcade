@@ -156,9 +156,33 @@ if [ ! -f "$LA/gradlew" ]; then
 fi
 [ "$(git -C "$LA" rev-parse HEAD)" = "$LA_COMMIT" ] ||
   die "love-android in $LA non è il commit $LA_COMMIT del tag $LA_TAG: cancella $LA e riprova"
-# Ogni volta si riparte dai file originali: le modifiche le rifacciamo sotto
-git -C "$LA" checkout --quiet -- gradle.properties app/src/main/res
-git -C "$LA" clean --quiet -fd app/src/main/res app/src/embed/assets
+# Ogni volta si riparte dai file originali del commit fissato, anche se la
+# cartella arriva da una build vecchia (o, prima, da una cache): i file
+# tracciati tornano come nel commit, quelli in più spariscono.
+git -C "$LA" reset --quiet --hard "$LA_COMMIT"
+git -C "$LA" clean --quiet -ffd
+# I sottomoduli (SDL, LuaJIT, OpenAL...): ognuno al commit che il commit
+# fissato registra (gitlink), con i file ricreati da git. Poi si controlla:
+# se un sottomodulo è su un altro commit o ha file cambiati/in più, ci si ferma
+# invece di compilare codice che nessuno ha verificato.
+git -C "$LA" submodule sync --quiet --recursive
+git -C "$LA" submodule update --quiet --init --recursive --force --checkout
+git -C "$LA" submodule foreach --quiet --recursive 'git reset --quiet --hard HEAD && git clean --quiet -ffdx'
+verify_submodules() {
+  local bad
+  # "-" = non inizializzato, "+" = commit diverso dal gitlink, "U" = conflitto
+  bad="$(git -C "$LA" submodule status --recursive | grep -v '^ ' || true)"
+  [ -z "$bad" ] || die "sottomoduli di love-android non al commit fissato:
+$bad
+cancella $LA e riprova"
+  # file cambiati o in più dentro un sottomodulo ("-dirty")
+  git -C "$LA" diff --quiet --ignore-submodules=none "$LA_COMMIT" -- $(git -C "$LA" config -f .gitmodules --get-regexp '\.path$' | cut -d' ' -f2) ||
+    die "un sottomodulo di love-android ha file modificati: cancella $LA e riprova"
+  git -C "$LA" submodule foreach --quiet --recursive '[ -z "$(git status --porcelain --untracked-files=all --ignored)" ]' ||
+    die "un sottomodulo di love-android ha file in più: cancella $LA e riprova"
+}
+verify_submodules
+say "love-android verificato: $LA_COMMIT e sottomoduli ai commit registrati"
 
 # ---------------------------------------------------------
 # 3) Versione: quella di manifest.json + il commit
@@ -221,8 +245,10 @@ say "Compilo ($MODE): la prima volta ci vuole qualche minuto"
 if [ "$MODE" = "release" ]; then TASK=assembleEmbedNoRecordRelease; else TASK=assembleEmbedNoRecordDebug; fi
 # Si compila solo il commit fissato (lo stesso di LA_COMMIT, scritto per esteso:
 # il controllo di sicurezza del catalogo di Omarchy vuole lo SHA letterale).
-git -C "$LA" checkout --quiet --detach 55feb38fa144f4734c26742389f279fb07d955c0 &&
-  (cd "$LA" && ./gradlew --quiet --console=plain "$TASK")
+git -C "$LA" checkout --quiet --detach 55feb38fa144f4734c26742389f279fb07d955c0
+# di nuovo subito prima di Gradle: i sottomoduli sono ancora quelli verificati
+verify_submodules
+(cd "$LA" && ./gradlew --quiet --console=plain "$TASK")
 
 if [ "$MODE" = "release" ]; then
   APK_IN="$(ls "$LA"/app/build/outputs/apk/embedNoRecord/release/*.apk | head -n1)"
