@@ -200,8 +200,10 @@ function love.load()
     "d...d...",
   })
   -- a1-b2 si fa mangiare (c3xa1), e1-d2 / e1-f2 no
-  mv = Logic.cpuMove(p, S.LEVELS[2], love.math.random)
+  mv = Logic.cpuMove(p, S.LEVELS[2], function() return 0.5 end)
   check(mv.from == sq("e1"), "MEDIUM does not hang a piece")
+  mv = Logic.cpuMove(p, S.LEVELS[2], function() return 0 end)
+  check(mv.from == sq("a1") and mv.path[1] == sq("b2"), "MEDIUM can blunder")
 
   -- 10. Partite intere: i livelli più forti battono quelli deboli
   local function match(lvDark, lvLight, maxPlies)
