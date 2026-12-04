@@ -150,6 +150,11 @@ install() {
   migrate_old
   # Modo della finestra: se non lo dici, resta quello dell'installazione precedente
   if [ -z "$mode" ] && [ -f "$APPDIR/mode" ]; then mode="$(cat "$APPDIR/mode")"; fi
+  # Il modo salvato finisce nel comando generato: si accettano solo i valori previsti
+  case "$mode" in
+    ""|auto|--fullscreen|--windowed) ;;
+    *) say "Warning: unknown saved window mode ignored."; mode="" ;;
+  esac
   [ "$mode" = auto ] && mode=""
   ensure_love
   mkdir -p "$APPDIR" "$BIN" "$(dirname "$DESKTOP")" "$(dirname "$ICON")"

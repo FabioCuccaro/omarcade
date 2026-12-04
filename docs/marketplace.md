@@ -229,15 +229,21 @@ si riconosce dall'id `io.github.fabiocuccaro.omarcade` e dall'autore.
 **Versioni nuove.** Lo snapshot verificato resta `0.6.0` finché non si chiede una nuova
 verifica con il modulo "Plugin verification" del catalogo (vedi sopra, *Come si invia*).
 
-**Seguiti non bloccanti** chiesti dal maintainer nell'ultima review (ancora da fare al
-4/12/2026):
+**Seguiti non bloccanti** chiesti dal maintainer nell'ultima review, tutti fatti dopo
+l'approvazione (arrivano nel catalogo con la prossima verifica):
 
 - **Low**, `game/assets/fonts/LICENSE-JetBrainsMono.txt`: i font JetBrains Mono 2.304 sono
-  sotto SIL OFL 1.1, il file contiene invece il testo Apache 2.0; va messo il testo OFL
-  ufficiale.
+  sotto SIL OFL 1.1, il file conteneva invece il testo Apache 2.0. Fatto: ora c'è il testo
+  `OFL.txt` ufficiale della release 2.304.
 - **Medium**, `game/core/update_thread.lua` e `game/core/migrate.lua`: un limite di byte per
   l'output dei comandi del controllo aggiornamenti e per i file copiati dalla migrazione.
+  Fatto: l'output di ogni comando si legge a pezzi e oltre 64 KB il passo fallisce; la
+  migrazione copia file fino a 4 MB l'uno e 16 MB in tutto (prima i più piccoli), gli altri
+  restano nella cartella vecchia e lo dice il log.
 - **Low**, `tools/install-linux.sh`: accettare solo i modi della finestra previsti prima di
-  scriverli nel lanciatore generato.
+  scriverli nel lanciatore generato. Fatto: passano solo `auto`, `--fullscreen` e
+  `--windowed` (o niente); un valore diverso si ignora con un avviso.
 - **Medium**, `tools/build.sh`: verificare `rcedit` (scaricato o in cache) con un hash fisso
-  prima di eseguirlo.
+  prima di eseguirlo. Fatto: la copia in `build/` si usa solo se il suo sha256 è quello di
+  `rcedit-x64.exe` v2.0.0 fissato nello script; se no si scarica di nuovo e, se l'hash
+  ancora non torna (o manca `sha256sum`), si fa l'exe senza icona.

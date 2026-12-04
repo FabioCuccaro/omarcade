@@ -18,7 +18,9 @@
 # di Windows mostra il nostro logo e non il cuore di LÖVE.
 # rcedit si cerca così: variabile RCEDIT, poi rcedit / rcedit-x64.exe
 # nel PATH, poi build/rcedit-x64.exe; se manca lo si scarica da GitHub
-# (electron/rcedit). Da Linux/macOS serve wine per farlo girare.
+# (electron/rcedit). La copia in build/ (scaricata o in cache) si usa
+# solo se il suo sha256 è quello fissato in RCEDIT_SHA256.
+# Da Linux/macOS serve wine per farlo girare.
 # Senza rcedit l'exe funziona lo stesso, solo con l'icona di LÖVE.
 # Lo script funziona da Linux, macOS o Git Bash su Windows.
 # =========================================================
@@ -36,6 +38,20 @@ make_love() {
 }
 
 RCEDIT_URL="https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe"
+# sha256 di rcedit-x64.exe v2.0.0 (dalla release ufficiale): la copia
+# scaricata o in cache in build/ si usa solo se l'hash è questo.
+RCEDIT_SHA256="3e7801db1a5edbec91b49a24a094aad776cb4515488ea5a4ca2289c400eade2a"
+
+sha256_of() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1
+  elif command -v shasum >/dev/null 2>&1; then shasum -a 256 "$1" | cut -d' ' -f1
+  fi
+}
+
+# 0 se il file ha l'hash fissato (senza strumenti per l'hash: no)
+rcedit_ok() {
+  [ -f "$1" ] && [ "$(sha256_of "$1")" = "$RCEDIT_SHA256" ]
+}
 
 # Stampa il comando per lanciare rcedit (vuoto se non si può)
 find_rcedit() {
@@ -45,9 +61,19 @@ find_rcedit() {
   fi
   if [ -z "$exe" ]; then
     exe="$OUT/rcedit-x64.exe"
+    if [ -f "$exe" ] && ! rcedit_ok "$exe"; then
+      echo "ATTENZIONE: $exe non ha l'hash atteso, lo scarico di nuovo" >&2
+      rm -f "$exe"
+    fi
     if [ ! -f "$exe" ]; then
       echo "Scarico rcedit da $RCEDIT_URL" >&2
-      curl -fsSL -o "$exe" "$RCEDIT_URL" 2>/dev/null || { rm -f "$exe"; return 0; }
+      curl -fsSL -o "$exe.tmp" "$RCEDIT_URL" 2>/dev/null || { rm -f "$exe.tmp"; return 0; }
+      if ! rcedit_ok "$exe.tmp"; then
+        echo "ATTENZIONE: rcedit scaricato con un hash diverso da quello atteso (o manca sha256sum): non lo uso" >&2
+        rm -f "$exe.tmp"
+        return 0
+      fi
+      mv "$exe.tmp" "$exe"
     fi
   fi
   case "$(uname -s)" in
