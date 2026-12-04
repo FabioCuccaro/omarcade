@@ -19,7 +19,7 @@ local Arrange          = require("core.arrange")
 local Dot              = require("core.dotfont")
 local S                = require("games.solitaire.settings")
 local Scores           = require("games.solitaire.scores")
-local Cards            = require("games.solitaire.cards")
+local Cards            = require("core.cards")
 local Platform         = require("core.platform")
 
 local M = {}

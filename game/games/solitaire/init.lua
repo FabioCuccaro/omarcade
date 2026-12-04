@@ -11,7 +11,7 @@ local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
 local Registry     = require("games.solitaire.registry")
 local Scores       = require("games.solitaire.scores")
-local Cards        = require("games.solitaire.cards")
+local Cards        = require("core.cards")
 
 local Game = {
   id    = "solitaire",

@@ -118,6 +118,8 @@ chiama solo quelle presenti; `update` riceve sempre il passo fisso di 1/60 s.
   vedi Chess Puzzles.
 - Un gioco **a mosse** con UNDO? Usa `core/history.lua` (undo/redo/reset illimitati) e, se ha
   livelli, `core/levelmenu.lua` e `core/levelscores.lua`: vedi Crates, Lights e Slide.
+- Un gioco **di carte**? Le carte sono `core/cards.lua` (`{ r = 1..13, s = 1..4 }`) e il menu è
+  `core/cardmenu.lua`: vedi FreeCell, Blackjack e Hearts.
 - `Esc` dal menu torna al launcher:
   `StateManager.switch(require("core.registry").launcher)`.
 - Rispetta lo [stile](stile.md): palette `Ui.C`, testi in inglese, suoni da `core/sfx.lua`.

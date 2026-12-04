@@ -157,6 +157,9 @@ function love.load(args)
     require("games.crates"),
     require("games.lights"),
     require("games.slide"),
+    require("games.freecell"),
+    require("games.blackjack"),
+    require("games.hearts"),
     require("games.mill"),
   }
   -- Alcuni giochi sono pensati solo per il PC (desktopOnly = true nella

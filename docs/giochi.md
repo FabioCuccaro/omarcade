@@ -9,7 +9,7 @@ scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che c
 |-----------|--------|
 | ARCADE | Pong, Snake, Quatris, Breakout, Flap, Invaders |
 | LOGIC | Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words, Crates, Lights, Slide |
-| CARDS | Solitaire |
+| CARDS | Solitaire, FreeCell, Blackjack, Hearts |
 | BOARD | Checkers, Connect 4, Reversi, Mill |
 
 Dentro una categoria i giochi stanno in **pagine da 6 slot**, e ne compare una nuova da sola
@@ -43,6 +43,9 @@ quelli originali, così i record già salvati non si perdono.
 | Crates | `crates` | `games/crates/` | meno passi per ogni livello finito (sblocca il successivo) |
 | Lights | `lights` | `games/lights/` | meno pressioni per ogni livello finito (sblocca il successivo) |
 | Slide | `slide` | `games/slide/` | meno mosse, tempo migliore e partite risolte, per misura |
+| FreeCell | `freecell` | `games/freecell/` | giocate, vinte, serie attuale e migliore, tempo e mosse migliori |
+| Blackjack | `blackjack` | `games/blackjack/` | le fiches (si continua la volta dopo), il massimo raggiunto, mani, vinte, blackjack, ricariche |
+| Hearts | `hearts` | `games/hearts/` | partite, vinte, punteggio più basso in una vittoria, lune |
 | Mill | `mill` | `games/mill/` | vinte, perse, patte e vittoria più larga, per livello |
 
 I comandi completi e "cosa si impara" con ogni gioco sono nel [Manuale](manuale.md).
@@ -438,6 +441,65 @@ e poi trova la strada più corta.
 riga del buco nelle griglie pari) dice quali: il mescolamento ne sceglie una a caso e, se è
 impossibile, scambia due tessere. Il risolutore è IDA* con la distanza Manhattan e i conflitti in
 linea.
+
+## I giochi di carte: FreeCell, Blackjack, Hearts
+
+Tutti e tre usano le carte a punti di Solitaire (`core/cards.lua`) e lo stesso menu
+(`core/cardmenu.lua`: titolo, ventagli di carte, PLAY / DEMO / RULES / BACK, pillole della
+modalità, record). I record stanno in un file "chiave valore" (`core/levelscores.lua`, scritto
+con `core/save.lua`). Solo Lua: niente rete, niente comandi esterni.
+
+### FreeCell
+
+| Menu | Partita | Risolto | Tema scuro |
+|------|---------|---------|------------|
+| ![menu](screenshots/freecell-menu.png) | ![partita](screenshots/freecell-play.png) | ![fine](screenshots/freecell-won.png) | ![scuro](screenshots/freecell-dark.png) |
+
+Tutte le carte scoperte in 8 colonne, 4 celle libere in alto a sinistra e 4 fondazioni a destra.
+Le smazzate sono numerate da 1 a 32000 e sono **le stesse del FreeCell storico** (stesso
+generatore di numeri: la #1 comincia con JD 2D 9H JC...). Una fila ordinata si sposta tutta
+insieme se c'è posto: (celle libere + 1) x 2 per ogni colonna vuota. Le carte "sicure" (che
+nessuno può più usare) salgono da sole in fondazione; UNDO le rimette giù insieme alla mossa.
+Comandi come Solitaire (trascina, doppio clic, tasto destro, tocco lungo) più `C` per la cella.
+Sul telefono solo in orizzontale.
+
+**Si impara**: un risolutore vero. La demo cerca in profondità (le mosse in ordine di "voto":
+carte in fondazione, celle e colonne libere, quanto sono sepolte le prossime carte), senza mai
+tornare in una posizione già vista; gira in una coroutine, un pezzetto per frame, così lo schermo
+non si blocca. Risolve 11 delle prime 12 smazzate in un paio di secondi.
+
+### Blackjack
+
+| Puntata | Partita | Risultato | Verticale (scuro) |
+|---------|---------|-----------|-------------------|
+| ![puntata](screenshots/blackjack-bet.png) | ![partita](screenshots/blackjack-play.png) | ![fine](screenshots/blackjack-result.png) | ![verticale](screenshots/blackjack-tall.png) |
+
+Sabot di 6 mazzi (si rimescola quando ne resta un quarto), il banco sta fermo su ogni 17,
+blackjack paga 3:2, raddoppio su due carte, split fino a 4 mani (gli assi divisi prendono una carta
+sola). Si parte con 1000 fiches e si continua la volta dopo; a zero, REFILL ne ridà 1000 (e conta
+le ricariche). LEARN (o `T`, o la pillola TIP) incornicia la mossa della **strategia di base**.
+Pulsanti grandi HIT / STAND / DOUBLE / SPLIT, anche in verticale.
+
+**Si impara**: il "soft" (un asso che vale 11 finché non si sballa), una coda di passi a tempo per
+dare le carte una alla volta, e la strategia di base scritta come tabella di regole.
+
+### Hearts
+
+| Passaggio | Partita | Fine mano | Verticale |
+|-----------|---------|-----------|-----------|
+| ![passaggio](screenshots/hearts-pass.png) | ![partita](screenshots/hearts-play.png) | ![mano](screenshots/hearts-round.png) | ![verticale](screenshots/hearts-tall.png) |
+
+Tu (sotto) contro OVEST, NORD ed EST. Prima di ogni mano si passano 3 carte (a sinistra, a destra,
+di fronte, poi niente); apre il 2 di fiori; si risponde al seme; niente punti alla prima presa;
+i cuori si aprono solo dopo che qualcuno ne ha scaricato uno. Ogni cuori 1 punto, la donna di picche
+13; chi li prende tutti "spara alla luna" e dà 26 agli altri. A 100 punti vince chi ne ha meno.
+Le carte che non puoi giocare sono sbiadite, quelle ricevute hanno un punto arancio. CPU EASY (a
+caso) o NORMAL: passa le carte pericolose, sta sotto quando può, scarica la donna appena può (nei
+test vince 25 partite su 30 contro tre EASY).
+
+**Si impara**: un gioco a prese a quattro, con le regole "che cosa posso giocare adesso" in una
+funzione sola (`legal`), e un avversario a regole semplici che si prova facendo giocare 30 partite
+intere nei test.
 
 ## Mill
 
