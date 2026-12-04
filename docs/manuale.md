@@ -8,16 +8,16 @@ Si apre su una griglia di "cartucce": scegli il gioco con le frecce (o il mouse)
 
 ```sh
 love game                 # dalla cartella del repository
-love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, crates, lights, slide)
+love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, crates, lights, slide, freecell, blackjack, hearts)
 ```
 
-| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris | Checkers | Connect 4 | Simon | Reversi | Breakout | Solitaire | Flap | Codebreaker | Chess Puzzles | Words | Invaders | Crates | Lights | Slide |
-|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|
-| ![launcher](screenshots/launcher.png) | ![pong](screenshots/pong-play.png) | ![tris](screenshots/tris-play.png) | ![mine](screenshots/mines-play.png) | ![2048](screenshots/2048-play.png) | ![snake](screenshots/snake-play.png) | ![quatris](screenshots/quatris-play.png) | ![checkers](screenshots/checkers-play.png) | ![connect4](screenshots/connect4-play.png) | ![simon](screenshots/simon-play.png) | ![reversi](screenshots/reversi-play.png) | ![breakout](screenshots/breakout-play.png) | ![solitaire](screenshots/solitaire-play.png) | ![flap](screenshots/flap-play.png) | ![codebreaker](screenshots/codebreaker-play.png) | ![chesspuzzles](screenshots/chesspuzzles-play.png) | ![words](screenshots/words-play.png) | ![invaders](screenshots/invaders-play.png) | ![crates](screenshots/crates-play.png) | ![lights](screenshots/lights-play.png) | ![slide](screenshots/slide-play.png) |
+| Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris | Checkers | Connect 4 | Simon | Reversi | Breakout | Solitaire | Flap | Codebreaker | Chess Puzzles | Words | Invaders | Crates | Lights | Slide | FreeCell | Blackjack | Hearts |
+|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|
+| ![launcher](screenshots/launcher.png) | ![pong](screenshots/pong-play.png) | ![tris](screenshots/tris-play.png) | ![mine](screenshots/mines-play.png) | ![2048](screenshots/2048-play.png) | ![snake](screenshots/snake-play.png) | ![quatris](screenshots/quatris-play.png) | ![checkers](screenshots/checkers-play.png) | ![connect4](screenshots/connect4-play.png) | ![simon](screenshots/simon-play.png) | ![reversi](screenshots/reversi-play.png) | ![breakout](screenshots/breakout-play.png) | ![solitaire](screenshots/solitaire-play.png) | ![flap](screenshots/flap-play.png) | ![codebreaker](screenshots/codebreaker-play.png) | ![chesspuzzles](screenshots/chesspuzzles-play.png) | ![words](screenshots/words-play.png) | ![invaders](screenshots/invaders-play.png) | ![crates](screenshots/crates-play.png) | ![lights](screenshots/lights-play.png) | ![slide](screenshots/slide-play.png) | ![freecell](screenshots/freecell-play.png) | ![blackjack](screenshots/blackjack-play.png) | ![hearts](screenshots/hearts-play.png) |
 
 Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il campo minato), **2048**, **Snake**,
-**Quatris** (il nostro Tetris), **Checkers** (la dama), **Connect 4** (il Forza 4), **Simon** (memoria di suoni), **Reversi** (l'Othello), **Breakout** (il muro di mattoni) **Solitaire** (il solitario Klondike; sul telefono solo in orizzontale), **Flap** (un tasto solo, passa tra le porte), **Codebreaker** (indovina il codice), **Chess Puzzles** (problemi di scacchi: matto in 1, 2, 3), **Words** (indovina la parola), **Invaders** (le ondate di alieni), **Crates** (spingi le casse sui bersagli), **Lights** (spegni tutte le luci) e **Slide** (le tessere scorrevoli, il gioco del quindici). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
-`mines`, `2048`, `snake`, `quatris`, `checkers`, `connect4`, `simon`, `reversi`, `breakout`, `solitaire`, `flap`, `codebreaker`, `chesspuzzles`, `words`, `invaders`, `crates`, `lights`, `slide`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
+**Quatris** (il nostro Tetris), **Checkers** (la dama), **Connect 4** (il Forza 4), **Simon** (memoria di suoni), **Reversi** (l'Othello), **Breakout** (il muro di mattoni) **Solitaire** (il solitario Klondike; sul telefono solo in orizzontale), **Flap** (un tasto solo, passa tra le porte), **Codebreaker** (indovina il codice), **Chess Puzzles** (problemi di scacchi: matto in 1, 2, 3), **Words** (indovina la parola), **Invaders** (le ondate di alieni), **Crates** (spingi le casse sui bersagli), **Lights** (spegni tutte le luci), **Slide** (le tessere scorrevoli, il gioco del quindici), **FreeCell** (il solitario a carte scoperte con quattro celle; sul telefono solo in orizzontale), **Blackjack** (contro il banco) e **Hearts** (tu contro tre CPU). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
+`mines`, `2048`, `snake`, `quatris`, `checkers`, `connect4`, `simon`, `reversi`, `breakout`, `solitaire`, `flap`, `codebreaker`, `chesspuzzles`, `words`, `invaders`, `crates`, `lights`, `slide`, `freecell`, `blackjack`, `hearts`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
 
 ### Le categorie e le pagine del launcher
 
@@ -835,6 +835,12 @@ love game --frames 3000 --open lights --demo               # Lights risolto con 
 love tests/lights                                            # la croce, il risolutore, i 50 livelli spegnibili davvero
 love game --frames 2500 --open slide --demo                # Slide: mescola poco e risolve con IDA*
 love tests/slide                                             # scorrere, parità, mescolamento sempre risolvibile, IDA* sul 3x3
+love game --frames 3000 --open freecell --demo             # FreeCell: il risolutore trova la strada, poi gioca
+love tests/freecell                                          # smazzata #1 classica, file di carte, celle, carte sicure, risolutore
+love game --frames 2000 --open blackjack --demo            # Blackjack con la strategia di base
+love tests/blackjack                                         # totali soft/hard, banco, pagamenti, split/double, strategia
+love game --frames 3000 --open hearts --demo               # Hearts: quattro CPU
+love tests/hearts                                            # passaggio, regole delle prese, luna, 30 partite intere fra CPU
 love tests/history                                           # core/history.lua: undo, redo, reset, limite
 love game --frames 60 --page 2 --shot pagina2.png          # il launcher sulla seconda pagina
 love game --frames 90 --press pagedown@20,right@40 --shot t.png        # "preme" tasti a certi frame

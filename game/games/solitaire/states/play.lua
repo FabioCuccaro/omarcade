@@ -36,7 +36,7 @@ local Pause        = require("core.pause")
 local Dot          = require("core.dotfont")
 local S            = require("games.solitaire.settings")
 local Logic        = require("games.solitaire.logic")
-local Cards        = require("games.solitaire.cards")
+local Cards        = require("core.cards")
 local Scores       = require("games.solitaire.scores")
 local Platform     = require("core.platform")
 

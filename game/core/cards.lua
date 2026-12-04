@@ -1,5 +1,6 @@
 -- =========================================================
--- games/solitaire/cards.lua – come si disegnano le carte
+-- core/cards.lua – come si disegnano le carte (Solitaire, FreeCell,
+-- Blackjack, Scopa)
 -- Stile "dot-matrix" (variante B scelta da Fabio): numero e semi
 -- fatti di punti quadrati, come il display dello strumento.
 --   cuori e quadri  -> arancione
