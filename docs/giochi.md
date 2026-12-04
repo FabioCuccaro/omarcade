@@ -10,7 +10,7 @@ scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che c
 | ARCADE | Pong, Snake, Quatris, Breakout, Flap, Invaders |
 | LOGIC | Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words, Crates, Lights, Slide |
 | CARDS | Solitaire |
-| BOARD | Checkers, Connect 4, Reversi |
+| BOARD | Checkers, Connect 4, Reversi, Mill |
 
 Dentro una categoria i giochi stanno in **pagine da 6 slot**, e ne compare una nuova da sola
 quando servono, quindi non c'è un limite. `Esc` (BACK sul telefono, o il tasto destro) torna
@@ -43,6 +43,7 @@ quelli originali, così i record già salvati non si perdono.
 | Crates | `crates` | `games/crates/` | meno passi per ogni livello finito (sblocca il successivo) |
 | Lights | `lights` | `games/lights/` | meno pressioni per ogni livello finito (sblocca il successivo) |
 | Slide | `slide` | `games/slide/` | meno mosse, tempo migliore e partite risolte, per misura |
+| Mill | `mill` | `games/mill/` | vinte, perse, patte e vittoria più larga, per livello |
 
 I comandi completi e "cosa si impara" con ogni gioco sono nel [Manuale](manuale.md).
 
@@ -437,3 +438,27 @@ e poi trova la strada più corta.
 riga del buco nelle griglie pari) dice quali: il mescolamento ne sceglie una a caso e, se è
 impossibile, scambia due tessere. Il risolutore è IDA* con la distanza Manhattan e i conflitti in
 linea.
+
+## Mill
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/mill-menu.png) | ![partita](screenshots/mill-play.png) | ![fine](screenshots/mill-gameover.png) |
+
+| Tema scuro | Telefono in verticale |
+|------------|-----------------------|
+| ![scuro](screenshots/mill-dark.png) | ![verticale](screenshots/mill-tall.png) |
+
+Il **Mulino** (Nine Men's Morris): 24 punti su tre quadrati. Prima si **posano** 9 pedine a testa,
+poi si **muovono** lungo le linee verso un punto vicino libero; chi resta con 3 pedine **vola** su
+qualunque punto. Tre in fila su una linea sono un **mulino**: si toglie una pedina avversaria (non
+una che sta in un mulino, se ce ne sono altre). Perde chi resta con 2 pedine o senza mosse; 50
+mezze mosse senza mulini (dopo la posa) sono patta. Computer EASY, MEDIUM o HARD, 2 giocatori o
+demo. Clic/tocco su un punto per posare, su una tua pedina e poi sul punto acceso per muovere; con
+un mulino le pedine che si possono prendere hanno un anello arancio. Frecce + `Invio`, `Tab` salta
+al prossimo punto utile, `Backspace` annulla la pedina scelta. `P` pausa.
+
+**Si impara**: un tavoliere che non è una griglia (punti, vicini e mulini in tre tabelle
+costruite una volta), una mossa in due tempi (dove vado + chi tolgo) che per il minimax è una
+mossa sola, e la stessa `core/minimax.lua` di Checkers e Reversi con un voto fatto di pedine,
+"quasi mulini" e libertà.

@@ -8,7 +8,7 @@ Si apre su una griglia di "cartucce": scegli il gioco con le frecce (o il mouse)
 
 ```sh
 love game                 # dalla cartella del repository
-love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, crates, lights, slide)
+love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, crates, lights, slide, mill)
 ```
 
 | Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris | Checkers | Connect 4 | Simon | Reversi | Breakout | Solitaire | Flap | Codebreaker | Chess Puzzles | Words | Invaders | Crates | Lights | Slide |
@@ -17,7 +17,7 @@ love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake
 
 Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il campo minato), **2048**, **Snake**,
 **Quatris** (il nostro Tetris), **Checkers** (la dama), **Connect 4** (il Forza 4), **Simon** (memoria di suoni), **Reversi** (l'Othello), **Breakout** (il muro di mattoni) **Solitaire** (il solitario Klondike; sul telefono solo in orizzontale), **Flap** (un tasto solo, passa tra le porte), **Codebreaker** (indovina il codice), **Chess Puzzles** (problemi di scacchi: matto in 1, 2, 3), **Words** (indovina la parola), **Invaders** (le ondate di alieni), **Crates** (spingi le casse sui bersagli), **Lights** (spegni tutte le luci) e **Slide** (le tessere scorrevoli, il gioco del quindici). Gli id per `--open` (e le cartelle in `games/`) sono `pong`, `tris`,
-`mines`, `2048`, `snake`, `quatris`, `checkers`, `connect4`, `simon`, `reversi`, `breakout`, `solitaire`, `flap`, `codebreaker`, `chesspuzzles`, `words`, `invaders`, `crates`, `lights`, `slide`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
+`mines`, `2048`, `snake`, `quatris`, `checkers`, `connect4`, `simon`, `reversi`, `breakout`, `solitaire`, `flap`, `codebreaker`, `chesspuzzles`, `words`, `invaders`, `crates`, `lights`, `slide`, `mill`, così i record già salvati non si perdono. I testi dei giochi sono in inglese.
 
 ### Le categorie e le pagine del launcher
 
@@ -834,6 +834,8 @@ love tests/crates                                            # passi e spinte, t
 love game --frames 3000 --open lights --demo               # Lights risolto con l'eliminazione di Gauss
 love tests/lights                                            # la croce, il risolutore, i 50 livelli spegnibili davvero
 love game --frames 2500 --open slide --demo                # Slide: mescola poco e risolve con IDA*
+love game --frames 3000 --open mill --demo                 # Mill: il Mulino, computer contro computer (lento)
+love tests/mill                                              # tavoliere, mulini, cattura, volo, blocco, patta e livelli del computer
 love tests/slide                                             # scorrere, parità, mescolamento sempre risolvibile, IDA* sul 3x3
 love tests/history                                           # core/history.lua: undo, redo, reset, limite
 love game --frames 60 --page 2 --shot pagina2.png          # il launcher sulla seconda pagina
