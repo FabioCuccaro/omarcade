@@ -177,3 +177,14 @@ Repo rinominata e pubblica, licenza MIT confermata, issue [#16212](https://githu
    funziona con il vecchio nome (redirect) e con il nuovo. L'unico testo con l'indirizzo è
    `M.PAGE` in `game/core/update.lua` (mostrato solo per i `.love`/`.exe` senza repo), già
    impostato a `github.com/FabioCuccaro/omarcade`.
+
+### Review del 3/12/2026 (commit `8250897`, Medium)
+
+HANCORE: la build Android verificava il commit fissato di love-android ma poi poteva
+compilare dai sottomoduli già presenti (anche ripristinati dalla cache di CI) senza
+verificarli. Correzione: `tools/build-android.sh` riporta love-android al commit fissato
+(`reset --hard` + `clean`), ricrea i sottomoduli ai commit registrati dal gitlink
+(`submodule update --init --recursive --force` + `reset --hard` + `clean -ffdx`) e poi li
+verifica (`submodule status` senza `+`/`-`/`U`, nessun file modificato o in più), di nuovo
+subito prima di Gradle; se qualcosa non torna si ferma. In `.github/workflows/android.yml`
+la cartella `build/love-android` non è più in cache (resta solo la cache di Gradle).
