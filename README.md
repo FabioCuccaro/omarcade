@@ -42,7 +42,7 @@ OmArcade is listed in the official Omarchy plugin catalog:
 | Words | Invaders | Mill |
 |-------|----------|------|
 | ![Words](docs/screenshots/words-play.png) | ![Invaders](docs/screenshots/invaders-play.png) | ![Mill](docs/screenshots/mill-play.png) |
-| Guess the five letter English word in six tries, with a dot-matrix on-screen keyboard. EASY (7 tries), NORMAL, HARD (hints must be used), streaks and a half-played word kept for later, demo | Stop the marching waves: four shields that crumble, a mystery saucer, an extra cannon at 1500 points, three alien speeds, demo | Nine men's morris: place your nine men, then slide (or fly, down to three). Three in a row takes a man. CPU at three levels, 2 players, demo |
+| Guess the five letter English word in six tries, on a dot-matrix keyboard. EASY, NORMAL or HARD, streaks, demo | Stop the marching waves: four shields that crumble, a mystery saucer, an extra cannon at 1500 points, three alien speeds, demo | Nine men's morris: place your nine men, then slide (or fly, down to three). Three in a row takes a man. CPU at three levels, 2 players, demo |
 
 | Crates | Lights | Slide |
 |--------|--------|-------|
@@ -52,7 +52,7 @@ OmArcade is listed in the official Omarchy plugin catalog:
 | FreeCell | Blackjack | Hearts |
 |----------|-----------|--------|
 | ![FreeCell](docs/screenshots/freecell-play.png) | ![Blackjack](docs/screenshots/blackjack-play.png) | ![Hearts](docs/screenshots/hearts-play.png) |
-| Every card face up, four free cells and the classic numbered deals 1 to 32000. Unlimited undo, hints, safe cards go home by themselves, a demo that solves the deal. On the phone: landscape only | Six-deck shoe, hit, stand, double and split, blackjack pays 3:2. Your chips carry over; LEARN mode shows the basic strategy move, demo | You against three CPUs (EASY or NORMAL): pass three cards, follow suit, dodge the hearts and the queen of spades, or shoot the moon. Game to 100, demo |
+| Every card face up, four free cells, classic deals 1 to 32000. Unlimited undo, hints, a demo that solves the deal. On the phone: landscape only | Six-deck shoe, hit, stand, double and split, blackjack pays 3:2. Your chips carry over; LEARN mode shows the basic strategy move, demo | You against three CPUs (EASY or NORMAL): pass three cards, follow suit, dodge the hearts and the queen of spades, or shoot the moon. Game to 100, demo |
 
 Every game keeps its own high scores and settings, and explains itself: RULES in
 its menu (or in the pause menu, mid-game) shows the goal, the keys, the touch
