@@ -1,12 +1,12 @@
 # OmArcade
 
-A pocket game console for [Omarchy](https://omarchy.org). Twenty-three small games in one app,
+A pocket game console for [Omarchy](https://omarchy.org). Twenty-four small games in one app,
 styled like a grey synth: dot-matrix display, one orange accent, knobs, and sounds
 synthesised in code. Click the icon in the bar, pick a cartridge, play.
 
 ![OmArcade launcher](preview.png)
 
-> **Status: early (0.7.0).** New games get added over time.
+> **Status: early (0.8.0).** New games get added over time.
 
 ## Games
 
@@ -35,10 +35,10 @@ synthesised in code. Click the icon in the bar, pick a cartridge, play.
 | ![Flap](docs/screenshots/flap-play.png) | ![Codebreaker](docs/screenshots/codebreaker-play.png) | ![Chess Puzzles](docs/screenshots/chesspuzzles-play.png) |
 | One button: flap through the gates. Three speeds, demo | Crack the secret code: orange mark = right place, ring = wrong place. Three levels, demo | 40 checkmate problems: mate in 1, 2 or 3, from famous games, traps and classic patterns. Hints, solution, progress saved, demo |
 
-| Words | Invaders |
-|-------|----------|
-| ![Words](docs/screenshots/words-play.png) | ![Invaders](docs/screenshots/invaders-play.png) |
-| Guess the five letter English word in six tries, with a dot-matrix on-screen keyboard. EASY (7 tries), NORMAL, HARD (hints must be used), streaks and a half-played word kept for later, demo | Stop the marching waves: four shields that crumble, a mystery saucer, an extra cannon at 1500 points, three alien speeds, demo |
+| Words | Invaders | Mill |
+|-------|----------|------|
+| ![Words](docs/screenshots/words-play.png) | ![Invaders](docs/screenshots/invaders-play.png) | ![Mill](docs/screenshots/mill-play.png) |
+| Guess the five letter English word in six tries, with a dot-matrix on-screen keyboard. EASY (7 tries), NORMAL, HARD (hints must be used), streaks and a half-played word kept for later, demo | Stop the marching waves: four shields that crumble, a mystery saucer, an extra cannon at 1500 points, three alien speeds, demo | Nine men's morris: place your nine men, then slide (or fly, down to three). Three in a row takes a man. CPU at three levels, 2 players, demo |
 
 | Crates | Lights | Slide |
 |--------|--------|-------|
@@ -166,7 +166,7 @@ docs/                project wiki, in Italian
 ```bash
 love game                          # run from the repository
 love game --open snake             # open one game directly
-love tests/snake                   # rules tests (also rules, tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, crates, lights, slide, freecell, blackjack, hearts, history, chess, update, migrate)
+love tests/snake                   # rules tests (also rules, tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, crates, lights, slide, freecell, blackjack, hearts, mill, history, chess, update, migrate)
 bash tests/plugin/check.sh         # manifest and catalog checks
 omarchy plugin validate "$PWD"     # the real validator, on Omarchy
 ```

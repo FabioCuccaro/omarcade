@@ -185,6 +185,7 @@ Due regole valgono ovunque, per non far partire niente per sbaglio:
 | Simon | Tocca i pad; **PAUSE** in alto. In FREE: tocco al centro = PLAY / STOP, pillola **CLEAR** |
 | Checkers | Tocca la pedina, poi il puntino; tocca altrove per annullare; **PAUSE** in alto |
 | Reversi | Tocca un puntino: vedi il disco e quelli che girerebbe; tocca di nuovo per metterlo; **PAUSE** in alto |
+| Mill | Tocca un punto per posare; tocca una tua pedina e poi il punto acceso per muoverla; dopo un mulino tocca la pedina con l'anello arancio da togliere; **PAUSE** in alto |
 | Breakout | Trascina (anche sotto il campo): la racchetta segue il dito; alza il dito per lanciare la palla; **PAUSE** in alto |
 | Flap | Tocca ovunque nel display per battere le ali; **PAUSE** in alto |
 | Codebreaker | Tocca i tasti 1-6 sotto la griglia, **DEL** e **OK**; tocca un posto della riga per sceglierlo (di nuovo per svuotarlo) |
