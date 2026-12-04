@@ -33,9 +33,17 @@ Due modi di installare OmArcade, che si possono anche usare insieme:
 
 ### Dal catalogo dei plugin (icona nella barra)
 
+OmArcade è nel [catalogo dei plugin di Omarchy](https://plugins.omarchy.org/plugin.html?id=io.github.fabiocuccaro.omarcade)
+dal 4/12/2026 (id `io.github.fabiocuccaro.omarcade`; altri plugin del catalogo hanno lo
+stesso nome). La pagina dice **Manual setup** e non dà un comando da copiare, perché prima
+va installato LÖVE (sopra). Poi:
+
 ```sh
 omarchy plugin add https://github.com/FabioCuccaro/omarcade.git --enable
 ```
+
+Il comando prende il `main` attuale; la verifica del catalogo vale per il commit che mostra la
+pagina (dettagli in [Catalogo di Omarchy](marketplace.md)).
 
 Omarchy clona la repo in `~/.config/omarchy/plugins/io.github.fabiocuccaro.omarcade/` e
 mette l'icona di OmArcade nella barra: un clic apre il gioco (o lo porta in primo piano se è
@@ -62,8 +70,6 @@ chiede prima di usare `pacman`).
 git clone https://github.com/FabioCuccaro/omarcade.git ~/omarcade
 ~/omarcade/tools/install-linux.sh
 ```
-
-(Finché la repo è privata: `gh auth login` e `gh repo clone FabioCuccaro/LUA ~/LUA`.)
 
 Poi trovi **OmArcade** con la sua icona nel menu delle app (`Super` + `Spazio`), oppure scrivi
 `omarcade` nel terminale. Il vecchio comando `arcade` resta come alias.

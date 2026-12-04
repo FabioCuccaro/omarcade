@@ -4,6 +4,10 @@ A pocket game console for [Omarchy](https://omarchy.org). Twenty-four small game
 styled like a grey synth: dot-matrix display, one orange accent, knobs, and sounds
 synthesised in code. Click the icon in the bar, pick a cartridge, play.
 
+OmArcade is listed in the official Omarchy plugin catalog:
+[OmArcade on plugins.omarchy.org](https://plugins.omarchy.org/plugin.html?id=io.github.fabiocuccaro.omarcade)
+(id `io.github.fabiocuccaro.omarcade`, category Other, tag *games*).
+
 ![OmArcade launcher](preview.png)
 
 > **Status: early (0.8.0).** New games get added over time.
@@ -84,9 +88,18 @@ DARK (near-black body and display, same orange). The choice is saved.
 
 ## Install
 
+OmArcade is in the [Omarchy plugin catalog](https://plugins.omarchy.org/plugin.html?id=io.github.fabiocuccaro.omarcade),
+marked **Manual setup**: the catalog page has no one-click install command, because LÖVE
+has to be installed first (see [Requirements](#requirements)). Other plugins in the catalog
+are also called OmArcade: this one is by Fabio Cuccaro, id `io.github.fabiocuccaro.omarcade`.
+With LÖVE in place, add it from this repository:
+
 ```bash
 omarchy plugin add https://github.com/FabioCuccaro/omarcade.git --enable
 ```
+
+The command installs the current `main` branch. The catalog's maintainer review applies to the
+exact commit it verified (shown on the catalog page), not to later commits.
 
 The plugin is cloned into `~/.config/omarchy/plugins/io.github.fabiocuccaro.omarcade/` and
 puts the OmArcade icon in the bar. Click it to start the game, or to focus its window if it
@@ -131,7 +144,7 @@ tools/build-android.sh --install   # build and install on a phone connected over
 ```
 
 Every game is playable by touch: tap, drag, swipe, long press for the Minesweeper flag or to send a
-Solitaire card home (Solitaire turns the phone sideways: landscape only), and
+Solitaire card home (Solitaire and FreeCell turn the phone sideways: landscape only), and
 Android's back gesture works like Esc. How to install the APK, sign it with your own key and
 the full list of gestures: [docs/android.md](docs/android.md) (Italian).
 
