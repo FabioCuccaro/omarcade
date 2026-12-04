@@ -62,6 +62,21 @@ function love.load()
   wipe()
   check(Migrate.run(OLD) == 0, "senza vecchi dati non c'è niente da copiare")
 
+  -- tetti di byte: il file troppo grosso resta, i piccoli passano finché c'è posto
+  local maxFile, maxTotal = Migrate.MAX_FILE, Migrate.MAX_TOTAL
+  Migrate.MAX_FILE, Migrate.MAX_TOTAL = 100, 150
+  love.filesystem.setIdentity(OLD)
+  love.filesystem.write("big.bin", string.rep("x", 101))
+  love.filesystem.write("a.txt", string.rep("a", 60))
+  love.filesystem.write("b.txt", string.rep("b", 70))
+  love.filesystem.write("c.txt", string.rep("c", 80))
+  love.filesystem.setIdentity(NEW)
+  check(Migrate.run(OLD) == 2, "con i tetti dovevano passare solo 2 file")
+  check(love.filesystem.read("a.txt") and love.filesystem.read("b.txt"), "i file piccoli non sono passati")
+  check(not love.filesystem.getInfo("big.bin"), "copiato un file oltre MAX_FILE")
+  check(not love.filesystem.getInfo("c.txt"), "superato MAX_TOTAL")
+  Migrate.MAX_FILE, Migrate.MAX_TOTAL = maxFile, maxTotal
+
   -- pulizia
   love.filesystem.setIdentity(OLD); wipe()
   love.filesystem.setIdentity(NEW); wipe()

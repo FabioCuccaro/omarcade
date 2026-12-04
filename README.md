@@ -4,6 +4,10 @@ A pocket game console for [Omarchy](https://omarchy.org). Twenty-four small game
 styled like a grey synth: dot-matrix display, one orange accent, knobs, and sounds
 synthesised in code. Click the icon in the bar, pick a cartridge, play.
 
+OmArcade is listed in the official Omarchy plugin catalog:
+[OmArcade on plugins.omarchy.org](https://plugins.omarchy.org/plugin.html?id=io.github.fabiocuccaro.omarcade)
+(id `io.github.fabiocuccaro.omarcade`, category Other, tag *games*).
+
 ![OmArcade launcher](preview.png)
 
 > **Status: early (0.8.0).** New games get added over time.
@@ -38,7 +42,7 @@ synthesised in code. Click the icon in the bar, pick a cartridge, play.
 | Words | Invaders | Mill |
 |-------|----------|------|
 | ![Words](docs/screenshots/words-play.png) | ![Invaders](docs/screenshots/invaders-play.png) | ![Mill](docs/screenshots/mill-play.png) |
-| Guess the five letter English word in six tries, with a dot-matrix on-screen keyboard. EASY (7 tries), NORMAL, HARD (hints must be used), streaks and a half-played word kept for later, demo | Stop the marching waves: four shields that crumble, a mystery saucer, an extra cannon at 1500 points, three alien speeds, demo | Nine men's morris: place your nine men, then slide (or fly, down to three). Three in a row takes a man. CPU at three levels, 2 players, demo |
+| Guess the five letter English word in six tries, on a dot-matrix keyboard. EASY, NORMAL or HARD, streaks, demo | Stop the marching waves: four shields that crumble, a mystery saucer, an extra cannon at 1500 points, three alien speeds, demo | Nine men's morris: place your nine men, then slide (or fly, down to three). Three in a row takes a man. CPU at three levels, 2 players, demo |
 
 | Crates | Lights | Slide |
 |--------|--------|-------|
@@ -48,7 +52,7 @@ synthesised in code. Click the icon in the bar, pick a cartridge, play.
 | FreeCell | Blackjack | Hearts |
 |----------|-----------|--------|
 | ![FreeCell](docs/screenshots/freecell-play.png) | ![Blackjack](docs/screenshots/blackjack-play.png) | ![Hearts](docs/screenshots/hearts-play.png) |
-| Every card face up, four free cells and the classic numbered deals 1 to 32000. Unlimited undo, hints, safe cards go home by themselves, a demo that solves the deal. On the phone: landscape only | Six-deck shoe, hit, stand, double and split, blackjack pays 3:2. Your chips carry over; LEARN mode shows the basic strategy move, demo | You against three CPUs (EASY or NORMAL): pass three cards, follow suit, dodge the hearts and the queen of spades, or shoot the moon. Game to 100, demo |
+| Every card face up, four free cells, classic deals 1 to 32000. Unlimited undo, hints, a demo that solves the deal. On the phone: landscape only | Six-deck shoe, hit, stand, double and split, blackjack pays 3:2. Your chips carry over; LEARN mode shows the basic strategy move, demo | You against three CPUs (EASY or NORMAL): pass three cards, follow suit, dodge the hearts and the queen of spades, or shoot the moon. Game to 100, demo |
 
 Every game keeps its own high scores and settings, and explains itself: RULES in
 its menu (or in the pause menu, mid-game) shows the goal, the keys, the touch
@@ -84,9 +88,18 @@ DARK (near-black body and display, same orange). The choice is saved.
 
 ## Install
 
+OmArcade is in the [Omarchy plugin catalog](https://plugins.omarchy.org/plugin.html?id=io.github.fabiocuccaro.omarcade),
+marked **Manual setup**: the catalog page has no one-click install command, because LÖVE
+has to be installed first (see [Requirements](#requirements)). Other plugins in the catalog
+are also called OmArcade: this one is by Fabio Cuccaro, id `io.github.fabiocuccaro.omarcade`.
+With LÖVE in place, add it from this repository:
+
 ```bash
 omarchy plugin add https://github.com/FabioCuccaro/omarcade.git --enable
 ```
+
+The command installs the current `main` branch. The catalog's maintainer review applies to the
+exact commit it verified (shown on the catalog page), not to later commits.
 
 The plugin is cloned into `~/.config/omarchy/plugins/io.github.fabiocuccaro.omarcade/` and
 puts the OmArcade icon in the bar. Click it to start the game, or to focus its window if it
@@ -131,7 +144,7 @@ tools/build-android.sh --install   # build and install on a phone connected over
 ```
 
 Every game is playable by touch: tap, drag, swipe, long press for the Minesweeper flag or to send a
-Solitaire card home (Solitaire turns the phone sideways: landscape only), and
+Solitaire card home (Solitaire and FreeCell turn the phone sideways: landscape only), and
 Android's back gesture works like Esc. How to install the APK, sign it with your own key and
 the full list of gestures: [docs/android.md](docs/android.md) (Italian).
 

@@ -11,6 +11,12 @@
 local channel = ...
 local commands = { select(2, ...) }
 
+-- Tetto ai byte letti da ogni comando: i comandi del controllo
+-- stampano poche righe, quindi un'uscita più lunga è un errore
+-- e non la teniamo tutta in memoria.
+local MAX_OUT = 64 * 1024
+local CHUNK = 4096
+
 -- Esegue un comando e dice se è andato bene.
 -- io.popen in LuaJIT non restituisce il codice di uscita, quindi
 -- facciamo stampare un segnale alla shell: "&& echo @@OK" scrive
@@ -18,8 +24,19 @@ local commands = { select(2, ...) }
 local function run(cmd)
   local p = io.popen("(" .. cmd .. ") 2>&1 && echo @@OK")
   if not p then return false, "cannot run commands" end
-  local out = p:read("*a") or ""
+  local parts, size = {}, 0
+  while true do
+    local chunk = p:read(CHUNK)
+    if not chunk then break end
+    size = size + #chunk
+    if size > MAX_OUT then
+      p:close()
+      return false, table.concat(parts):sub(1, 1024) .. "\noutput too long"
+    end
+    parts[#parts + 1] = chunk
+  end
   p:close()
+  local out = table.concat(parts)
   local ok = out:find("@@OK%s*$") ~= nil
   out = out:gsub("@@OK%s*$", "")
   return ok, out

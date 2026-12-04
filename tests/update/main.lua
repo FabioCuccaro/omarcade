@@ -193,8 +193,35 @@ local function integration()
 end
 
 local job
+
+-- Il thread legge al massimo MAX_OUT byte: un comando che stampa troppo
+-- fallisce, con un'uscita corta. Gira davvero il thread, anche su Windows.
+local function budget()
+  local big = love.system.getOS() == "Windows"
+    and [[powershell -NoProfile -Command "'x' * 200000"]]
+    or "head -c 200000 /dev/zero | tr '\\0' x"
+  local small = "echo hello"
+  local ch = love.thread.newChannel()
+  local th = love.thread.newThread(love.filesystem.newFileData(
+    assert(io.open("game/core/update_thread.lua", "rb")):read("*a"), "update_thread.lua"))
+  th:start(ch, small, big)
+  local got, t0 = {}, love.timer.getTime()
+  while love.timer.getTime() - t0 < 30 do
+    local msg = ch:demand(1)
+    if msg then
+      if msg.done then break end
+      got[msg.step] = msg
+    end
+  end
+  check(got[1] and got[1].ok and got[1].out:find("hello"), "comando corto: ok")
+  check(got[2] and not got[2].ok, "uscita oltre il tetto: deve fallire")
+  check(got[2] and #got[2].out < 2048 and got[2].out:find("output too long", 1, true),
+    "uscita oltre il tetto: deve restare corta")
+end
+
 function love.load()
   unit()
+  budget()
   job = coroutine.create(integration)
 end
 

@@ -2,7 +2,12 @@
 
 [← Wiki](README.md)
 
-Cosa serve per pubblicare OmArcade su [plugins.omarchy.org](https://plugins.omarchy.org/)
+**Stato: approvato e listato il 4/12/2026.** OmArcade è nel catalogo:
+[la sua pagina su plugins.omarchy.org](https://plugins.omarchy.org/plugin.html?id=io.github.fabiocuccaro.omarcade)
+(id `io.github.fabiocuccaro.omarcade`, categoria Other, tag *games*). I dettagli sono in
+[Pubblicato](#pubblicato-4122026), in fondo.
+
+Cosa serviva per pubblicare OmArcade su [plugins.omarchy.org](https://plugins.omarchy.org/)
 (categoria/tag *games*). Ricerca del 28/11/2026. **Letto** = scritto nelle fonti;
 **dedotto** = conclusione nostra, da verificare.
 
@@ -31,17 +36,17 @@ Fonti: [SUBMISSION.md](https://github.com/omacom/omarchy-plugin-marketplace/blob
 
 | Requisito | Letto | OmArcade |
 |-----------|-------|----------|
-| Repo GitHub **pubblica**, un plugin per repo | sì | ❌ la repo è privata (azione di Fabio) |
+| Repo GitHub **pubblica**, un plugin per repo | sì | ✅ `FabioCuccaro/omarcade`, pubblica |
 | `manifest.json` alla radice | sì | ✅ |
 | Campi: `schemaVersion` (=1), `id`, `name`, `version`, `author`, `description`, `kinds`, `entryPoints` | sì | ✅ |
 | `id` unico, fuori da `omarchy.*`, meglio `io.github.<utente>.<nome>` | sì | ✅ `io.github.fabiocuccaro.omarcade` |
 | Un file QML per ogni `kind` (`bar-widget` → `entryPoints.barWidget`) | sì (validate) | ✅ `BarWidget.qml` |
 | Niente link simbolici nella cartella | sì (validate) | ✅ (controllato da `tests/plugin/check.sh`) |
 | README alla radice con installazione **e** rimozione | sì | ✅ |
-| File di licenza alla radice | sì (nessuna licenza imposta; gli esempi usano MIT) | ✅ MIT, da confermare (Fabio) |
+| File di licenza alla radice | sì (nessuna licenza imposta; gli esempi usano MIT) | ✅ MIT, confermata |
 | Dipendenze esterne documentate | sì | ✅ LÖVE 11.5 nel README, come passo manuale (`sudo pacman -S love`) |
 | Anteprima `preview.png/jpg/webp/avif` alla radice (facoltativa, max 50 MB / 40 MP) | sì | ✅ `preview.png` 1920x1080 |
-| Una categoria + da 1 a 3 tag | sì | proposta: categoria **Other**, tag **games** |
+| Una categoria + da 1 a 3 tag | sì | ✅ categoria **Other**, tag **games** (nel registro) |
 
 **Come si invia (letto).** Non con una PR: si apre una issue con il modulo
 [Submit plugin](https://github.com/omacom/omarchy-plugin-marketplace/issues/new?template=submit-plugin.yml)
@@ -81,6 +86,10 @@ errori bloccanti, ma servirà che un maintainer approvi a mano (come Quattrolita
 Non ho fatto girare lo scanner del catalogo sulla nostra repo. Se si vuole puntare a
 `passed`, una strada è togliere `sudo pacman` dallo script (dire solo di installare
 `love`) e valutare cosa fare dell'aggiornamento via git: decisione di Fabio.
+
+**Confermato (4/12/2026).** La baseline non è mai uscita `passed`: ha segnalato le capacità
+`privilege`, `package-manager`, `remote-build` e `installer`, e il maintainer ha approvato a
+mano (verifica `maintainer-reviewed`), come per Quattrolitaire. Vedi [Pubblicato](#pubblicato-4122026).
 
 ## La submission (29/11/2026)
 
@@ -151,12 +160,14 @@ d=$(mktemp -d) && ln -s "$OMARCHY_PATH/shell" "$d/qs"
 
 Capacità che la baseline segnala comunque (non errori, già spiegate al maintainer): `installer` e `package-manager`/`privilege` per `tools/install-linux.sh` (chiede prima di `sudo pacman -S --needed love`), `remote-build` per `tools/build-android.sh` (strumento di sviluppo, commit fisso).
 
-## Cosa resta (azioni di Fabio)
+## Cosa restava (azioni di Fabio)
 
-Repo rinominata e pubblica, licenza MIT confermata, issue [#16212](https://github.com/omacom/omarchy-plugin-marketplace/issues/16212) già aperta: questi passi sono fatti.
+Repo rinominata e pubblica, licenza MIT confermata, issue [#16212](https://github.com/omacom/omarchy-plugin-marketplace/issues/16212) aperta: fatto.
 
-1. Provare su Omarchy reale: `omarchy plugin update io.github.fabiocuccaro.omarcade` (o `omarchy plugin add https://github.com/FabioCuccaro/omarcade.git --enable`), poi `omarchy plugin validate ~/.config/omarchy/plugins/io.github.fabiocuccaro.omarcade`, qmllint come sopra, `omarchy-shell shell rescanPlugins && omarchy plugin list --json`. Clic sull'icona in una barra orizzontale e in una verticale, con barra trasparente; UPDATES.
-2. Aggiornare il testo della issue #16212 con `catalogo/submission.md` (conteggi, versione, UPDATES che fa solo il controllo) e chiedere al bot di ricontrollare l'ultimo commit di `main`.
+1. Prova su Omarchy reale: non serve più per la pubblicazione, ma va rifatta a
+   ogni versione nuova: `omarchy plugin update io.github.fabiocuccaro.omarcade` (o `omarchy plugin add https://github.com/FabioCuccaro/omarcade.git --enable`), poi `omarchy plugin validate ~/.config/omarchy/plugins/io.github.fabiocuccaro.omarcade`, qmllint come sopra, `omarchy-shell shell rescanPlugins && omarchy plugin list --json`. Clic sull'icona in una barra orizzontale e in una verticale, con barra trasparente; UPDATES.
+2. ~~Aggiornare il testo della issue #16212 e far ricontrollare l'ultimo commit di `main`~~:
+   fatto, la issue è chiusa con l'approvazione (vedi sotto).
 
 ## Rinominare la repo (passo manuale)
 
@@ -188,3 +199,51 @@ verificarli. Correzione: `tools/build-android.sh` riporta love-android al commit
 verifica (`submodule status` senza `+`/`-`/`U`, nessun file modificato o in più), di nuovo
 subito prima di Gradle; se qualcosa non torna si ferma. In `.github/workflows/android.yml`
 la cartella `build/love-android` non è più in cache (resta solo la cache di Gradle).
+
+## Pubblicato (4/12/2026)
+
+HANCORE ha rivisto la correzione Android sul commit `236fe27` e ha chiuso la issue
+[#16212](https://github.com/omacom/omarchy-plugin-marketplace/issues/16212) il 4/12/2026 con
+le etichette `listed`, `approved-and-verified`, `validated`, `security-review-required` e
+`manual-setup`. Il bot ha scritto: *Published and verified OmArcade*, metodo di verifica
+`maintainer-reviewed`, che *vale solo per lo snapshot esatto e non è un audit di sicurezza*.
+
+**Letto** (voce di `FabioCuccaro/omarcade` nel `registry.json` e nel `catalog.json` del sito):
+
+| Campo | Valore |
+|-------|--------|
+| Pagina | [plugins.omarchy.org/plugin.html?id=io.github.fabiocuccaro.omarcade](https://plugins.omarchy.org/plugin.html?id=io.github.fabiocuccaro.omarcade) (il link del bot, su `omarchyplugins.com`, rimanda qui) |
+| Categoria, tag | Other, *games* |
+| Snapshot verificato | commit `236fe27` del ramo `main`, versione `0.6.0` |
+| Baseline automatica | `needs-fixes` con `remote-git-execution-unpinned` e le capacità `privilege`, `package-manager`, `remote-build`, `installer`; superata dalla revisione a mano del maintainer |
+| Installazione | `manual`: la pagina mostra lo stato **Manual setup** e nessun comando da copiare, con la nota "segui le istruzioni di installazione della repo" (perché LÖVE va installato a mano) |
+
+Quindi il README alla radice resta la guida per installare: prima LÖVE 11.5, poi
+`omarchy plugin add https://github.com/FabioCuccaro/omarcade.git --enable`, che prende il
+`main` attuale, non lo snapshot verificato.
+
+**Nomi uguali.** Nel catalogo ci sono altri due plugin che si chiamano OmArcade
+(`ridgetopai.omarcade` di RidgetopAi e `io.github.iampoul.omarcade` di iampoul): il nostro
+si riconosce dall'id `io.github.fabiocuccaro.omarcade` e dall'autore.
+
+**Versioni nuove.** Lo snapshot verificato resta `0.6.0` finché non si chiede una nuova
+verifica con il modulo "Plugin verification" del catalogo (vedi sopra, *Come si invia*).
+
+**Seguiti non bloccanti** chiesti dal maintainer nell'ultima review, tutti fatti dopo
+l'approvazione (arrivano nel catalogo con la prossima verifica):
+
+- **Low**, `game/assets/fonts/LICENSE-JetBrainsMono.txt`: i font JetBrains Mono 2.304 sono
+  sotto SIL OFL 1.1, il file conteneva invece il testo Apache 2.0. Fatto: ora c'è il testo
+  `OFL.txt` ufficiale della release 2.304.
+- **Medium**, `game/core/update_thread.lua` e `game/core/migrate.lua`: un limite di byte per
+  l'output dei comandi del controllo aggiornamenti e per i file copiati dalla migrazione.
+  Fatto: l'output di ogni comando si legge a pezzi e oltre 64 KB il passo fallisce; la
+  migrazione copia file fino a 4 MB l'uno e 16 MB in tutto (prima i più piccoli), gli altri
+  restano nella cartella vecchia e lo dice il log.
+- **Low**, `tools/install-linux.sh`: accettare solo i modi della finestra previsti prima di
+  scriverli nel lanciatore generato. Fatto: passano solo `auto`, `--fullscreen` e
+  `--windowed` (o niente); un valore diverso si ignora con un avviso.
+- **Medium**, `tools/build.sh`: verificare `rcedit` (scaricato o in cache) con un hash fisso
+  prima di eseguirlo. Fatto: la copia in `build/` si usa solo se il suo sha256 è quello di
+  `rcedit-x64.exe` v2.0.0 fissato nello script; se no si scarica di nuovo e, se l'hash
+  ancora non torna (o manca `sha256sum`), si fa l'exe senza icona.

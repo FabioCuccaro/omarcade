@@ -35,7 +35,7 @@ animazioni guidate dai dati...), e tutto quello che è comune finisce nel "kit" 
 | [Stile](stile.md) | Le regole visive e sonore: palette TE, testi, suoni |
 | [Aggiungere un gioco](nuovo-gioco.md) | Passo per passo, dalla cartella al launcher, con i test |
 | [Manuale](manuale.md) | Tutti i comandi e cosa si impara con ogni gioco |
-| [Catalogo di Omarchy](marketplace.md) | Cosa chiede plugins.omarchy.org e cosa manca per pubblicare |
+| [Catalogo di Omarchy](marketplace.md) | OmArcade su plugins.omarchy.org: requisiti, review di sicurezza, approvazione (4/12/2026) |
 
 ## Avvio veloce
 
@@ -55,10 +55,12 @@ love game --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake
 
 ## A che punto siamo
 
-- **Fatti**: Pong, Tic Tac Toe, Minesweeper, 2048, Snake, Quatris, Checkers, Connect 4, Simon, Reversi, Breakout, Solitaire (sul telefono solo in orizzontale), Flap, Codebreaker, Chess Puzzles. Interfaccia in inglese, finestra
-  che si riempie a qualunque forma, schermo intero ricordato, record salvati, launcher a pagine
-  (non c'è più un limite di 6 giochi), tema chiaro o scuro (GRAPHICS > THEME).
-- **Installazione**: plugin di Omarchy (`omarchy plugin add ...`, icona nella barra) oppure
+- **Fatti** (24 giochi, versione 0.8.0): Pong, Tic Tac Toe, Minesweeper, 2048, Snake, Quatris, Checkers, Connect 4, Simon, Reversi, Breakout, Solitaire, Flap, Codebreaker, Chess Puzzles, Words, Invaders, Crates, Lights, Slide, FreeCell, Blackjack, Hearts, Mill (Solitaire e FreeCell sul telefono solo in orizzontale). Interfaccia in inglese, finestra
+  che si riempie a qualunque forma, schermo intero ricordato, record salvati, launcher a
+  categorie (ARCADE, LOGIC, CARDS, BOARD) e pagine senza limite di giochi, tema chiaro o scuro (GRAPHICS > THEME).
+- **Installazione**: plugin di Omarchy, nel
+  [catalogo ufficiale](https://plugins.omarchy.org/plugin.html?id=io.github.fabiocuccaro.omarcade)
+  dal 4/12/2026 (`omarchy plugin add ...`, icona nella barra), oppure
   un comando dalla repo (`tools/install-linux.sh`, poi `omarcade`);
   pacchetto `.exe` per Windows con `tools/build.sh win`; APK per Android da GitHub Actions o
   con `tools/build-android.sh` ([Android](android.md)).

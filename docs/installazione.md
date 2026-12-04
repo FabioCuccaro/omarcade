@@ -33,9 +33,17 @@ Due modi di installare OmArcade, che si possono anche usare insieme:
 
 ### Dal catalogo dei plugin (icona nella barra)
 
+OmArcade è nel [catalogo dei plugin di Omarchy](https://plugins.omarchy.org/plugin.html?id=io.github.fabiocuccaro.omarcade)
+dal 4/12/2026 (id `io.github.fabiocuccaro.omarcade`; altri plugin del catalogo hanno lo
+stesso nome). La pagina dice **Manual setup** e non dà un comando da copiare, perché prima
+va installato LÖVE (sopra). Poi:
+
 ```sh
 omarchy plugin add https://github.com/FabioCuccaro/omarcade.git --enable
 ```
+
+Il comando prende il `main` attuale; la verifica del catalogo vale per il commit che mostra la
+pagina (dettagli in [Catalogo di Omarchy](marketplace.md)).
 
 Omarchy clona la repo in `~/.config/omarchy/plugins/io.github.fabiocuccaro.omarcade/` e
 mette l'icona di OmArcade nella barra: un clic apre il gioco (o lo porta in primo piano se è
@@ -62,8 +70,6 @@ chiede prima di usare `pacman`).
 git clone https://github.com/FabioCuccaro/omarcade.git ~/omarcade
 ~/omarcade/tools/install-linux.sh
 ```
-
-(Finché la repo è privata: `gh auth login` e `gh repo clone FabioCuccaro/LUA ~/LUA`.)
 
 Poi trovi **OmArcade** con la sua icona nel menu delle app (`Super` + `Spazio`), oppure scrivi
 `omarcade` nel terminale. Il vecchio comando `arcade` resta come alias.
@@ -150,8 +156,8 @@ Un gioco LÖVE si distribuisce come file **`.love`**, cioè uno ZIP della cartel
 3. Dentro `omarcade-win64.zip` c'è `omarcade.exe` (LÖVE "fuso" con il gioco) più le DLL:
    copia la cartella dove vuoi e avvia con doppio clic, senza installare LÖVE.
    L'exe ha l'icona di OmArcade (anche nella barra di Windows): lo script usa
-   [rcedit](https://github.com/electron/rcedit) e lo scarica da solo se manca; da Linux serve
-   `wine`. Senza rcedit l'exe funziona lo stesso, con il cuore di LÖVE.
+   [rcedit](https://github.com/electron/rcedit)    e lo scarica da solo se manca (la copia
+      scaricata si usa solo se il suo sha256 è quello atteso); da Linux serve `wine`. Senza rcedit l'exe funziona lo stesso, con il cuore di LÖVE.
    Lanciato con `love game` dal terminale, la barra mostra sempre l'icona di `love.exe`.
 
 Su Windows i record stanno in `%APPDATA%\LOVE\omarcade\`.
