@@ -45,7 +45,7 @@ Fonti: [SUBMISSION.md](https://github.com/omacom/omarchy-plugin-marketplace/blob
 | README alla radice con installazione **e** rimozione | sì | ✅ |
 | File di licenza alla radice | sì (nessuna licenza imposta; gli esempi usano MIT) | ✅ MIT, confermata |
 | Dipendenze esterne documentate | sì | ✅ LÖVE 11.5 nel README, come passo manuale (`sudo pacman -S love`) |
-| Anteprima `preview.png/jpg/webp/avif` alla radice (facoltativa, max 50 MB / 40 MP) | sì | ✅ `preview.png` 1920x1080 |
+| Anteprima `preview.png/jpg/webp/avif` alla radice (facoltativa, max 50 MB / 40 MP) | sì | ✅ `preview.png` 2576x1456, i quattro temi (vedi [L'anteprima](#lanteprima-quattro-temi-in-una-sola-immagine)) |
 | Una categoria + da 1 a 3 tag | sì | ✅ categoria **Other**, tag **games** (nel registro) |
 
 **Come si invia (letto).** Non con una PR: si apre una issue con il modulo
@@ -247,3 +247,23 @@ l'approvazione (arrivano nel catalogo con la prossima verifica):
   prima di eseguirlo. Fatto: la copia in `build/` si usa solo se il suo sha256 è quello di
   `rcedit-x64.exe` v2.0.0 fissato nello script; se no si scarica di nuovo e, se l'hash
   ancora non torna (o manca `sha256sum`), si fa l'exe senza icona.
+
+## L'anteprima: quattro temi in una sola immagine
+
+**Letto** (SUBMISSION.md): il catalogo accetta **una sola** immagine, `preview.*` alla
+radice; non c'è una galleria. Per mostrare più temi, `preview.png` è quindi una griglia 2x2:
+LIGHT (launcher), DARK (Invaders), PAPER (Chess Puzzles), TABLE (FreeCell).
+
+**Dedotto.** Una `preview.png` nuova dovrebbe comparire nel catalogo solo dopo una nuova
+verifica (modulo "Plugin verification", opzione *Verify and publish a newer upstream commit*),
+perché la pagina resta legata allo snapshot verificato.
+
+Per rifarla: scegli il tema in GRAPHICS > THEME, fai i quattro scatti e uniscili in una
+griglia con 16 px di spazio (sfondo `#1C1C1C`).
+
+```sh
+love game --size 1280x720 --frames 90 --shot light.png
+love game --size 1280x720 --open invaders --demo --frames 700 --shot dark.png
+love game --size 1280x720 --open chesspuzzles --screen play --frames 60 --shot paper.png
+love game --size 1280x720 --open freecell --demo --frames 400 --shot table.png
+```
