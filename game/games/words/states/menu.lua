@@ -17,6 +17,7 @@ local Screen           = require("core.screen")
 local Platform         = require("core.platform")
 local Sfx              = require("core.sfx")
 local Ui               = require("core.ui")
+local Theme = require("core.theme")
 local Arrange          = require("core.arrange")
 local Dot              = require("core.dotfont")
 local S                = require("games.words.settings")
@@ -105,7 +106,7 @@ function M.draw()
     Tiles.tile(word:sub(i, i), t > i and marks[i] or nil, W / 2 - 112 + (i - 1) * 46, 30, 40)
   end
 
-  Ui.text("ORANGE = RIGHT PLACE · LIGHT ORANGE = WRONG PLACE · GREY = NOT IN THE WORD",
+  Ui.text(Theme.words("{EXACT} = RIGHT PLACE · {PRESENT} = WRONG PLACE · GREY = NOT IN THE WORD"),
     Screen.portrait and (W / 2 - FRAME_W / 2) or 0, 100,
     Ui.C.mid, Fonts.tiny, "center", Screen.portrait and FRAME_W or W)
 

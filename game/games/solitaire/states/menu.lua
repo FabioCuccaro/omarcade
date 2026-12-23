@@ -15,6 +15,7 @@ local Fonts            = require("core.fonts")
 local Screen           = require("core.screen")
 local Sfx              = require("core.sfx")
 local Ui               = require("core.ui")
+local Theme = require("core.theme")
 local Arrange          = require("core.arrange")
 local Dot              = require("core.dotfont")
 local S                = require("games.solitaire.settings")
@@ -120,7 +121,7 @@ function M.draw()
   local titleW = Dot.width("SOLITAIRE", 6)
   Dot.drawCentered("SOLITAIRE", W / 2, 28, 6, Ui.C.ink, Ui.C.ghost)
   drawDecor(titleW)
-  Ui.text("BUILD FOUR PILES FROM ACE TO KING · ORANGE AND BLACK TAKE TURNS DOWN THE COLUMNS",
+  Ui.text(Theme.words("BUILD FOUR PILES FROM ACE TO KING · {CARD} AND BLACK TAKE TURNS DOWN THE COLUMNS"),
     0, 90, Ui.C.mid, Fonts.tiny, "center", W)
 
   love.graphics.setColor(Ui.C.accent)

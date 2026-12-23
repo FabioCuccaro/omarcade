@@ -29,6 +29,10 @@ function love.load()
   end
 
   local Fonts  = require("core.fonts")
+  local Theme  = require("core.theme")
+  for _, name in ipairs(Theme.NAMES) do
+    for k in pairs(Theme.SETS.light) do check(Theme.SETS[name][k], "tema " .. name .. ": manca il colore " .. k) end
+  end
   local L      = require("core.layout")
   local Screen = require("core.screen")
   Fonts.load(1)
@@ -55,9 +59,16 @@ function love.load()
       check(#sec - 1 <= Rules.MAX_LINES, id .. ": sezione " .. tostring(sec[1]) .. " troppo lunga")
       check(Fonts.width(Fonts.bold, sec[1]) <= Rules.TEXT_W - 12, id .. ": titolo troppo largo: " .. tostring(sec[1]))
       for i = 2, #sec do
-        local w = Fonts.width(Fonts.small, sec[i])
-        maxW = math.max(maxW, w)
-        check(w <= Rules.TEXT_W - 12, string.format("%s: riga troppo larga (%d px): %s", id, w, sec[i]))
+        -- in tutti i temi: cambiano il font e i nomi dei colori
+        for _, theme in ipairs(Theme.NAMES) do
+          Theme.set(theme); Fonts.load(1)
+          local text = Theme.words(sec[i])
+          local w = Fonts.width(Fonts.small, text)
+          maxW = math.max(maxW, w)
+          check(not text:find("[{}]"), id .. ": parola del tema non risolta: " .. text)
+          check(w <= Rules.TEXT_W - 12, string.format("%s: riga troppo larga in %s (%d px): %s", id, theme, w, text))
+        end
+        Theme.set("light"); Fonts.load(1)
       end
     end
     -- pagine: al massimo 3 in orizzontale, 5 in verticale

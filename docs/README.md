@@ -55,9 +55,9 @@ love game --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake
 
 ## A che punto siamo
 
-- **Fatti** (24 giochi, versione 0.8.0): Pong, Tic Tac Toe, Minesweeper, 2048, Snake, Quatris, Checkers, Connect 4, Simon, Reversi, Breakout, Solitaire, Flap, Codebreaker, Chess Puzzles, Words, Invaders, Crates, Lights, Slide, FreeCell, Blackjack, Hearts, Mill (Solitaire e FreeCell sul telefono solo in orizzontale). Interfaccia in inglese, finestra
+- **Fatti** (24 giochi, versione 0.9.0): Pong, Tic Tac Toe, Minesweeper, 2048, Snake, Quatris, Checkers, Connect 4, Simon, Reversi, Breakout, Solitaire, Flap, Codebreaker, Chess Puzzles, Words, Invaders, Crates, Lights, Slide, FreeCell, Blackjack, Hearts, Mill (Solitaire e FreeCell sul telefono solo in orizzontale). Interfaccia in inglese, finestra
   che si riempie a qualunque forma, schermo intero ricordato, record salvati, launcher a
-  categorie (ARCADE, LOGIC, CARDS, BOARD) e pagine senza limite di giochi, tema chiaro o scuro (GRAPHICS > THEME).
+  categorie (ARCADE, LOGIC, CARDS, BOARD) e pagine senza limite di giochi, quattro temi: LIGHT, DARK e i classici PAPER e TABLE (GRAPHICS > THEME).
 - **Installazione**: plugin di Omarchy, nel
   [catalogo ufficiale](https://plugins.omarchy.org/plugin.html?id=io.github.fabiocuccaro.omarcade)
   dal 4/12/2026 (`omarchy plugin add ...`, icona nella barra), oppure

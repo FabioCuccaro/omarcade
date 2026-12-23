@@ -9,6 +9,7 @@
 -- =========================================================
 
 local Ui  = require("core.ui")
+local Theme = require("core.theme")
 local Dot = require("core.dotfont")
 
 local M = {}
@@ -46,6 +47,11 @@ end
 function M.number(n, x, y, s)
   local pitch = math.max(1, math.floor(s / 9))
   local color = (n == 1 and Ui.C.mid) or (n == 2 and Ui.C.ink) or Ui.C.accent
+  if Theme.classic then
+    -- i colori di sempre: 1 blu, 2 verde, 3 rosso, 4 viola...
+    local names = { "blue", "green", "red", "purple", "orange", "teal" }
+    color = names[n] and Theme.hue(names[n]) or Ui.C.ink
+  end
   local text = tostring(n)
   local w, h = Dot.width(text, pitch), Dot.height(pitch)
   Dot.draw(text, math.floor(x + (s - w) / 2 + 0.5), math.floor(y + (s - h) / 2 + 0.5), pitch, color)

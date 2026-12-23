@@ -7,6 +7,9 @@
 -- assets/fonts/LICENSE-JetBrainsMono.txt): ogni carattere è largo
 -- uguale, quindi colonne e numeri restano allineati come su un display.
 -- I titoli grandi invece sono a punti (dotfont.lua).
+-- I temi classici (PAPER, TABLE) usano Inter, con le cifre tutte larghe
+-- uguali, e Symbols.ttf per i semi delle carte e i pezzi degli scacchi
+-- (vedi assets/fonts/LICENSE-*.txt).
 --
 -- Scala: il gioco è disegnato su una tela "virtuale" di 960x540 che
 -- viene ingrandita per riempire la finestra. Un font ingrandito
@@ -15,10 +18,14 @@
 -- occupa lo stesso spazio ma resta nitido.
 -- =========================================================
 
+local Theme = require("core.theme")
 local M = {}
 
 local REGULAR = "assets/fonts/JetBrainsMono-Regular.ttf"
 local BOLD    = "assets/fonts/JetBrainsMono-Bold.ttf"
+local C_REGULAR = "assets/fonts/Inter-Medium.otf"
+local C_BOLD    = "assets/fonts/Inter-Bold.otf"
+local SYMBOLS   = "assets/fonts/Symbols.ttf"
 
 -- Scala attuale (1 = finestra 960x540)
 M.scale = 1
@@ -63,11 +70,22 @@ end
 -- ---------------------------------------------------------
 function M.use(scale)
   M.scale = scale or 1
+  if Theme.classic then
+    M.tiny   = font(C_REGULAR, 12)
+    M.small  = font(C_REGULAR, 16)
+    M.medium = font(C_REGULAR, 19)
+    M.bold   = font(C_BOLD, 19)
+    return
+  end
   M.tiny   = font(REGULAR, 12)
   M.small  = font(REGULAR, 15)
   M.medium = font(REGULAR, 18)
   M.bold   = font(BOLD, 18)
 end
+
+-- Font lisci del tema classico, a una dimensione qualsiasi
+function M.title(size) return font(C_BOLD, size) end
+function M.symbols(size) return font(SYMBOLS, size) end
 
 -- ---------------------------------------------------------
 -- Larghezza di un testo in coordinate "virtuali" (960x540).

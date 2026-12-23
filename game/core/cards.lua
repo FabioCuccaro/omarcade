@@ -3,6 +3,7 @@
 -- Blackjack, Scopa)
 -- Stile "dot-matrix" (variante B scelta da Fabio): numero e semi
 -- fatti di punti quadrati, come il display dello strumento.
+-- Nei temi classici (PAPER, TABLE): carte bianche, semi lisci rossi e neri.
 --   cuori e quadri  -> arancione
 --   picche e fiori  -> nero
 -- Le figure (J, Q, K) non hanno illustrazioni: lettera grande in
@@ -15,6 +16,8 @@
 
 local Ui     = require("core.ui")
 local Screen = require("core.screen")
+local Theme  = require("core.theme")
+local Fonts  = require("core.fonts")
 
 local M = {}
 
@@ -73,7 +76,7 @@ end
 local function px(v) return math.max(1, math.floor(v + 0.5)) end
 
 function M.color(card)
-  return card.s <= 2 and Ui.C.accent or Ui.C.ink
+  return card.s <= 2 and Ui.C.cardRed or Ui.C.cardInk
 end
 
 local function body(x, y, w, h, z, fill, line)
@@ -84,6 +87,30 @@ local function body(x, y, w, h, z, fill, line)
   love.graphics.rectangle("line", x + 0.5, y + 0.5, w - 1, h - 1, 5 * z)
 end
 
+-- Tema classico: testo o simbolo liscio, centrato in (cx, cy) sull'inchiostro
+local SUIT = { "♥", "♦", "♠", "♣" }
+local function smooth(f, s, cx, cy, color, mid)
+  local k = Fonts.scale
+  love.graphics.setFont(f)
+  love.graphics.setColor(color)
+  love.graphics.print(s, cx - f:getWidth(s) / k / 2, cy - (f:getAscent() - mid * f:getHeight()) / k, 0, 1 / k, 1 / k)
+end
+local function rank(s, cx, cy, size, color) smooth(Fonts.title(size), s, cx, cy, color, 0.300) end
+local function suit(n, cx, cy, size, color) smooth(Fonts.symbols(size), SUIT[n], cx, cy, color, 0.313) end
+
+local function classicFace(card, x, y, w, h, z, on)
+  local r = RANK[card.r]
+  -- indice grande: si legge anche con le carte impilate
+  rank(r, x + (r == "10" and 15 or 12) * z, y + 11 * z, 18 * z, on)
+  suit(card.s, x + w - 13 * z, y + 11 * z, 19 * z, on)
+  local cy = y + 26 * z + (h - 30 * z) / 2
+  if card.r >= 11 then
+    rank(r, x + w / 2, cy, 44 * z, on)
+  else
+    suit(card.s, x + w / 2, cy, 50 * z, on)
+  end
+end
+
 -- ---------------------------------------------------------
 -- Faccia della carta. alpha opzionale (carte "spente").
 -- ---------------------------------------------------------
@@ -91,7 +118,8 @@ function M.face(card, x, y, w, h, alpha)
   local z = w / 64
   local on = M.color(card)
   if alpha and alpha < 1 then on = Ui.alpha(on, alpha) end
-  body(x, y, w, h, z, Ui.C.white, Ui.C.line)
+  body(x, y, w, h, z, Ui.C.cardFace, Ui.C.cardLine)
+  if Theme.classic then return classicFace(card, x, y, w, h, z, on) end
   local r = RANK[card.r]
   -- indice in alto: il numero a sinistra, il seme piccolo a destra
   -- (è l'unica parte che si vede quando le carte sono impilate)
@@ -116,7 +144,7 @@ end
 -- Dorso: griglia di punti e un rombo arancione al centro
 function M.back(x, y, w, h)
   local z = w / 64
-  body(x, y, w, h, z, M.BACK, Ui.C.line)
+  body(x, y, w, h, z, M.BACK, Ui.C.cardLine)
   love.graphics.setColor(M.DOT)
   local step, d = px(5 * z), px(2 * z)
   local x0, y0 = math.floor(x + 6 * z + 0.5), math.floor(y + 6 * z + 0.5)
@@ -125,6 +153,7 @@ function M.back(x, y, w, h)
       love.graphics.rectangle("fill", i, j, d, d)
     end
   end
+  if Theme.classic then return end
   local q = px(2 * z)
   glyph(G[2], x + w / 2 - 3.5 * q, y + h / 2 - 3.5 * q, q, Ui.C.accent, nil, true)
 end
@@ -140,6 +169,11 @@ function M.slot(x, y, w, h, mark)
   hline(x + 4, x + w - 4, y + 1); hline(x + 4, x + w - 4, y + h - 1)
   vline(y + 4, y + h - 4, x + 1); vline(y + 4, y + h - 4, x + w - 1)
   love.graphics.setLineWidth(1)
+  if Theme.classic and mark then
+    if mark == "K" then rank("K", x + w / 2, y + h / 2, 34 * z, Ui.C.line)
+    else suit(mark, x + w / 2, y + h / 2, 44 * z, Ui.C.line) end
+    return
+  end
   if mark == "K" then
     local q = px(4 * z)
     glyph(G.K, x + w / 2 - 1.5 * q, y + h / 2 - 2.5 * q, q, Ui.C.line)

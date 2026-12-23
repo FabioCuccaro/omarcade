@@ -12,6 +12,8 @@
 -- =========================================================
 
 local Ui = require("core.ui")
+local Theme = require("core.theme")
+local Fonts = require("core.fonts")
 
 local M = {}
 
@@ -52,6 +54,25 @@ for kind, rows in pairs(SHAPES) do
   DOTS[kind], EDGE[kind] = dots, edge
 end
 
+-- Tema classico: la figura dei libri di scacchi, con il contorno
+local SYMBOL = { k = "♚", q = "♛", r = "♜", b = "♝", n = "♞", p = "♟" }
+function M.smooth(kind, white, cx, cy, size, alpha)
+  local f, k = Fonts.symbols(size * 0.92), Fonts.scale
+  local s = SYMBOL[kind]
+  local x, y = cx - f:getWidth(s) / k / 2, cy - f:getHeight() / k / 2
+  love.graphics.setFont(f)
+  local fill, edge = Ui.C.stoneDark, Ui.C.stoneLight
+  if white then fill, edge = edge, fill end
+  local e = math.max(0.7, size * (white and 0.03 or 0.018))
+  love.graphics.setColor(edge[1], edge[2], edge[3], alpha)
+  for i = 0, 11 do
+    local a = i * math.pi / 6
+    love.graphics.print(s, x + math.cos(a) * e, y + math.sin(a) * e, 0, 1 / k, 1 / k)
+  end
+  love.graphics.setColor(fill[1], fill[2], fill[3], alpha)
+  love.graphics.print(s, x, y, 0, 1 / k, 1 / k)
+end
+
 -- ---------------------------------------------------------
 -- p     = lettera del pezzo ("K" re bianco, "q" donna nera...)
 -- cx,cy = centro; size = lato del riquadro (di solito la casella)
@@ -70,6 +91,8 @@ function M.draw(p, cx, cy, size, alpha, lift)
     love.graphics.setColor(0, 0, 0, 0.12 * alpha * lift)
     love.graphics.ellipse("fill", cx, cy + size * 0.36, size * 0.34, size * 0.08)
   end
+
+  if Theme.classic then return M.smooth(kind, white, cx, cy - lift * size * 0.08, size, alpha) end
 
   -- Bianco: una base scura piena (contorno + figura) e sopra i punti
   -- chiari, come led accesi. Nero: la figura piena, scura, con il filo

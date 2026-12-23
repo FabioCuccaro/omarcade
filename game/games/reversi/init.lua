@@ -26,7 +26,7 @@ local Game = {
     { "MOVES",
       "Place a disc so it closes a line of",
       "enemy discs: they all flip to your colour.",
-      "Grey dots show legal moves.",
+      "{Dots} show legal moves.",
       "No legal move: you PASS.",
     },
     { "KEYS",

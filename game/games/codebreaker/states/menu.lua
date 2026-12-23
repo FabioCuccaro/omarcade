@@ -16,6 +16,7 @@ local Screen           = require("core.screen")
 local Platform         = require("core.platform")
 local Sfx              = require("core.sfx")
 local Ui               = require("core.ui")
+local Theme = require("core.theme")
 local Arrange          = require("core.arrange")
 local Dot              = require("core.dotfont")
 local S                = require("games.codebreaker.settings")
@@ -108,7 +109,7 @@ function M.draw()
       W / 2 + 60 + ((k - 1) % 2) * 12, 86 + math.floor((k - 1) / 2) * 12, 4)
   end
 
-  Ui.text("ORANGE MARK = RIGHT SYMBOL, RIGHT PLACE · RING = RIGHT SYMBOL, WRONG PLACE",
+  Ui.text(Theme.words("{ACCENT} MARK = RIGHT SYMBOL, RIGHT PLACE · RING = RIGHT SYMBOL, WRONG PLACE"),
     Screen.portrait and (W / 2 - FRAME_W / 2) or 0, 112,
     Ui.C.mid, Fonts.tiny, "center", Screen.portrait and FRAME_W or W)
 

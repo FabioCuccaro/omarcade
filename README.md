@@ -10,7 +10,7 @@ OmArcade is listed in the official Omarchy plugin catalog:
 
 ![OmArcade launcher](preview.png)
 
-> **Status: early (0.8.0).** New games get added over time.
+> **Status: early (0.9.0).** New games get added over time.
 
 ## Games
 
@@ -69,6 +69,13 @@ right click) goes back to the categories.
 DARK (near-black body and display, same orange). The choice is saved.
 
 ![OmArcade dark theme](docs/screenshots/launcher-dark.png)
+
+**Classic themes.** The same setting also offers PAPER (ivory, dark red) and TABLE (green felt,
+gold): plain easy-to-read lettering, red and black cards, wooden boards and no knobs.
+
+| PAPER | TABLE |
+|-------|-------|
+| ![OmArcade PAPER theme](docs/screenshots/launcher-paper.png) | ![FreeCell with the TABLE theme](docs/screenshots/freecell-table.png) |
 
 ## Requirements
 
@@ -188,5 +195,6 @@ Adding a game: see [docs/nuovo-gioco.md](docs/nuovo-gioco.md) (Italian).
 
 ## License
 
-[MIT](LICENSE) © 2026 Fabio Cuccaro. The JetBrains Mono font is under the SIL Open Font
-License ([game/assets/fonts/LICENSE-JetBrainsMono.txt](game/assets/fonts/LICENSE-JetBrainsMono.txt)).
+[MIT](LICENSE) © 2026 Fabio Cuccaro. The JetBrains Mono and Inter fonts are under the SIL Open Font
+License ([JetBrains Mono](game/assets/fonts/LICENSE-JetBrainsMono.txt), [Inter](game/assets/fonts/LICENSE-Inter.txt)); the card suits and
+chess pieces of the classic themes come from DejaVu Sans ([license](game/assets/fonts/LICENSE-Symbols.txt)).

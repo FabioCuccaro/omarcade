@@ -8,6 +8,9 @@
 -- è l'effetto dei display LCD veri, dove vedi la griglia anche spenta.
 -- =========================================================
 
+local Theme = require("core.theme")
+local Fonts = require("core.fonts")
+
 local M = {}
 
 local GLYPHS = {
@@ -60,7 +63,22 @@ local COLS, ROWS = 6, 7
 -- ---------------------------------------------------------
 -- Larghezza in pixel di un testo, dato il passo tra i punti.
 -- ---------------------------------------------------------
+-- Tema classico: lo stesso testo con un font liscio, alto uguale
+-- (7 punti = altezza delle maiuscole) e mai più largo dei punti.
+local CAP = 0.727                      -- altezza delle maiuscole di Inter
+local function smooth(text, pitch)
+  local size = ROWS * pitch / CAP
+  local f = Fonts.title(size)
+  local w = Fonts.width(f, text)
+  local max = (#text * COLS - 1) * pitch
+  return f, math.min(w, max), w > max and max / w or 1, size
+end
+
 function M.width(text, pitch)
+  if Theme.classic then
+    local _, w = smooth(string.upper(text), pitch)
+    return w
+  end
   return (#text * COLS - 1) * pitch
 end
 
@@ -77,6 +95,15 @@ end
 -- ---------------------------------------------------------
 function M.draw(text, x, y, pitch, on, ghost)
   text = string.upper(text)
+  if Theme.classic then
+    local f, _, sx = smooth(text, pitch)
+    local k = Fonts.scale
+    love.graphics.setFont(f)
+    love.graphics.setColor(on)
+    -- la riga di base sta in fondo ai 7 punti
+    love.graphics.print(text, x, y + ROWS * pitch - f:getAscent() / k, 0, sx / k, 1 / k)
+    return
+  end
   local size = math.max(1, math.floor(pitch * 0.8 + 0.5))  -- il punto è più piccolo del passo
 
   for i = 1, #text do

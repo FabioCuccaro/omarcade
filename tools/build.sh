@@ -119,7 +119,7 @@ make_win() {
   rm -f "$OUT/love-icon.exe"
   cp "$lovedir"/*.dll "$dist/"
   cp "$lovedir/license.txt" "$dist/license-love.txt" 2>/dev/null || true
-  cp "$ROOT/game/assets/fonts/LICENSE-JetBrainsMono.txt" "$dist/"
+  cp "$ROOT"/game/assets/fonts/LICENSE-*.txt "$dist/"
   rm -f "$OUT/omarcade-win64.zip"
   (cd "$OUT" && zip -9 -r -q omarcade-win64.zip omarcade-win64)
   echo "Creato $OUT/omarcade-win64.zip (dentro: omarcade.exe + DLL)"

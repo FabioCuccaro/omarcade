@@ -494,13 +494,13 @@ local function drawPieces()
         -- (lampeggia se c'è una presa obbligatoria o dopo un tocco sbagliato)
         if human and not selected and Logic.side(v) == game.turn and canMove(i) then
           local a = (hint > 0 or mustCapture) and (0.35 + 0.65 * pulse) or 0.45
-          love.graphics.setColor(Ui.alpha(Ui.C.accent, a))
+          love.graphics.setColor(Ui.alpha(Ui.C.mark, a))
           love.graphics.setLineWidth(2)
           love.graphics.circle("line", cx, cy, S.PIECE_R + 3.5, 40)
           love.graphics.setLineWidth(1)
         end
         if i == selected and #partial == 0 then
-          love.graphics.setColor(Ui.C.accent)
+          love.graphics.setColor(Ui.C.mark)
           love.graphics.setLineWidth(2.5)
           love.graphics.circle("line", cx, cy - S.PIECE_R * 0.25, S.PIECE_R + 4, 40)
           love.graphics.setLineWidth(1)
@@ -514,7 +514,7 @@ local function drawPieces()
     local v = view.board.cells[view.from]
     local x, y, lift = movingPiece()
     -- il percorso già fatto, come una linea sottile
-    love.graphics.setColor(Ui.alpha(Ui.C.accent, 0.6))
+    love.graphics.setColor(Ui.alpha(Ui.C.mark, 0.6))
     love.graphics.setLineWidth(2)
     local px, py = VIEW:center(view.from)
     for k = 1, view.shown do
@@ -525,7 +525,7 @@ local function drawPieces()
     love.graphics.setLineWidth(1)
     Pieces.draw(v, x, y, S.PIECE_R, 1, math.max(lift, (#partial > 0 and not pending) and 1 or 0))
     if #partial > 0 and not pending and view.shown >= #view.path then
-      love.graphics.setColor(Ui.C.accent)
+      love.graphics.setColor(Ui.C.mark)
       love.graphics.setLineWidth(2.5)
       love.graphics.circle("line", x, y - S.PIECE_R * 0.25, S.PIECE_R + 4, 40)
       love.graphics.setLineWidth(1)
@@ -536,7 +536,7 @@ local function drawPieces()
   if crown then
     local k = crown.t / 0.8
     local cx, cy = VIEW:center(crown.i)
-    love.graphics.setColor(Ui.alpha(Ui.C.accent, 1 - k))
+    love.graphics.setColor(Ui.alpha(Ui.C.mark, 1 - k))
     love.graphics.setLineWidth(3)
     love.graphics.circle("line", cx, cy, S.PIECE_R + 4 + k * 22, 48)
     love.graphics.setLineWidth(1)
@@ -547,8 +547,8 @@ end
 local function drawHelp()
   if phase ~= "play" or not isHuman(game.turn) or pending then return end
   if view and view.shown < #view.path then return end
-  for i in pairs(nextSquares()) do VIEW:dot(i, Ui.C.accent, 5.5) end
-  if cursor then VIEW:cursor(cursor, Ui.C.accent) end
+  for i in pairs(nextSquares()) do VIEW:dot(i, Ui.C.mark, 5.5) end
+  if cursor then VIEW:cursor(cursor, Ui.C.mark) end
 end
 
 local function drawOverlay()
