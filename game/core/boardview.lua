@@ -15,6 +15,7 @@
 -- =========================================================
 
 local Ui    = require("core.ui")
+local Theme = require("core.theme")
 local Fonts = require("core.fonts")
 
 local M = {}
@@ -59,7 +60,7 @@ end
 -- ---------------------------------------------------------
 function M:drawSquares(checkered, isDark)
   local cell = self.cell
-  love.graphics.setColor(Ui.C.white)
+  love.graphics.setColor(Ui.C.boardLight)
   love.graphics.rectangle("fill", self.x, self.y, self.w, self.h)
   for i = 1, self.cols * self.rows do
     if not checkered or isDark(i) then
@@ -68,7 +69,7 @@ function M:drawSquares(checkered, isDark)
       love.graphics.rectangle("fill", x, y, cell, cell)
       love.graphics.setColor(M.DARK_DOT)
       local step = cell / 5
-      for dx = 1, 4 do
+      for dx = 1, Theme.classic and 0 or 4 do
         for dy = 1, 4 do
           love.graphics.rectangle("fill", x + dx * step - 1, y + dy * step - 1, 2, 2)
         end
@@ -117,7 +118,7 @@ end
 -- Puntino al centro: "qui puoi andare"
 function M:dot(i, color, r)
   local cx, cy = self:center(i)
-  love.graphics.setColor(color or Ui.C.accent)
+  love.graphics.setColor(color or Ui.C.mark)
   love.graphics.circle("fill", cx, cy, r or self.cell * 0.12, 20)
 end
 
@@ -126,7 +127,7 @@ function M:cursor(i, color)
   local cx, cy = self:center(i)
   local half = self.cell / 2 - 3 + math.sin(Ui.time * 6) * 1
   local len = self.cell * 0.22
-  love.graphics.setColor(color or Ui.C.accent)
+  love.graphics.setColor(color or Ui.C.mark)
   love.graphics.setLineWidth(2.5)
   for _, s in ipairs({ { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }) do
     local x, y = cx + s[1] * half, cy + s[2] * half

@@ -77,7 +77,7 @@ game/
 │   ├── fonts.lua         -- JetBrains Mono, ricreato nitido a ogni scala
 │   ├── dotfont.lua       -- testo a matrice di punti 5x7
 │   ├── ui.lua            -- display, manopole, oscilloscopio, legenda tasti
-│   ├── theme.lua         -- i colori: tema LIGHT e DARK (Ui.C è la stessa tabella)
+│   ├── theme.lua         -- i colori: LIGHT, DARK, PAPER, TABLE (Ui.C è la stessa tabella)
 │   ├── sfx.lua           -- mini synth: strumenti (pluck, campana FM, arpeggi, click)
 │   ├── board.lua         -- scacchiera a caselle (dati), per Checkers e i giochi da tavolo
 │   ├── boardview.lua     -- scacchiera: misure, tocco, caselle, cursore, puntini
@@ -877,7 +877,7 @@ tocco cambiano il valore; si salva subito in `arcade-graphics.txt` (cartella dei
 
 | Riga | Valori | Default |
 |------|--------|---------|
-| THEME | LIGHT / DARK: i colori di tutto (launcher e giochi), vedi `core/theme.lua`. DEFAULTS non lo cambia | LIGHT |
+| THEME | LIGHT / DARK / PAPER / TABLE: l'aspetto di tutto (launcher e giochi), vedi `core/theme.lua`. DEFAULTS non lo cambia | LIGHT |
 | ORIENTATION | AUTO / PORTRAIT / LANDSCAPE (solo col dito: telefono e tablet; LANDSCAPE non usa mai il disegno verticale; Solitaire resta sempre in orizzontale) | AUTO |
 | DISPLAY | WINDOW / FULLSCREEN (come `F11`) | come l'ultima volta |
 | VSYNC | ON / OFF | ON |
@@ -889,7 +889,25 @@ Il tema scuro rovescia i ruoli, non i nomi: `Ui.C.white` è la superficie in ril
 carte, caselle chiare), che al buio diventa grigio scuro; `Ui.C.ink` è il segno sopra, che
 diventa quasi bianco. Le pedine di Checkers, Connect 4 e Reversi invece restano DARK scure e
 LIGHT chiare (`Ui.C.stoneDark`, `stoneLight`), così le scritte "YOU (DARK)" restano vere.
-Un colore nuovo va aggiunto in tutti e due i temi di `core/theme.lua`, mai scritto a mano nel gioco.
+Un colore nuovo va aggiunto in tutti e quattro i temi di `core/theme.lua`, mai scritto a mano nel gioco.
+
+#### I temi classici: PAPER e TABLE
+
+![PAPER](screenshots/launcher-paper.png)
+![TABLE](screenshots/freecell-table.png)
+
+PAPER (avorio e rosso scuro) e TABLE (panno verde e oro) sono pensati per leggere bene. Oltre ai
+colori cambiano il disegno; il codice lo chiede con `Theme.classic`:
+
+- `Dot.draw` scrive con il font Inter invece dei punti, alto uguale e mai più largo: i giochi non
+  devono fare niente.
+- Le carte hanno semi lisci, rossi e neri; le scacchiere sono di legno e i pezzi degli scacchi
+  sono quelli dei libri. Niente oscilloscopio, e al posto delle manopole solo nome e valore.
+- `Theme.hue("red")` dà le tinte in più (Quatris, Simon, Codebreaker, Words, i numeri di
+  Minesweeper) e `Theme.onHue(c)` il colore della scritta sopra.
+- I segni **sopra** una scacchiera usano `Ui.C.mark`, non `accent`: l'oro sul legno non si vede.
+- Un testo che nomina un colore si scrive con la parola chiave, es. `"Eat the {accent} food"`:
+  `Theme.words` mette orange, red o gold. Nelle RULES è automatico.
 
 Per gli screenshot: `love game --frames 60 --open graphics --size 3840x2160 --shot g.png`.
 

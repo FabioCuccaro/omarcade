@@ -393,7 +393,7 @@ local function drawBoard()
   if not anim and Chess.inCheck(s.pos) then
     local k = s.pos.kings[s.pos.turn]
     local a = phase == "solved" and 0.55 + 0.2 * math.sin(Ui.time * 6) or 0.35
-    VIEW:fill(toDisp(k), Ui.C.accent, a)
+    VIEW:fill(toDisp(k), Ui.C.mark, a)
   end
 end
 
@@ -419,9 +419,9 @@ local function drawPieces()
   -- Suggerimento: il pezzo da muovere (e poi la casella)
   if hintMv then
     local d = toDisp(hintMv.from)
-    VIEW:outline(d, Ui.alpha(Ui.C.accent, 0.5 + 0.5 * pulse), 3, 2)
+    VIEW:outline(d, Ui.alpha(Ui.C.mark, 0.5 + 0.5 * pulse), 3, 2)
     if hintLevel >= 2 then
-      VIEW:outline(toDisp(hintMv.to), Ui.alpha(Ui.C.accent, 0.5 + 0.5 * pulse), 3, 2)
+      VIEW:outline(toDisp(hintMv.to), Ui.alpha(Ui.C.mark, 0.5 + 0.5 * pulse), 3, 2)
       local fx, fy = VIEW:center(d)
       local tx, ty = VIEW:center(toDisp(hintMv.to))
       love.graphics.setColor(Ui.alpha(Ui.C.accent, 0.5))
@@ -455,9 +455,9 @@ end
 local function drawHelp()
   if phase ~= "play" or busy() or showing then return end
   for i in pairs(targets()) do
-    VIEW:dot(toDisp(i), Ui.alpha(Ui.C.accent, mode == "demo" and 0.6 or 1), s.pos.board[i] and 7 or 5.5)
+    VIEW:dot(toDisp(i), Ui.alpha(Ui.C.mark, mode == "demo" and 0.6 or 1), s.pos.board[i] and 7 or 5.5)
   end
-  if cursor and (mode ~= "demo" or selected) then VIEW:cursor(cursor, Ui.C.accent) end
+  if cursor and (mode ~= "demo" or selected) then VIEW:cursor(cursor, Ui.C.mark) end
 end
 
 -- La colonna sinistra: il problema, chi muove, le mosse giocate

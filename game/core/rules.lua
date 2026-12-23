@@ -36,6 +36,7 @@ local Screen       = require("core.screen")
 local Fonts        = require("core.fonts")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
+local Theme        = require("core.theme")
 local Dot          = require("core.dotfont")
 
 local M = {}
@@ -215,7 +216,7 @@ function M.draw()
       Ui.text(sec[1], x + 12, y, Ui.C.accent, Fonts.bold)
       y = y + HEAD_H
       for i = 2, #sec do
-        Ui.text(sec[i], x + 12, y, Ui.C.ink, Fonts.small)
+        Ui.text(Theme.words(sec[i]), x + 12, y, Ui.C.ink, Fonts.small)
         y = y + LINE_H
       end
     end

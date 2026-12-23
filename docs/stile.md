@@ -40,7 +40,8 @@ Quando servono pezzi diversi (i 7 di Quatris) si distinguono per **tono e segno*
 grigio scuro (`#545452`), grigio e arancione, ciascuno pieno, con un foro al centro o ad anello.
 Il pezzo più importante (la I, quella dei QUATRIS) è l'unico arancione.
 
-**Niente colori arcobaleno.** Sono state scartate sia le tessere tutte grigie (illeggibili)
+**Niente colori arcobaleno** in LIGHT e DARK (i temi classici PAPER e TABLE hanno regole loro, vedi il
+[Manuale](manuale.md)). Sono state scartate sia le tessere tutte grigie (illeggibili)
 sia quelle multicolore (fuori stile): la via giusta è alternare grigi, arancioni e nero.
 
 ## Forme e movimento

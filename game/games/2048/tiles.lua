@@ -48,7 +48,20 @@ local COLORS_DARK = {
 }
 local BEYOND = { ORANGE, INK }
 
+-- Tema classico: dal crema al rosso, come il 2048 che tutti conoscono
+local function h(s) return { tonumber(s:sub(1,2),16)/255, tonumber(s:sub(3,4),16)/255, tonumber(s:sub(5,6),16)/255, 1 } end
+local DK, LT = h("3A2F26"), h("FFFFFF")
+local CLASSIC = {
+  [2] = { h("F3EADB"), DK }, [4] = { h("EBD9B4"), DK }, [8] = { h("F0AE6B"), DK }, [16] = { h("E8894A"), DK },
+  [32] = { h("D9603B"), LT }, [64] = { h("B93A26"), LT }, [128] = { h("F0D060"), DK }, [256] = { h("E3B62F"), DK },
+  [512] = { h("5E8C61"), LT }, [1024] = { h("2F6B57"), LT }, [2048] = { h("241E19"), h("F2C14E") },
+}
+
 function M.colors(value)
+  if Theme.classic then
+    local c = CLASSIC[value] or CLASSIC[2048]
+    return c[1], c[2]
+  end
   local c = (Theme.dark and COLORS_DARK or COLORS)[value] or BEYOND
   return c[1], c[2]
 end

@@ -18,7 +18,7 @@ local Game = {
   -- Le regole (schermata RULES, vedi core/rules.lua)
   rules = {
     { "GOAL",
-      "Eat the orange food to grow.",
+      "Eat the {accent} food to grow.",
       "Don't bite yourself.",
       "WALLS: the edges kill. WRAP: you pass",
       "through and come out on the other side.",

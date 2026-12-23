@@ -9,12 +9,18 @@
 -- =========================================================
 
 local Ui  = require("core.ui")
+local Theme = require("core.theme")
 local Dot = require("core.dotfont")
 
 local M = {}
 
 local function colors(mark)
   local C = Ui.C
+  if Theme.classic then
+    -- verde e giallo, i colori che tutti conoscono
+    if mark == "exact" then local h = Theme.hue("green") return h, Theme.onHue(h), nil end
+    if mark == "present" then local h = Theme.hue("yellow") return h, Theme.onHue(h), nil end
+  end
   if mark == "exact" then return C.accent, C.stoneLight, nil end
   if mark == "present" then return C.trail, C.ink, C.accent end
   if mark == "absent" then return C.absent, C.ink, nil end
@@ -60,7 +66,16 @@ function M.key(label, mark, x, y, w, h, a, pressed)
     Dot.drawCentered(label, x + w / 2, y + (h - 14) / 2, 2, Ui.alpha(ink, a))
   else
     local Fonts = require("core.fonts")
-    Ui.text(label, x, y + h / 2 - 6, Ui.alpha(ink, a), Fonts.tiny, "center", w)
+    local f, k = Fonts.tiny, Fonts.scale
+    -- nel tema classico ENTER è troppo largo per il tasto: si stringe
+    local sx = Theme.classic and math.min(1, (w - 8) / Fonts.width(f, label)) or nil
+    if sx then
+      love.graphics.setFont(f)
+      love.graphics.setColor(Ui.alpha(ink, a))
+      love.graphics.print(label, x + (w - Fonts.width(f, label) * sx) / 2, y + h / 2 - 7, 0, sx / k, 1 / k)
+    else
+      Ui.text(label, x, y + h / 2 - 6, Ui.alpha(ink, a), f, "center", w)
+    end
   end
 end
 

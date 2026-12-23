@@ -24,9 +24,10 @@ local M = {}
 -- ---------------------------------------------------------
 -- Palette (valori 0..1, come vuole LÖVE)
 -- ---------------------------------------------------------
--- I colori stanno in core/theme.lua (tema LIGHT o DARK, scelto in
+-- I colori stanno in core/theme.lua (il tema si sceglie in
 -- GRAPHICS). M.C è la stessa tabella: cambia tema e cambia ovunque.
-M.C = require("core.theme").C
+local Theme = require("core.theme")
+M.C = Theme.C
 
 -- Colore con trasparenza: M.alpha(M.C.ink, 0.5)
 function M.alpha(c, a)
@@ -46,7 +47,9 @@ end
 -- disegniamo con scala 1/k: la larghezza per printf va moltiplicata per k.
 function M.text(str, x, y, color, font, align, width)
   local k = Fonts.scale
-  love.graphics.setFont(font or Fonts.small)
+  font = font or Fonts.small
+  if Theme.classic and font == Fonts.small then y = y - 2 end   -- centrato nelle barre dei menu
+  love.graphics.setFont(font)
   love.graphics.setColor(color or M.C.ink)
   if align then
     love.graphics.printf(str, x, y, (width or 200) * k, align, 0, 1 / k, 1 / k)
@@ -81,6 +84,7 @@ end
 -- Oscilloscopio: disegna la forma d'onda dell'ultimo suono.
 -- ---------------------------------------------------------
 function M.scope(x, y, w, h)
+  if Theme.classic then return end   -- niente oscilloscopio
   love.graphics.setColor(M.C.panel)
   love.graphics.rectangle("fill", x, y, w, h, 4)
   love.graphics.setColor(M.C.line)
@@ -233,6 +237,8 @@ function M.panel()
   love.graphics.setColor(M.C.panel)
   love.graphics.rectangle("fill", x, y, w, h, 6)
 
+  if Theme.classic then return end   -- display liscio, senza griglia né crocette
+
   -- Griglia a punti ogni 16 px, allineata alla tela (così i punti
   -- non "scivolano" sotto il gioco quando la finestra cambia)
   love.graphics.setColor(M.C.ghost)
@@ -282,6 +288,13 @@ end
 -- ---------------------------------------------------------
 -- side = true: nome e valore a destra della manopola (fondo compatto)
 function M.encoder(cx, cy, r, value, color, label, readout, side)
+  if Theme.classic then
+    -- Tema classico: solo nome e valore, niente manopola
+    local x = side and cx - r or cx - 34
+    M.text(label, x, cy - 16, M.C.mid, Fonts.tiny)
+    M.text(readout or "", x, cy, M.C.ink, Fonts.bold)
+    return
+  end
   -- Tacche intorno (più corte sulle manopole piccole)
   local t1, t2 = side and 3 or 5, side and 6 or 9
   love.graphics.setColor(M.C.line)
@@ -355,7 +368,8 @@ local function backButton(action, x, y, draw)
     love.graphics.setColor(M.C.ink)
     love.graphics.rectangle("fill", x, y, w, h, h / 2)
     M.text(label, x + 14, y + (h - 12) / 2, M.C.white, Fonts.tiny)
-    M.text(action, x + 14 + wl + 10, y + (h - 12) / 2, M.C.accent, Fonts.tiny)
+    M.text(action, x + 14 + wl + 10, y + (h - 12) / 2,
+      Theme.classic and M.alpha(M.C.white, 0.75) or M.C.accent, Fonts.tiny)
     -- area di tocco più generosa del disegno
     M.backRect = { x = x - 8, y = y - 10, w = w + 16, h = h + 20 }
   end
@@ -381,10 +395,10 @@ function M.footer(knobs, keys, taps)
   for i, k in ipairs(knobs) do
     if compact then
       -- PC: manopola piccola, nome e valore accanto (non sotto)
-      local cx = fx + 16 + (i - 1) * 92
+      local cx = fx + 16 + (i - 1) * (Theme.classic and 78 or 92)
       M.encoder(cx, cy, 12, k[1], M.C[k[2]], k[3], k[4], true)
       if k[3] == "VOL" then M.volumeRect = { x = cx - 20, y = cy - 22, w = 80, h = 44 } end
-      knobsEnd = cx + 76
+      knobsEnd = cx + (Theme.classic and 40 or 76)
     else
       local cx = fx + 30 + (i - 1) * 96
       M.encoder(cx, cy, 22, k[1], M.C[k[2]], k[3], k[4])

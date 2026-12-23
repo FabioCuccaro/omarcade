@@ -18,6 +18,7 @@
 -- =========================================================
 
 local Ui    = require("core.ui")
+local Theme = require("core.theme")
 local Logic = require("games.quatris.logic")
 
 local M = {}
@@ -35,6 +36,9 @@ M.STYLE = {
   L = { tone = "mid",    mark = "fill" },
 }
 
+-- Nei temi classici ogni pezzo ha il suo colore, pieno e senza segni
+local HUES = { I = "teal", O = "yellow", T = "purple", J = "blue", S = "green", Z = "red", L = "orange" }
+
 local function tone(name)
   if name == "dark" then return M.DARK end
   return Ui.C[name]
@@ -47,13 +51,13 @@ end
 -- ---------------------------------------------------------
 function M.cell(x, y, size, kind, alpha, color)
   local st = M.STYLE[kind] or M.STYLE.O
-  local c = color or tone(st.tone)
+  local c = color or (Theme.classic and Theme.hue(HUES[kind] or "yellow")) or tone(st.tone)
   local a = alpha or 1
   local inset = math.max(1, math.floor(size / 8))
   local d = size - 2 * inset
   local r = math.max(1, size / 8)
   love.graphics.setColor(c[1], c[2], c[3], (c[4] or 1) * a)
-  if st.mark == "ring" then
+  if st.mark == "ring" and not Theme.classic then
     -- anello: bordo spesso e un punto al centro
     local lw = math.max(1.5, size / 6)
     love.graphics.setLineWidth(lw)
@@ -63,7 +67,7 @@ function M.cell(x, y, size, kind, alpha, color)
     love.graphics.rectangle("fill", x + (size - k) / 2, y + (size - k) / 2, k, k)
   else
     love.graphics.rectangle("fill", x + inset, y + inset, d, d, r)
-    if st.mark == "hole" then
+    if st.mark == "hole" and not Theme.classic then
       local k = math.max(2, math.floor(size / 4))
       local w = Ui.C.panel
       love.graphics.setColor(w[1], w[2], w[3], a)

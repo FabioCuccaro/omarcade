@@ -39,7 +39,7 @@ local Game = {
       "Buttons: HINT, SOLUTION, RETRY, NEXT",
     },
     { "SCORE",
-      "Solved alone: orange tile in the menu.",
+      "Solved alone: {accent} tile in the menu.",
       "With a hint or the solution: it shows.",
     },
   },

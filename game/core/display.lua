@@ -25,7 +25,7 @@
 --                           LANDSCAPE non usa mai la tela verticale,
 --                           anche se lo schermo è più alto che largo.
 --
---   theme      LIGHT / DARK  i colori di tutta la piattaforma
+--   theme      LIGHT / DARK / PAPER / TABLE  l'aspetto di tutta la piattaforma
 --                           (vedi core/theme.lua). DEFAULTS non lo tocca:
 --                           è un gusto, non una questione di velocità.
 -- =========================================================
@@ -43,7 +43,7 @@ M.CHOICES = {
   fps       = { 60, 120, 144, 240, 0 },      -- 0 = nessun limite
   antialias = { 0, 2, 4, 8 },
   orientation = { "auto", "portrait", "landscape" },
-  theme     = { "light", "dark" },
+  theme     = { "light", "dark", "paper", "table" },
 }
 
 -- Valori di partenza: buoni per tutti, anche per un 4K
@@ -98,6 +98,8 @@ end
 -- ---------------------------------------------------------
 function M.apply()
   Theme.set(M.values.theme)
+  local Fonts = require("core.fonts")
+  Fonts.use(Fonts.scale)
   if not (love.window and love.window.isOpen and love.window.isOpen()) then return end
   local w, h, flags = love.window.getMode()
   if (flags.msaa or 0) ~= M.values.antialias then

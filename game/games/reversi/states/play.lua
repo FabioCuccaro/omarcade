@@ -32,6 +32,7 @@ local Platform     = require("core.platform")
 local Screen       = require("core.screen")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
+local Theme = require("core.theme")
 local Pause        = require("core.pause")
 local Dot          = require("core.dotfont")
 local Arrange      = require("core.arrange")
@@ -398,7 +399,8 @@ local function drawHelp()
   local pulse = 0.5 + 0.5 * math.sin(Ui.time * 10)
   for i in pairs(legal) do
     if i ~= cursor then
-      local c = hint > 0 and Ui.alpha(Ui.C.accent, 0.4 + 0.6 * pulse) or Ui.C.mid
+      local c = hint > 0 and Ui.alpha(Ui.C.mark, 0.4 + 0.6 * pulse)
+        or (Theme.classic and Ui.C.stoneRing or Ui.C.mid)
       VIEW:dot(i, c, 3.5)
     end
   end
@@ -408,9 +410,9 @@ local function drawHelp()
       -- in trasparenza il disco, e un puntino arancione su quelli che girerebbe
       local cx, cy = VIEW:center(cursor)
       Discs.draw(game.turn, cx, cy, S.DISC_R, 0.35)
-      for _, j in ipairs(mv.flips) do VIEW:dot(j, Ui.C.accent, 3.5) end
+      for _, j in ipairs(mv.flips) do VIEW:dot(j, Ui.C.mark, 3.5) end
     end
-    VIEW:cursor(cursor, mv and Ui.C.accent or Ui.C.mid)
+    VIEW:cursor(cursor, mv and Ui.C.mark or Ui.C.mid)
   end
 end
 

@@ -37,8 +37,17 @@ local DARK = {
   { base = hex("333331"), lit = hex("6A6A67"), sign = Ui.C.ink,   name = "BAR"  },
   { base = hex("8F8F8B"), lit = hex("C9C9C5"), sign = Ui.C.white, name = "X"    },
 }
+-- Temi classici: i quattro colori del gioco vero, che si accendono
+local WHITE = hex("FFFFFF")
+local CLASSIC = {
+  { base = hex("2E8B57"), lit = hex("7FE3A6"), sign = WHITE, name = "DOT"  },
+  { base = hex("C0392B"), lit = hex("FF9A8C"), sign = WHITE, name = "RING" },
+  { base = hex("2F6DB5"), lit = hex("93C6FF"), sign = WHITE, name = "BAR"  },
+  { base = hex("D9A21B"), lit = hex("FFE58A"), sign = hex("241E19"), name = "X" },
+}
 -- M.STYLE segue il tema scelto in GRAPHICS
 M.STYLE = setmetatable({}, { __index = function(_, k)
+  if Theme.classic then return CLASSIC[k] end
   return (Theme.dark and DARK or LIGHT)[k]
 end })
 

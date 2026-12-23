@@ -2,7 +2,7 @@
 
 A pocket game console for [Omarchy](https://omarchy.org). Twenty-four small games in one app,
 styled like a grey synth: dot-matrix display, one orange accent, knobs, and sounds
-synthesised in code. Click the icon in the bar, pick a cartridge, play.
+synthesised in code. Prefer something more classic? There are [four themes](#themes). Click the icon in the bar, pick a cartridge, play.
 
 OmArcade is listed in the official Omarchy plugin catalog:
 [OmArcade on plugins.omarchy.org](https://plugins.omarchy.org/plugin.html?id=io.github.fabiocuccaro.omarcade)
@@ -10,7 +10,7 @@ OmArcade is listed in the official Omarchy plugin catalog:
 
 ![OmArcade launcher](preview.png)
 
-> **Status: early (0.8.0).** New games get added over time.
+> **Status: early (0.9.0).** New games get added over time.
 
 ## Games
 
@@ -32,17 +32,17 @@ OmArcade is listed in the official Omarchy plugin catalog:
 | Reversi | Breakout | Solitaire |
 |---------|----------|-----------|
 | ![Reversi](docs/screenshots/reversi-play.png) | ![Breakout](docs/screenshots/breakout-play.png) | ![Solitaire](docs/screenshots/solitaire-play.png) |
-| Trap a line of discs and flip it, most discs wins. Legal moves shown as dots, CPU at three levels, 2 players, demo | Paddle, ball and eight patterned stages of bricks. Combos raise the multiplier, small power-ups, three ball speeds, demo | Klondike with dot-matrix cards, draw 1 or 3, unlimited undo, hints, auto-finish, demo. On the phone: landscape only |
+| Trap a line of discs and flip it, most discs wins. Legal moves shown as dots, CPU at three levels, 2 players, demo | Paddle, ball and eight patterned stages of bricks. Combos raise the multiplier, small power-ups, three ball speeds, demo | Klondike, draw 1 or 3, unlimited undo, hints, auto-finish, demo. On the phone: landscape only |
 
 | Flap | Codebreaker | Chess Puzzles |
 |------|-------------|---------------|
 | ![Flap](docs/screenshots/flap-play.png) | ![Codebreaker](docs/screenshots/codebreaker-play.png) | ![Chess Puzzles](docs/screenshots/chesspuzzles-play.png) |
-| One button: flap through the gates. Three speeds, demo | Crack the secret code: orange mark = right place, ring = wrong place. Three levels, demo | 40 checkmate problems: mate in 1, 2 or 3, from famous games, traps and classic patterns. Hints, solution, progress saved, demo |
+| One button: flap through the gates. Three speeds, demo | Crack the secret code: filled mark = right place, ring = wrong place. Three levels, demo | 40 checkmate problems: mate in 1, 2 or 3, from famous games, traps and classic patterns. Hints, solution, progress saved, demo |
 
 | Words | Invaders | Mill |
 |-------|----------|------|
 | ![Words](docs/screenshots/words-play.png) | ![Invaders](docs/screenshots/invaders-play.png) | ![Mill](docs/screenshots/mill-play.png) |
-| Guess the five letter English word in six tries, on a dot-matrix keyboard. EASY, NORMAL or HARD, streaks, demo | Stop the marching waves: four shields that crumble, a mystery saucer, an extra cannon at 1500 points, three alien speeds, demo | Nine men's morris: place your nine men, then slide (or fly, down to three). Three in a row takes a man. CPU at three levels, 2 players, demo |
+| Guess the five letter English word in six tries, with the keyboard or by touch. EASY, NORMAL or HARD, streaks, demo | Stop the marching waves: four shields that crumble, a mystery saucer, an extra cannon at 1500 points, three alien speeds, demo | Nine men's morris: place your nine men, then slide (or fly, down to three). Three in a row takes a man. CPU at three levels, 2 players, demo |
 
 | Crates | Lights | Slide |
 |--------|--------|-------|
@@ -65,10 +65,22 @@ right click) goes back to the categories.
 |------------|-------------------|
 | ![Categories](docs/screenshots/launcher.png) | ![Arcade](docs/screenshots/launcher-category.png) |
 
-**Dark theme.** GRAPHICS > THEME switches between LIGHT (grey body, white display) and
-DARK (near-black body and display, same orange). The choice is saved.
+## Themes
 
-![OmArcade dark theme](docs/screenshots/launcher-dark.png)
+Four looks, switched any time in GRAPHICS > THEME (key `G` on the launcher) and remembered:
+
+| LIGHT (default) | DARK |
+|-----------------|------|
+| ![LIGHT theme](docs/screenshots/launcher.png) | ![DARK theme](docs/screenshots/launcher-dark.png) |
+| Grey body, white dot-matrix display, one orange accent | Near-black body and display, same orange |
+
+| PAPER | TABLE |
+|-------|-------|
+| ![PAPER theme](docs/screenshots/launcher-paper.png) | ![FreeCell with the TABLE theme](docs/screenshots/freecell-table.png) |
+| Classic and easy to read: ivory and dark red | The same classic look on green felt, with gold |
+
+PAPER and TABLE use plain lettering instead of dots, red and black cards, wooden boards,
+traditional colours for pieces and tiles, and no knobs.
 
 ## Requirements
 
@@ -157,7 +169,7 @@ the full list of gestures: [docs/android.md](docs/android.md) (Italian).
 | PgUp / PgDn, wheel | Launcher pages |
 | Esc, right click (launcher) | From a category back to the categories |
 | Esc | Back: game → game menu → category → categories → quit |
-| `-` / `+` | Volume (the orange knob) |
+| `-` / `+` | Volume (also by clicking VOL) |
 | F11 or Alt+Enter | Fullscreen (remembered) |
 | `U` (launcher) | Updates |
 | `G` (launcher) | Graphics settings (theme, vsync, FPS limit, antialias) |
@@ -188,5 +200,6 @@ Adding a game: see [docs/nuovo-gioco.md](docs/nuovo-gioco.md) (Italian).
 
 ## License
 
-[MIT](LICENSE) © 2026 Fabio Cuccaro. The JetBrains Mono font is under the SIL Open Font
-License ([game/assets/fonts/LICENSE-JetBrainsMono.txt](game/assets/fonts/LICENSE-JetBrainsMono.txt)).
+[MIT](LICENSE) © 2026 Fabio Cuccaro. The JetBrains Mono and Inter fonts are under the SIL Open Font
+License ([JetBrains Mono](game/assets/fonts/LICENSE-JetBrainsMono.txt), [Inter](game/assets/fonts/LICENSE-Inter.txt)); the card suits and
+chess pieces of the classic themes come from DejaVu Sans ([license](game/assets/fonts/LICENSE-Symbols.txt)).

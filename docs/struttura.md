@@ -19,7 +19,7 @@ omarcade/                 -- la radice della repo è anche il plugin di Omarchy
 │   ├── core/             -- il "kit" condiviso da tutti i giochi
 │   ├── launcher/         -- la griglia delle cartucce, a pagine da 6
 │   ├── games/<id>/       -- un gioco per cartella
-│   └── assets/           -- font JetBrains Mono (+ licenza), icona
+│   └── assets/           -- font JetBrains Mono, Inter e Symbols (+ licenze), icona
 ├── android/res/          -- icona e colori dell'app Android (copiati in love-android)
 ├── .github/workflows/    -- android.yml: l'APK per Android su GitHub Actions
 ├── tests/<id>/           -- test delle regole, senza grafica (love tests/tris)
@@ -42,7 +42,7 @@ omarcade/                 -- la radice della repo è anche il plugin di Omarchy
 | `state_manager.lua` | Lo stato corrente: `switch(stato, parametri)` chiama `leave` / `enter` e delega `update`, `draw`, tasti, mouse e rotella (`wheelmoved`) |
 | `registry.lua` | `Registry.launcher` e `Registry.games`, riempiti da `main.lua` (evita i `require` circolari) |
 | `ui.lua` | Palette `Ui.C`, barra in alto (`Ui.header`, pillole toccabili con `Ui.chipAt`), display (`Ui.panel`), manopole e legenda tasti o gesti (`Ui.footer`), oscilloscopio |
-| `fonts.lua` | JetBrains Mono, ricreato nitido a ogni scala |
+| `fonts.lua` | JetBrains Mono (Inter nei temi classici), ricreato nitido a ogni scala |
 | `dotfont.lua` | Testo e numeri a matrice di punti 5x7 |
 | `board.lua` | Scacchiera a caselle, senza grafica: colonna/riga, passi (diagonali, ortogonali, 8 direzioni), copia, nomi `a1`..`h8` |
 | `boardview.lua` | Disegno e tocco di una scacchiera: casella sotto il mouse, caselle a scacchi, coordinate, cursore, puntini, ultima mossa |

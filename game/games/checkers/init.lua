@@ -35,7 +35,7 @@ local Game = {
       "TAB next piece · BKSP cancel · P pause",
     },
     { "TOUCH",
-      "Tap a piece, then tap an orange dot",
+      "Tap a piece, then a dot in {mark}",
     },
     { "DRAW",
       "80 turns with no capture and no",

@@ -31,6 +31,7 @@ local Screen       = require("core.screen")
 local Platform     = require("core.platform")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
+local Theme = require("core.theme")
 local Pause        = require("core.pause")
 local Dot          = require("core.dotfont")
 local Arrange      = require("core.arrange")
@@ -525,7 +526,8 @@ local function drawSide(side)
   local used = Logic.count(game, side) + ((fall and fall.side == side) and 1 or 0)
   for k = 1, PER_SIDE do
     local on = k > used
-    love.graphics.setColor(on and (side == DARK and Ui.C.ink or Discs.DARK_GREY) or Ui.C.line)
+    love.graphics.setColor(on and (side == DARK and (Theme.classic and Ui.C.stoneDark or Ui.C.ink)
+      or (Theme.name == "table" and Ui.C.stoneLight or Discs.DARK_GREY)) or Ui.C.line)
     love.graphics.rectangle("fill", cx - 7 * 12 / 2 + ((k - 1) % 7) * 12, 204 + math.floor((k - 1) / 7) * 11, 7, 7, 2)
   end
   Ui.text(string.format("DISCS LEFT %02d", PER_SIDE - used), cx - 90, 238, Ui.C.mid, Fonts.tiny, "center", 180)
