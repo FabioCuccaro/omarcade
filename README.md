@@ -8,7 +8,7 @@ OmArcade is listed in the official Omarchy plugin catalog:
 [OmArcade on plugins.omarchy.org](https://plugins.omarchy.org/plugin.html?id=io.github.fabiocuccaro.omarcade)
 (id `io.github.fabiocuccaro.omarcade`, category Other, tag *games*).
 
-![OmArcade launcher](preview.png)
+![OmArcade in its four themes: LIGHT launcher, Invaders in DARK, Chess Puzzles in PAPER, FreeCell in TABLE](preview.png)
 
 > **Status: early (0.9.0).** New games get added over time.
 
