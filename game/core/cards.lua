@@ -18,7 +18,7 @@ local Screen = require("core.screen")
 
 local M = {}
 
--- Punti accesi "#" e spenti "."; numeri 3x5, semi 7x7
+-- Punti accesi "#" e spenti "."; numeri 3x5 (10 e Q 5x5), semi 7x7
 local G = {
   A = { "###", "#.#", "###", "#.#", "#.#" },
   ["2"] = { "###", "..#", "###", "#..", "###" },
@@ -31,7 +31,8 @@ local G = {
   ["9"] = { "###", "#.#", "###", "..#", "###" },
   ["10"] = { "#.###", "#.#.#", "#.#.#", "#.#.#", "#.###" },
   J = { "..#", "..#", "..#", "#.#", "###" },
-  Q = { "###", "#.#", "#.#", "###", "..#" },
+  -- la Q è larga 5 come il 10: in 3 colonne sembrava un 9
+  Q = { ".###.", "#...#", "#.#.#", "#..#.", ".##.#" },
   K = { "#.#", "#.#", "##.", "#.#", "#.#" },
   -- semi (1 cuori, 2 quadri, 3 picche, 4 fiori)
   { ".##.##.", "#######", "#######", "#######", ".#####.", "..###..", "...#..." },
@@ -103,7 +104,7 @@ function M.face(card, x, y, w, h, alpha)
     love.graphics.setLineWidth(math.max(1, 1.2 * z))
     love.graphics.rectangle("line", x + 12 * z, y + 26 * z, w - 24 * z, h - 34 * z)
     local q = px(5 * z)
-    glyph(G[r], x + w / 2 - 1.5 * q, y + 26 * z + (h - 34 * z) / 2 - 2.5 * q, q, on)
+    glyph(G[r], x + w / 2 - #G[r][1] / 2 * q, y + 26 * z + (h - 34 * z) / 2 - 2.5 * q, q, on)
     love.graphics.setLineWidth(1)
   else
     -- numero: un seme grande al centro, con i punti spenti attorno
