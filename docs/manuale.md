@@ -834,6 +834,10 @@ love tests/haunt                                             # labirinti, svolte
 love game --frames 3000 --open drift --demo                # Drift giocato dal computer
 love game --frames 60 --open drift --screen pulse --shot onda.png # anche: play, pause, raider, gameover
 love tests/drift                                             # inerzia, bordi, urti sul tratto, catena, onda, ladro, demo
+love game --frames 3000 --open delve --demo                # Delve: il computer scende
+love game --frames 60 --open delve --screen deep --shot giu.png        # anche: play, levelup, pause, gameover, won
+love tests/delve                                             # mappe collegate, regole, salvataggio a metà partita, 40 partite intere
+love tests/delve --sim 200 normal                            # bilanciamento: quante ne vince il computer, dove e per mano di chi muore
 love game --frames 3000 --open crates --demo               # Crates: la strada più corta, livello dopo livello
 love game --frames 60 --open crates --screen gameover --shot fine.png  # anche: play, pause
 love tests/crates                                            # passi e spinte, tocco, storia, OGNI livello risolto dal BFS (par = minimo)

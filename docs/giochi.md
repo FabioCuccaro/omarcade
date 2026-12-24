@@ -7,7 +7,7 @@ scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che c
 
 | Categoria | Giochi |
 |-----------|--------|
-| ARCADE | Swarm, Drift, Haunt, Pong, Snake, Quatris, Breakout, Flap, Invaders |
+| ARCADE | Delve, Swarm, Drift, Haunt, Pong, Snake, Quatris, Breakout, Flap, Invaders |
 | LOGIC | Sudoku, Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words, Crates, Lights, Slide |
 | CARDS | Memory, Solitaire, FreeCell, Blackjack, Hearts |
 | BOARD | Battleship, Checkers, Connect 4, Reversi, Mill |
@@ -42,6 +42,7 @@ quelli originali, così i record già salvati non si perdono.
 | Invaders | `invaders` | `games/invaders/` | punti migliori, ondata più alta e partite, per velocità |
 | Haunt | `haunt` | `games/haunt/` | punti migliori, casa più lontana e partite, per velocità |
 | Drift | `drift` | `games/drift/` | punti migliori, ondata più alta e partite, per velocità |
+| Delve | `delve` | `games/delve/` | punti migliori, piano più profondo, partite e amuleti, per livello; più la partita in corso |
 | Crates | `crates` | `games/crates/` | meno passi per ogni livello finito (sblocca il successivo) |
 | Lights | `lights` | `games/lights/` | meno pressioni per ogni livello finito (sblocca il successivo) |
 | Slide | `slide` | `games/slide/` | meno mosse, tempo migliore e partite risolte, per misura |
@@ -425,6 +426,36 @@ cambia nessuna delle due), le distanze in un mondo che si richiude (`M.delta`), 
 tra due cose che si muovono (`M.sweep`), la mira anticipata con un'equazione di secondo grado
 (`M.lead`), rocce in rilievo con la luce ferma mentre girano (`art.lua`), stelle in parallasse (`space.lua`), e come una ricompensa a tempo spinge chi gioca a
 muoversi invece di restare fermo a sparare.
+
+## Delve
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/delve-menu.png) | ![partita](screenshots/delve-play.png) | ![fine](screenshots/delve-gameover.png) |
+
+| PAPER | Si sale di livello (TABLE) | Telefono in verticale (DARK) |
+|-------|----------------------------|------------------------------|
+| ![paper](screenshots/delve-paper.png) | ![table](screenshots/delve-table.png) | ![verticale](screenshots/delve-tall.png) |
+
+Un piccolo **roguelike** a turni: sei piani generati a caso, una vita sola, l'amuleto in fondo. Tu
+fai una cosa, poi la fa ogni nemico. **Niente dadi**: il danno è attacco meno difesa, almeno 1, e a
+destra si legge quanta vita ha e quanto fa male chi è in vista. Chi si avvicina per ultimo prende il
+primo colpo, quindi spesso conviene aspettare; chi dorme prende il doppio, ma i colpi fanno rumore.
+RAT e GOBLIN corrono, BAT svolazza, SLIME si divide, ARCHER mira e poi tira, OGRE carica il colpo,
+GHOST passa i muri: la casella segnata sarà colpita al turno dopo, basta spostarsi. Nella borsa
+(4 posti) POTION, FIRE, FREEZE, BLINK, KNIFE; SWORD e SHIELD valgono subito. A ogni livello si
+sceglie un potere su tre. Frecce o `WASD`, `Spazio` aspetta, `E` esplora da solo finché non vede
+qualcuno, `Invio` scende, `1`-`6` usa. Sul telefono c'è una **croce** a portata di pollice
+(tenuta giù cammina, ma non attacca mai da sola; al centro WAIT, o DOWN sulle scale) e il pulsante
+EXPLORE; restano anche swipe, tocco su una casella per andarci, due tocchi su un oggetto per usarlo. La partita si salva da sola; morire
+la cancella. Demo, anche in verticale.
+
+**Si impara**: mappe generate sempre collegate (`core/dungeon.lua`: stanze unite da un albero, grotte
+con un automa cellulare, campo visivo, strade), un caso ripetibile da un seme (`core/rng.lua`),
+salvare uno stato intero senza mai eseguire il file (`core/serial.lua`), e regole che raccontano
+cosa è successo con una lista di eventi, così grafica, test e computer usano lo stesso codice. Il
+bilanciamento sta tutto in `settings.lua`, e `love tests/delve --sim 200` fa giocare il computer e
+dice quanto vince e dove muore.
 
 ## I tre giochi "a mosse": Crates, Lights, Slide
 
