@@ -52,8 +52,8 @@ omarcade/                 -- la radice della repo è anche il plugin di Omarchy
 | `history.lua` | La storia delle mosse: pila di stati con `push`, `undo`, `redo`, `reset` (che si annulla), `seek`; senza `love.*` (CRATES, LIGHTS, SLIDE) |
 | `levelmenu.lua` | Il menu dei giochi a livelli: PLAY / DEMO / BACK e il selettore ◀ livello ▶ con i livelli da sbloccare |
 | `levelscores.lua` | Record "chiave valore" su file, più basso è meglio (minimo di passi per livello, tempo...) |
-| `cards.lua` | Le carte a punti (faccia, dorso, posto vuoto), con i colori del tema (Solitaire, FreeCell, Blackjack, Hearts) |
-| `cardmenu.lua` | Il menu comune dei giochi di carte: `CardMenu.new({ title, items, modes, stats, choose... })` |
+| `cards.lua` | Le carte a punti (faccia, dorso, posto vuoto), con i colori del tema (Solitaire, FreeCell, Blackjack, Hearts, Memory) |
+| `cardmenu.lua` | Il menu comune dei giochi di carte (e, con `art`, di Battleship e Sudoku): `CardMenu.new({ title, items, modes, stats, choose... })` |
 | `arrange.lua` | Per i giochi a griglia: colonne ai lati e griglia ingrandita, oppure griglia sopra e colonne sotto |
 | `sfx.lua` | Mini synth: `pluck`, `bell` (FM), `arp`, `click`; suoni comuni `move`, `select`, `win`, `lose` |
 
@@ -108,6 +108,10 @@ games/<id>/
 | `freecell-record.txt` | `played`, `won`, `streak`, `bestStreak`, `time` (s), `moves` |
 | `blackjack-record.txt` | `bank` (fiches di adesso), `peak`, `hands`, `wins`, `blackjacks`, `refills` |
 | `hearts-record.txt` | `games`, `wins`, `best` (punteggio più basso in una vittoria), `moons` |
+| `memory-record.txt` | Per `easy`, `normal`, `hard`: `-tries` e `-time` (da soli), `-games` e `-wins` (contro il computer) |
+| `battleship-record.txt` | Per `easy`, `medium`, `hard`: `-games`, `-wins`, `-shots` (meno colpi in una vittoria) |
+| `sudoku-record.txt` | Per `easy`, `normal`, `hard`: `-solved`, `-time` (s, solo senza aiuti) |
+| `sudoku-save.txt` | Lo schema lasciato a metà: livello, tempo e aiuti, indizi, cifre, appunti |
 
 Gli id delle cartelle e le chiavi dei record restano in italiano apposta: cambiarli
 farebbe perdere i record già salvati.

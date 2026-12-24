@@ -161,6 +161,9 @@ function love.load(args)
     require("games.blackjack"),
     require("games.hearts"),
     require("games.mill"),
+    require("games.memory"),
+    require("games.battleship"),
+    require("games.sudoku"),
   }
   -- Alcuni giochi sono pensati solo per il PC (desktopOnly = true nella
   -- scheda): sul telefono non entrano nella lista, quindi non compaiono

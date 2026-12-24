@@ -8,9 +8,9 @@ scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che c
 | Categoria | Giochi |
 |-----------|--------|
 | ARCADE | Pong, Snake, Quatris, Breakout, Flap, Invaders |
-| LOGIC | Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words, Crates, Lights, Slide |
-| CARDS | Solitaire, FreeCell, Blackjack, Hearts |
-| BOARD | Checkers, Connect 4, Reversi, Mill |
+| LOGIC | Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words, Crates, Lights, Slide, Sudoku |
+| CARDS | Solitaire, FreeCell, Blackjack, Hearts, Memory |
+| BOARD | Checkers, Connect 4, Reversi, Mill, Battleship |
 
 Dentro una categoria i giochi stanno in **pagine da 6 slot**, e ne compare una nuova da sola
 quando servono, quindi non c'è un limite. `Esc` (BACK sul telefono, o il tasto destro) torna
@@ -47,6 +47,9 @@ quelli originali, così i record già salvati non si perdono.
 | Blackjack | `blackjack` | `games/blackjack/` | le fiches (si continua la volta dopo), il massimo raggiunto, mani, vinte, blackjack, ricariche |
 | Hearts | `hearts` | `games/hearts/` | partite, vinte, punteggio più basso in una vittoria, lune |
 | Mill | `mill` | `games/mill/` | vinte, perse, patte e vittoria più larga, per livello |
+| Memory | `memory` | `games/memory/` | meno tentativi e tempo migliore da soli, partite e vinte contro il computer, per livello |
+| Battleship | `battleship` | `games/battleship/` | battaglie, vinte e meno colpi in una vittoria, per livello |
+| Sudoku | `sudoku` | `games/sudoku/` | schemi risolti e tempo migliore (senza aiuti), per livello; più lo schema lasciato a metà |
 
 I comandi completi e "cosa si impara" con ogni gioco sono nel [Manuale](manuale.md).
 
@@ -524,3 +527,68 @@ al prossimo punto utile, `Backspace` annulla la pedina scelta. `P` pausa.
 costruite una volta), una mossa in due tempi (dove vado + chi tolgo) che per il minimax è una
 mossa sola, e la stessa `core/minimax.lua` di Checkers e Reversi con un voto fatto di pedine,
 "quasi mulini" e libertà.
+
+## Memory
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/memory-menu.png) | ![partita](screenshots/memory-play.png) | ![fine](screenshots/memory-gameover.png) |
+
+| Contro il computer (TABLE) | Telefono in verticale (DARK) |
+|----------------------------|------------------------------|
+| ![tavolo](screenshots/memory-table.png) | ![verticale](screenshots/memory-tall.png) |
+
+Le coppie da ritrovare, con le carte di Solitaire: due carte fanno coppia se hanno lo stesso
+**numero** e lo stesso **colore** (7 di cuori e 7 di quadri). 9, 12 o 18 coppie; con 18 qualche
+numero c'è in rosso e in nero, e bisogna guardare anche il seme. Si gioca da soli (contano i
+tentativi e il tempo), contro il computer o in due: chi fa coppia gioca ancora. Clic, tocco o
+frecce + `Invio`; `P` pausa. Due carte diverse si ricoprono da sole dopo un secondo, o subito se
+si gioca la carta dopo.
+
+**Si impara**: un avversario che sbaglia in modo credibile. Il computer ha una sua "memoria": una
+carta girata ci entra con una certa probabilità, e a ogni turno può dimenticarne una. Non guarda
+mai le carte coperte, e i test lo controllano.
+
+## Battleship
+
+| Le navi | Battaglia | Fine |
+|---------|-----------|------|
+| ![navi](screenshots/battleship-place.png) | ![battaglia](screenshots/battleship-play.png) | ![fine](screenshots/battleship-gameover.png) |
+
+| Tema PAPER | Telefono in verticale (DARK) |
+|------------|------------------------------|
+| ![carta](screenshots/battleship-paper.png) | ![verticale](screenshots/battleship-tall.png) |
+
+La **battaglia navale** contro il computer: mare 10 x 10, navi da 5, 4, 3, 3 e 2, un colpo a testa,
+cominci tu. Prima si mettono le navi: si trascinano, un clic (o un tocco) le gira, SHUFFLE le
+mescola, START comincia. Poi si spara: clic, oppure sul telefono si preme, si scorre per mirare e si
+lascia; uscire dal mare annulla. Da tastiera frecce + `Invio`, `R` gira, `S` mescola, `Spazio`
+comincia. Puntino = acqua, tondo con la croce = colpita, quadrati = affondata.
+
+**Si impara**: un computer che ragiona con le probabilità. EASY spara quasi a caso, MEDIUM a
+scacchiera e poi finisce le navi trovate, HARD conta in quanti modi le navi rimaste possono stare su
+ogni casella e sceglie quella con più possibilità. Per affondare tutto servono in media 64, 50 e 43
+colpi. Vede solo l'esito dei suoi colpi, come te.
+
+## Sudoku
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/sudoku-menu.png) | ![partita](screenshots/sudoku-play.png) | ![fine](screenshots/sudoku-gameover.png) |
+
+| Appunti e contrasti (PAPER) | Telefono in verticale (DARK) |
+|-----------------------------|------------------------------|
+| ![appunti](screenshots/sudoku-notes.png) | ![verticale](screenshots/sudoku-tall.png) |
+
+Schemi creati al momento, **sempre con una soluzione sola** e senza mai dover tirare a indovinare.
+EASY si risolve cercando l'unico posto di una cifra, NORMAL anche guardando le caselle con una sola
+scelta, HARD chiede coppie e cifre allineate. Frecce e `1`-`9`, `0` cancella, `N` appunti (si
+puliscono da soli), `U`/`Y` undo e redo, `H` aiuto: mostra un errore, se c'è, oppure scrive una
+cifra e dice perché va lì. Sul telefono si tocca la casella e poi il tastierino, che dice anche
+quante ne mancano per ogni cifra. Uscendo lo schema resta salvato: GO ON nel menu lo riprende. Il
+tempo migliore vale solo senza aiuti.
+
+**Si impara**: un generatore che si controlla da solo. Riempie una griglia, toglie le cifre a coppie
+simmetriche e ogni volta un risolutore (la casella con meno candidati per prima, i candidati come
+bit di un numero) verifica che la soluzione resti una; poi un secondo risolutore, che ragiona come
+una persona, misura la difficoltà.
