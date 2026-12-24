@@ -146,7 +146,22 @@ function love.load()
     end
   end
 
-  -- 11) Partite intere: la demo, la demo con i soli tasti, e chi sta fermo
+  -- 11) Il campo in piedi, e il telefono girato a metà partita
+  g = quiet()
+  put(g, 2, 500, 300)
+  local ax, ay = Logic.delta(g.ship.x, g.ship.y, 500, 300)
+  Logic.turnWorld(g, true)
+  local w, h = Logic.field()
+  check(w == S.FIELD_H and h == S.FIELD_W, "campo in piedi")
+  local bx, by = Logic.delta(g.ship.x, g.ship.y, g.rocks[2].x, g.rocks[2].y)
+  check(near(ax * ax + ay * ay, bx * bx + by * by, 0.001), "stesse distanze dopo la rotazione")
+  check(g.rocks[2].x >= 0 and g.rocks[2].x <= w and g.rocks[2].y >= 0 and g.rocks[2].y <= h, "tutto dentro")
+  local tall = Logic.newGame(2, rng)
+  for _ = 1, 60 * 30 do Logic.update(tall, DT, Logic.demoInput(tall), rng) end
+  check(tall.score > 500, "si gioca anche in piedi")
+  Logic.setField(false)
+
+  -- 12) Partite intere: la demo, la demo con i soli tasti, e chi sta fermo
   local function match(opts, keys)
     local m = Logic.newGame(2, rng)
     for _ = 1, 60 * 240 do

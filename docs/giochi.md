@@ -413,13 +413,16 @@ seconda ondata arriva il **RAIDER**, che ruba i cristalli e spara: colpito (300 
 Tre navette, una in più ogni 10000 punti, tre velocità delle rocce, demo, anche in verticale.
 
 Comandi: `←/→` girano, `↑` motore, spazio fuoco, `↓` onda, `P` pausa. Col mouse la navetta guarda il
-puntatore, tasto sinistro spara e destro spinge. Col dito si trascina ovunque: vicino gira, lontano
-accende il motore, spara da sola; un secondo dito fa partire l'onda.
+puntatore, tasto sinistro spara e destro spinge. **Sul telefono** bastano due pollici: il sinistro
+trascina ovunque (vicino gira, lontano accende il motore, spara da sola), il destro tocca il pulsante
+PULSE quando si accende (vale anche un secondo dito in qualunque punto). In orizzontale leva e
+pulsante stanno ai lati, fuori dal campo; in verticale il campo sta in piedi (344x520, stessa area e
+stessa difficoltà). Se giri il telefono a metà partita gira anche il campo, e il gioco va in pausa.
 
 **Si impara**: l'inerzia (il motore cambia la velocità, la velocità cambia la posizione, girarsi non
 cambia nessuna delle due), le distanze in un mondo che si richiude (`M.delta`), gli urti "sul tratto"
 tra due cose che si muovono (`M.sweep`), la mira anticipata con un'equazione di secondo grado
-(`M.lead`), rocce con la luce ferma mentre girano, e come una ricompensa a tempo spinge chi gioca a
+(`M.lead`), rocce in rilievo con la luce ferma mentre girano (`art.lua`), stelle in parallasse (`space.lua`), e come una ricompensa a tempo spinge chi gioca a
 muoversi invece di restare fermo a sparare.
 
 ## I tre giochi "a mosse": Crates, Lights, Slide

@@ -13,7 +13,7 @@ local S            = require("games.drift.settings")
 local names = {}
 for i, l in ipairs(S.SPEEDS) do names[i] = l.name end
 
-local SHAPE = { 1.05, 0.9, 1.1, 0.95, 1.08, 0.88, 1.04, 1.1, 0.92, 1.02, 0.94 }
+local rock = { r = 27, a = 0, ore = 2, shape = { 1.05, 0.9, 1.1, 0.95, 1.08, 0.88, 1.04, 1.1, 0.92, 1.02, 0.94 } }
 
 return CardMenu.new({
   title = "DRIFT",
@@ -30,7 +30,8 @@ return CardMenu.new({
     if side == 1 then
       Art.ship(cx - 4, cy, -0.35, 0.6 + 0.4 * math.sin(Ui.time * 30), 2.2)
     else
-      Art.rock({ r = 27, a = Ui.time * 0.4, ore = 2, shape = SHAPE }, cx, cy)
+      rock.a = Ui.time * 0.4
+      Art.rock(rock, cx, cy)
     end
   end,
   stats = function(level)

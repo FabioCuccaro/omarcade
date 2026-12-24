@@ -9,6 +9,8 @@ local S = {}
 
 -- Il campo: chi esce da un lato rientra dall'altro
 S.FIELD_W, S.FIELD_H = 520, 344
+-- In verticale il campo è lo stesso, girato: 344x520 (Logic.setField). Stessa
+-- area = stessa difficoltà, quindi i record restano confrontabili
 
 -- La navetta
 S.SHIP_R = 7                    -- raggio per gli urti (un po' meno del disegno)

@@ -37,8 +37,9 @@ local Game = {
       "Left button fire · right engine",
     },
     { "TOUCH",
-      "Drag to turn, drag far for the engine",
-      "It fires by itself · 2nd finger pulse",
+      "Drag anywhere: the ship turns that way",
+      "Drag far for the engine · auto fire",
+      "Tap PULSE, or a 2nd finger anywhere",
     },
     { "SCORE",
       "Rocks 20, 50, 100 · raider 300",
@@ -86,12 +87,15 @@ function Game.start(opts)
 end
 
 -- Icona: la navetta che scivola di traverso accanto a una roccia
-local SHAPE = { 1.05, 0.9, 1.1, 0.95, 1.08, 0.88, 1.04, 1.1, 0.92, 1.02, 0.94 }
+local big   = { ore = 2, shape = { 1.05, 0.9, 1.1, 0.95, 1.08, 0.88, 1.04, 1.1, 0.92, 1.02, 0.94 } }
+local small = { ore = 0, shape = { 1, 1.1, 0.9, 1.05, 0.92, 1.08, 0.95 } }
 function Game.icon(x, y, w, h)
   local t = Ui.time
   local k = math.min(w, h) / 80
-  Art.rock({ r = 22 * k, a = t * 0.4, ore = 2, shape = SHAPE }, x + w * 0.66, y + h * 0.40)
-  Art.rock({ r = 10 * k, a = -t * 0.7, ore = 0, shape = { 1, 1.1, 0.9, 1.05, 0.92, 1.08, 0.95 } }, x + w * 0.28, y + h * 0.24)
+  big.r, big.a = 22 * k, t * 0.4
+  small.r, small.a = 10 * k, -t * 0.7
+  Art.rock(big, x + w * 0.66, y + h * 0.40)
+  Art.rock(small, x + w * 0.28, y + h * 0.24)
   Art.ship(x + w * 0.33 + math.sin(t * 0.8) * 3 * k, y + h * 0.70 + math.cos(t * 0.8) * 2 * k,
     -0.7 + 0.12 * math.sin(t * 0.8), 0.5 + 0.4 * math.sin(t * 25), 1.7 * k)
 end

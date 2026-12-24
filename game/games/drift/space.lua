@@ -18,12 +18,12 @@ local Art   = require("games.drift.art")
 local M = {}
 
 local G = love.graphics
-local FW, FH = S.FIELD_W, S.FIELD_H
+local FW, FH = S.FIELD_W, S.FIELD_H   -- cambiano con M.setField
 local TAU = 2 * math.pi
 local cos, sin, sqrt, max, min = math.cos, math.sin, math.sqrt, math.max, math.min
 
 -- ---------------------------------------------------------
--- Stelle: { x, y, raggio, livello (quanto scorre), fase }
+-- Stelle: { x, y (0..1 del campo), raggio, livello (quanto scorre), fase }
 -- ---------------------------------------------------------
 local LAYERS = { { n = 60, r = 0.6, k = 0.03 }, { n = 28, r = 0.95, k = 0.08 }, { n = 9, r = 3.4, k = 0.15 } }
 local stars = {}
@@ -31,7 +31,7 @@ do
   local gen = love.math.newRandomGenerator(42)
   for level, l in ipairs(LAYERS) do
     for _ = 1, l.n do
-      stars[#stars + 1] = { gen:random() * FW, gen:random() * FH, l.r * (0.8 + 0.4 * gen:random()), level, gen:random() * TAU }
+      stars[#stars + 1] = { gen:random(), gen:random(), l.r * (0.8 + 0.4 * gen:random()), level, gen:random() * TAU }
     end
   end
 end
@@ -103,7 +103,7 @@ local function buildDots(p)
   end
   local n = math.ceil(p.r / step)
   for i = -n, n do
-    for j = -n, n do
+    for j = -math.ceil(n / 0.87), math.ceil(n / 0.87) do
       local x, y = (i + (j % 2) * 0.5) * step, j * step * 0.87
       dot(x, y, 2.0 * sqrt(inkAt(p, x / p.r, y / p.r)))
     end
@@ -163,6 +163,8 @@ local function planetMesh(i)
   return meshes[key]
 end
 
+function M.setField(w, h) FW, FH = w, h end
+
 -- ---------------------------------------------------------
 -- camX, camY: quanta strada ha fatto la navetta (senza bordi).
 -- fade 0..1: il pianeta appare piano quando cambia l'ondata
@@ -186,7 +188,7 @@ function M.draw(wave, camX, camY, fade)
 
   for _, s in ipairs(stars) do
     local l = LAYERS[s[4]]
-    local x, y = (s[1] - camX * l.k) % FW, (s[2] - camY * l.k) % FH
+    local x, y = (s[1] * FW - camX * l.k) % FW, (s[2] * FH - camY * l.k) % FH
     if s[4] == 3 then
       Art.sparkle(x, y, s[3] * (0.8 + 0.25 * sin(Ui.time * 1.5 + s[5])), C.mid, 0.55)
     else

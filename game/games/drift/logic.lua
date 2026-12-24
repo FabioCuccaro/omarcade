@@ -33,10 +33,16 @@ local S = require("games.drift.settings")
 
 local M = {}
 
-local FW, FH = S.FIELD_W, S.FIELD_H
+local FW, FH = S.FIELD_W, S.FIELD_H   -- cambiano con M.setField
 local PI, TAU = math.pi, 2 * math.pi
 local sin, cos, sqrt, abs, max, min = math.sin, math.cos, math.sqrt, math.abs, math.max, math.min
 local atan2 = math.atan2 or math.atan
+
+-- Il campo in piedi (telefono in verticale) o sdraiato
+function M.setField(tall)
+  if tall then FW, FH = S.FIELD_H, S.FIELD_W else FW, FH = S.FIELD_W, S.FIELD_H end
+end
+function M.field() return FW, FH end
 
 local function between(rng, a, b) return a + (b - a) * rng() end
 
@@ -476,6 +482,27 @@ function M.update(g, dt, input, rng)
     end
   end
   return ev
+end
+
+-- ---------------------------------------------------------
+-- Il telefono è stato girato a metà partita: gira anche il mondo di 90
+-- gradi. I due campi hanno i lati scambiati, quindi tutto resta dentro
+-- e alle stesse distanze.
+-- ---------------------------------------------------------
+function M.turnWorld(g, tall)
+  if tall == (FH > FW) then return end
+  local oldH = FH
+  M.setField(tall)
+  local function turn(o)
+    if not o then return end
+    o.x, o.y = oldH - o.y, o.x
+    if o.vx then o.vx, o.vy = -o.vy, o.vx end
+    if o.a then o.a = (o.a + PI / 2) % TAU end
+  end
+  turn(g.ship); turn(g.raider); turn(g.pulse)
+  for _, list in ipairs({ g.rocks, g.shots, g.gems, g.bolts }) do
+    for _, o in ipairs(list) do turn(o) end
+  end
 end
 
 -- ---------------------------------------------------------

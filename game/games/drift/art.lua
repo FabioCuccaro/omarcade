@@ -123,52 +123,70 @@ local function buildSolid(rock)
     local a, d = rnd() * TAU, 0.30 + 0.40 * rnd()
     craters[k] = { cos(a) * d, sin(a) * d, (0.07 + 0.09 * rnd()) }
   end
-  return { faces = faces, craters = craters }
+  return { faces = faces, craters = craters, verts = {} }
+end
+
+-- Tutti i triangoli della roccia stanno in una Mesh (un solo disegno per
+-- roccia: conta molto sul telefono). La luce si ricalcola solo quando la
+-- roccia si è girata abbastanza da vedere la differenza.
+local RELIGHT = 0.06
+local STEPS = 10                        -- spicchi dei cerchi dei crateri
+
+local function light(solid, a)
+  local shade, bright, edge = rockColors()
+  local verts, n = solid.verts, 0
+  local function vert(x, y, r, g, b)
+    n = n + 1
+    local v = verts[n]
+    if not v then v = { 0, 0, 0, 0, 1, 1, 1, 1 }; verts[n] = v end
+    v[1], v[2], v[5], v[6], v[7] = x, y, r, g, b
+  end
+  -- la luce vista dalla roccia (la roccia gira, la luce no)
+  local ca, sa = cos(a), sin(a)
+  local lx, ly = LX * ca + LY * sa, -LX * sa + LY * ca
+  for _, f in ipairs(solid.faces) do
+    local lit = f[4] * lx + f[5] * ly + f[6] * LZ
+    local r, g, b = mix(shade, bright, max(0, min(1, 0.08 + 0.92 * lit + f[7])))
+    for k = 1, 3 do vert(f[k][1], f[k][2], r, g, b) end
+  end
+  -- crateri: la parete verso la luce è in ombra, quella opposta la prende
+  local function disc(x, y, rad, r, g, b)
+    for k = 1, STEPS do
+      local p, q = TAU * k / STEPS, TAU * (k + 1) / STEPS
+      vert(x, y, r, g, b)
+      vert(x + cos(p) * rad, y + sin(p) * rad, r, g, b)
+      vert(x + cos(q) * rad, y + sin(q) * rad, r, g, b)
+    end
+  end
+  for _, c in ipairs(solid.craters) do
+    local x, y, rad = c[1], c[2], c[3]
+    disc(x - lx * rad * 0.22, y - ly * rad * 0.22, rad * 1.05, mix(shade, bright, 0.95))
+    disc(x, y, rad, mix(shade, edge, 0.35))
+    disc(x - lx * rad * 0.35, y - ly * rad * 0.35, rad * 0.68, mix(shade, bright, 0.30))
+  end
+  if solid.mesh then solid.mesh:setVertices(verts)
+  else solid.mesh = G.newMesh(verts, "triangles", "dynamic") end
+  solid.a, solid.theme = a, Theme.name
 end
 
 local pts = {}
-function M.rock(rock, x, y, scale)
-  local shade, light, edge = rockColors()
+-- (rock va tenuta: disegnare ogni volta una tabella nuova rifarebbe il solido)
+function M.rock(rock, x, y)
+  local _, _, edge = rockColors()
   local solid = solids[rock]
   if not solid then solid = buildSolid(rock); solids[rock] = solid end
-  local n, r = #rock.shape, rock.r * (scale or 1)
-  local ca, sa = cos(rock.a), sin(rock.a)
-  local function at(p) return x + (p[1] * ca - p[2] * sa) * r, y + (p[1] * sa + p[2] * ca) * r end
+  if not solid.a or math.abs(rock.a - solid.a) > RELIGHT or solid.theme ~= Theme.name then light(solid, rock.a) end
+  local n, r = #rock.shape, rock.r
 
-  -- il bordo gira in senso orario: serve per l'ombra e il contorno
   for k = #pts, 1, -1 do pts[k] = nil end
   for k = 1, n do
     local a = rock.a + TAU * k / n
     pts[2 * k - 1], pts[2 * k] = x + cos(a) * r * rock.shape[k], y + sin(a) * r * rock.shape[k]
   end
-
   -- fondo pieno: niente fessure tra un triangolo e l'altro
-  G.setColor(mix(shade, light, 0.4))
-  for k = 1, n do
-    local j = k % n + 1
-    G.polygon("fill", x, y, pts[2 * k - 1], pts[2 * k], pts[2 * j - 1], pts[2 * j])
-  end
-  for _, f in ipairs(solid.faces) do
-    local nx, ny = f[4] * ca - f[5] * sa, f[4] * sa + f[5] * ca
-    local lit = nx * LX + ny * LY + f[6] * LZ
-    G.setColor(mix(shade, light, max(0, min(1, 0.08 + 0.92 * lit + f[7]))))
-    local ax, ay = at(f[1])
-    local bx, by = at(f[2])
-    local cx, cy = at(f[3])
-    G.polygon("fill", ax, ay, bx, by, cx, cy)
-  end
-
-  -- crateri: la parete verso la luce è in ombra, quella opposta la prende
-  for _, c in ipairs(solid.craters) do
-    local cx, cy = at(c)
-    local cr = c[3] * r
-    G.setColor(mix(shade, light, 0.95))
-    G.circle("fill", cx - LX * cr * 0.22, cy - LY * cr * 0.22, cr * 1.05, 16)
-    G.setColor(mix(shade, edge, 0.35))
-    G.circle("fill", cx, cy, cr, 16)
-    G.setColor(mix(shade, light, 0.30))
-    G.circle("fill", cx - LX * cr * 0.35, cy - LY * cr * 0.35, cr * 0.68, 14)
-  end
+  G.setColor(1, 1, 1)
+  G.draw(solid.mesh, x, y, rock.a, r * 1.01, r * 1.01)
+  G.draw(solid.mesh, x, y, rock.a, r, r)
 
   set(edge)
   G.setLineWidth(1.1)

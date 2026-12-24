@@ -15,12 +15,13 @@
 --   dito            si trascina OVUNQUE: conta la direzione dal punto in
 --                   cui si è appoggiato, così la mano non copre il campo.
 --                   Vicino gira soltanto, lontano spinge; spara da sola.
---                   Un secondo dito fa partire l'onda
+--                   L'onda: il pulsante PULSE, o un secondo dito ovunque
+--   telefono girato a metà partita: gira anche il campo, e va in pausa
 --   P o la pillola PAUSE     pausa comune (RESUME / RESTART / MENU)
 --
 -- Regole e urti stanno in logic.lua (senza love.*). update() dà gli
 -- EVENTI del passo: qui diventano suoni, schegge e scosse.
--- Il campo (520x344) lo sposta e lo ingrandisce core/arrange.lua.
+-- Il campo (520x344, in verticale 344x520) lo sposta e lo ingrandisce core/arrange.lua.
 -- =========================================================
 
 local Registry     = require("games.drift.registry")
@@ -45,9 +46,8 @@ local M = {}
 M.portrait = true
 
 local W, H = 880, 360
-local FW, FH = S.FIELD_W, S.FIELD_H
-local FX, FY = (W - FW) / 2, 8
-local FIELD_RECT = { x = FX - 8, y = 0, w = FW + 16, h = H }
+local FW, FH, FX, FY            -- il campo: sdraiato o in piedi (useField)
+local FIELD_RECT = {}
 local SIDE_W = 152
 local SIDE_H_TALL = 200
 
@@ -59,6 +59,7 @@ local isRecord, saving
 local mouseMode                 -- si gioca col mouse? (l'ultimo usato vince)
 local lastMouse = { x = -1, y = -1 }
 local stick                     -- il dito { id, x0, y0, x, y } o nil
+local stickUsed                 -- finché non la usa, la leva si mostra come aiuto
 local blocked                   -- dita già giù quando si apre: non contano
 local wantPulse
 local bits                      -- particelle { x, y, vx, vy, t, life, r, color, kind }
@@ -79,9 +80,19 @@ local function layout()
   return Arrange.layout(FIELD_RECT, SIDE_W, Screen.portrait and SIDE_H_TALL or nil)
 end
 
+-- In verticale il campo sta in piedi: riempie lo schermo del telefono
+local function useField(tall)
+  Logic.setField(tall)
+  FW, FH = Logic.field()
+  Space.setField(FW, FH)
+  FX, FY = (W - FW) / 2, 8
+  FIELD_RECT.x, FIELD_RECT.y, FIELD_RECT.w, FIELD_RECT.h = FX - 8, 0, FW + 16, FH + 16
+end
+
 local function say(text, t) toast = { text = text, t = t or 1.2 } end
 
 local function newGame()
+  useField(Screen.portrait)
   g = Logic.newGame(speed, rnd)
   phaseTime, paused, isRecord = 0, false, false
   bits, labels, rings, shake, toast = {}, {}, {}, 0, nil
@@ -147,6 +158,7 @@ local function handle(events)
       say("PULSE READY", 1.2)
     elseif kind == "pulse" then
       Sfx.play("d_pulse")
+      Platform.buzz(0.04)
       shake = math.max(shake, 0.2)
     elseif kind == "raider_on" then
       Sfx.play("d_raider")
@@ -221,6 +233,16 @@ local function pauseAction(a)
   end
 end
 
+-- Il telefono è stato girato: gira il mondo, e una pausa per orientarsi
+local function checkRotation()
+  local tall = Screen.portrait and true or false
+  if tall == (FH > FW) then return end
+  Logic.turnWorld(g, tall)
+  useField(tall)
+  bits, rings, labels = {}, {}, {}
+  if mode ~= "demo" and not paused and g.phase ~= "over" then togglePause() end
+end
+
 -- La demo ripensa ogni DEMO_THINK secondi, con un filo di errore
 local function demoInput(dt, random)
   thinkT = thinkT - dt
@@ -242,7 +264,7 @@ local function preparePreview(kind)
   for frame = 1, 60 * 900 do
     local input = demoInput(1 / 60, random)
     -- (l'onda e il ladro si fotografano con un po' di rocce attorno, al centro)
-    local busy = #g.rocks >= 6 and g.ship.x > 150 and g.ship.x < FW - 150 and g.ship.y > 90 and g.ship.y < FH - 90
+    local busy = #g.rocks >= 6 and math.abs(g.ship.x - FW / 2) < FW / 2 - 100 and math.abs(g.ship.y - FH / 2) < FH / 2 - 90
     if kind == "pulse" then input.pulse = busy and g.charge >= S.PULSE_COST end
     if kind == "gameover" and frame > 60 * 60 then input = {} end
     Logic.update(g, 1 / 60, input, random)
@@ -283,6 +305,20 @@ end
 -- L'input di una persona per questo passo
 -- ---------------------------------------------------------
 -- Il primo dito è la leva; se ne arriva un altro, parte l'onda
+-- Il pulsante PULSE (la carica, a destra): è sotto questo punto?
+-- In orizzontale sta in basso, dove arriva il pollice destro
+local BUTTON = { x = W - SIDE_W + 4, y = 92, w = SIDE_W - 8, h = 100 }
+local function placeButton()
+  if Screen.portrait then BUTTON.y, BUTTON.h = 92, 100 else BUTTON.y, BUTTON.h = 196, 140 end
+end
+local function onButton(x, y)
+  placeButton()
+  local part = layout().right
+  local k = part.k or 1
+  x, y = (x - L.FIELD_X - part.x) / k, (y - L.FIELD_Y - part.y) / k
+  return x >= BUTTON.x - 8 and x <= BUTTON.x + BUTTON.w + 8 and y >= BUTTON.y - 8 and y <= BUTTON.y + BUTTON.h + 8
+end
+
 local function touchInput(input)
   local seen, found = {}, false
   for _, t in ipairs(Screen.touches()) do
@@ -296,7 +332,11 @@ local function touchInput(input)
   if stick and not found then stick = nil end
   for _, t in ipairs(Screen.touches()) do
     if not blocked[t.id] and not (stick and stick.id == t.id) then
-      if not stick and t.y > L.FIELD_Y - 12 then
+      if t.y > L.FIELD_Y - 12 and onButton(t.x, t.y) then
+        blocked[t.id] = true
+        wantPulse = true
+      elseif not stick and t.y > L.FIELD_Y - 12 then
+        stickUsed = true
         stick = { id = t.id, x0 = t.x, y0 = t.y, x = t.x, y = t.y }
       else
         blocked[t.id] = true      -- un tocco = una sola onda
@@ -348,6 +388,7 @@ local function humanInput()
 end
 
 function M.update(dt)
+  checkRotation()
   if paused then return end
   phaseTime = phaseTime + dt
   shake = math.max(0, shake - dt)
@@ -542,6 +583,8 @@ local function drawField()
 
   -- Scritte al centro
   if g.phase == "over" then
+    love.graphics.push()
+    love.graphics.translate(0, FH / 2 - S.FIELD_H / 2)
     local a = math.min(1, phaseTime / 0.4)
     love.graphics.setColor(Ui.alpha(Ui.C.panel, 0.94 * a))
     love.graphics.rectangle("fill", 0, 106, FW, 136)
@@ -555,6 +598,7 @@ local function drawField()
       Ui.text(Platform.touch and "TAP  NEW GAME  ·  BACK  MENU" or "ENTER / CLICK  NEW GAME  ·  ESC  MENU",
         0, 212, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", FW)
     end
+    love.graphics.pop()
   elseif toast then
     Ui.text(toast.text, 0, 54, Ui.alpha(Ui.C.accent, math.min(1, toast.t / 0.25)), Fonts.small, "center", FW)
   end
@@ -565,17 +609,27 @@ local function drawField()
   love.graphics.rectangle("line", -0.5, -0.5, FW + 1, FH + 1)
   -- tacche sul bordo, come su uno strumento di misura
   love.graphics.setColor(Ui.C.line)
-  for i = 1, 25 do
+  for i = 1, math.floor(FW / 20) - 1 do
     local len = i % 5 == 0 and 5 or 2.5
-    love.graphics.line(i * FW / 26, 0, i * FW / 26, len)
-    love.graphics.line(i * FW / 26, FH, i * FW / 26, FH - len)
+    local tx = FW / 2 + (i - math.floor(FW / 40)) * 20
+    love.graphics.line(tx, 0, tx, len)
+    love.graphics.line(tx, FH, tx, FH - len)
   end
   love.graphics.pop()
 end
 
 local function title(text, cx, y) Ui.text(text, cx - 76, y, Ui.C.mid, Fonts.tiny, "center", 152) end
 
--- Colonna sinistra: punti, record, catena, navette
+local function drawShips(cx, y)
+  for k = 1, S.MAX_LIVES do
+    Art.ship(cx + (k - (S.MAX_LIVES + 1) / 2) * 24, y, -math.pi / 2, 0, 0.9, k <= g.lives and 1 or 0.15)
+  end
+end
+
+local function touchButton() return Platform.touch and mode ~= "demo" end
+
+-- Colonna sinistra: punti, record, catena (e le navette, se a destra
+-- c'è il pulsante PULSE)
 local function drawLeft()
   local cx = SIDE_W / 2
   title("SCORE", cx, 18)
@@ -591,9 +645,10 @@ local function drawLeft()
     love.graphics.rectangle("fill", cx - 47 + (k - 1) * 12, 146, 9, 5, 1.5)
   end
 
+  if touchButton() then drawShips(cx, 176) end
   if not Screen.portrait then
     local help = mode == "demo" and "THE COMPUTER\nIS PLAYING"
-      or (Platform.touch and "DRAG  TURN\nDRAG FAR  ENGINE\n2ND FINGER  PULSE"
+      or (Platform.touch and ""
       or "←/→ TURN\n↑ ENGINE\nSPACE FIRE\n↓ PULSE")
     Ui.text(help, 0, 226, Ui.C.mid, Fonts.tiny, "center", SIDE_W)
   end
@@ -607,27 +662,61 @@ local function drawRight()
   title(string.format("%02d %s LEFT", #g.rocks, #g.rocks == 1 and "ROCK" or "ROCKS"), cx, 68)
 
   local full = g.charge >= S.PULSE_COST
-  Ui.text(full and "PULSE READY" or "PULSE", cx - 76, 98, full and Ui.C.accent or Ui.C.mid, Fonts.tiny, "center", 152)
+  local down = 0
+  if touchButton() then
+    -- la carica diventa un pulsante, che si accende quando è piena
+    placeButton()
+    local b = BUTTON
+    down = b.y + b.h / 2 - 128
+    if full then
+      Art.glow(cx, b.y + b.h / 2, 90, Ui.C.accent, 0.35 + 0.15 * math.sin(Ui.time * 6))
+      love.graphics.setColor(Ui.alpha(Ui.C.accent, 0.16))
+    else
+      love.graphics.setColor(Ui.C.white)
+    end
+    love.graphics.rectangle("fill", b.x, b.y, b.w, b.h, 12)
+    love.graphics.setColor(full and Ui.C.accent or Ui.C.line)
+    love.graphics.setLineWidth(full and 2.5 or 1.2)
+    love.graphics.rectangle("line", b.x, b.y, b.w, b.h, 12)
+    Ui.text(full and "TAP!" or string.format("%d MORE", S.PULSE_COST - g.charge), cx - 76, b.y + b.h / 2 + 22,
+      full and Ui.C.accent or Ui.C.mid, Fonts.tiny, "center", 152)
+  end
+  Ui.text(full and "PULSE READY" or "PULSE", cx - 76, touchButton() and 90 + down or 98, full and Ui.C.accent or Ui.C.mid, Fonts.tiny, "center", 152)
   for k = 1, S.PULSE_COST do
     local x = cx + (k - (S.PULSE_COST + 1) / 2) * 24
     if k <= g.charge then
-      Art.crystal(x, 128, 9 + (full and math.sin(Ui.time * 6) or 0), 0)
+      Art.crystal(x, 128 + down, 9 + (full and math.sin(Ui.time * 6) or 0), 0)
     else
       love.graphics.setColor(Ui.C.line)
       love.graphics.setLineWidth(1.2)
-      love.graphics.polygon("line", x, 119, x + 6.5, 128, x, 137, x - 6.5, 128)
+      love.graphics.polygon("line", x, 119 + down, x + 6, 124.5 + down, x, 137 + down, x - 6, 124.5 + down)
     end
   end
 
-  title("SHIPS", cx, 150)
-  for k = 1, S.MAX_LIVES do
-    Art.ship(cx + (k - (S.MAX_LIVES + 1) / 2) * 24, 180, -math.pi / 2, 0, 0.9, k <= g.lives and 1 or 0.15)
+  if not touchButton() then
+    title("SHIPS", cx, 150)
+    drawShips(cx, 180)
   end
 end
 
 -- La leva sotto il dito: dove si è appoggiato, dove tira
+-- (finché non la si usa, un disegno mostra dove e come trascinare)
 local function drawStick()
-  if not stick then return end
+  if not stick then
+    if not touchButton() or stickUsed or g.phase == "over" or M.frozen then return end
+    local fx, fy, fw, fh = Screen.field()
+    -- dove cade il pollice: a sinistra in orizzontale, in basso in verticale
+    local x = Screen.portrait and fx + fw / 2 or fx + 78
+    local y = Screen.portrait and fy + fh - 290 or fy + fh - 96
+    local k = 0.5 - 0.5 * math.cos(Ui.time * 2.2)
+    love.graphics.setLineWidth(2)
+    love.graphics.setColor(Ui.alpha(Ui.C.mid, 0.8))
+    love.graphics.circle("line", x, y, S.STICK_PUSH, 48)
+    love.graphics.setColor(Ui.alpha(Ui.C.accent, 0.8))
+    love.graphics.circle("fill", x + 38 * k, y - 30 * k, 12, 24)
+    Ui.text("DRAG TO FLY", x - 75, y + S.STICK_PUSH + 8, Ui.C.ink, Fonts.tiny, "center", 150)
+    return
+  end
   local dx, dy = stick.x - stick.x0, stick.y - stick.y0
   local push = dx * dx + dy * dy > S.STICK_PUSH ^ 2
   love.graphics.setLineWidth(2)
@@ -665,7 +754,7 @@ function M.draw()
       { g.charge / S.PULSE_COST, "mid", "PULSE", string.format("%d/%d", g.charge, S.PULSE_COST) },
       { (speed - 1) / (#S.SPEEDS - 1), "white", "ROCKS", speedInfo().name:sub(1, 3) },
       Ui.volumeKnob() },
-    keys, mode ~= "demo" and { { "DRAG", "TURN + ENGINE" }, { "2ND FINGER", "PULSE" } } or nil)
+    keys, mode ~= "demo" and { { "DRAG", "TURN" }, { "DRAG FAR", "ENGINE" }, { "TAP PULSE", "PUSH" } } or nil)
 end
 
 -- ---------------------------------------------------------
