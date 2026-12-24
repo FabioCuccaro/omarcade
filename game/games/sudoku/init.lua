@@ -9,7 +9,7 @@
 local StateManager = require("core.state_manager")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
-local Dot          = require("core.dotfont")
+local Fonts        = require("core.fonts")
 local Registry     = require("games.sudoku.registry")
 local Scores       = require("games.sudoku.scores")
 local S            = require("games.sudoku.settings")
@@ -104,11 +104,12 @@ function Game.icon(x, y, w, h)
   love.graphics.rectangle("line", x0, y0, 3 * c, 3 * c)
   love.graphics.setLineWidth(1)
   local shown = math.floor(Ui.time / 0.7) % 8
-  local p = math.max(1, math.floor(c / 11))
   for i, d in ipairs(DIGITS) do
     if not ORDER[i] or ORDER[i] <= shown then
-      Dot.drawCentered(tostring(d), x0 + ((i - 1) % 3 + 0.5) * c, y0 + math.floor((i - 1) / 3) * c + (c - 7 * p) / 2, p,
-        ORDER[i] and Ui.C.accent or Ui.C.ink)
+      -- testo e non punti: a metà misura (nel mosaico della categoria)
+      -- i punti sarebbero più piccoli di un pixel e sparirebbero
+      Ui.text(tostring(d), x0 + (i - 1) % 3 * c, y0 + math.floor((i - 1) / 3) * c + c / 2 - 12,
+        ORDER[i] and Ui.C.accent or Ui.C.ink, Fonts.bold, "center", c)
     end
   end
 end

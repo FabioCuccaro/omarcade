@@ -50,6 +50,9 @@ omarcade/                 -- la radice della repo è anche il plugin di Omarchy
 | `chesspieces.lua` | I pezzi degli scacchi disegnati a punti 9x9 |
 | `minimax.lua` | Negamax con alpha-beta per i giochi a turni a due; può pensare "a fette" in una coroutine |
 | `history.lua` | La storia delle mosse: pila di stati con `push`, `undo`, `redo`, `reset` (che si annulla), `seek`; senza `love.*` (CRATES, LIGHTS, SLIDE) |
+| `dungeon.lua` | Mappe a caselle generate a caso (stanze o grotte, sempre collegate), campo visivo, distanze e strade; senza `love.*` (DELVE) |
+| `rng.lua` | Caso ripetibile da un seme, con lo stato in un numero solo, che si salva (DELVE) |
+| `serial.lua` | Tabella -> testo e ritorno per salvare una partita intera, senza `load()` (DELVE) |
 | `levelmenu.lua` | Il menu dei giochi a livelli: PLAY / DEMO / BACK e il selettore ◀ livello ▶ con i livelli da sbloccare |
 | `levelscores.lua` | Record "chiave valore" su file, più basso è meglio (minimo di passi per livello, tempo...) |
 | `cards.lua` | Le carte a punti (faccia, dorso, posto vuoto), con i colori del tema (Solitaire, FreeCell, Blackjack, Hearts, Memory) |
@@ -104,6 +107,7 @@ games/<id>/
 | `reversi-record.txt` | Per `easy`, `medium`, `hard`: vinte, perse, patte, vittoria più larga (dischi di scarto) |
 | `mill-record.txt` | Per `easy`, `medium`, `hard`: vinte, perse, patte, vittoria più larga (pedine di scarto) |
 | `breakout-record.txt` | Per `slow`, `normal`, `fast`: punti migliori, livello più alto, partite giocate |
+| `drift-record.txt` | Per `slow`, `normal`, `fast`: punti migliori, ondata più alta, partite giocate |
 | `solitaire-record.txt` | Per `draw1`, `draw3`: giocate, vinte, serie attuale e migliore, punti, tempo (s) e mosse migliori |
 | `freecell-record.txt` | `played`, `won`, `streak`, `bestStreak`, `time` (s), `moves` |
 | `blackjack-record.txt` | `bank` (fiches di adesso), `peak`, `hands`, `wins`, `blackjacks`, `refills` |
@@ -112,6 +116,7 @@ games/<id>/
 | `battleship-record.txt` | Per `easy`, `medium`, `hard`: `-games`, `-wins`, `-shots` (meno colpi in una vittoria) |
 | `sudoku-record.txt` | Per `easy`, `normal`, `hard`: `-solved`, `-time` (s, solo senza aiuti) |
 | `sudoku-save.txt` | Lo schema lasciato a metà: livello, tempo e aiuti, indizi, cifre, appunti |
+| `swarm-record.txt` | Per `garden`, `crossing`, `gates`: `-games`, `-wins`, `-wave` (la più lontana), `-stars` (0-3) |
 
 Gli id delle cartelle e le chiavi dei record restano in italiano apposta: cambiarli
 farebbe perdere i record già salvati.

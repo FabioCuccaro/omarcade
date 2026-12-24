@@ -7,10 +7,10 @@ scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che c
 
 | Categoria | Giochi |
 |-----------|--------|
-| ARCADE | Pong, Snake, Quatris, Breakout, Flap, Invaders, Haunt |
-| LOGIC | Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words, Crates, Lights, Slide, Sudoku |
-| CARDS | Solitaire, FreeCell, Blackjack, Hearts, Memory |
-| BOARD | Checkers, Connect 4, Reversi, Mill, Battleship |
+| ARCADE | Delve, Swarm, Drift, Haunt, Pong, Snake, Quatris, Breakout, Flap, Invaders |
+| LOGIC | Sudoku, Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words, Crates, Lights, Slide |
+| CARDS | Memory, Solitaire, FreeCell, Blackjack, Hearts |
+| BOARD | Battleship, Checkers, Connect 4, Reversi, Mill |
 
 Dentro una categoria i giochi stanno in **pagine da 6 slot**, e ne compare una nuova da sola
 quando servono, quindi non c'è un limite. `Esc` (BACK sul telefono, o il tasto destro) torna
@@ -41,6 +41,8 @@ quelli originali, così i record già salvati non si perdono.
 | Words | `words` | `games/words/` | giocate, vinte, serie attuale e migliore, vinte in 1-7 tentativi, per livello; più la parola lasciata a metà |
 | Invaders | `invaders` | `games/invaders/` | punti migliori, ondata più alta e partite, per velocità |
 | Haunt | `haunt` | `games/haunt/` | punti migliori, casa più lontana e partite, per velocità |
+| Drift | `drift` | `games/drift/` | punti migliori, ondata più alta e partite, per velocità |
+| Delve | `delve` | `games/delve/` | punti migliori, piano più profondo, partite e amuleti, per livello; più la partita in corso |
 | Crates | `crates` | `games/crates/` | meno passi per ogni livello finito (sblocca il successivo) |
 | Lights | `lights` | `games/lights/` | meno pressioni per ogni livello finito (sblocca il successivo) |
 | Slide | `slide` | `games/slide/` | meno mosse, tempo migliore e partite risolte, per misura |
@@ -51,6 +53,7 @@ quelli originali, così i record già salvati non si perdono.
 | Memory | `memory` | `games/memory/` | meno tentativi e tempo migliore da soli, partite e vinte contro il computer, per livello |
 | Battleship | `battleship` | `games/battleship/` | battaglie, vinte e meno colpi in una vittoria, per livello |
 | Sudoku | `sudoku` | `games/sudoku/` | schemi risolti e tempo migliore (senza aiuti), per livello; più lo schema lasciato a metà |
+| Swarm | `swarm` | `games/swarm/` | partite, vinte, ondata più lontana e stelle, per mappa |
 
 I comandi completi e "cosa si impara" con ogni gioco sono nel [Manuale](manuale.md).
 
@@ -393,6 +396,67 @@ ogni fantasma, e come lo stesso codice dà quattro caratteri diversi cambiando s
 (`M.target` in `games/haunt/logic.lua`). Per disegnare un labirinto nuovo basta aggiungerlo in
 `mazes.lua`: il test controlla che sia tutto collegato e senza vicoli ciechi.
 
+## Drift
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/drift-menu.png) | ![partita](screenshots/drift-play.png) | ![fine](screenshots/drift-gameover.png) |
+
+| DARK, l'onda | PAPER | TABLE | Telefono in verticale |
+|--------------|-------|-------|-----------------------|
+| ![dark](screenshots/drift-dark.png) | ![paper](screenshots/drift-paper.png) | ![table](screenshots/drift-table.png) | ![verticale](screenshots/drift-tall.png) |
+
+Una navetta **senza freni** in un campo di rocce chiuso ad anello: chi esce da un lato rientra
+dall'altro. Le rocce si spaccano in due (grande, media, piccola: 20, 50, 100 punti) e alcune hanno
+dentro del minerale: rotta la piccola esce un **cristallo**, che va preso al volo prima che si
+spenga. Ogni cristallo di fila vale di più (50, 100... fino a 400), e se ne perdi uno si riparte da
+50. Quattro cristalli caricano la **PULSE**, un'onda che spinge via le rocce e rompe le piccole. Dalla
+seconda ondata arriva il **RAIDER**, che ruba i cristalli e spara: colpito (300 punti) li restituisce.
+Tre navette, una in più ogni 10000 punti, tre velocità delle rocce, demo, anche in verticale.
+
+Comandi: `←/→` girano, `↑` motore, spazio fuoco, `↓` onda, `P` pausa. Col mouse la navetta guarda il
+puntatore, tasto sinistro spara e destro spinge. **Sul telefono** bastano due pollici: il sinistro
+trascina ovunque (vicino gira, lontano accende il motore, spara da sola), il destro tocca il pulsante
+PULSE quando si accende (vale anche un secondo dito in qualunque punto). In orizzontale leva e
+pulsante stanno ai lati, fuori dal campo; in verticale il campo sta in piedi (344x520, stessa area e
+stessa difficoltà). Se giri il telefono a metà partita gira anche il campo, e il gioco va in pausa.
+
+**Si impara**: l'inerzia (il motore cambia la velocità, la velocità cambia la posizione, girarsi non
+cambia nessuna delle due), le distanze in un mondo che si richiude (`M.delta`), gli urti "sul tratto"
+tra due cose che si muovono (`M.sweep`), la mira anticipata con un'equazione di secondo grado
+(`M.lead`), rocce in rilievo con la luce ferma mentre girano (`art.lua`), stelle in parallasse (`space.lua`), e come una ricompensa a tempo spinge chi gioca a
+muoversi invece di restare fermo a sparare.
+
+## Delve
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/delve-menu.png) | ![partita](screenshots/delve-play.png) | ![fine](screenshots/delve-gameover.png) |
+
+| PAPER | Si sale di livello (TABLE) | Telefono in verticale (DARK) |
+|-------|----------------------------|------------------------------|
+| ![paper](screenshots/delve-paper.png) | ![table](screenshots/delve-table.png) | ![verticale](screenshots/delve-tall.png) |
+
+Un piccolo **roguelike** a turni: sei piani generati a caso, una vita sola, l'amuleto in fondo. Tu
+fai una cosa, poi la fa ogni nemico. **Niente dadi**: il danno è attacco meno difesa, almeno 1, e a
+destra si legge quanta vita ha e quanto fa male chi è in vista. Chi si avvicina per ultimo prende il
+primo colpo, quindi spesso conviene aspettare; chi dorme prende il doppio, ma i colpi fanno rumore.
+RAT e GOBLIN corrono, BAT svolazza, SLIME si divide, ARCHER mira e poi tira, OGRE carica il colpo,
+GHOST passa i muri: la casella segnata sarà colpita al turno dopo, basta spostarsi. Nella borsa
+(4 posti) POTION, FIRE, FREEZE, BLINK, KNIFE; SWORD e SHIELD valgono subito. A ogni livello si
+sceglie un potere su tre. Frecce o `WASD`, `Spazio` aspetta, `E` esplora da solo finché non vede
+qualcuno, `Invio` scende, `1`-`6` usa. Sul telefono c'è una **croce** a portata di pollice
+(tenuta giù cammina, ma non attacca mai da sola; al centro WAIT, o DOWN sulle scale) e il pulsante
+EXPLORE; restano anche swipe, tocco su una casella per andarci, due tocchi su un oggetto per usarlo. La partita si salva da sola; morire
+la cancella. Demo, anche in verticale.
+
+**Si impara**: mappe generate sempre collegate (`core/dungeon.lua`: stanze unite da un albero, grotte
+con un automa cellulare, campo visivo, strade), un caso ripetibile da un seme (`core/rng.lua`),
+salvare uno stato intero senza mai eseguire il file (`core/serial.lua`), e regole che raccontano
+cosa è successo con una lista di eventi, così grafica, test e computer usano lo stesso codice. Il
+bilanciamento sta tutto in `settings.lua`, e `love tests/delve --sim 200` fa giocare il computer e
+dice quanto vince e dove muore.
+
 ## I tre giochi "a mosse": Crates, Lights, Slide
 
 Tre rompicapi della categoria LOGIC che hanno in comune una cosa: si gioca a mosse, e **ogni mossa
@@ -620,3 +684,29 @@ tempo migliore vale solo senza aiuti.
 simmetriche e ogni volta un risolutore (la casella con meno candidati per prima, i candidati come
 bit di un numero) verifica che la soluzione resti una; poi un secondo risolutore, che ragiona come
 una persona, misura la difficoltà.
+
+## Swarm
+
+| Menu | Partita | La scheda di una torre |
+|------|---------|------------------------|
+| ![menu](screenshots/swarm-menu.png) | ![partita](screenshots/swarm-play.png) | ![torre](screenshots/swarm-tower.png) |
+
+| Due ingressi (PAPER) | TABLE | Telefono in verticale (DARK) |
+|----------------------|-------|------------------------------|
+| ![carta](screenshots/swarm-paper.png) | ![tavolo](screenshots/swarm-table.png) | ![verticale](screenshots/swarm-tall.png) |
+
+Un piccolo **tower defense**: gli insetti marciano lungo il sentiero verso il core, tu costruisci
+torri nelle caselle libere e resisti 15 ondate, su tre mappe sempre più difficili. DART è veloce ma
+la corazza degli scarabei lo ferma, BLAST prende i gruppi ma non chi vola, CHILL rallenta, LANCE
+arriva lontano e ignora la corazza. Ogni torre ha tre livelli e si rivende al 70%. I soldi messi da
+parte rendono il 10% a fine ondata (al massimo 30); chiamare un'ondata in anticipo ne paga 15.
+
+`1`-`4` sceglie la torre, frecce + `Invio` o un clic la costruisce, `U` potenzia, `X` vende, `N`
+chiama l'ondata, `F` cambia velocità, `P` pausa. Col dito si tocca o si trascina per mirare, poi BUILD
+(o un altro tocco sulla casella) costruisce; velocità e ondata hanno un pulsante vicino al pollice.
+
+**Si impara**: un gioco guidato dai dati. Torri, insetti, ondate e mappe sono tabelle in
+`settings.lua`; un insetto è solo la distanza che ha percorso, e la logica racconta eventi che lo
+schermo trasforma in suoni ed effetti. `bot.lua` gioca da solo partite intere:
+`love tests/swarm --balance` prova una dozzina di strategie in pochi secondi e dice quali vincono,
+così le torri si bilanciano con i numeri e non a occhio.

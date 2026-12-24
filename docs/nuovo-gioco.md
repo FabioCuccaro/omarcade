@@ -69,23 +69,17 @@ return Game
 
 ## 3. Registrarlo
 
-In `game/main.lua`, aggiungi il gioco alla lista (l'ordine è quello della griglia).
+In `game/main.lua`, aggiungi il gioco **in cima** alla lista: l'ordine è quello della
+griglia, e i giochi nuovi sono i primi della loro categoria (i primi quattro compaiono anche
+nell'icona della categoria).
 Non c'è un numero massimo: il launcher mette 6 giochi per pagina e aggiunge le pagine da solo.
 
 ```lua
 Registry.games = {
+  require("games.snake"),      -- il gioco nuovo, in cima
   require("games.pong"),
   require("games.tris"),
-  require("games.mines"),
-  require("games.2048"),
-  require("games.snake"),
-  require("games.quatris"),
-  require("games.checkers"),
-  require("games.connect4"),
-  require("games.simon"),
-  require("games.reversi"),
-  require("games.breakout"),
-  require("games.solitaire"),
+  -- ... gli altri
 }
 ```
 
@@ -118,6 +112,9 @@ chiama solo quelle presenti; `update` riceve sempre il passo fisso di 1/60 s.
   vedi Chess Puzzles.
 - Un gioco **a mosse** con UNDO? Usa `core/history.lua` (undo/redo/reset illimitati) e, se ha
   livelli, `core/levelmenu.lua` e `core/levelscores.lua`: vedi Crates, Lights e Slide.
+- Un gioco **con una mappa a caselle**? `core/dungeon.lua` genera stanze o grotte e sa fare vista,
+  distanze e strade; `core/rng.lua` è un caso ripetibile da un seme; `core/serial.lua` salva
+  una partita intera (tabella -> testo e ritorno, senza `load()`): vedi Delve.
 - Un gioco **di carte**? Le carte sono `core/cards.lua` (`{ r = 1..13, s = 1..4 }`) e il menu è
   `core/cardmenu.lua`: vedi FreeCell, Blackjack e Hearts. Lo stesso menu, con `art` al posto delle
   carte, va bene per qualunque gioco: vedi Battleship e Sudoku.
