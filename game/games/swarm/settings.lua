@@ -47,7 +47,7 @@ S.TOWERS = {
 S.BUGS = {
   ant    = { name = "ANT",    hp = 20,  speed = 1.2,  armor = 0, reward = 5,  lives = 1, size = 0.62 },
   mite   = { name = "MITE",   hp = 11,  speed = 2.2,  armor = 0, reward = 3,  lives = 1, size = 0.50 },
-  beetle = { name = "BEETLE", hp = 60,  speed = 0.8,  armor = 6, reward = 10, lives = 2, size = 0.78 },
+  beetle = { name = "BEETLE", hp = 60,  speed = 0.8,  armor = 6, reward = 10, lives = 2, size = 0.70 },
   moth   = { name = "MOTH",   hp = 28,  speed = 1.05, armor = 0, reward = 7,  lives = 1, size = 0.80, flies = true },
   queen  = { name = "QUEEN",  hp = 700, speed = 0.55, armor = 3, reward = 80, lives = 5, size = 1.1,
              brood = { "mite", 6 } },   -- quando muore libera i piccoli

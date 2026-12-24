@@ -10,7 +10,9 @@
 --   una casella con una torre apre la sua scheda: UPGRADE, SELL
 --   mouse: un clic costruisce subito, il cursore segue la freccia
 --   dito:  il primo tocco (o il trascinamento) mira e fa vedere il
---          raggio, il secondo sulla stessa casella costruisce
+--          raggio, con due righe che spuntano da sotto il dito; poi
+--          BUILD, o un altro tocco sulla casella, costruisce. Chi tocca
+--          appena fuori da una casella libera prende quella (aimAt)
 --
 -- Le regole stanno in logic.lua (senza love.*): qui gli EVENTI del
 -- passo diventano suoni, raggi, scoppi e monete che salgono.
@@ -53,7 +55,12 @@ local BTN = {
   sell    = { x = RX, y = 190, w = RW, h = 34 },
   close   = { x = RX, y = 230, w = RW, h = 34 },
   wave    = { x = RX, y = 292, w = RW, h = 46 },
+  -- solo sul telefono: vicino al pollice, al posto dei tasti
+  build   = { x = RX, y = 214, w = RW, h = 50 },
+  waveTouch = { x = RX, y = 292, w = RW - 60, h = 46 },
+  speed   = { x = RX + RW - 52, y = 292, w = 52, h = 46 },
 }
+local function waveButton() return Platform.touch and BTN.waveTouch or BTN.wave end
 
 local mode, mapIndex
 local g, bot
@@ -156,6 +163,29 @@ local function cellAt(x, y)
   if col >= 1 and col <= S.COLS and row >= 1 and row <= S.ROWS then return col, row end
 end
 
+-- Col dito: la casella toccata o, se lì non si può costruire, quella
+-- libera più vicina, purché il dito fosse quasi sopra (mezza casella).
+-- Sul telefono una casella è larga meno di un polpastrello.
+local SNAP = 0.5
+local function aimAt(x, y)
+  local col, row = cellAt(x, y)
+  if not col or Logic.canPlace(g, col, row) or g.grid[Logic.key(col, row)] then return col, row end
+  local bx, by = Arrange.toBoard(layout(), x - L.FIELD_X, y - L.FIELD_Y)
+  local fx, fy = (bx - FX) / CELL - (col - 1), (by - FY) / CELL - (row - 1)   -- 0..1 nella casella
+  local best, near = nil, SNAP
+  for _, n in ipairs({ { -1, 0, fx }, { 1, 0, 1 - fx }, { 0, -1, fy }, { 0, 1, 1 - fy } }) do
+    if n[3] < near and Logic.canPlace(g, col + n[1], row + n[2]) then best, near = n, n[3] end
+  end
+  if best then return col + best[1], row + best[2] end
+  return col, row
+end
+
+-- C'è una casella mirata col dito che aspetta la conferma?
+local function canConfirm()
+  return Platform.touch and pick and not chosen and cursor and mode ~= "demo"
+    and Logic.canPlace(g, cursor[1], cursor[2])
+end
+
 -- ---------------------------------------------------------
 -- Gli eventi della logica diventano suoni ed effetti
 -- ---------------------------------------------------------
@@ -188,9 +218,10 @@ local function handle(events)
         effect({ kind = "ray", life = 0.22, x = t.col, y = t.row, tx = e[3], ty = e[4] })
       end
     elseif kind == "boom" then
-      effect({ kind = "boom", life = 0.3, x = e[2], y = e[3], r = e[4] })
+      effect({ kind = "boom", life = 0.45, x = e[2], y = e[3], r = e[4] })
     elseif kind == "kill" then
       if e[2].kind == "queen" then Sfx.play("sw_queen") else playSoft("sw_kill", 0.06) end
+      effect({ kind = "squash", life = 0.4, bug = e[2] })
       effect({ kind = "coin", life = 0.8, x = e[2].x, y = e[2].y, text = "+" .. e[3] })
     elseif kind == "leak" then
       hurt = 1
@@ -273,11 +304,13 @@ local function follow()
   lastMouse[1], lastMouse[2] = mx, my
   if aiming and not Screen.down() then aiming = false end
   if not moved or (Platform.touch and not aiming) then return end
-  local col, row = cellAt(mx, my)
+  local col, row = (Platform.touch and aimAt or cellAt)(mx, my)
   if col then cursor = { col, row } elseif not Platform.touch then cursor = nil end
 end
 
 function M.update(dt)
+  -- Una chiamata o una notifica a metà ondata: si va in pausa da soli
+  if Platform.mobile and not paused and g.phase == "wave" and not love.window.hasFocus() then togglePause() end
   if paused then return end
   hurt = math.max(0, hurt - dt * 2.5)
   for k, v in pairs(quiet) do quiet[k] = v > dt and v - dt or nil end
@@ -314,34 +347,56 @@ end
 -- =========================================================
 -- Disegno del campo
 -- =========================================================
-local function drawGround()
-  local c = Sprites.colors()
-  love.graphics.setColor(c.ground)
-  love.graphics.rectangle("fill", 0, 0, FW, FH, 6)
-  -- un puntino al centro di ogni casella libera: qui si costruisce
-  love.graphics.setColor(c.plot)
-  for row = 1, S.ROWS do
-    for col = 1, S.COLS do
-      if not g.map.cell[Logic.key(col, row)] then love.graphics.circle("fill", px(col), px(row), 1.6) end
+-- Una passata di sentiero: linee spesse con gli angoli tondi
+local function roadLayer(color, half, dy)
+  love.graphics.setColor(color)
+  for _, path in ipairs(g.map.paths) do
+    for i = 2, #path.points do
+      local a, b = path.points[i - 1], path.points[i]
+      local x1, x2 = px(math.min(a[1], b[1])), px(math.max(a[1], b[1]))
+      local y1, y2 = px(math.min(a[2], b[2])), px(math.max(a[2], b[2]))
+      love.graphics.rectangle("fill", x1 - half, y1 - half + dy, x2 - x1 + 2 * half, y2 - y1 + 2 * half, half * 0.6)
     end
   end
-  for _, r in ipairs(g.map.info.rocks) do Sprites.rock(px(r[1]), px(r[2]), CELL) end
+end
 
-  -- Il sentiero: due passate, il bordo e poi la strada un po' più stretta
-  for pass = 1, 2 do
-    love.graphics.setColor(pass == 1 and c.edge or c.road)
-    local half = pass == 1 and CELL * 0.4 or CELL * 0.4 - 1.5
-    for _, path in ipairs(g.map.paths) do
-      for i = 2, #path.points do
-        local a, b = path.points[i - 1], path.points[i]
-        local x1, x2 = math.min(a[1], b[1]), math.max(a[1], b[1])
-        local y1, y2 = math.min(a[2], b[2]), math.max(a[2], b[2])
-        local left = x1 < 1 and 0 or px(x1) - half     -- l'ingresso parte dal bordo
-        love.graphics.rectangle("fill", left, px(y1) - half, px(x2) + half - left, (y2 - y1) * CELL + 2 * half,
-          x1 < 1 and 0 or 5)
+local function drawGround()
+  local c = Sprites.colors()
+  love.graphics.setColor(c.groundEdge)
+  love.graphics.rectangle("fill", 0, 0, FW, FH, 6)
+  love.graphics.setColor(c.ground)
+  love.graphics.rectangle("fill", 1.5, 1.5, FW - 3, FH - 3, 5)
+  -- una piazzola per ogni casella libera (qui si costruisce), con
+  -- qualche decorazione dove non c'è ancora una torre
+  for row = 1, S.ROWS do
+    for col = 1, S.COLS do
+      local k = Logic.key(col, row)
+      if not g.map.cell[k] and not g.grid[k] then
+        love.graphics.setColor(c.plot)
+        love.graphics.rectangle("fill", (col - 1) * CELL + 3, (row - 1) * CELL + 3, CELL - 6, CELL - 6, 5)
+        Sprites.decor(px(col), px(row), CELL, k)
       end
     end
   end
+
+  -- Il sentiero a strati: ombra, bordo, strada, e la fascia battuta
+  roadLayer(c.groundEdge, CELL * 0.43, 2)
+  roadLayer(c.edge, CELL * 0.42, 0)
+  roadLayer(c.road, CELL * 0.42 - 1.8, 0)
+  roadLayer(c.rut, CELL * 0.24, 0)
+  roadLayer(c.road, CELL * 0.19, 0)
+  -- ghiaia: due sassolini per casella, sempre negli stessi punti
+  love.graphics.setColor(c.rut)
+  for _, path in ipairs(g.map.paths) do
+    for d = 1, path.length do
+      local x, y, a = Logic.pointAt(path, d + (d * 0.37) % 0.6)
+      local side = (d * 5) % 2 == 0 and 1 or -1
+      local out = 0.29 + (d * 3 % 4) * 0.015
+      love.graphics.circle("fill", px(x - math.sin(a) * side * out), px(y + math.cos(a) * side * out), 1.7, 10)
+      love.graphics.circle("fill", px(x + math.sin(a) * side * 0.3), px(y - math.cos(a) * side * 0.3), 1.1, 8)
+    end
+  end
+  for i, k in ipairs(g.map.info.rocks) do Sprites.rock(px(k[1]), px(k[2]), CELL, i) end
   -- Le frecce scorrono verso il core
   love.graphics.setColor(c.arrow)
   love.graphics.setLineWidth(1.5)
@@ -358,6 +413,7 @@ local function drawGround()
     end
   end
   love.graphics.setLineWidth(1)
+  for _, path in ipairs(g.map.paths) do Sprites.burrow(1, px(path.points[1][2]), CELL) end
 end
 
 local function drawRange(col, row, r, good)
@@ -375,14 +431,10 @@ local function drawBugs()
       if (b.info.flies and 2 or 1) == pass then
         local size = b.info.size * CELL
         local x, y = px(b.x), px(b.y)
-        if b.info.flies then
-          love.graphics.setColor(0, 0, 0, 0.15)
-          love.graphics.ellipse("fill", x + 3, y + 8, size * 0.35, size * 0.2)
-        end
         Sprites.bug(b.kind, x, y, size, b.angle, b.d, b.slowTime > 0)
         if b.hp < b.max then
           local w = math.max(12, size * 0.9)
-          love.graphics.setColor(Sprites.colors().bug)
+          love.graphics.setColor(Sprites.colors().bug.base)
           love.graphics.rectangle("fill", x - w / 2 - 1, y - size * 0.55 - 5, w + 2, 4, 1)
           love.graphics.setColor(Ui.C.mark)
           love.graphics.rectangle("fill", x - w / 2, y - size * 0.55 - 4, w * math.max(0, b.hp / b.max), 2)
@@ -396,19 +448,59 @@ local function drawEffects()
   local c = Sprites.colors()
   for _, e in ipairs(effects) do
     local k = e.t / e.life
-    if e.kind == "pulse" then
-      love.graphics.setColor(Ui.alpha(c.chill, 0.5 * (1 - k)))
-      love.graphics.setLineWidth(2)
-      love.graphics.circle("line", px(e.x), px(e.y), e.r * CELL * k, 48)
+    if e.kind == "squash" then
+      Sprites.squash(e.bug.kind, px(e.bug.x), px(e.bug.y), e.bug.info.size * CELL, e.bug.angle, k)
+    elseif e.kind == "pulse" then
+      -- un anello di brina che si allarga, con le schegge sul bordo
+      local x, y, r = px(e.x), px(e.y), e.r * CELL * (1 - (1 - k) * (1 - k))
+      love.graphics.setColor(Ui.alpha(c.chill, 0.1 * (1 - k)))
+      love.graphics.circle("fill", x, y, r, 48)
+      love.graphics.setColor(Ui.alpha(c.chill, 0.7 * (1 - k)))
+      love.graphics.setLineWidth(1.5)
+      love.graphics.circle("line", x, y, r, 48)
+      for i = 1, 12 do
+        local a = i * math.pi / 6
+        love.graphics.line(x + math.cos(a) * (r - 5), y + math.sin(a) * (r - 5), x + math.cos(a) * r, y + math.sin(a) * r)
+      end
     elseif e.kind == "ray" then
-      love.graphics.setColor(Ui.alpha(Ui.C.mark, 1 - k))
-      love.graphics.setLineWidth(3 * (1 - k) + 0.5)
-      love.graphics.line(px(e.x), px(e.y), px(e.tx), px(e.ty))
+      -- il raggio: alone, colore, cuore bianco, e la scintilla sul bersaglio
+      local x1, y1, x2, y2 = px(e.x), px(e.y), px(e.tx), px(e.ty)
+      local fade = 1 - k
+      for _, l in ipairs({ { 8, 0.18 }, { 3.5, 0.9 } }) do
+        love.graphics.setColor(Ui.alpha(Ui.C.mark, l[2] * fade))
+        love.graphics.setLineWidth(l[1] * fade + 0.3)
+        love.graphics.line(x1, y1, x2, y2)
+      end
+      love.graphics.setColor(1, 1, 1, 0.9 * fade)
+      love.graphics.setLineWidth(1.2 * fade + 0.1)
+      love.graphics.line(x1, y1, x2, y2)
+      love.graphics.setColor(Ui.alpha(Ui.C.mark, fade))
+      love.graphics.setLineWidth(1.5)
+      for i = 1, 6 do
+        local a = i * math.pi / 3 + 0.3
+        love.graphics.line(x2 + math.cos(a) * 5, y2 + math.sin(a) * 5, x2 + math.cos(a) * (7 + 9 * k), y2 + math.sin(a) * (7 + 9 * k))
+      end
     elseif e.kind == "boom" then
-      love.graphics.setColor(Ui.alpha(Ui.C.mark, 0.45 * (1 - k)))
-      love.graphics.circle("fill", px(e.x), px(e.y), e.r * CELL * (0.4 + 0.6 * k), 32)
+      -- lo scoppio: lampo, onda d'urto, sbuffi di fumo e schegge
+      local x, y, r, fade = px(e.x), px(e.y), e.r * CELL, 1 - k
+      for i = 1, 6 do
+        local a = i * 1.047 + e.x
+        love.graphics.setColor(Ui.alpha(c.steel.base, 0.45 * fade))
+        love.graphics.circle("fill", x + math.cos(a) * r * 0.65 * k, y + math.sin(a) * r * 0.65 * k - 5 * k, r * (0.2 + 0.12 * k), 16)
+      end
+      love.graphics.setColor(Ui.alpha(Ui.C.mark, 0.6 * fade * fade))
+      love.graphics.circle("fill", x, y, r * (0.3 + 0.25 * k), 24)
+      love.graphics.setColor(1, 1, 1, 0.8 * math.max(0, 1 - 3 * k))
+      love.graphics.circle("fill", x, y, r * 0.22, 20)
+      love.graphics.setColor(Ui.alpha(Ui.C.mark, fade))
+      love.graphics.setLineWidth(2 * fade + 0.3)
+      love.graphics.circle("line", x, y, r * (0.4 + 0.6 * k), 32)
+      for i = 1, 8 do
+        local a, d = i * 0.785 + e.y, r * (0.4 + 0.7 * k)
+        love.graphics.line(x + math.cos(a) * d, y + math.sin(a) * d, x + math.cos(a) * (d + 4 * fade), y + math.sin(a) * (d + 4 * fade))
+      end
     elseif e.kind == "coin" then
-      Ui.text(e.text, px(e.x) - 30, px(e.y) - 14 - k * 14, Ui.alpha(Ui.C.ink, 1 - k), Fonts.tiny, "center", 60)
+      Ui.text(e.text, px(e.x) - 30, px(e.y) - 20 - k * 14, Ui.alpha(Ui.C.ink, 1 - k), Fonts.tiny, "center", 60)
     end
   end
   love.graphics.setLineWidth(1)
@@ -443,28 +535,44 @@ end
 local function drawField()
   love.graphics.push()
   love.graphics.translate(FX, FY)
-  drawGround()
-
+  -- niente esce dal campo: né il sentiero né chi sta entrando
   local x1, y1 = love.graphics.transformPoint(0, 0)
   local x2, y2 = love.graphics.transformPoint(FW, FH)
   local sx, sy, sw, sh = love.graphics.getScissor()
   love.graphics.intersectScissor(x1, y1, math.max(0, x2 - x1), math.max(0, y2 - y1))
 
+  drawGround()
   if chosen then drawRange(chosen.col, chosen.row, chosen.info.range[chosen.level], true) end
-  Sprites.core(px(g.map.core[1]), px(g.map.core[2]), CELL, g.lives / S.START_LIVES, hurt)
+  Sprites.core(px(g.map.core[1]), px(g.map.core[2]), CELL, g.lives, S.START_LIVES, hurt)
   for _, t in ipairs(g.towers) do
     Sprites.tower(t.info.id, px(t.col), px(t.row), CELL, t.level, t.angle, kicks[t])
   end
   drawBugs()
 
-  love.graphics.setColor(Ui.C.mark)
-  for _, s in ipairs(g.shots) do love.graphics.circle("fill", px(s.x), px(s.y), s.splash and 4 or 2.2) end
+  for _, s in ipairs(g.shots) do
+    local gone = math.sqrt((s.x - s.tower.col) ^ 2 + (s.y - s.tower.row) ^ 2)
+    if gone < 0.45 then
+      -- è ancora dentro la canna
+    elseif s.splash then
+      -- la bomba fa un arco: più in alto a metà strada
+      local left = math.sqrt((s.tx - s.x) ^ 2 + (s.ty - s.y) ^ 2)
+      Sprites.bomb(px(s.x), px(s.y), 17 * gone * left / (gone + left))
+    else
+      Sprites.bolt(px(s.x), px(s.y), math.atan2(s.ty - s.y, s.tx - s.x))
+    end
+  end
   drawEffects()
 
   -- Il cursore, con la torre in anteprima se lì si può costruire
   if cursor and not Logic.over(g) then
     local col, row = cursor[1], cursor[2]
     local free = Logic.canPlace(g, col, row)
+    if aiming then
+      -- righe fino ai bordi: la casella si legge anche sotto il dito
+      love.graphics.setColor(Ui.alpha(Ui.C.accent, 0.35))
+      love.graphics.rectangle("fill", px(col) - 1, 0, 2, FH)
+      love.graphics.rectangle("fill", 0, px(row) - 1, FW, 2)
+    end
     if pick and free then
       local t = S.TOWERS[pick]
       drawRange(col, row, t.range[1], g.money >= t.cost[1])
@@ -553,6 +661,9 @@ local function drawShop()
   local y = CARD_Y + 4 * CARD_STEP + 4
   if mode == "demo" then
     Ui.text("THE COMPUTER IS PLAYING", RX, y, Ui.C.mid, Fonts.tiny, "center", RW)
+  elseif canConfirm() then
+    local cost = S.TOWERS[pick].cost[1]
+    button(BTN.build, "BUILD " .. S.TOWERS[pick].name, tostring(cost), g.money >= cost, false)
   elseif pick then
     local t = S.TOWERS[pick]
     Ui.text(t.about, RX - 6, y, Ui.C.ink, Fonts.tiny, "center", RW + 12)
@@ -600,11 +711,12 @@ local function drawRight()
   local can = Logic.canCall(g)
   local early = can and g.phase == "wave"
   if can then
-    button(BTN.wave, (Platform.touch and "" or "N  ") .. (g.wave == 0 and "START" or "NEXT WAVE"),
+    button(waveButton(), (Platform.touch and "" or "N  ") .. (g.wave == 0 and "START" or "NEXT WAVE"),
       early and "+" .. S.EARLY_BONUS or string.format("%02d", g.wave + 1), g.phase == "build", true)
   else
-    button(BTN.wave, g.wave == #S.WAVES and "LAST WAVE" or "COMING IN...", nil, false, false)
+    button(waveButton(), g.wave == #S.WAVES and "LAST WAVE" or "COMING IN...", nil, false, false)
   end
+  if Platform.touch then button(BTN.speed, "x" .. S.SPEEDS[speedIdx], nil, speedIdx > 1, true) end
 end
 
 function M.draw()
@@ -632,7 +744,7 @@ function M.draw()
       { g.lives / S.START_LIVES, "mid", "LIVES", string.format("%02d", g.lives) },
       { math.min(1, g.money / 500), "white", "MONEY", tostring(g.money) },
       Ui.volumeKnob() },
-    keys, mode ~= "demo" and { { "TAP", "AIM" }, { "AGAIN", "BUILD" } } or nil)
+    keys, mode ~= "demo" and { { "DRAG", "AIM" }, { "BUILD", "PLACE" } } or nil)
 end
 
 -- =========================================================
@@ -695,7 +807,10 @@ local function tapRight(x, y)
   local at = layout().right
   local k = at.k or 1
   x, y = (x - L.FIELD_X - at.x) / k, (y - L.FIELD_Y - at.y) / k
-  if inside(BTN.wave, x, y) then nextWave() return true end
+  if Platform.touch and inside(BTN.speed, x, y) then cycleSpeed() return true end
+  if mode == "demo" then return true end
+  if inside(waveButton(), x, y) then nextWave() return true end
+  if canConfirm() and inside(BTN.build, x, y) then act(cursor[1], cursor[2]) return true end
   if chosen then
     if inside(BTN.upgrade, x, y) then upgrade() return true end
     if inside(BTN.sell, x, y) then sell() return true end
@@ -723,9 +838,9 @@ function M.mousepressed(x, y, button, istouch)
     end
     return
   end
-  if mode == "demo" or tapRight(x, y) then return end
+  if tapRight(x, y) or mode == "demo" then return end
 
-  local col, row = cellAt(x, y)
+  local col, row = (istouch and aimAt or cellAt)(x, y)
   if not col then return end
   local again = cursor and cursor[1] == col and cursor[2] == row
   cursor = { col, row }

@@ -639,8 +639,8 @@ arriva lontano e ignora la corazza. Ogni torre ha tre livelli e si rivende al 70
 parte rendono il 10% a fine ondata (al massimo 30); chiamare un'ondata in anticipo ne paga 15.
 
 `1`-`4` sceglie la torre, frecce + `Invio` o un clic la costruisce, `U` potenzia, `X` vende, `N`
-chiama l'ondata, `F` cambia velocità, `P` pausa. Col dito il primo tocco mira (e si può trascinare),
-il secondo sulla stessa casella costruisce.
+chiama l'ondata, `F` cambia velocità, `P` pausa. Col dito si tocca o si trascina per mirare, poi BUILD
+(o un altro tocco sulla casella) costruisce; velocità e ondata hanno un pulsante vicino al pollice.
 
 **Si impara**: un gioco guidato dai dati. Torri, insetti, ondate e mappe sono tabelle in
 `settings.lua`; un insetto è solo la distanza che ha percorso, e la logica racconta eventi che lo

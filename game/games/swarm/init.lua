@@ -47,8 +47,9 @@ local Game = {
       "F speed · P pause · ESC back",
     },
     { "TOUCH",
-      "Pick a tower, tap a square to aim,",
-      "tap it again to build",
+      "Pick a tower, tap or drag to aim,",
+      "then BUILD (or tap the square again)",
+      "Tap a tower to upgrade or sell it",
     },
   },
 }
