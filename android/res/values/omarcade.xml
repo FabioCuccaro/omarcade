@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- grigio del corpo di OmArcade, dietro il robot: lo stesso BODY
+    <!-- grigio del corpo di OmArcade, dietro il joystick: lo stesso BODY
          di tools/make-icon.py -->
     <color name="omarcade_icon_background">#DBDBD7</color>
 </resources>
