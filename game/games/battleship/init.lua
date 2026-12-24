@@ -16,7 +16,7 @@ local S            = require("games.battleship.settings")
 local Game = {
   id    = "battleship",
   title = "BATTLESHIP",
-  info  = "SINK THE FLEET · 1P",
+  info  = "SINK SHIPS · 1P",
   category = "board",
   rules = {
     { "GOAL",

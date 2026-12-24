@@ -69,23 +69,17 @@ return Game
 
 ## 3. Registrarlo
 
-In `game/main.lua`, aggiungi il gioco alla lista (l'ordine è quello della griglia).
+In `game/main.lua`, aggiungi il gioco **in cima** alla lista: l'ordine è quello della
+griglia, e i giochi nuovi sono i primi della loro categoria (i primi quattro compaiono anche
+nell'icona della categoria).
 Non c'è un numero massimo: il launcher mette 6 giochi per pagina e aggiunge le pagine da solo.
 
 ```lua
 Registry.games = {
+  require("games.snake"),      -- il gioco nuovo, in cima
   require("games.pong"),
   require("games.tris"),
-  require("games.mines"),
-  require("games.2048"),
-  require("games.snake"),
-  require("games.quatris"),
-  require("games.checkers"),
-  require("games.connect4"),
-  require("games.simon"),
-  require("games.reversi"),
-  require("games.breakout"),
-  require("games.solitaire"),
+  -- ... gli altri
 }
 ```
 

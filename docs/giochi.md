@@ -7,10 +7,10 @@ scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che c
 
 | Categoria | Giochi |
 |-----------|--------|
-| ARCADE | Pong, Snake, Quatris, Breakout, Flap, Invaders, Haunt |
-| LOGIC | Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words, Crates, Lights, Slide, Sudoku |
-| CARDS | Solitaire, FreeCell, Blackjack, Hearts, Memory |
-| BOARD | Checkers, Connect 4, Reversi, Mill, Battleship |
+| ARCADE | Haunt, Pong, Snake, Quatris, Breakout, Flap, Invaders |
+| LOGIC | Sudoku, Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words, Crates, Lights, Slide |
+| CARDS | Memory, Solitaire, FreeCell, Blackjack, Hearts |
+| BOARD | Battleship, Checkers, Connect 4, Reversi, Mill |
 
 Dentro una categoria i giochi stanno in **pagine da 6 slot**, e ne compare una nuova da sola
 quando servono, quindi non c'è un limite. `Esc` (BACK sul telefono, o il tasto destro) torna

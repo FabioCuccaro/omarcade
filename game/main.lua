@@ -136,7 +136,13 @@ function love.load(args)
   -- I giochi della piattaforma, nell'ordine della griglia.
   -- Per aggiungerne uno: crea games/nome/init.lua e mettilo qui
   -- (nella scheda, category = "arcade" / "logic" / "cards" / "board").
+  -- I giochi nuovi vanno IN CIMA alla lista: così sono i primi della
+  -- loro categoria (e nel mosaico della sua icona).
   Registry.games = {
+    require("games.haunt"),
+    require("games.sudoku"),
+    require("games.memory"),
+    require("games.battleship"),
     require("games.pong"),
     require("games.tris"),
     require("games.mines"),
@@ -154,7 +160,6 @@ function love.load(args)
     require("games.chesspuzzles"),
     require("games.words"),
     require("games.invaders"),
-    require("games.haunt"),
     require("games.crates"),
     require("games.lights"),
     require("games.slide"),
@@ -162,9 +167,6 @@ function love.load(args)
     require("games.blackjack"),
     require("games.hearts"),
     require("games.mill"),
-    require("games.memory"),
-    require("games.battleship"),
-    require("games.sudoku"),
   }
   -- Alcuni giochi sono pensati solo per il PC (desktopOnly = true nella
   -- scheda): sul telefono non entrano nella lista, quindi non compaiono
