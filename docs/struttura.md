@@ -112,6 +112,7 @@ games/<id>/
 | `battleship-record.txt` | Per `easy`, `medium`, `hard`: `-games`, `-wins`, `-shots` (meno colpi in una vittoria) |
 | `sudoku-record.txt` | Per `easy`, `normal`, `hard`: `-solved`, `-time` (s, solo senza aiuti) |
 | `sudoku-save.txt` | Lo schema lasciato a metà: livello, tempo e aiuti, indizi, cifre, appunti |
+| `swarm-record.txt` | Per `garden`, `crossing`, `gates`: `-games`, `-wins`, `-wave` (la più lontana), `-stars` (0-3) |
 
 Gli id delle cartelle e le chiavi dei record restano in italiano apposta: cambiarli
 farebbe perdere i record già salvati.
