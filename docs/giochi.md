@@ -7,7 +7,7 @@ scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che c
 
 | Categoria | Giochi |
 |-----------|--------|
-| ARCADE | Pong, Snake, Quatris, Breakout, Flap, Invaders |
+| ARCADE | Pong, Snake, Quatris, Breakout, Flap, Invaders, Haunt |
 | LOGIC | Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words, Crates, Lights, Slide |
 | CARDS | Solitaire, FreeCell, Blackjack, Hearts |
 | BOARD | Checkers, Connect 4, Reversi, Mill |
@@ -40,6 +40,7 @@ quelli originali, così i record già salvati non si perdono.
 | Chess Puzzles | `chesspuzzles` | `games/chesspuzzles/` | per ogni problema: soluzione vista, risolto con aiuto, risolto al primo colpo |
 | Words | `words` | `games/words/` | giocate, vinte, serie attuale e migliore, vinte in 1-7 tentativi, per livello; più la parola lasciata a metà |
 | Invaders | `invaders` | `games/invaders/` | punti migliori, ondata più alta e partite, per velocità |
+| Haunt | `haunt` | `games/haunt/` | punti migliori, casa più lontana e partite, per velocità |
 | Crates | `crates` | `games/crates/` | meno passi per ogni livello finito (sblocca il successivo) |
 | Lights | `lights` | `games/lights/` | meno pressioni per ogni livello finito (sblocca il successivo) |
 | Slide | `slide` | `games/slide/` | meno mosse, tempo migliore e partite risolte, per misura |
@@ -361,6 +362,33 @@ finché il dito è giù. Demo, anche in verticale.
 **Si impara**: una formazione che si muove tutta insieme, velocità legata a quanti nemici restano,
 colpi veloci controllati su tutto il tratto percorso (così non "saltano" i mattoncini da 2 px),
 protezioni fatte di celle, e una demo che scansa i colpi.
+
+## Haunt
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/haunt-menu.png) | ![partita](screenshots/haunt-play.png) | ![fine](screenshots/haunt-gameover.png) |
+
+| PAPER | TABLE | Telefono in verticale |
+|-------|-------|-----------------------|
+| ![paper](screenshots/haunt-paper.png) | ![table](screenshots/haunt-table.png) | ![verticale](screenshots/haunt-tall.png) |
+
+Una casa infestata: guidi un piccolo robot con la torcia e devi raccogliere tutte le **scintille**
+del labirinto. Quattro fantasmi ti cercano, ognuno a modo suo: **HUNTER** ti segue, **SLY** ti
+taglia la strada, **TWIN** arriva dal lato opposto a HUNTER, **GUARD** sta vicino alle batterie e
+insegue solo chi passa di lì. Ogni tanto smettono e tornano ognuno al suo angolo: è il momento di
+respirare. Una **batteria** rinforza la luce: per qualche secondo hanno paura e puoi prenderli
+(100, 200, 400, 800 punti). Due volte per casa appare una **gemma** sotto la stanza al centro. Il
+corridoio aperto ai lati porta dall'altra parte, e lì i fantasmi rallentano. Tre case, poi si
+ricomincia con fantasmi più svelti e batterie più corte. Tre vite, una in più a 5000 punti, tre
+velocità dei fantasmi. Frecce o `WASD` girano (anche in anticipo), `P` pausa; sul telefono swipe,
+senza staccare il dito. Demo, anche in verticale.
+
+**Si impara**: muoversi casella per casella (le svolte solo al centro, così non servono urti con i
+muri), la "mappa delle distanze" (BFS) per trovare la strada più corta, una macchina a stati per
+ogni fantasma, e come lo stesso codice dà quattro caratteri diversi cambiando solo il bersaglio
+(`M.target` in `games/haunt/logic.lua`). Per disegnare un labirinto nuovo basta aggiungerlo in
+`mazes.lua`: il test controlla che sia tutto collegato e senza vicoli ciechi.
 
 ## I tre giochi "a mosse": Crates, Lights, Slide
 

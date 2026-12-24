@@ -1,6 +1,6 @@
 # OmArcade
 
-A pocket game console for [Omarchy](https://omarchy.org). Twenty-four small games in one app,
+A pocket game console for [Omarchy](https://omarchy.org). Twenty-five small games in one app,
 styled like a grey synth: dot-matrix display, one orange accent, knobs, and sounds
 synthesised in code. Prefer something more classic? There are [four themes](#themes). Click the icon in the bar, pick a cartridge, play.
 
@@ -10,7 +10,7 @@ OmArcade is listed in the official Omarchy plugin catalog:
 
 ![OmArcade in its four themes: LIGHT launcher, Invaders in DARK, Chess Puzzles in PAPER, FreeCell in TABLE](preview.png)
 
-> **Status: early (0.9.0).** New games get added over time.
+> **Status: early (0.10.0).** New games get added over time.
 
 ## Games
 
@@ -53,6 +53,11 @@ OmArcade is listed in the official Omarchy plugin catalog:
 |----------|-----------|--------|
 | ![FreeCell](docs/screenshots/freecell-play.png) | ![Blackjack](docs/screenshots/blackjack-play.png) | ![Hearts](docs/screenshots/hearts-play.png) |
 | Every card face up, four free cells, classic deals 1 to 32000. Unlimited undo, hints, a demo that solves the deal. On the phone: landscape only | Six-deck shoe, hit, stand, double and split, blackjack pays 3:2. Your chips carry over; LEARN mode shows the basic strategy move, demo | You against three CPUs (EASY or NORMAL): pass three cards, follow suit, dodge the hearts and the queen of spades, or shoot the moon. Game to 100, demo |
+
+| Haunt |
+|-------|
+| ![Haunt](docs/screenshots/haunt-play.png) |
+| A haunted house maze: collect every spark while four ghosts, each with its own mind, hunt you. A battery makes your light scare them. Three houses, three ghost speeds, demo |
 
 Every game keeps its own high scores and settings, and explains itself: RULES in
 its menu (or in the pause menu, mid-game) shows the goal, the keys, the touch
@@ -191,7 +196,7 @@ docs/                project wiki, in Italian
 ```bash
 love game                          # run from the repository
 love game --open snake             # open one game directly
-love tests/snake                   # rules tests (also rules, tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, crates, lights, slide, freecell, blackjack, hearts, mill, history, chess, update, migrate)
+love tests/snake                   # rules tests (also rules, tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, haunt, crates, lights, slide, freecell, blackjack, hearts, mill, history, chess, update, migrate)
 bash tests/plugin/check.sh         # manifest and catalog checks
 omarchy plugin validate "$PWD"     # the real validator, on Omarchy
 ```
