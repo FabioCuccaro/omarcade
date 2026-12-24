@@ -54,10 +54,10 @@ OmArcade is listed in the official Omarchy plugin catalog:
 | ![FreeCell](docs/screenshots/freecell-play.png) | ![Blackjack](docs/screenshots/blackjack-play.png) | ![Hearts](docs/screenshots/hearts-play.png) |
 | Every card face up, four free cells, classic deals 1 to 32000. Unlimited undo, hints, a demo that solves the deal. On the phone: landscape only | Six-deck shoe, hit, stand, double and split, blackjack pays 3:2. Your chips carry over; LEARN mode shows the basic strategy move, demo | You against three CPUs (EASY or NORMAL): pass three cards, follow suit, dodge the hearts and the queen of spades, or shoot the moon. Game to 100, demo |
 
-| Haunt |
-|-------|
-| ![Haunt](docs/screenshots/haunt-play.png) |
-| A haunted house maze: collect every spark while four ghosts, each with its own mind, hunt you. A battery makes your light scare them. Three houses, three ghost speeds, demo |
+| Haunt | Drift |
+|-------|-------|
+| ![Haunt](docs/screenshots/haunt-play.png) | ![Drift](docs/screenshots/drift-play.png) |
+| A haunted house maze: collect every spark while four ghosts, each with its own mind, hunt you. A battery makes your light scare them. Three houses, three ghost speeds, demo | A ship with no brakes among the rocks: break them, catch the crystals they hide, and use them to charge a pulse that pushes everything away. A raider comes to steal them. Endless waves, three speeds, demo |
 
 | Memory | Battleship | Sudoku |
 |--------|------------|--------|

@@ -7,7 +7,7 @@ scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che c
 
 | Categoria | Giochi |
 |-----------|--------|
-| ARCADE | Haunt, Pong, Snake, Quatris, Breakout, Flap, Invaders |
+| ARCADE | Drift, Haunt, Pong, Snake, Quatris, Breakout, Flap, Invaders |
 | LOGIC | Sudoku, Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words, Crates, Lights, Slide |
 | CARDS | Memory, Solitaire, FreeCell, Blackjack, Hearts |
 | BOARD | Battleship, Checkers, Connect 4, Reversi, Mill |
@@ -41,6 +41,7 @@ quelli originali, così i record già salvati non si perdono.
 | Words | `words` | `games/words/` | giocate, vinte, serie attuale e migliore, vinte in 1-7 tentativi, per livello; più la parola lasciata a metà |
 | Invaders | `invaders` | `games/invaders/` | punti migliori, ondata più alta e partite, per velocità |
 | Haunt | `haunt` | `games/haunt/` | punti migliori, casa più lontana e partite, per velocità |
+| Drift | `drift` | `games/drift/` | punti migliori, ondata più alta e partite, per velocità |
 | Crates | `crates` | `games/crates/` | meno passi per ogni livello finito (sblocca il successivo) |
 | Lights | `lights` | `games/lights/` | meno pressioni per ogni livello finito (sblocca il successivo) |
 | Slide | `slide` | `games/slide/` | meno mosse, tempo migliore e partite risolte, per misura |
@@ -392,6 +393,37 @@ muri), la "mappa delle distanze" (BFS) per trovare la strada più corta, una mac
 ogni fantasma, e come lo stesso codice dà quattro caratteri diversi cambiando solo il bersaglio
 (`M.target` in `games/haunt/logic.lua`). Per disegnare un labirinto nuovo basta aggiungerlo in
 `mazes.lua`: il test controlla che sia tutto collegato e senza vicoli ciechi.
+
+## Drift
+
+| Menu | Partita | Fine |
+|------|---------|------|
+| ![menu](screenshots/drift-menu.png) | ![partita](screenshots/drift-play.png) | ![fine](screenshots/drift-gameover.png) |
+
+| DARK, l'onda | PAPER | TABLE | Telefono in verticale |
+|--------------|-------|-------|-----------------------|
+| ![dark](screenshots/drift-dark.png) | ![paper](screenshots/drift-paper.png) | ![table](screenshots/drift-table.png) | ![verticale](screenshots/drift-tall.png) |
+
+Una navetta **senza freni** in un campo di rocce chiuso ad anello: chi esce da un lato rientra
+dall'altro. Le rocce si spaccano in due (grande, media, piccola: 20, 50, 100 punti) e alcune hanno
+dentro del minerale: rotta la piccola esce un **cristallo**, che va preso al volo prima che si
+spenga. Ogni cristallo di fila vale di più (50, 100... fino a 400), e se ne perdi uno si riparte da
+50. Quattro cristalli caricano la **PULSE**, un'onda che spinge via le rocce e rompe le piccole. Dalla
+seconda ondata arriva il **RAIDER**, che ruba i cristalli e spara: colpito (300 punti) li restituisce.
+Tre navette, una in più ogni 10000 punti, tre velocità delle rocce, demo, anche in verticale.
+
+Comandi: `←/→` girano, `↑` motore, spazio fuoco, `↓` onda, `P` pausa. Col mouse la navetta guarda il
+puntatore, tasto sinistro spara e destro spinge. **Sul telefono** bastano due pollici: il sinistro
+trascina ovunque (vicino gira, lontano accende il motore, spara da sola), il destro tocca il pulsante
+PULSE quando si accende (vale anche un secondo dito in qualunque punto). In orizzontale leva e
+pulsante stanno ai lati, fuori dal campo; in verticale il campo sta in piedi (344x520, stessa area e
+stessa difficoltà). Se giri il telefono a metà partita gira anche il campo, e il gioco va in pausa.
+
+**Si impara**: l'inerzia (il motore cambia la velocità, la velocità cambia la posizione, girarsi non
+cambia nessuna delle due), le distanze in un mondo che si richiude (`M.delta`), gli urti "sul tratto"
+tra due cose che si muovono (`M.sweep`), la mira anticipata con un'equazione di secondo grado
+(`M.lead`), rocce in rilievo con la luce ferma mentre girano (`art.lua`), stelle in parallasse (`space.lua`), e come una ricompensa a tempo spinge chi gioca a
+muoversi invece di restare fermo a sparare.
 
 ## I tre giochi "a mosse": Crates, Lights, Slide
 
