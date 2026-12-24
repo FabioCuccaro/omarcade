@@ -1,6 +1,8 @@
 -- =========================================================
 -- core/cardmenu.lua – il MENU comune dei giochi di carte
 -- (FreeCell, Blackjack, Scopa: stesso aspetto del menu di Solitaire)
+-- Con un disegno proprio al posto delle carte (art) va bene anche per
+-- altri giochi: Battleship e Sudoku lo usano così.
 --   titolo a punti con due ventagli di carte ai lati, una riga di
 --   spiegazione, la lista (PLAY, DEMO, RULES, BACK...), le pillole
 --   della modalità (facoltative) e due righe di record.
@@ -12,6 +14,9 @@
 --         -- "rules" e "back" li gestisce il menu da solo
 --     modes = { "EASY", "HARD" }, mode = 1,   -- facoltativo
 --     decor = { { c, c }, { c, c } },          -- carte { r, s } ai lati
+--     art = function(cx, cy, side) ... end,    -- al posto di decor: disegno
+--                                              -- libero, 80x60, side = 1 | 2
+--     enter = function() ... end,              -- facoltativa, a ogni ingresso
 --     stats = function(mode) return riga1, riga2 end,
 --     knob  = function(mode) return { valore, "white", "WON", "50%" } end,
 --     choose = function(id, mode) ... end,     -- PLAY, DEMO...
@@ -78,6 +83,7 @@ function M.new(cfg)
   end
 
   function S.enter()
+    if cfg.enter then cfg.enter() end
     cursorY = LIST_Y + (selected - 1) * ROW_H
     lastMouse.x, lastMouse.y = Screen.mouse()
   end
@@ -96,7 +102,8 @@ function M.new(cfg)
   local function drawDecor(titleW)
     for side = 1, 2 do
       local cx = W / 2 + (side == 1 and -1 or 1) * (titleW / 2 + 66)
-      for i, c in ipairs(cfg.decor[side]) do
+      if cfg.art then cfg.art(cx, 56, side) end
+      for i, c in ipairs(cfg.decor and cfg.decor[side] or {}) do
         love.graphics.push()
         love.graphics.translate(cx + (i - 1.5) * 16, 56)
         love.graphics.rotate((i - 1.5) * 0.3)

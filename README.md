@@ -1,6 +1,6 @@
 # OmArcade
 
-A pocket game console for [Omarchy](https://omarchy.org). Twenty-five small games in one app,
+A pocket game console for [Omarchy](https://omarchy.org). Twenty-eight small games in one app,
 styled like a grey synth: dot-matrix display, one orange accent, knobs, and sounds
 synthesised in code. Prefer something more classic? There are [four themes](#themes). Click the icon in the bar, pick a cartridge, play.
 
@@ -10,7 +10,7 @@ OmArcade is listed in the official Omarchy plugin catalog:
 
 ![OmArcade in its four themes: LIGHT launcher, Invaders in DARK, Chess Puzzles in PAPER, FreeCell in TABLE](preview.png)
 
-> **Status: early (0.10.0).** New games get added over time.
+> **Status: early (0.11.0).** New games get added over time.
 
 ## Games
 
@@ -58,6 +58,11 @@ OmArcade is listed in the official Omarchy plugin catalog:
 |-------|
 | ![Haunt](docs/screenshots/haunt-play.png) |
 | A haunted house maze: collect every spark while four ghosts, each with its own mind, hunt you. A battery makes your light scare them. Three houses, three ghost speeds, demo |
+
+| Memory | Battleship | Sudoku |
+|--------|------------|--------|
+| ![Memory](docs/screenshots/memory-play.png) | ![Battleship](docs/screenshots/battleship-play.png) | ![Sudoku](docs/screenshots/sudoku-play.png) |
+| Find the pairs in a real deck: same number, same color. Alone, against a CPU that remembers more at each level, or 2 players. 9, 12 or 18 pairs, demo | Drag your five ships into place, then one shot each. The CPU never peeks: at three levels, HARD works out where your ships can still be. Demo | Fresh puzzles with exactly one solution and no guessing, at three levels. Notes, unlimited undo, hints that say why, unfinished puzzles are saved, demo |
 
 Every game keeps its own high scores and settings, and explains itself: RULES in
 its menu (or in the pause menu, mid-game) shows the goal, the keys, the touch
@@ -196,7 +201,7 @@ docs/                project wiki, in Italian
 ```bash
 love game                          # run from the repository
 love game --open snake             # open one game directly
-love tests/snake                   # rules tests (also rules, tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, haunt, crates, lights, slide, freecell, blackjack, hearts, mill, history, chess, update, migrate)
+love tests/snake                   # rules tests (also rules, tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, haunt, crates, lights, slide, freecell, blackjack, hearts, mill, memory, battleship, sudoku, history, chess, update, migrate)
 bash tests/plugin/check.sh         # manifest and catalog checks
 omarchy plugin validate "$PWD"     # the real validator, on Omarchy
 ```
