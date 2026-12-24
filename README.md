@@ -59,6 +59,11 @@ OmArcade is listed in the official Omarchy plugin catalog:
 | ![Haunt](docs/screenshots/haunt-play.png) |
 | A haunted house maze: collect every spark while four ghosts, each with its own mind, hunt you. A battery makes your light scare them. Three houses, three ghost speeds, demo |
 
+| Delve |
+|-------|
+| ![Delve](docs/screenshots/delve-play.png) |
+| A small turn-based roguelike: six random floors, one life, one amulet. No dice in combat, enemies that announce their blows, a bag of tricks and one power out of three at each level. Runs are saved, three levels, demo |
+
 | Memory | Battleship | Sudoku |
 |--------|------------|--------|
 | ![Memory](docs/screenshots/memory-play.png) | ![Battleship](docs/screenshots/battleship-play.png) | ![Sudoku](docs/screenshots/sudoku-play.png) |
@@ -201,7 +206,7 @@ docs/                project wiki, in Italian
 ```bash
 love game                          # run from the repository
 love game --open snake             # open one game directly
-love tests/snake                   # rules tests (also rules, tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, haunt, crates, lights, slide, freecell, blackjack, hearts, mill, memory, battleship, sudoku, history, chess, update, migrate)
+love tests/snake                   # rules tests (also rules, tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, haunt, delve, crates, lights, slide, freecell, blackjack, hearts, mill, memory, battleship, sudoku, history, chess, update, migrate)
 bash tests/plugin/check.sh         # manifest and catalog checks
 omarchy plugin validate "$PWD"     # the real validator, on Omarchy
 ```

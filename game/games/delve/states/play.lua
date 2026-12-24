@@ -142,7 +142,7 @@ function SHOW.hurt(e)
   float(g.hero.at, "-" .. e.n, "mark")
   shake = 0.18
   auto = nil
-  say(S.FOES[e.by].name .. " HITS YOU: " .. e.n, true)
+  say("HIT BY " .. S.FOES[e.by].name .. ": " .. e.n, true)
   Sfx.play("dv_hurt")
 end
 function SHOW.aim() Sfx.play("dv_aim") end
@@ -211,13 +211,13 @@ local function autoStep()
     to, why = Logic.exploreTarget(g)
     if why == "stairs" and to ~= g.hero.at and not auto.stairs then
       auto.stairs = true
-      say("ALL EXPLORED: STAIRS")
+      say("ALL SEEN: STAIRS")
     elseif why == "amulet" then say("THE AMULET!", true) auto = nil return end
   end
   local before = seenFoes()
   local dir = to and Logic.dirTo(g, to)
   if not dir then
-    if to and to ~= g.hero.at then Ui.toast("NO WAY THROUGH", 1.6); Sfx.play("nope") end
+    if to and to ~= g.hero.at then Ui.toast("SOMEONE IS IN THE WAY", 1.6); Sfx.play("nope") end
     auto = nil
     return
   end

@@ -26,14 +26,14 @@ S.FOES = {
   rat    = { name = "RAT",    hp = 3, atk = 1, xp = 1, from = 1, to = 3, weight = 5, tip = "RUNS AT YOU" },
   bat    = { name = "BAT",    hp = 2, atk = 1, xp = 1, from = 1, to = 4, weight = 3, tip = "FLIES AT RANDOM" },
   slime  = { name = "SLIME",  hp = 4, atk = 1, xp = 1, from = 2, to = 6, weight = 3, tip = "SPLITS WHEN HIT" },
-  goblin = { name = "GOBLIN", hp = 5, atk = 3, xp = 2, from = 2, to = 6, weight = 3, tip = "RUNS AT YOU" },
-  archer = { name = "ARCHER", hp = 4, atk = 3, xp = 3, from = 3, to = 6, weight = 3, tip = "AIMS, THEN SHOOTS" },
+  goblin = { name = "GOBLIN", hp = 5, atk = 2, xp = 2, from = 2, to = 6, weight = 3, tip = "RUNS AT YOU" },
+  archer = { name = "ARCHER", hp = 5, atk = 3, xp = 3, from = 3, to = 6, weight = 3, tip = "AIMS, THEN SHOOTS" },
   ogre   = { name = "OGRE",   hp = 10, atk = 5, xp = 5, from = 4, to = 6, weight = 2, tip = "WINDS UP, STEP AWAY" },
   ghost  = { name = "GHOST",  hp = 4, atk = 3, xp = 3, from = 5, to = 6, weight = 3, tip = "GOES THROUGH WALLS" },
 }
 S.FOE_ORDER = { "rat", "bat", "slime", "goblin", "archer", "ogre", "ghost" }
 S.NOISE = 6                            -- un colpo sveglia chi dorme fin qui (passi)
-S.FOE_COUNT = { 5, 6, 8, 9, 10, 10 }     -- per piano
+S.FOE_COUNT = { 5, 6, 8, 10, 12, 13 }     -- per piano
 S.ASLEEP = 0.5                         -- quanti dormono all'inizio
 
 -- ---------------------------------------------------------
@@ -47,12 +47,12 @@ S.ITEMS = {
   blink  = { name = "BLINK",  slot = true, weight = 2, tip = "JUMPS FAR AWAY" },
   knife  = { name = "KNIFE",  slot = true, weight = 3, tip = "4 DAMAGE TO THE NEAREST" },
   sword  = { name = "SWORD",  tip = "+1 ATTACK" },
-  shield = { name = "SHIELD", tip = "+1 DEFENSE" },
+  shield = { name = "SHIELD", tip = "+1 DEF" },
   gold   = { name = "GOLD" },
   amulet = { name = "AMULET" },
 }
 S.ITEM_ORDER = { "potion", "fire", "freeze", "blink", "knife" }
-S.ITEM_COUNT = 2                       -- a caso, per piano
+S.ITEM_COUNT = 1                       -- a caso, per piano
 S.POTION_FLOORS = { [2] = true, [4] = true, [6] = true }   -- qui una pozione c'è di sicuro
 S.GOLD_COUNT = 3
 S.GEAR = { [2] = "sword", [4] = "shield" }  -- sempre su quel piano
