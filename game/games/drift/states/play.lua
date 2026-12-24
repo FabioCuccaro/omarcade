@@ -37,6 +37,7 @@ local Arrange      = require("core.arrange")
 local S            = require("games.drift.settings")
 local Logic        = require("games.drift.logic")
 local Art          = require("games.drift.art")
+local Space        = require("games.drift.space")
 local Scores       = require("games.drift.scores")
 
 local M = {}
@@ -60,7 +61,11 @@ local lastMouse = { x = -1, y = -1 }
 local stick                     -- il dito { id, x0, y0, x, y } o nil
 local blocked                   -- dita già giù quando si apre: non contano
 local wantPulse
-local bits                      -- schegge { x, y, vx, vy, t, life, r, color }
+local bits                      -- particelle { x, y, vx, vy, t, life, r, color, kind }
+                                --   kind: nil = puntino, "shard" = scheggia di roccia, "smoke" = scia
+local rings                     -- onde d'urto { x, y, t, life, r }
+local camX, camY                -- la strada fatta dalla navetta: muove le stelle
+local skyT                      -- da quanto si vede il pianeta di questa ondata
 local labels                    -- punti che salgono { x, y, t, text }
 local shake
 local toast
@@ -79,7 +84,8 @@ local function say(text, t) toast = { text = text, t = t or 1.2 } end
 local function newGame()
   g = Logic.newGame(speed, rnd)
   phaseTime, paused, isRecord = 0, false, false
-  bits, labels, shake, toast = {}, {}, 0, nil
+  bits, labels, rings, shake, toast = {}, {}, {}, 0, nil
+  camX, camY, skyT = 0, 0, 0
   engineT, flame, wantPulse = 0, 0, false
   thinkT, thought = 0, {}
   stick, blocked = nil, {}
@@ -99,6 +105,20 @@ local function burst(x, y, n, v, color, r)
   end
 end
 
+-- Le schegge partono con la velocità della roccia, più la loro
+local function shatter(rock)
+  for _ = 1, 3 + rock.size * 3 do
+    local a, v = rnd() * 2 * math.pi, 25 + rnd() * (35 + rock.size * 22)
+    local life = 0.5 + 0.5 * rnd()
+    bits[#bits + 1] = { x = rock.x + math.cos(a) * rock.r * 0.5, y = rock.y + math.sin(a) * rock.r * 0.5,
+      vx = rock.vx * 0.5 + math.cos(a) * v, vy = rock.vy * 0.5 + math.sin(a) * v, t = life, life = life,
+      r = 1.8 + rnd() * (1 + rock.size), a = rnd() * 6, spin = (rnd() - 0.5) * 14, kind = "shard" }
+  end
+  burst(rock.x, rock.y, 3 + rock.size * 3, 30 + rock.size * 20, Art.rockTint(), 0.9)
+end
+
+local function ring(x, y, r, life) rings[#rings + 1] = { x = x, y = y, r = r, t = life, life = life } end
+
 local function handle(events)
   for _, e in ipairs(events) do
     local kind = e[1]
@@ -106,12 +126,14 @@ local function handle(events)
       Sfx.play("d_shot")
     elseif kind == "rock" then
       local rock = e[2]
-      burst(rock.x, rock.y, 4 + rock.size * 4, 40 + rock.size * 25, Ui.C.mid, 0.8 + rock.size * 0.5)
+      shatter(rock)
+      ring(rock.x, rock.y, rock.r * 1.5, 0.22)
       shake = math.max(shake, 0.04 * rock.size)
       Sfx.play("d_rock", ({ 2, 1.4, 1 })[rock.size])
     elseif kind == "gem" then
       labels[#labels + 1] = { x = e[3], y = e[4], t = 0.9, text = "+" .. e[2] }
-      burst(e[3], e[4], 6, 50, Art.gemColor(), 1.4)
+      burst(e[3], e[4], 9, 60, Art.gemColor(), 1.4)
+      ring(e[3], e[4], 20, 0.3)
       -- una scala pentatonica che sale con la catena
       local step = ({ 0, 2, 4, 7, 9, 12, 14, 16 })[math.min(8, e[2] / S.GEM_POINTS)]
       Sfx.play("d_gem", 2 ^ (step / 12))
@@ -137,6 +159,8 @@ local function handle(events)
     elseif kind == "raider" then
       Sfx.play("d_down")
       burst(e[2], e[3], 18, 110, Ui.C.ink, 2)
+      burst(e[2], e[3], 10, 70, Ui.C.accent, 1.6)
+      ring(e[2], e[3], 34, 0.35)
       labels[#labels + 1] = { x = e[2], y = e[3], t = 1, text = "+" .. S.RAIDER_POINTS }
       shake = math.max(shake, 0.2)
     elseif kind == "dead" then
@@ -144,6 +168,7 @@ local function handle(events)
       Platform.buzz(0.08)
       burst(e[2], e[3], 16, 120, Ui.C.ink, 2.2)
       burst(e[2], e[3], 12, 80, Ui.C.accent, 2)
+      ring(e[2], e[3], 44, 0.45)
       shake = 0.45
       if g.lives > 0 then say(g.lives .. (g.lives == 1 and " SHIP LEFT" or " SHIPS LEFT"), S.DEAD_TIME) end
     elseif kind == "extra" then
@@ -153,6 +178,7 @@ local function handle(events)
       Sfx.play("d_clear")
       say(string.format("WAVE %02d CLEAR", g.wave), S.CLEAR_TIME - 0.2)
     elseif kind == "wave" then
+      skyT = 0
       say(string.format("WAVE %02d", g.wave), 1.4)
     elseif kind == "over" then
       phaseTime = 0
@@ -220,6 +246,7 @@ local function preparePreview(kind)
     if kind == "pulse" then input.pulse = busy and g.charge >= S.PULSE_COST end
     if kind == "gameover" and frame > 60 * 60 then input = {} end
     Logic.update(g, 1 / 60, input, random)
+    camX, camY = camX + g.ship.vx / 60, camY + g.ship.vy / 60
     if kind == "gameover" then
       if g.phase == "over" then break end
     elseif kind == "raider" then
@@ -230,7 +257,7 @@ local function preparePreview(kind)
       break
     end
   end
-  flame = 1
+  flame, skyT = 1, 9
   toast = nil
   if kind == "gameover" then phaseTime = 5 end
   if kind == "pause" then Pause.open() end
@@ -328,7 +355,12 @@ function M.update(dt)
     local b = bits[k]
     b.t = b.t - dt
     b.x, b.y = b.x + b.vx * dt, b.y + b.vy * dt
+    if b.spin then b.a = b.a + b.spin * dt end
     if b.t <= 0 then table.remove(bits, k) end
+  end
+  for k = #rings, 1, -1 do
+    rings[k].t = rings[k].t - dt
+    if rings[k].t <= 0 then table.remove(rings, k) end
   end
   for k = #labels, 1, -1 do
     labels[k].t = labels[k].t - dt
@@ -347,8 +379,20 @@ function M.update(dt)
   end
   handle(Logic.update(g, dt, input, rnd))
 
-  -- il motore: la fiamma cresce e il suono si ripete, basso
+  skyT = skyT + dt
+  if g.phase == "play" then camX, camY = camX + g.ship.vx * dt, camY + g.ship.vy * dt end
+
+  -- il motore: la fiamma cresce, lascia una scia e il suono si ripete, basso
   local on = g.phase == "play" and g.ship.thrust
+  if on then
+    local s = g.ship
+    local c, n = math.cos(s.a), math.sin(s.a)
+    local side = rnd() < 0.5 and -5 or 5
+    local life = 0.3 + 0.35 * rnd()
+    bits[#bits + 1] = { x = s.x - c * 13 - n * side, y = s.y - n * 13 + c * side,
+      vx = s.vx * 0.3 - c * (40 + 30 * rnd()) + (rnd() - 0.5) * 14, vy = s.vy * 0.3 - n * (40 + 30 * rnd()) + (rnd() - 0.5) * 14,
+      t = life, life = life, r = 1.6, color = Ui.C.accent, kind = "smoke" }
+  end
   flame = flame + ((on and 1 or 0) - flame) * (1 - math.exp(-dt * 20))
   engineT = on and engineT - dt or 0
   if on and engineT <= 0 then
@@ -371,18 +415,6 @@ local function wrapped(x, y, r, fn)
   end
 end
 
--- Le stelle: sempre le stesse, sparse in modo regolare ma non troppo
-local STARS = {}
-do
-  local gen = love.math.newRandomGenerator(42)
-  for i = 0, 7 do
-    for j = 0, 4 do
-      STARS[#STARS + 1] = { (i + 0.1 + 0.8 * gen:random()) * FW / 8, (j + 0.1 + 0.8 * gen:random()) * FH / 5,
-        gen:random() < 0.25 and 1.5 or 0.9 }
-    end
-  end
-end
-
 local function drawField()
   local ox = shake > 0 and math.sin(shake * 90) * math.min(2.5, shake * 10) or 0
   love.graphics.push()
@@ -397,8 +429,7 @@ local function drawField()
   local sx, sy, sw, sh = love.graphics.getScissor()
   love.graphics.intersectScissor(wx, wy, math.max(0, wx2 - wx), math.max(0, wy2 - wy))
 
-  love.graphics.setColor(Ui.C.line)
-  for _, st in ipairs(STARS) do love.graphics.circle("fill", st[1], st[2], st[3], 8) end
+  Space.draw(g.wave, camX, camY, math.min(1, skyT / 1.5))
 
   -- l'onda, sotto a tutto
   if g.pulse then
@@ -409,12 +440,37 @@ local function drawField()
       love.graphics.setColor(Ui.alpha(Ui.C.accent, 1 - k * 0.5))
       love.graphics.setLineWidth(3)
       love.graphics.circle("line", x, y, S.PULSE_R * k, 64)
+      love.graphics.setLineWidth(1)
+      love.graphics.circle("line", x, y, S.PULSE_R * k * 0.86, 64)
+      love.graphics.circle("line", x, y, S.PULSE_R * k * 0.62, 64)
+      -- tacche tutt'attorno, come su una manopola
+      for i = 1, 36 do
+        local a = 2 * math.pi * i / 36
+        local c, n = math.cos(a) * S.PULSE_R * k, math.sin(a) * S.PULSE_R * k
+        local inner = i % 3 == 0 and 0.88 or 0.93
+        love.graphics.line(x + c * inner, y + n * inner, x + c * 0.97, y + n * 0.97)
+      end
     end)
   end
 
   for _, b in ipairs(bits) do
-    love.graphics.setColor(Ui.alpha(b.color, math.min(1, 2 * b.t / b.life)))
-    love.graphics.circle("fill", b.x % FW, b.y % FH, b.r, 8)
+    local k = b.t / b.life
+    local x, y = b.x % FW, b.y % FH
+    if b.kind == "shard" then
+      Art.shard(x, y, b.r, b.a, math.min(1, 2.5 * k))
+    elseif b.kind == "smoke" then
+      love.graphics.setColor(Ui.alpha(b.color, 0.55 * k))
+      love.graphics.circle("fill", x, y, b.r * (0.5 + 1.1 * (1 - k)), 10)
+    else
+      love.graphics.setColor(Ui.alpha(b.color, math.min(1, 2 * k)))
+      love.graphics.circle("fill", x, y, b.r, 8)
+    end
+  end
+  for _, q in ipairs(rings) do
+    local k = q.t / q.life
+    love.graphics.setColor(Ui.alpha(Ui.C.accent, 0.7 * k))
+    love.graphics.setLineWidth(0.5 + 2 * k)
+    love.graphics.circle("line", q.x, q.y, q.r * (1 - k * k), 32)
   end
 
   for _, rock in ipairs(g.rocks) do
@@ -428,12 +484,19 @@ local function drawField()
       love.graphics.setColor(Ui.alpha(Ui.C.ink, 0.45))
       love.graphics.setLineWidth(1)
       love.graphics.arc("line", "open", x, y, 11, -math.pi / 2, -math.pi / 2 + 2 * math.pi * gem.t / S.GEM_LIFE, 32)
-      Art.crystal(x, y, S.GEM_R + 1, math.sin(gem.t * 3) * 0.3, off and 0.3 or 1)
+      Art.glow(x, y, 17 + 2 * math.sin(gem.t * 5), Art.gemColor(), off and 0.15 or 0.42)
+      Art.crystal(x, y, S.GEM_R + 1.5, math.sin(gem.t * 3) * 0.3, off and 0.3 or 1)
+      -- ogni tanto un riflesso
+      local s = (gem.t * 0.9) % 1
+      if s > 0.75 and not off then
+        Art.sparkle(x - 2.5, y - 4, 5 * math.sin((s - 0.75) * 4 * math.pi), Ui.C.cardFace, 0.95)
+      end
     end)
   end
 
-  if g.raider then Art.raider(g.raider, g.raider.x, g.raider.y) end
+  if g.raider then Art.raider(g.raider, g.raider.x, g.raider.y, g.ship.x, g.ship.y) end
   for _, b in ipairs(g.bolts) do
+    Art.glow(b.x, b.y, 9, Ui.C.accent, 0.5)
     love.graphics.setColor(Ui.C.ink)
     love.graphics.circle("fill", b.x, b.y, 3, 14)
     love.graphics.setColor(Ui.C.accent)
@@ -441,12 +504,18 @@ local function drawField()
   end
 
   -- i tuoi colpi: trattini nella direzione in cui vanno
-  love.graphics.setColor(Ui.C.accent)
-  love.graphics.setLineWidth(2.4)
+  -- (con una coda che sfuma)
   for _, b in ipairs(g.shots) do
     local v = math.sqrt(b.vx * b.vx + b.vy * b.vy)
-    local dx, dy = b.vx / v * 3.5, b.vy / v * 3.5
-    wrapped(b.x, b.y, 4, function(x, y) love.graphics.line(x - dx, y - dy, x + dx, y + dy) end)
+    local dx, dy = b.vx / v, b.vy / v
+    wrapped(b.x, b.y, 18, function(x, y)
+      Art.glow(x, y, 8, Ui.C.accent, 0.45)
+      love.graphics.setColor(Ui.alpha(Ui.C.accent, 0.3))
+      love.graphics.polygon("fill", x - dy * 1.3, y + dx * 1.3, x + dy * 1.3, y - dx * 1.3, x - dx * 16, y - dy * 16)
+      love.graphics.setColor(Ui.C.accent)
+      love.graphics.setLineWidth(2.6)
+      love.graphics.line(x - dx * 3.5, y - dy * 3.5, x + dx * 3.5, y + dy * 3.5)
+    end)
   end
 
   if g.phase == "play" then
@@ -460,6 +529,7 @@ local function drawField()
         love.graphics.setColor(Ui.alpha(Ui.C.accent, 0.7 * math.min(1, s.safe)))
         love.graphics.setLineWidth(1.2)
         love.graphics.circle("line", x, y, 17, 32)
+        Art.glow(x, y, 17, Ui.C.accent, 0.18)
       end
     end)
   end
@@ -493,6 +563,13 @@ local function drawField()
   love.graphics.setColor(Ui.C.mid)
   love.graphics.setLineWidth(1)
   love.graphics.rectangle("line", -0.5, -0.5, FW + 1, FH + 1)
+  -- tacche sul bordo, come su uno strumento di misura
+  love.graphics.setColor(Ui.C.line)
+  for i = 1, 25 do
+    local len = i % 5 == 0 and 5 or 2.5
+    love.graphics.line(i * FW / 26, 0, i * FW / 26, len)
+    love.graphics.line(i * FW / 26, FH, i * FW / 26, FH - len)
+  end
   love.graphics.pop()
 end
 
