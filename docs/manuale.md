@@ -831,6 +831,9 @@ love tests/invaders                                          # marcia, colpi sul
 love game --frames 3000 --open haunt --demo                # Haunt giocato dal computer
 love game --frames 60 --open haunt --screen power --shot luce.png # anche: play, pause, clear, gameover
 love tests/haunt                                             # labirinti, svolte, batteria, caratteri dei fantasmi, demo
+love game --frames 3000 --open drift --demo                # Drift giocato dal computer
+love game --frames 60 --open drift --screen pulse --shot onda.png # anche: play, pause, raider, gameover
+love tests/drift                                             # inerzia, bordi, urti sul tratto, catena, onda, ladro, demo
 love game --frames 3000 --open crates --demo               # Crates: la strada più corta, livello dopo livello
 love game --frames 60 --open crates --screen gameover --shot fine.png  # anche: play, pause
 love tests/crates                                            # passi e spinte, tocco, storia, OGNI livello risolto dal BFS (par = minimo)
