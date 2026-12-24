@@ -26,6 +26,9 @@ return CardMenu.new({
   },
   modes = names, mode = S.DEFAULT_LEVEL, modeLabel = "CPU",
   art = function(cx, cy, side)
+    -- un po' d'acqua sotto: sul panno di TABLE le navi scure sparirebbero
+    love.graphics.setColor(Sea.colors().water)
+    love.graphics.rectangle("fill", cx - 38, cy - 29, 76, 58, 4)
     Sea.ship(cx - 33, cy - 24, side == 1 and 3 or 2, false, 22)
     Sea.ship(cx - 33, cy + 2, side == 1 and 2 or 3, false, 22)
   end,
