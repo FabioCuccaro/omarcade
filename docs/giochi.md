@@ -7,7 +7,7 @@ scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che c
 
 | Categoria | Giochi |
 |-----------|--------|
-| ARCADE | Drift, Haunt, Pong, Snake, Quatris, Breakout, Flap, Invaders |
+| ARCADE | Swarm, Drift, Haunt, Pong, Snake, Quatris, Breakout, Flap, Invaders |
 | LOGIC | Sudoku, Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words, Crates, Lights, Slide |
 | CARDS | Memory, Solitaire, FreeCell, Blackjack, Hearts |
 | BOARD | Battleship, Checkers, Connect 4, Reversi, Mill |
@@ -52,6 +52,7 @@ quelli originali, così i record già salvati non si perdono.
 | Memory | `memory` | `games/memory/` | meno tentativi e tempo migliore da soli, partite e vinte contro il computer, per livello |
 | Battleship | `battleship` | `games/battleship/` | battaglie, vinte e meno colpi in una vittoria, per livello |
 | Sudoku | `sudoku` | `games/sudoku/` | schemi risolti e tempo migliore (senza aiuti), per livello; più lo schema lasciato a metà |
+| Swarm | `swarm` | `games/swarm/` | partite, vinte, ondata più lontana e stelle, per mappa |
 
 I comandi completi e "cosa si impara" con ogni gioco sono nel [Manuale](manuale.md).
 
@@ -652,3 +653,29 @@ tempo migliore vale solo senza aiuti.
 simmetriche e ogni volta un risolutore (la casella con meno candidati per prima, i candidati come
 bit di un numero) verifica che la soluzione resti una; poi un secondo risolutore, che ragiona come
 una persona, misura la difficoltà.
+
+## Swarm
+
+| Menu | Partita | La scheda di una torre |
+|------|---------|------------------------|
+| ![menu](screenshots/swarm-menu.png) | ![partita](screenshots/swarm-play.png) | ![torre](screenshots/swarm-tower.png) |
+
+| Due ingressi (PAPER) | TABLE | Telefono in verticale (DARK) |
+|----------------------|-------|------------------------------|
+| ![carta](screenshots/swarm-paper.png) | ![tavolo](screenshots/swarm-table.png) | ![verticale](screenshots/swarm-tall.png) |
+
+Un piccolo **tower defense**: gli insetti marciano lungo il sentiero verso il core, tu costruisci
+torri nelle caselle libere e resisti 15 ondate, su tre mappe sempre più difficili. DART è veloce ma
+la corazza degli scarabei lo ferma, BLAST prende i gruppi ma non chi vola, CHILL rallenta, LANCE
+arriva lontano e ignora la corazza. Ogni torre ha tre livelli e si rivende al 70%. I soldi messi da
+parte rendono il 10% a fine ondata (al massimo 30); chiamare un'ondata in anticipo ne paga 15.
+
+`1`-`4` sceglie la torre, frecce + `Invio` o un clic la costruisce, `U` potenzia, `X` vende, `N`
+chiama l'ondata, `F` cambia velocità, `P` pausa. Col dito si tocca o si trascina per mirare, poi BUILD
+(o un altro tocco sulla casella) costruisce; velocità e ondata hanno un pulsante vicino al pollice.
+
+**Si impara**: un gioco guidato dai dati. Torri, insetti, ondate e mappe sono tabelle in
+`settings.lua`; un insetto è solo la distanza che ha percorso, e la logica racconta eventi che lo
+schermo trasforma in suoni ed effetti. `bot.lua` gioca da solo partite intere:
+`love tests/swarm --balance` prova una dozzina di strategie in pochi secondi e dice quali vincono,
+così le torri si bilanciano con i numeri e non a occhio.

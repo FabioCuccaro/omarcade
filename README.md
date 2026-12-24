@@ -64,6 +64,11 @@ OmArcade is listed in the official Omarchy plugin catalog:
 | ![Memory](docs/screenshots/memory-play.png) | ![Battleship](docs/screenshots/battleship-play.png) | ![Sudoku](docs/screenshots/sudoku-play.png) |
 | Find the pairs in a real deck: same number, same color. Alone, against a CPU that remembers more at each level, or 2 players. 9, 12 or 18 pairs, demo | Drag your five ships into place, then one shot each. The CPU never peeks: at three levels, HARD works out where your ships can still be. Demo | Fresh puzzles with exactly one solution and no guessing, at three levels. Notes, unlimited undo, hints that say why, unfinished puzzles are saved, demo |
 
+| Swarm |
+|-------|
+| ![Swarm](docs/screenshots/swarm-play.png) |
+| A small tower defense: bugs march to the core, you place and upgrade four kinds of tower and decide when to spend, save or call the next wave early. Three maps, 15 waves, demo |
+
 Every game keeps its own high scores and settings, and explains itself: RULES in
 its menu (or in the pause menu, mid-game) shows the goal, the keys, the touch
 gestures and the scoring. The launcher opens on four
@@ -201,7 +206,7 @@ docs/                project wiki, in Italian
 ```bash
 love game                          # run from the repository
 love game --open snake             # open one game directly
-love tests/snake                   # rules tests (also rules, tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, haunt, crates, lights, slide, freecell, blackjack, hearts, mill, memory, battleship, sudoku, history, chess, update, migrate)
+love tests/snake                   # rules tests (also rules, tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, haunt, swarm, crates, lights, slide, freecell, blackjack, hearts, mill, memory, battleship, sudoku, history, chess, update, migrate)
 bash tests/plugin/check.sh         # manifest and catalog checks
 omarchy plugin validate "$PWD"     # the real validator, on Omarchy
 ```
