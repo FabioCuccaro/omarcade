@@ -172,4 +172,4 @@ APK per uso personale, costruito su GitHub (Actions → Android APK → Artifact
 ## Altri pacchetti in futuro
 
 Un pacchetto per Linux (PKGBUILD o AppImage, per chi non ha la repo) e una pagina su
-itch.io. L'icona si rigenera con `python3 tools/make-icon.py game/assets/icon/omarcade.png`.
+itch.io. L'icona si rigenera con `python3 tools/make-icon.py` (PC, Windows e Android insieme).

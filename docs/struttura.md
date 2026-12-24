@@ -28,7 +28,7 @@ omarcade/                 -- la radice della repo è anche il plugin di Omarchy
     ├── install-linux.sh  -- comando omarcade e voce nel menu (Omarchy / Linux)
     ├── build.sh          -- crea omarcade.love e il pacchetto Windows
     ├── build-android.sh  -- crea l'APK per Android (vedi docs/android.md)
-    └── make-icon.py      -- rigenera l'icona
+    └── make-icon.py      -- rigenera l'icona (PC, Windows, Android)
 ```
 
 ## Il kit `core/`
