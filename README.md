@@ -1,6 +1,6 @@
 # OmArcade
 
-A pocket game console for [Omarchy](https://omarchy.org). Twenty-eight small games in one app,
+A pocket game console for [Omarchy](https://omarchy.org). Thirty-one small games in one app,
 styled like a grey synth: dot-matrix display, one orange accent, knobs, and sounds
 synthesised in code. Prefer something more classic? There are [four themes](#themes). Click the icon in the bar, pick a cartridge, play.
 
@@ -10,7 +10,7 @@ OmArcade is listed in the official Omarchy plugin catalog:
 
 ![OmArcade in its four themes: LIGHT launcher, Invaders in DARK, Chess Puzzles in PAPER, FreeCell in TABLE](preview.png)
 
-> **Status: early (0.11.0).** New games get added over time.
+> **Status: early (0.12.0).** New games get added over time.
 
 ## Games
 
@@ -54,10 +54,10 @@ OmArcade is listed in the official Omarchy plugin catalog:
 | ![FreeCell](docs/screenshots/freecell-play.png) | ![Blackjack](docs/screenshots/blackjack-play.png) | ![Hearts](docs/screenshots/hearts-play.png) |
 | Every card face up, four free cells, classic deals 1 to 32000. Unlimited undo, hints, a demo that solves the deal. On the phone: landscape only | Six-deck shoe, hit, stand, double and split, blackjack pays 3:2. Your chips carry over; LEARN mode shows the basic strategy move, demo | You against three CPUs (EASY or NORMAL): pass three cards, follow suit, dodge the hearts and the queen of spades, or shoot the moon. Game to 100, demo |
 
-| Haunt | Drift |
-|-------|-------|
-| ![Haunt](docs/screenshots/haunt-play.png) | ![Drift](docs/screenshots/drift-play.png) |
-| A haunted house maze: collect every spark while four ghosts, each with its own mind, hunt you. A battery makes your light scare them. Three houses, three ghost speeds, demo | A ship with no brakes among the rocks: break them, catch the crystals they hide, and use them to charge a pulse that pushes everything away. A raider comes to steal them. Endless waves, three speeds, demo |
+| Haunt | Drift | Swarm |
+|-------|-------|-------|
+| ![Haunt](docs/screenshots/haunt-play.png) | ![Drift](docs/screenshots/drift-play.png) | ![Swarm](docs/screenshots/swarm-play.png) |
+| A haunted house maze: collect every spark while four ghosts, each with its own mind, hunt you. A battery makes your light scare them. Three houses, three ghost speeds, demo | A ship with no brakes among the rocks: break them, catch the crystals they hide, and use them to charge a pulse that pushes everything away. A raider comes to steal them. Endless waves, three speeds, demo | A small tower defense: bugs march to the core, you place and upgrade four kinds of tower and decide when to spend, save or call the next wave early. Three maps, 15 waves, demo |
 
 | Delve |
 |-------|
@@ -68,11 +68,6 @@ OmArcade is listed in the official Omarchy plugin catalog:
 |--------|------------|--------|
 | ![Memory](docs/screenshots/memory-play.png) | ![Battleship](docs/screenshots/battleship-play.png) | ![Sudoku](docs/screenshots/sudoku-play.png) |
 | Find the pairs in a real deck: same number, same color. Alone, against a CPU that remembers more at each level, or 2 players. 9, 12 or 18 pairs, demo | Drag your five ships into place, then one shot each. The CPU never peeks: at three levels, HARD works out where your ships can still be. Demo | Fresh puzzles with exactly one solution and no guessing, at three levels. Notes, unlimited undo, hints that say why, unfinished puzzles are saved, demo |
-
-| Swarm |
-|-------|
-| ![Swarm](docs/screenshots/swarm-play.png) |
-| A small tower defense: bugs march to the core, you place and upgrade four kinds of tower and decide when to spend, save or call the next wave early. Three maps, 15 waves, demo |
 
 Every game keeps its own high scores and settings, and explains itself: RULES in
 its menu (or in the pause menu, mid-game) shows the goal, the keys, the touch
