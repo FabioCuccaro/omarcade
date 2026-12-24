@@ -100,10 +100,10 @@ end
 local function drawDecor(titleW)
   local bob = math.sin(Ui.time * 3) * 2
   local half = titleW / 2
-  Sprites.ghost("hunter", W / 2 - half - 78, 48 + bob, 2.6, "right")
-  Sprites.ghost("sly",    W / 2 - half - 38, 48 - bob, 2.6, "right")
-  Sprites.ghost("twin",   W / 2 + half + 38, 48 - bob, 2.6, "left")
-  Sprites.ghost("guard",  W / 2 + half + 78, 48 + bob, 2.6, "left")
+  Sprites.ghost("hunter", W / 2 - half - 78, 48 + bob, 30, "right")
+  Sprites.ghost("sly",    W / 2 - half - 38, 48 - bob, 30, "right")
+  Sprites.ghost("twin",   W / 2 + half + 38, 48 - bob, 30, "left")
+  Sprites.ghost("guard",  W / 2 + half + 78, 48 + bob, 30, "left")
 end
 
 function M.draw()
