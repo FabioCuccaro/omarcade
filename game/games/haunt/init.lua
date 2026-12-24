@@ -98,10 +98,10 @@ function Game.icon(x, y, w, h)
   love.graphics.setColor(Ui.C.ink)
   for i = 0, 2 do
     local sx = 10 + i * 10 - step
-    if sx > 4 then love.graphics.rectangle("fill", cx + (sx - 1) * u, cy - u, 2.5 * u, 2.5 * u) end
+    if sx > 8 then love.graphics.circle("fill", cx + (sx + 2) * u, cy, 1.5 * u) end
   end
-  Sprites.robot(cx, cy, 14 * u, "right")
-  Sprites.ghost("hunter", cx - 20 * u, cy, 1.4 * u, "right")
+  Sprites.robot(cx, cy, 17 * u, "right")
+  Sprites.ghost("hunter", cx - 20 * u, cy, 17 * u, "right")
 end
 
 return Game

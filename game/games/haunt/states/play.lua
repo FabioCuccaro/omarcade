@@ -43,9 +43,9 @@ local W, H = 880, 360
 local FW, FH, CELL = S.FIELD_W, S.FIELD_H, S.CELL
 local FX, FY = (W - FW) / 2, (H - FH) / 2
 local FIELD_RECT = { x = FX - 4, y = FY - 4, w = FW + 8, h = FH + 8 }
-local SIDE_W = FX - 30
+local SIDE_W = 232              -- colonne strette: resta più posto per il campo
 local SIDE_H_TALL = 216
-local GHOST_PX = 1.35
+local GHOST_SIZE, ROBOT_SIZE = 15, 14
 
 local mode, speed
 local g
@@ -234,27 +234,45 @@ end
 -- Disegno
 -- =========================================================
 
--- I colori del campo. Il pavimento è la superficie incavata; i muri
--- grigi (LIGHT, DARK) o di legno (PAPER, TABLE).
+-- ---------------------------------------------------------
+-- I muri sono blocchi in rilievo, come i tasti dello strumento:
+-- ombra sotto, bordo, superficie. In LIGHT e DARK grigi, in PAPER e
+-- TABLE di legno. Il pavimento è la superficie incavata.
+-- ---------------------------------------------------------
 local function floorColor() return Ui.C.sunken end
-local function wallColor() return Theme.classic and Ui.C.square or Ui.C.absent end
 
--- I muri: ogni casella è un quadretto più piccolo della cella, unito
--- con dei ponti ai muri vicini. Così i corridoi sembrano più larghi.
-local INSET = 3
-local function drawWalls(m, color)
+local function mix(a, b, k)
+  return { a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k, 1 }
+end
+
+local function wallColors()
+  if Theme.classic then
+    -- legno: ombra e bordo più scuri, sopra un po' più chiaro
+    return mix(Ui.C.square, Ui.C.stoneDark, 0.62), mix(Ui.C.square, Ui.C.stoneDark, 0.3),
+           mix(Ui.C.square, Ui.C.boardLight, 0.18)
+  elseif Theme.dark then
+    return Ui.C.stoneDark, mix(Ui.C.absent, Ui.C.mid, 0.35), Ui.C.line
+  end
+  return mix(Ui.C.line, Ui.C.mid, 0.6), Ui.C.line, Ui.C.white
+end
+
+-- Una passata su tutti i muri. Ogni casella è un quadretto rientrato di
+-- "inset", unito con dei ponti ai muri vicini: rifacendolo più piccolo e
+-- di un altro colore viene fuori il bordo, sempre dello stesso spessore.
+local function wallLayer(m, color, inset, dy)
   love.graphics.setColor(color)
   local function wall(x, y)
-    if x < 1 or x > S.COLS or y < 1 or y > S.ROWS then return false end
+    if y < 1 or y > S.ROWS or x < 1 or x > S.COLS then return false end
     local k = Logic.key(x, y)
     return not m.open[k] and not m.room[k]
   end
-  local a, b = INSET, CELL - 2 * INSET
+  local a, b = inset, CELL - 2 * inset
+  local r = math.max(1, 6 - inset)
   for y = 1, S.ROWS do
     for x = 1, S.COLS do
       if wall(x, y) then
-        local ox, oy = (x - 1) * CELL, (y - 1) * CELL
-        love.graphics.rectangle("fill", ox + a, oy + a, b, b, 2)
+        local ox, oy = (x - 1) * CELL, (y - 1) * CELL + dy
+        love.graphics.rectangle("fill", ox + a, oy + a, b, b, r, r)
         local right, down = wall(x + 1, y), wall(x, y + 1)
         if right then love.graphics.rectangle("fill", ox + CELL / 2, oy + a, CELL, b) end
         if down then love.graphics.rectangle("fill", ox + a, oy + CELL / 2, b, CELL) end
@@ -264,19 +282,19 @@ local function drawWalls(m, color)
       end
     end
   end
-  -- Il bordo arriva fino all'orlo del campo (tranne al passaggio segreto)
-  for y = 1, S.ROWS do
-    if wall(1, y) then
-      local top, bottom = wall(1, y - 1) and 0 or a, wall(1, y + 1) and 0 or a
-      love.graphics.rectangle("fill", 0, (y - 1) * CELL + top, CELL / 2, CELL - top - bottom)
-      love.graphics.rectangle("fill", FW - CELL / 2, (y - 1) * CELL + top, CELL / 2, CELL - top - bottom)
-    end
-  end
-  love.graphics.rectangle("fill", 0, 0, FW, CELL / 2)
-  love.graphics.rectangle("fill", 0, FH - CELL / 2, FW, CELL / 2)
+end
+
+local INSET, EDGE = 3, 1.1
+local function drawWalls(m, lit)
+  local shadow, edge, top = wallColors()
+  wallLayer(m, shadow, INSET, 2)
+  wallLayer(m, lit and Ui.C.accent or edge, INSET, 0)
+  wallLayer(m, top, INSET + EDGE, 0)
   -- La porta della stanza: ci passano solo i fantasmi
   love.graphics.setColor(Ui.C.accent)
-  love.graphics.rectangle("fill", (Logic.DOOR_X - 1) * CELL - 1, px(Logic.DOOR_Y) - 1.5, CELL + 2, 3)
+  for k = 0, 3 do
+    love.graphics.rectangle("fill", (Logic.DOOR_X - 1) * CELL + k * 4.4 - 0.1, px(Logic.DOOR_Y) - 1.2, 3, 2.4, 1)
+  end
 end
 
 -- Il passaggio segreto: chi esce da un lato si vede già dall'altro
@@ -288,11 +306,11 @@ end
 local function drawPlayer()
   local p = g.player
   local x, y = Logic.position(p)
-  local size, alpha = 13, 1
+  local size, alpha = ROBOT_SIZE, 1
   if g.phase == "hit" then
     -- la luce si spegne: il robot si rimpicciolisce
     local k = math.max(0, 1 - g.timer / (S.HIT_TIME * 0.7))
-    size, alpha = 13 * k, k
+    size, alpha = ROBOT_SIZE * k, k
   elseif g.phase == "over" then
     return
   end
@@ -309,11 +327,10 @@ local function drawLight()
   twice(x, function(sx)
     if g.power > 0 then
       local warn = g.power < S.POWER_WARN and math.floor(g.power * 6) % 2 == 0
-      local r = CELL * (1.3 + 1.2 * math.min(1, g.power / S.POWER_WARN))
-      love.graphics.setColor(Ui.alpha(Ui.C.trail, warn and 0.25 or 0.6))
-      love.graphics.circle("fill", sx, px(y), r)
+      local r = CELL * (2 + 1.8 * math.min(1, g.power / S.POWER_WARN))
+      Sprites.halo(sx, px(y), r, warn and 0.45 or 1)
     end
-    Sprites.beam(sx, px(y), CELL * 2.2, p.face, 0.6)
+    Sprites.beam(sx, px(y), CELL * 3.6, p.face, 1)
   end)
 end
 
@@ -325,7 +342,7 @@ local function drawGhosts()
     if gh.scared and g.power > 0 then
       look = (g.power < S.POWER_WARN and math.floor(g.power * 6) % 2 == 0) and "warn" or "scared"
     end
-    twice(x, function(sx) Sprites.ghost(gh.id, sx, px(y), GHOST_PX, gh.face, look, floorColor()) end)
+    twice(x, function(sx) Sprites.ghost(gh.id, sx, px(y), GHOST_SIZE, gh.face, look, floorColor()) end)
   end
 end
 
@@ -340,27 +357,33 @@ local function drawField()
   love.graphics.translate(FX + ox, FY)
 
   love.graphics.setColor(floorColor())
-  love.graphics.rectangle("fill", 0, 0, FW, FH, 4)
+  -- (il pavimento sta dentro i muri esterni; solo il passaggio segreto
+  -- arriva fino all'orlo)
+  love.graphics.rectangle("fill", 6, 6, FW - 12, FH - 12)
+  love.graphics.rectangle("fill", INSET, (Logic.HOME_Y - 1) * CELL - 1, FW - 2 * INSET, CELL + 2)
 
-  -- Quello che attraversa il passaggio segreto non deve uscire dal campo
-  local x1, y1 = love.graphics.transformPoint(0, 0)
-  local x2, y2 = love.graphics.transformPoint(FW, FH)
+  -- La luce e chi attraversa il passaggio segreto non devono uscire dai
+  -- muri esterni (in basso 2 px in più: è la loro ombra)
+  local x1, y1 = love.graphics.transformPoint(INSET, INSET)
+  local x2, y2 = love.graphics.transformPoint(FW - INSET, FH - INSET + 2)
   local sx, sy, sw, sh = love.graphics.getScissor()
   love.graphics.intersectScissor(x1, y1, math.max(0, x2 - x1), math.max(0, y2 - y1))
 
   drawLight()
   local blink = g.phase == "clear" and math.floor(g.timer * 6) % 2 == 0
-  drawWalls(g.maze, blink and Ui.C.accent or wallColor())
+  drawWalls(g.maze, blink)
 
   love.graphics.setColor(Ui.C.ink)
   for _, c in ipairs(g.maze.cells) do
     if g.sparks[Logic.key(c[1], c[2])] then
-      love.graphics.rectangle("fill", px(c[1]) - 1.5, px(c[2]) - 1.5, 3, 3)
+      -- brillano a turno, come un'onda che attraversa la casa
+      Sprites.spark(px(c[1]), px(c[2]), math.max(0, math.sin(Ui.time * 2.5 - (c[1] + c[2]) * 0.45)))
     end
   end
-  local pulse = 1 + 0.12 * math.sin(Ui.time * 6)
+  local pulse = 0.95 + 0.07 * math.sin(Ui.time * 6)
   for k in pairs(g.batteries) do
-    Sprites.battery(px((k - 1) % S.COLS + 1), px(math.floor((k - 1) / S.COLS) + 1), pulse)
+    local bx, by = px((k - 1) % S.COLS + 1), px(math.floor((k - 1) / S.COLS) + 1)
+    Sprites.battery(bx, by, pulse)
   end
   if g.gem and (g.gem > 2 or math.floor(g.gem * 6) % 2 == 0) then
     Sprites.gem(px(Logic.GEM_X), px(Logic.GEM_Y), 7)
@@ -420,7 +443,7 @@ local function drawLeft()
   for k = 1, S.MAX_LIVES do
     local x = cx + (k - (S.MAX_LIVES + 1) / 2) * 22
     if k <= g.lives then
-      Sprites.robot(x, 130, 14, "right")
+      Sprites.robot(x, 130, 15, "right")
     else
       love.graphics.setColor(Ui.C.line)
       love.graphics.rectangle("line", x - 6.5, 123.5, 13, 13, 4)
@@ -453,7 +476,7 @@ local function drawRight()
 
   local y = 98
   for _, info in ipairs(Logic.GHOSTS) do
-    Sprites.ghost(info.id, cx - 84, y + 7, 1.35, "right")
+    Sprites.ghost(info.id, cx - 84, y + 7, 15, "right")
     Ui.text(info.name, cx - 68, y, Ui.C.ink, Fonts.tiny)
     Ui.text(WHAT[info.id], cx - 2, y, Ui.C.mid, Fonts.tiny)
     y = y + 19
