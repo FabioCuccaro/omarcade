@@ -412,8 +412,9 @@ RAT e GOBLIN corrono, BAT svolazza, SLIME si divide, ARCHER mira e poi tira, OGR
 GHOST passa i muri: la casella segnata sarà colpita al turno dopo, basta spostarsi. Nella borsa
 (4 posti) POTION, FIRE, FREEZE, BLINK, KNIFE; SWORD e SHIELD valgono subito. A ogni livello si
 sceglie un potere su tre. Frecce o `WASD`, `Spazio` aspetta, `E` esplora da solo finché non vede
-qualcuno, `Invio` scende, `1`-`6` usa. Sul telefono: swipe un passo, tocco per andare, tocco su di sé
-per aspettare o scendere, due tocchi su un oggetto per usarlo. La partita si salva da sola; morire
+qualcuno, `Invio` scende, `1`-`6` usa. Sul telefono c'è una **croce** a portata di pollice
+(tenuta giù cammina, ma non attacca mai da sola; al centro WAIT, o DOWN sulle scale) e il pulsante
+EXPLORE; restano anche swipe, tocco su una casella per andarci, due tocchi su un oggetto per usarlo. La partita si salva da sola; morire
 la cancella. Demo, anche in verticale.
 
 **Si impara**: mappe generate sempre collegate (`core/dungeon.lua`: stanze unite da un albero, grotte

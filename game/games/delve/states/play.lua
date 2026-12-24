@@ -28,6 +28,7 @@ local Logic        = require("games.delve.logic")
 local Bot          = require("games.delve.bot")
 local Draw         = require("games.delve.draw")
 local Scores       = require("games.delve.scores")
+local Pad          = require("games.delve.pad")
 local Run          = require("games.delve.run")
 
 local M = { portrait = true }
@@ -46,6 +47,8 @@ local floats               -- numeri che salgono { at, text, color, t }
 local flies                -- frecce e coltelli { from, to, t, kind }
 local flash                -- { kind, t } lampo di FIRE o FREEZE
 local ghosts               -- chi è appena morto, in dissolvenza { kind, at, t }
+local parts                -- scintille e polvere { x, y, vx, vy, t, life, color, r }, in caselle
+local fade                 -- piano nuovo: il buio si apre attorno all'eroe
 local log                  -- ultime cose successe { text, hot }
 local auto                 -- cammina da solo: { to = casella } | { explore = true }
 local autoT, demoT
@@ -54,6 +57,8 @@ local slotSel              -- oggetto della borsa scelto (per leggere cosa fa)
 local perkSel
 local cam                  -- angolo della vista, in caselle (per il verticale)
 local perkRects, slotRects = {}, {}
+local pad                  -- dito sulla croce: { dir, t } (dir = 1..4 | "mid")
+local exploreRect          -- il pulsante EXPLORE del telefono
 
 -- ---------------------------------------------------------
 -- La vista: in orizzontale tutta la mappa, in verticale un pezzo che
@@ -65,7 +70,29 @@ local function view()
   local w, h = vw * CELL, vh * CELL
   return { x = (W - w) / 2, y = (H - h) / 2, w = w, h = h, cols = vw, rows = vh }
 end
-local function layout(v) return Arrange.layout(v or view(), S.SIDE_W, Screen.portrait and S.SIDE_H_TALL or nil) end
+-- Sul telefono c'è anche la croce (pad.lua) e un pulsante EXPLORE:
+--   verticale:   statistiche | croce + EXPLORE | borsa
+--   orizzontale: croce sotto le statistiche, EXPLORE sotto la borsa
+-- cioè sempre dove arrivano i pollici, e mai sopra la mappa.
+local PAD_R = 66
+local function touchPad() return Platform.touch and mode ~= "demo" end
+local function layout(v)
+  local lay = Arrange.layout(v or view(), S.SIDE_W, Screen.portrait and S.SIDE_H_TALL or nil)
+  if touchPad() then
+    if Screen.portrait then
+      local fx, _, fw = Screen.field()
+      fx = fx - L.FIELD_X
+      lay.left.x = fx + 2
+      lay.right.x = fx + fw - S.SIDE_W - 2 - (W - S.SIDE_W)
+      Pad.set(fx + fw / 2, lay.left.y + 102, 90)
+      exploreRect = { x = fx + fw / 2 - 90, y = lay.left.y + 208, w = 180, h = 46 }
+    else
+      Pad.set(lay.left.x + S.SIDE_W / 2 + 2, lay.left.y + 268, PAD_R)
+      exploreRect = { x = lay.right.x + W - S.SIDE_W + 4, y = lay.right.y + 306, w = S.SIDE_W - 18, h = 40 }
+    end
+  end
+  return lay
+end
 
 local function camTarget()
   local v = view()
@@ -81,8 +108,9 @@ local function say(text, hot)
 end
 
 local function resetView()
-  slides, floats, flies, ghosts = {}, {}, {}, {}
-  lunge, flash, auto, held, swipe = nil, nil, nil, nil, nil
+  slides, floats, flies, ghosts, parts = {}, {}, {}, {}, {}
+  fade = 0
+  lunge, flash, auto, held, swipe, pad = nil, nil, nil, nil, nil, nil
   autoT, shake = 0, 0
   slotSel, perkSel = nil, 1
   cam = { camTarget() }
@@ -121,7 +149,17 @@ local SHOW = {}
 local function warn() return Theme.classic and Theme.hue("red") or Ui.C.mark end
 local function float(at, text, color) floats[#floats + 1] = { at = at, text = text, color = color, t = 0 } end
 
+-- Uno spruzzo di particelle dal centro di una casella
+local function burst(at, n, color, speed, life, r)
+  local x, y = Dungeon.xy(g.map, at)
+  for _ = 1, n do
+    local a, v = love.math.random() * 2 * math.pi, speed * (0.4 + love.math.random() * 0.6)
+    parts[#parts + 1] = { x = x - 0.5, y = y - 0.5, vx = math.cos(a) * v, vy = math.sin(a) * v, t = 0,
+      life = life * (0.6 + love.math.random() * 0.4), color = color, r = r * (0.6 + love.math.random() * 0.6) }
+  end
+end
 function SHOW.step(e)
+  burst(e.from, 2, Ui.C.mid, 0.5, 0.3, 0.05)
   slides.hero = { from = e.from, t = 0 }
   Sfx.play(e.door and "dv_door" or "dv_step", 0.9 + love.math.random() * 0.2)
 end
@@ -130,28 +168,32 @@ function SHOW.walk(e) slides[e.id] = { from = e.from, t = 0 } end
 function SHOW.split(e) slides[e.id] = { from = e.from, t = 0 }; say("THE SLIME SPLITS") end
 function SHOW.hit(e)
   float(e.at, tostring(e.n), "ink")
+  burst(e.at, e.how == "fire" and 14 or 7, Ui.C.mark, e.how == "fire" and 2 or 3, e.how == "fire" and 0.6 or 0.3, 0.07)
   if e.how == "sneak" then say("SNEAK HIT: DOUBLE") end
   Sfx.play("dv_hit", e.how == "sneak" and 1.3 or 1)
 end
 function SHOW.die(e)
   ghosts[#ghosts + 1] = { kind = e.kind, at = e.at, t = 0 }
+  burst(e.at, 14, Draw.foeColor(e.kind), 2.4, 0.5, 0.09)
   say(S.FOES[e.kind].name .. " DOWN")
   Sfx.play("dv_kill")
 end
 function SHOW.hurt(e)
   float(g.hero.at, "-" .. e.n, "mark")
   shake = 0.18
+  burst(g.hero.at, 8, Ui.C.mark, 2.6, 0.35, 0.07)
   auto = nil
   say("HIT BY " .. S.FOES[e.by].name .. ": " .. e.n, true)
   Sfx.play("dv_hurt")
 end
 function SHOW.aim() Sfx.play("dv_aim") end
-function SHOW.smash() Sfx.play("dv_door", 0.7) end
+function SHOW.smash(e) burst(e.at, 12, Ui.C.mid, 2.2, 0.45, 0.09); Sfx.play("dv_door", 0.7) end
 function SHOW.arrow(e) flies[#flies + 1] = { from = e.from, to = e.to, t = 0, kind = "arrow" }; Sfx.play("dv_arrow") end
 function SHOW.knife(e) flies[#flies + 1] = { from = e.from, to = e.to, t = 0, kind = "knife" }; Sfx.play("dv_arrow") end
 function SHOW.wake(e) float(e.at, "!", "mark") end
 function SHOW.pick(e)
   local it = S.ITEMS[e.kind]
+  burst(g.hero.at, 6, Ui.C.accent, 1.6, 0.4, 0.05)
   if e.kind == "gold" then say("GOLD +" .. e.n); Sfx.play("dv_pick")
   elseif it.slot then say("FOUND: " .. it.name); Sfx.play("dv_pick")
   elseif e.kind ~= "amulet" then
@@ -168,8 +210,8 @@ end
 function SHOW.heal(e) float(g.hero.at, "+" .. e.n, "ink"); if e.n > 1 then Sfx.play("dv_heal") end end
 function SHOW.fire() flash = { kind = "mark", t = 0 }; Sfx.play("dv_magic", 0.7) end
 function SHOW.freeze() flash = { kind = "ink", t = 0 }; Sfx.play("dv_magic", 1.4) end
-function SHOW.blink() Sfx.play("dv_magic", 2) end
-function SHOW.levelup() auto = nil; perkSel = 1; say("LEVEL UP", true); Sfx.play("dv_level") end
+function SHOW.blink(e) burst(e.from, 16, Ui.C.accent, 2, 0.5, 0.07); burst(e.to, 16, Ui.C.accent, 2, 0.5, 0.07); Sfx.play("dv_magic", 2) end
+function SHOW.levelup() burst(g.hero.at, 20, Ui.C.accent, 2.6, 0.7, 0.07); auto = nil; perkSel = 1; say("LEVEL UP", true); Sfx.play("dv_level") end
 function SHOW.perk(e) say("POWER: " .. S.PERKS[e.id].name, true); Sfx.play("select") end
 function SHOW.descend()
   resetView()
@@ -237,12 +279,16 @@ local function explore()
   auto, autoT = { explore = true }, S.AUTO_STEP
 end
 
+local function waitOrDescend()
+  if not act({ type = "descend" }) then act({ type = "wait" }) end
+end
+
 local function walkTo(cell)
   local x, y = Dungeon.xy(g.map, cell)
   local hx, hy = Dungeon.xy(g.map, g.hero.at)
   local far = math.abs(x - hx) + math.abs(y - hy)
   if far == 0 then
-    if not act({ type = "descend" }) then act({ type = "wait" }) end
+    waitOrDescend()
     return
   end
   if far == 1 then
@@ -258,6 +304,18 @@ end
 local function useSlot(i)
   if not g.bag[i] then return end
   act({ type = "use", slot = i })
+end
+
+-- Tenendo giù un tasto (o la croce) si cammina, ma non si attacca: un
+-- colpo è sempre una scelta, e un nemico sveglio ferma la corsa
+local function safeStep(dir)
+  local _, awake = seenFoes()
+  local n = Dungeon.step(g.map, g.hero.at, Dungeon.DIRS[dir])
+  return not awake and not (n and Logic.foeAt(g, n))
+end
+
+local function stepOn(dir)
+  if not act({ type = "move", dir = dir }) then Sfx.play("nope", 0.6) end
 end
 
 -- ---------------------------------------------------------
@@ -309,7 +367,7 @@ local function makePreview(kind)
     if want[kind]() then break end
   end
   resetView()
-  shake, overTime = 0, 10
+  shake, overTime, fade = 0, 10, 9
   if kind == "pause" then paused = true; Pause.open() end
 end
 
@@ -365,6 +423,14 @@ function M.update(dt)
   if lunge then lunge.t = lunge.t + dt; if lunge.t > 0.14 then lunge = nil end end
   if flash then flash.t = flash.t + dt; if flash.t > 0.35 then flash = nil end end
   shake = math.max(0, shake - dt)
+  fade = fade + dt
+  for i = #parts, 1, -1 do
+    local q = parts[i]
+    q.t = q.t + dt
+    q.x, q.y = q.x + q.vx * dt, q.y + q.vy * dt
+    q.vx, q.vy = q.vx * (1 - 4 * dt), q.vy * (1 - 4 * dt) + 1.5 * dt
+    if q.t >= q.life then table.remove(parts, i) end
+  end
   age(floats, dt, 0.8); age(flies, dt, 0.14); age(ghosts, dt, 0.3)
   local tx, ty = camTarget()
   local k = 1 - math.exp(-dt * 12)
@@ -383,11 +449,29 @@ function M.update(dt)
     if demoT >= wait then demoT = 0; act(Bot.think(g)) end
     return
   end
-  if g.choice then held, swipe = nil, nil return end
+  if g.choice then held, swipe, pad = nil, nil, nil return end
 
   if auto then
     autoT = autoT + dt
     if autoT >= S.AUTO_STEP then autoT = 0; autoStep() end
+  end
+  -- la croce: tenuta giù ripete il passo, e il dito può scivolare da una
+  -- freccia all'altra senza staccarsi
+  if pad then
+    if not Screen.down() then pad = nil
+    else
+      layout()
+      local mx, my = Screen.mouse()
+      local dir = Pad.at(mx - L.FIELD_X, my - L.FIELD_Y, 40)
+      pad.t = pad.t + dt
+      if type(dir) == "number" and dir ~= pad.dir then
+        pad.dir, pad.t = dir, 0
+        stepOn(dir)
+      elseif type(pad.dir) == "number" and pad.t >= S.REPEAT_DELAY then
+        pad.t = pad.t - S.REPEAT_STEP
+        if safeStep(pad.dir) then act({ type = "move", dir = pad.dir }) end
+      end
+    end
   end
   if held then
     if not love.keyboard.isDown(held.key) then held = nil
@@ -395,11 +479,7 @@ function M.update(dt)
       heldT = heldT + dt
       if heldT >= S.REPEAT_DELAY then
         heldT = heldT - S.REPEAT_STEP
-        -- tenendo giù il tasto si cammina, ma non si attacca: un colpo
-        -- è sempre una scelta, e un nemico nuovo ferma la corsa
-        local _, awake = seenFoes()
-        local n = Dungeon.step(g.map, g.hero.at, Dungeon.DIRS[held.dir])
-        if awake or (n and Logic.foeAt(g, n)) then held = nil else act({ type = "move", dir = held.dir }) end
+        if safeStep(held.dir) then act({ type = "move", dir = held.dir }) else held = nil end
       end
     end
   end
@@ -428,31 +508,59 @@ end
 
 local function isWall(i) return not i or g.map.cells[i] == Dungeon.WALL end
 
+-- Una torcia ogni tanto, sui muri di cui si vede la facciata
+local function hasTorch(i, h) return h % 6 == 0 and not isWall(Dungeon.step(g.map, i, Dungeon.DIRS[DOWN])) end
+
 local function drawMap(v)
   local danger = Logic.danger(g)
+  local cave = g.depth == 3 or g.depth == 5
+  local salt = g.seed + g.depth * 101
+  local lit, lamps, marks = {}, {}, {}
+  local function wallAt(i, d) return isWall(Dungeon.step(g.map, i, Dungeon.DIRS[d])) end
   for i, c in ipairs(g.map.cells) do
     if g.seen[i] then
       local x, y = cellPos(v, i)
       if x > v.x - CELL and x < v.x + v.w and y > v.y - CELL and y < v.y + v.h then
         local a = g.vis[i] and 1 or 0.38
-        local below = Dungeon.step(g.map, i, Dungeon.DIRS[DOWN])
-        if c == Dungeon.WALL then Draw.wall(x, y, CELL, a, below and g.seen[below] and not isWall(below))
-        elseif c == Dungeon.DOOR then
-          Draw.door(x, y, CELL, a, i == g.hero.at or Logic.foeAt(g, i) ~= nil,
-            isWall(Dungeon.step(g.map, i, Dungeon.DIRS[UP])))
-        elseif c == Dungeon.STAIRS then Draw.stairs(x, y, CELL, a)
-        else Draw.floor(x, y, CELL, a) end
-        if danger[i] and g.vis[i] then Draw.danger(x, y, CELL) end
+        local h = Draw.hash(i, salt)
+        if g.vis[i] then lit[#lit + 1] = { x, y } end
+        if c == Dungeon.WALL then
+          -- un lato è "aperto" se di là c'è una casella che si conosce
+          local function open(d)
+            local n = Dungeon.step(g.map, i, Dungeon.DIRS[d])
+            return n ~= nil and g.seen[n] and not isWall(n)
+          end
+          local down = open(DOWN)
+          Draw.wall(x, y, CELL, a, { h = h, cave = cave, up = open(UP), down = down, left = open(LEFT), right = open(RIGHT) })
+          if down and hasTorch(i, h) then
+            Draw.torch(x, y, CELL, a, h)
+            if g.vis[i] then
+              lamps[#lamps + 1] = { x + CELL / 2, y + CELL * 0.8, CELL * (2.5 + 0.12 * math.sin(Ui.time * 9 + h)), 0.9 }
+            end
+          end
+        else
+          local opt = { h = h, cave = cave, up = wallAt(i, UP), left = wallAt(i, LEFT),
+            prop = h % 23 == 0 and c == Dungeon.FLOOR and not Logic.itemAt(g, i) }
+          if c == Dungeon.DOOR then
+            Draw.door(x, y, CELL, a, i == g.hero.at or Logic.foeAt(g, i) ~= nil, wallAt(i, UP), opt)
+          elseif c == Dungeon.STAIRS then Draw.stairs(x, y, CELL, a, opt)
+          else Draw.floor(x, y, CELL, a, opt) end
+          if danger[i] and g.vis[i] then marks[#marks + 1] = { x, y } end
+        end
       end
     end
   end
+  local hx, hy = figure(v, g.hero.at, "hero")
+  lamps[#lamps + 1] = { hx, hy, CELL * (3.6 + 0.1 * math.sin(Ui.time * 7)), 0.75 }
+  Draw.light(lit, CELL, lamps, hx, hy, CELL * (S.SIGHT + 1))
+  for _, m in ipairs(marks) do Draw.danger(m[1], m[2], CELL) end
 end
 
 local function drawActors(v)
   for _, it in ipairs(g.items) do
     if g.seen[it.at] then
       local x, y = cellPos(v, it.at)
-      Draw.item(it.kind, x + CELL / 2, y + CELL / 2, CELL * (it.kind == "amulet" and 0.9 or 0.68))
+      Draw.itemOnFloor(it.kind, x + CELL / 2, y + CELL / 2, CELL * (it.kind == "amulet" and 0.9 or 0.7), it.at)
     end
   end
   for _, d in ipairs(ghosts) do
@@ -464,7 +572,8 @@ local function drawActors(v)
     if Logic.visible(g, f) then
       local x, y = figure(v, f.at, f.id)
       Draw.foe(f.kind, x, y, CELL * 0.92, { asleep = not f.awake, frozen = (f.frozen or 0) > 0,
-        hp = f.hp, max = S.FOES[f.kind].hp, phase = f.id * 0.37 })
+        hp = f.hp, max = S.FOES[f.kind].hp, phase = f.id * 0.37, aim = f.aim,
+        flip = figure(v, g.hero.at, "hero") < x })
     end
   end
   local x, y = figure(v, g.hero.at, "hero")
@@ -473,7 +582,13 @@ local function drawActors(v)
     x, y = x + d[1] * k, y + d[2] * k
   end
   if shake > 0 then x = x + math.sin(shake * 90) * 2.5 end
-  Draw.hero(x, y, CELL * 0.96, face, g.over == "dead" and 0.35 or 1)
+  Draw.hero(x, y, CELL * 0.98, face, { dead = g.over == "dead", a = g.over == "dead" and 0.6 or 1,
+    atk = Logic.attack(g), def = g.hero.def, swing = lunge and lunge.t / 0.14,
+    walk = slides.hero and slides.hero.t / S.STEP_TIME })
+  for _, q in ipairs(parts) do
+    love.graphics.setColor(Ui.alpha(q.color, 1 - q.t / q.life))
+    love.graphics.circle("fill", v.x + (q.x - cam[1]) * CELL, v.y + (q.y - cam[2]) * CELL, q.r * CELL * (1 - 0.5 * q.t / q.life), 10)
+  end
 
   for _, p in ipairs(flies) do
     local x0, y0 = cellPos(v, p.from)
@@ -482,9 +597,17 @@ local function drawActors(v)
     local px, py = x0 + (x1 - x0) * k + h, y0 + (y1 - y0) * k + h
     local a = math.atan2(y1 - y0, x1 - x0)
     love.graphics.setColor(Ui.C.ink)
-    love.graphics.setLineWidth(2.5)
-    love.graphics.line(px - math.cos(a) * 8, py - math.sin(a) * 8, px + math.cos(a) * 6, py + math.sin(a) * 6)
+    love.graphics.push()
+    love.graphics.translate(px, py)
+    love.graphics.rotate(a)
+    love.graphics.setLineWidth(1.6)
+    love.graphics.line(-9, 0, 6, 0)
+    love.graphics.polygon("fill", 5, -3, 11, 0, 5, 3)                       -- punta
+    love.graphics.setColor(Ui.C.mark)
+    if p.kind == "arrow" then love.graphics.line(-12, -3, -8, 0, -12, 3)     -- penne
+    else love.graphics.rectangle("fill", -10, -2, 6, 4, 1) end               -- manico
     love.graphics.setLineWidth(1)
+    love.graphics.pop()
   end
   for _, f in ipairs(floats) do
     local fx, fy = cellPos(v, f.at)
@@ -498,6 +621,19 @@ local function drawActors(v)
   if flash then
     love.graphics.setColor(Ui.alpha(Ui.C[flash.kind], 0.35 * (1 - flash.t / 0.35)))
     love.graphics.rectangle("fill", v.x, v.y, v.w, v.h)
+    -- un'onda che si allarga dall'eroe
+    love.graphics.setColor(Ui.alpha(Ui.C[flash.kind], 0.8 * (1 - flash.t / 0.35)))
+    love.graphics.setLineWidth(3)
+    love.graphics.circle("line", x, y, CELL * (0.6 + S.SIGHT * flash.t / 0.35), 64)
+    love.graphics.setLineWidth(1)
+  end
+  if fade < 0.45 then       -- si arriva su un piano nuovo: il buio si apre
+    local k = fade / 0.45
+    love.graphics.setColor(Ui.alpha(Ui.C.panel, 1 - k * 0.3))
+    local r0, r1 = CELL * 14 * k * k, CELL * 30
+    love.graphics.setLineWidth(r1 - r0)
+    love.graphics.circle("line", x, y, (r0 + r1) / 2, 72)
+    love.graphics.setLineWidth(1)
   end
 end
 
@@ -526,8 +662,10 @@ local function drawPerks(v)
       love.graphics.setColor(Ui.C.line)
       love.graphics.rectangle("line", x + 8.5, ry + 0.5, w - 17, rowH - 7, 4)
     end
-    Ui.text(i .. "  " .. p.name, x + 18, ry + 3, on and Ui.C.white or Ui.C.ink, Fonts.small)
-    Ui.text(p.text, x + 45, ry + 22, on and Ui.C.white or Ui.C.mid, Fonts.tiny)
+    Draw.perk(id, x + 28, ry + 20, 22, on and Ui.C.white or Ui.C.accent)
+    Ui.text(p.name, x + 50, ry + 3, on and Ui.C.white or Ui.C.ink, Fonts.small)
+    Ui.text(tostring(i), x + 8, ry + 12, on and Ui.C.white or Ui.C.mid, Fonts.tiny, "right", w - 28)
+    Ui.text(p.text, x + 50, ry + 22, on and Ui.C.white or Ui.C.mid, Fonts.tiny)
     perkRects[i] = { x = x + 8, y = ry, w = w - 16, h = rowH - 6 }
   end
 end
@@ -573,6 +711,24 @@ local function bar(x, y, w, k, color)
 end
 
 local PAD = 14
+-- Chi si vede: vita e danno. Niente dadi, quindi basta per decidere
+local function drawSight(x, y, bottom)
+  if Screen.portrait then bottom = math.min(bottom, S.SIDE_H_TALL) end
+  local list, seen = Logic.inSight(g), {}
+  table.sort(list, function(a, b) return Logic.dist(g, a.at, g.hero.at) < Logic.dist(g, b.at, g.hero.at) end)
+  if #list > 0 then Ui.text("IN SIGHT", x, y, Ui.C.mid, Fonts.tiny) y = y + 18 end
+  for _, f in ipairs(list) do
+    if not seen[f.kind] and y + 28 <= bottom then
+      seen[f.kind] = true
+      local def = S.FOES[f.kind]
+      Draw.foe(f.kind, x + 9, y + 15, 19)
+      Ui.text(def.name, x + 24, y, Ui.C.ink, Fonts.tiny)
+      Ui.text(string.format("HP %d HITS %d", f.hp, Logic.damage(g, def.atk)), x + 24, y + 14, Ui.C.mid, Fonts.tiny)
+      y = y + 32
+    end
+  end
+end
+
 local function drawLeft()
   local w = S.SIDE_W - PAD - 4
   Ui.text("FLOOR", PAD, 14, Ui.C.mid, Fonts.tiny)
@@ -583,6 +739,8 @@ local function drawLeft()
   Ui.text("HEALTH", PAD, 72, Ui.C.mid, Fonts.tiny)
   Ui.text(h.hp .. "/" .. h.max, PAD, 72, low and warn() or Ui.C.ink, Fonts.tiny, "right", w)
   bar(PAD, 89, w, h.hp / h.max, low and warn() or Ui.C.accent)
+  love.graphics.setColor(Ui.C.panel)          -- una tacca per ogni punto di vita
+  for k = 1, h.max - 1 do love.graphics.rectangle("fill", PAD + w * k / h.max - 0.5, 89, 1, 7) end
   Ui.text("ATTACK " .. Logic.attack(g), PAD, 104, Ui.C.ink, Fonts.tiny)
   Ui.text("DEF " .. h.def, PAD, 104, Ui.C.ink, Fonts.tiny, "right", w)
   local from, to = S.XP[g.rank - 1] or 0, S.XP[g.rank]
@@ -591,12 +749,20 @@ local function drawLeft()
   bar(PAD, 141, w, to and (g.xp - from) / (to - from) or 1, Ui.C.ink)
   Ui.text("GOLD", PAD, 154, Ui.C.mid, Fonts.tiny)
   Ui.text(tostring(g.gold), PAD, 154, Ui.C.ink, Fonts.tiny, "right", w)
+  -- i poteri presi, uno per icona (due volte lo stesso = due icone)
+  local n, px = 0, PAD + 7
+  for _, id in ipairs(S.PERK_ORDER) do for _ = 1, g.perks[id] or 0 do n = n + 1 end end
+  local gap = math.min(17, (w - 14) / math.max(1, n - 1))
+  for _, id in ipairs(S.PERK_ORDER) do
+    for _ = 1, g.perks[id] or 0 do Draw.perk(id, px, 181, 13, Ui.C.accent); px = px + gap end
+  end
+  if touchPad() and not Screen.portrait then return end   -- lì c'è la croce
   -- le ultime notizie, le più nuove in basso
-  local rows = Screen.portrait and 5 or 8
+  local rows = Screen.portrait and 4 or 8
   for k = 1, rows do
     local e = log[#log - rows + k]
     if e then
-      Ui.text(e.text, PAD, 182 + (k - 1) * 16, Ui.alpha(e.hot and Ui.C.ink or Ui.C.mid, 0.4 + 0.6 * k / rows), Fonts.tiny)
+      Ui.text(e.text, PAD, 196 + (k - 1) * 16, Ui.alpha(e.hot and Ui.C.ink or Ui.C.mid, 0.4 + 0.6 * k / rows), Fonts.tiny)
     end
   end
 end
@@ -631,26 +797,26 @@ local function drawRight()
     Ui.text(S.ITEMS[g.bag[slotSel]].tip .. (Platform.touch and "\nTAP AGAIN: USE" or ""), x, y, Ui.C.ink, Fonts.tiny, "left", w)
     return
   end
-  -- chi si vede: vita e danno. Niente dadi, quindi basta per decidere
-  local list, seen = Logic.inSight(g), {}
-  table.sort(list, function(a, b) return Logic.dist(g, a.at, g.hero.at) < Logic.dist(g, b.at, g.hero.at) end)
-  local bottom = Screen.portrait and S.SIDE_H_TALL or H - 8
-  if #list > 0 then Ui.text("IN SIGHT", x, y + 4, Ui.C.mid, Fonts.tiny) y = y + 22 end
-  for _, f in ipairs(list) do
-    if not seen[f.kind] and y + 30 <= bottom then
-      seen[f.kind] = true
-      local def = S.FOES[f.kind]
-      Draw.foe(f.kind, x + 9, y + 15, 19)
-      Ui.text(def.name, x + 24, y, Ui.C.ink, Fonts.tiny)
-      Ui.text(string.format("HP %d HITS %d", f.hp, Logic.damage(g, def.atk)), x + 24, y + 14, Ui.C.mid, Fonts.tiny)
-      y = y + 32
-    end
-  end
+  drawSight(x, y + 4, touchPad() and 300 or H - 8)
+end
+
+-- Croce e pulsante EXPLORE (solo telefono)
+local function drawTouch()
+  local onStairs = g.map.cells[g.hero.at] == Dungeon.STAIRS
+  Pad.draw(pad and pad.dir, onStairs and "DOWN" or "WAIT")
+  local q, on = exploreRect, auto and auto.explore
+  love.graphics.setColor(0, 0, 0, 0.10)
+  love.graphics.rectangle("fill", q.x, q.y + 2, q.w, q.h, 8)
+  love.graphics.setColor(on and Ui.C.accent or Ui.C.white)
+  love.graphics.rectangle("fill", q.x, q.y, q.w, q.h, 8)
+  love.graphics.setColor(Ui.C.line)
+  love.graphics.rectangle("line", q.x + 0.5, q.y + 0.5, q.w - 1, q.h - 1, 8)
+  Ui.text(on and "STOP" or "EXPLORE", q.x, q.y + q.h / 2 - 9, on and Ui.C.white or Ui.C.ink, Fonts.small, "center", q.w)
 end
 
 function M.draw()
   local chips = { { mode == "demo" and "DEMO" or S.LEVELS[levelIdx].name, true } }
-  if mode ~= "demo" then
+  if mode ~= "demo" and not Platform.touch then
     chips[#chips + 1] = { "EXPLORE", auto and auto.explore or false }
     chips[#chips + 1] = { "WAIT", false }
   end
@@ -664,6 +830,7 @@ function M.draw()
   Arrange.push(lay, "left");  drawLeft();  Arrange.pop()
   Arrange.push(lay, "right"); drawRight(); Arrange.pop()
   Arrange.push(lay, "board"); drawBoard(v); Arrange.pop()
+  if touchPad() and not g.over then drawTouch() end
   love.graphics.pop()
   if paused then Pause.draw(string.format("DELVE · FLOOR %d · DUNGEON %d", g.depth, g.seed)) end
 
@@ -679,7 +846,7 @@ function M.draw()
     { g.hero.hp / g.hero.max, "mid", "HP", string.format("%02d", g.hero.hp) },
     { math.min(1, #g.bag / Logic.bagSize(g)), "white", "BAG", #g.bag .. "/" .. Logic.bagSize(g) },
     Ui.volumeKnob() },
-    keys, mode ~= "demo" and { { "TAP", "GO" }, { "TAP YOU", onStairs and "GO DOWN" or "WAIT" } } or nil)
+    keys, mode ~= "demo" and { { "TAP", "GO THERE" }, { "SWIPE", "STEP" } } or nil)
 end
 
 -- ---------------------------------------------------------
@@ -720,7 +887,7 @@ function M.keypressed(key)
   if n then useSlot(n) return end
   local dir = DIRKEYS[key]
   if dir then
-    if not act({ type = "move", dir = dir }) then Sfx.play("nope", 0.6) end
+    stepOn(dir)
     held, heldT = { key = key, dir = dir }, 0
   end
 end
@@ -754,8 +921,22 @@ function M.mousepressed(x, y, button, istouch)
     return
   end
   if chip == "EXPLORE" then explore() return end
+  local exploring = auto and auto.explore
   auto = nil
   if chip == "WAIT" then act({ type = "wait" }) return end
+  if touchPad() then
+    local px, py, q = x - L.FIELD_X, y - L.FIELD_Y, exploreRect
+    if px >= q.x and px < q.x + q.w and py >= q.y - 4 and py < q.y + q.h + 4 then
+      if exploring then Sfx.play("move") else explore() end
+      return
+    end
+    local dir = Pad.at(px, py)
+    if dir then
+      pad = { dir = dir, t = 0 }
+      if dir == "mid" then waitOrDescend() else stepOn(dir) end
+      return
+    end
+  end
   -- la borsa: primo tocco (o clic) legge, secondo usa
   local k = lay.right.k or 1
   local i = rectAt(slotRects, (x - L.FIELD_X - lay.right.x) / k, (y - L.FIELD_Y - lay.right.y) / k)
