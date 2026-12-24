@@ -155,6 +155,7 @@ function love.load(args)
     require("games.words"),
     require("games.invaders"),
     require("games.haunt"),
+    require("games.delve"),
     require("games.crates"),
     require("games.lights"),
     require("games.slide"),
