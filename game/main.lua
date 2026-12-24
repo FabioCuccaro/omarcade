@@ -137,6 +137,7 @@ function love.load(args)
   -- Per aggiungerne uno: crea games/nome/init.lua e mettilo qui
   -- (nella scheda, category = "arcade" / "logic" / "cards" / "board").
   Registry.games = {
+    require("games.drift"),
     require("games.pong"),
     require("games.tris"),
     require("games.mines"),
@@ -155,7 +156,6 @@ function love.load(args)
     require("games.words"),
     require("games.invaders"),
     require("games.haunt"),
-    require("games.drift"),
     require("games.crates"),
     require("games.lights"),
     require("games.slide"),
