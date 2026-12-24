@@ -41,7 +41,7 @@ animazioni guidate dai dati...), e tutto quello che è comune finisce nel "kit" 
 
 ```sh
 love game                 # dalla cartella del repository
-love game --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, crates, lights, slide, freecell, blackjack, hearts, mill, memory, battleship, sudoku
+love game --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, haunt, crates, lights, slide, freecell, blackjack, hearts, mill, memory, battleship, sudoku
 ```
 
 | Tasto | Azione |
@@ -55,7 +55,7 @@ love game --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake
 
 ## A che punto siamo
 
-- **Fatti** (27 giochi, versione 0.10.0): Pong, Tic Tac Toe, Minesweeper, 2048, Snake, Quatris, Checkers, Connect 4, Simon, Reversi, Breakout, Solitaire, Flap, Codebreaker, Chess Puzzles, Words, Invaders, Crates, Lights, Slide, FreeCell, Blackjack, Hearts, Mill, Memory, Battleship, Sudoku (Solitaire e FreeCell sul telefono solo in orizzontale). Interfaccia in inglese, finestra
+- **Fatti** (28 giochi, versione 0.11.0): Pong, Tic Tac Toe, Minesweeper, 2048, Snake, Quatris, Checkers, Connect 4, Simon, Reversi, Breakout, Solitaire, Flap, Codebreaker, Chess Puzzles, Words, Invaders, Haunt, Crates, Lights, Slide, FreeCell, Blackjack, Hearts, Mill, Memory, Battleship, Sudoku (Solitaire e FreeCell sul telefono solo in orizzontale). Interfaccia in inglese, finestra
   che si riempie a qualunque forma, schermo intero ricordato, record salvati, launcher a
   categorie (ARCADE, LOGIC, CARDS, BOARD) e pagine senza limite di giochi, quattro temi: LIGHT, DARK e i classici PAPER e TABLE (GRAPHICS > THEME).
 - **Installazione**: plugin di Omarchy, nel
