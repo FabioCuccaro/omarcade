@@ -142,6 +142,8 @@ function love.load(args)
   -- I giochi nuovi vanno IN CIMA alla lista: così sono i primi della
   -- loro categoria (e nel mosaico della sua icona).
   Registry.games = {
+    require("games.leap"),
+    require("games.burst"),
     require("games.holdem"),
     require("games.delve"),
     require("games.swarm"),

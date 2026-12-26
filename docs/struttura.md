@@ -108,6 +108,8 @@ games/<id>/
 | `mill-record.txt` | Per `easy`, `medium`, `hard`: vinte, perse, patte, vittoria più larga (pedine di scarto) |
 | `breakout-record.txt` | Per `slow`, `normal`, `fast`: punti migliori, livello più alto, partite giocate |
 | `drift-record.txt` | Per `slow`, `normal`, `fast`: punti migliori, ondata più alta, partite giocate |
+| `leap-record.txt` | Una riga per velocità: punti migliori, percorso più lontano, partite |
+| `burst-record.txt` | Una riga per livello: punti migliori, round più alto, partite |
 | `solitaire-record.txt` | Per `draw1`, `draw3`: giocate, vinte, serie attuale e migliore, punti, tempo (s) e mosse migliori |
 | `freecell-record.txt` | `played`, `won`, `streak`, `bestStreak`, `time` (s), `moves` |
 | `blackjack-record.txt` | `bank` (fiches di adesso), `peak`, `hands`, `wins`, `blackjacks`, `refills` |
