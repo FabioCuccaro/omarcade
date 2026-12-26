@@ -9,7 +9,8 @@ local M = {}
 -- Stato corrente attivo (tabella con funzioni tipo: update, draw, keypressed, enter, leave)
 local currentState = nil
 
--- Una schermata "sopra" (oggi solo RULES, vedi core/rules.lua): se c'è,
+-- Una schermata "sopra" (RULES, core/rules.lua, oppure
+-- OPTIONS, launcher/graphics.lua): se c'è,
 -- viene disegnata dopo lo stato e riceve lei tasti, clic e rotella.
 -- Lo stato sotto continua a fare update (in pausa o nel menu è fermo).
 M.overlay = nil

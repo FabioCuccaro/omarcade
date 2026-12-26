@@ -736,6 +736,10 @@ local function toggleOdds()
   Sfx.play("move")
 end
 
+-- Per le opzioni nella pausa (games/holdem/init.lua)
+M.toggleOdds = toggleOdds
+function M.odds() return showOdds end
+
 local KEYS = { f = "fold", c = "call", r = "raise", left = "less", right = "more", down = "less", up = "more",
   ["1"] = 1, ["2"] = 2, ["3"] = 3, ["4"] = 4 }
 
