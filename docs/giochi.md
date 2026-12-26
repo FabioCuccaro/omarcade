@@ -9,7 +9,7 @@ scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che c
 |-----------|--------|
 | ARCADE | Delve, Swarm, Drift, Haunt, Pong, Snake, Quatris, Breakout, Flap, Invaders |
 | LOGIC | Sudoku, Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words, Crates, Lights, Slide |
-| CARDS | Memory, Solitaire, FreeCell, Blackjack, Hearts |
+| CARDS | Holdem, Memory, Solitaire, FreeCell, Blackjack, Hearts |
 | BOARD | Battleship, Checkers, Connect 4, Reversi, Mill |
 
 Dentro una categoria i giochi stanno in **pagine da 6 slot**, e ne compare una nuova da sola
@@ -49,6 +49,7 @@ quelli originali, così i record già salvati non si perdono.
 | FreeCell | `freecell` | `games/freecell/` | giocate, vinte, serie attuale e migliore, tempo e mosse migliori |
 | Blackjack | `blackjack` | `games/blackjack/` | le fiches (si continua la volta dopo), il massimo raggiunto, mani, vinte, blackjack, ricariche |
 | Hearts | `hearts` | `games/hearts/` | partite, vinte, punteggio più basso in una vittoria, lune |
+| Holdem | `holdem` | `games/holdem/` | tornei, vinti, secondi posti, mani e piatto più grande, per livello; più il torneo in corso |
 | Mill | `mill` | `games/mill/` | vinte, perse, patte e vittoria più larga, per livello |
 | Memory | `memory` | `games/memory/` | meno tentativi e tempo migliore da soli, partite e vinte contro il computer, per livello |
 | Battleship | `battleship` | `games/battleship/` | battaglie, vinte e meno colpi in una vittoria, per livello |
@@ -537,9 +538,9 @@ riga del buco nelle griglie pari) dice quali: il mescolamento ne sceglie una a c
 impossibile, scambia due tessere. Il risolutore è IDA* con la distanza Manhattan e i conflitti in
 linea.
 
-## I giochi di carte: FreeCell, Blackjack, Hearts
+## I giochi di carte: FreeCell, Blackjack, Hearts, Holdem
 
-Tutti e tre usano le carte a punti di Solitaire (`core/cards.lua`) e lo stesso menu
+Tutti e quattro usano le carte a punti di Solitaire (`core/cards.lua`) e lo stesso menu
 (`core/cardmenu.lua`: titolo, ventagli di carte, PLAY / DEMO / RULES / BACK, pillole della
 modalità, record). I record stanno in un file "chiave valore" (`core/levelscores.lua`, scritto
 con `core/save.lua`). Solo Lua: niente rete, niente comandi esterni.
@@ -595,6 +596,33 @@ test vince 25 partite su 30 contro tre EASY).
 **Si impara**: un gioco a prese a quattro, con le regole "che cosa posso giocare adesso" in una
 funzione sola (`legal`), e un avversario a regole semplici che si prova facendo giocare 30 partite
 intere nei test.
+
+### Holdem
+
+| Menu | Partita | Mani scoperte | Fine |
+|------|---------|---------------|------|
+| ![menu](screenshots/holdem-menu.png) | ![partita](screenshots/holdem-play.png) | ![mani](screenshots/holdem-showdown.png) | ![fine](screenshots/holdem-over.png) |
+
+| Tema scuro | TABLE | Telefono in verticale |
+|------------|-------|-----------------------|
+| ![scuro](screenshots/holdem-dark.png) | ![table](screenshots/holdem-table.png) | ![verticale](screenshots/holdem-tall.png) |
+
+Il poker **Texas Hold'em** senza limiti, come un piccolo torneo: tu contro IVY, OTTO, NINA e REX,
+1500 fiches a testa, i bui salgono ogni 8 mani, chi resta senza fiches esce e vince l'ultimo. Due
+carte a testa, poi 3 + 1 + 1 comuni, con un giro di puntate prima e dopo ogni passo. `F` passa, `C`
+vede (o CHECK), `R` rilancia; `←/→` cambiano la cifra e `1`-`4` la portano a MIN, mezzo piatto,
+piatto, ALL IN. Se passi, `Invio` (SKIP) salta alla fine della mano. ODDS (o `O`) mostra **WIN**,
+quanto spesso vinci contro carte a caso, e **NEED**, quanto spesso devi vincere perché vedere
+convenga. Il torneo si salva a ogni mossa: GO ON lo riprende con lo stesso mazzo, quindi uscire non
+annulla una mano persa. Tre livelli, demo, anche in verticale con pulsanti grandi.
+
+**Si impara**: dare a una mano un numero solo, così il confronto è un `>`; i piatti a parte quando
+qualcuno è ALL IN con poche fiches; stimare una probabilità giocando centinaia di mani a caso
+(metodo Monte Carlo) e confrontarla con il prezzo ("pot odds"). Il computer vede solo le sue carte
+(un test cambia quelle degli altri e controlla che la mossa resti uguale). EASY vede quasi tutto,
+NORMAL aspetta le carte buone, PRO tiene conto di chi ha rilanciato, della posizione e bluffa. Il
+poker resta anche fortuna: in `love tests/holdem --sim 500` un NORMAL vince il 43% dei tornei contro
+quattro EASY e il 15% contro quattro PRO (il 20% sarebbe la parità).
 
 ## Mill
 

@@ -1,6 +1,6 @@
 # OmArcade
 
-A pocket game console for [Omarchy](https://omarchy.org). Thirty-one small games in one app,
+A pocket game console for [Omarchy](https://omarchy.org). Thirty-two small games in one app,
 styled like a grey synth: dot-matrix display, one orange accent, knobs, and sounds
 synthesised in code. Prefer something more classic? There are [four themes](#themes). Click the icon in the bar, pick a cartridge, play.
 
@@ -10,7 +10,7 @@ OmArcade is listed in the official Omarchy plugin catalog:
 
 ![OmArcade in its four themes: LIGHT launcher, Invaders in DARK, Chess Puzzles in PAPER, FreeCell in TABLE](preview.png)
 
-> **Status: early (0.12.0).** New games get added over time.
+> **Status: early (0.13.0).** New games get added over time.
 
 ## Games
 
@@ -59,10 +59,10 @@ OmArcade is listed in the official Omarchy plugin catalog:
 | ![Haunt](docs/screenshots/haunt-play.png) | ![Drift](docs/screenshots/drift-play.png) | ![Swarm](docs/screenshots/swarm-play.png) |
 | A haunted house maze: collect every spark while four ghosts, each with its own mind, hunt you. A battery makes your light scare them. Three houses, three ghost speeds, demo | A ship with no brakes among the rocks: break them, catch the crystals they hide, and use them to charge a pulse that pushes everything away. A raider comes to steal them. Endless waves, three speeds, demo | A small tower defense: bugs march to the core, you place and upgrade four kinds of tower and decide when to spend, save or call the next wave early. Three maps, 15 waves, demo |
 
-| Delve |
-|-------|
-| ![Delve](docs/screenshots/delve-play.png) |
-| A small turn-based roguelike: six random floors, one life, one amulet. No dice in combat, enemies that announce their blows, a bag of tricks and one power out of three at each level. Runs are saved, three levels, demo |
+| Delve | Holdem |
+|-------|--------|
+| ![Delve](docs/screenshots/delve-play.png) | ![Holdem](docs/screenshots/holdem-play.png) |
+| A small turn-based roguelike: six random floors, one life, one amulet. No dice in combat, enemies that announce their blows, a bag of tricks and one power out of three at each level. Runs are saved, three levels, demo | Texas Hold'em poker, no limit: you against four CPUs with their own styles, rising blinds, side pots, last one with chips wins. ODDS shows your chances and the price of a call. EASY, NORMAL or PRO, the game is saved at every move, demo |
 
 | Memory | Battleship | Sudoku |
 |--------|------------|--------|
@@ -206,7 +206,7 @@ docs/                project wiki, in Italian
 ```bash
 love game                          # run from the repository
 love game --open snake             # open one game directly
-love tests/snake                   # rules tests (also rules, tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, haunt, drift, swarm, delve, crates, lights, slide, freecell, blackjack, hearts, mill, memory, battleship, sudoku, history, chess, update, migrate)
+love tests/snake                   # rules tests (also rules, tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, haunt, drift, swarm, delve, crates, lights, slide, freecell, blackjack, hearts, holdem, mill, memory, battleship, sudoku, history, chess, update, migrate)
 bash tests/plugin/check.sh         # manifest and catalog checks
 omarchy plugin validate "$PWD"     # the real validator, on Omarchy
 ```
