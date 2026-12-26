@@ -116,7 +116,7 @@ chiama solo quelle presenti; `update` riceve sempre il passo fisso di 1/60 s.
   distanze e strade; `core/rng.lua` è un caso ripetibile da un seme; `core/serial.lua` salva
   una partita intera (tabella -> testo e ritorno, senza `load()`): vedi Delve.
 - Un gioco **di carte**? Le carte sono `core/cards.lua` (`{ r = 1..13, s = 1..4 }`) e il menu è
-  `core/cardmenu.lua`: vedi FreeCell, Blackjack e Hearts. Lo stesso menu, con `art` al posto delle
+  `core/cardmenu.lua`: vedi FreeCell, Blackjack, Hearts e Holdem. Lo stesso menu, con `art` al posto delle
   carte, va bene per qualunque gioco: vedi Battleship e Sudoku.
 - `Esc` dal menu torna al launcher:
   `StateManager.switch(require("core.registry").launcher)`.

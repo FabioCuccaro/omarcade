@@ -55,7 +55,7 @@ omarcade/                 -- la radice della repo è anche il plugin di Omarchy
 | `serial.lua` | Tabella -> testo e ritorno per salvare una partita intera, senza `load()` (DELVE) |
 | `levelmenu.lua` | Il menu dei giochi a livelli: PLAY / DEMO / BACK e il selettore ◀ livello ▶ con i livelli da sbloccare |
 | `levelscores.lua` | Record "chiave valore" su file, più basso è meglio (minimo di passi per livello, tempo...) |
-| `cards.lua` | Le carte a punti (faccia, dorso, posto vuoto), con i colori del tema (Solitaire, FreeCell, Blackjack, Hearts, Memory) |
+| `cards.lua` | Le carte a punti (faccia, dorso, posto vuoto), con i colori del tema (Solitaire, FreeCell, Blackjack, Hearts, Holdem, Memory) |
 | `cardmenu.lua` | Il menu comune dei giochi di carte (e, con `art`, di Battleship e Sudoku): `CardMenu.new({ title, items, modes, stats, choose... })` |
 | `arrange.lua` | Per i giochi a griglia: colonne ai lati e griglia ingrandita, oppure griglia sopra e colonne sotto |
 | `sfx.lua` | Mini synth: `pluck`, `bell` (FM), `arp`, `click`; suoni comuni `move`, `select`, `win`, `lose` |
@@ -112,6 +112,8 @@ games/<id>/
 | `freecell-record.txt` | `played`, `won`, `streak`, `bestStreak`, `time` (s), `moves` |
 | `blackjack-record.txt` | `bank` (fiches di adesso), `peak`, `hands`, `wins`, `blackjacks`, `refills` |
 | `hearts-record.txt` | `games`, `wins`, `best` (punteggio più basso in una vittoria), `moons` |
+| `holdem-record.txt` | Per `easy`, `normal`, `pro`: `-games`, `-wins`, `-second` (secondi posti), `-hands`, `-pot` (piatto più grande vinto) |
+| `holdem-run.txt` | Il torneo in corso, mazzo compreso (`core/serial.lua`); sparisce quando finisce |
 | `memory-record.txt` | Per `easy`, `normal`, `hard`: `-tries` e `-time` (da soli), `-games` e `-wins` (contro il computer) |
 | `battleship-record.txt` | Per `easy`, `medium`, `hard`: `-games`, `-wins`, `-shots` (meno colpi in una vittoria) |
 | `sudoku-record.txt` | Per `easy`, `normal`, `hard`: `-solved`, `-time` (s, solo senza aiuti) |
