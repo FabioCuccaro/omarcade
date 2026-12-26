@@ -7,7 +7,7 @@ scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che c
 
 | Categoria | Giochi |
 |-----------|--------|
-| ARCADE | Delve, Swarm, Drift, Haunt, Pong, Snake, Quatris, Breakout, Flap, Invaders |
+| ARCADE | Leap, Burst, Delve, Swarm, Drift, Haunt, Pong, Snake, Quatris, Breakout, Flap, Invaders |
 | LOGIC | Sudoku, Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words, Crates, Lights, Slide |
 | CARDS | Holdem, Memory, Solitaire, FreeCell, Blackjack, Hearts |
 | BOARD | Battleship, Checkers, Connect 4, Reversi, Mill |
@@ -43,6 +43,8 @@ quelli originali, così i record già salvati non si perdono.
 | Haunt | `haunt` | `games/haunt/` | punti migliori, casa più lontana e partite, per velocità |
 | Drift | `drift` | `games/drift/` | punti migliori, ondata più alta e partite, per velocità |
 | Delve | `delve` | `games/delve/` | punti migliori, piano più profondo, partite e amuleti, per livello; più la partita in corso |
+| Leap | `leap` | `games/leap/` | punti migliori, percorso più lontano e partite, per velocità |
+| Burst | `burst` | `games/burst/` | punti migliori, round più alto e partite, per livello |
 | Crates | `crates` | `games/crates/` | meno passi per ogni livello finito (sblocca il successivo) |
 | Lights | `lights` | `games/lights/` | meno pressioni per ogni livello finito (sblocca il successivo) |
 | Slide | `slide` | `games/slide/` | meno mosse, tempo migliore e partite risolte, per misura |
@@ -457,6 +459,51 @@ salvare uno stato intero senza mai eseguire il file (`core/serial.lua`), e regol
 cosa è successo con una lista di eventi, così grafica, test e computer usano lo stesso codice. Il
 bilanciamento sta tutto in `settings.lua`, e `love tests/delve --sim 200` fa giocare il computer e
 dice quanto vince e dove muore.
+
+## Leap
+
+Il gioco della rana che attraversa la strada. Cinque corsie di traffico, un'isola, cinque file di
+tronchi e tartarughe, cinque tane da riempire prima che scada il tempo.
+
+| Menu | Partita | Fiume | Verticale |
+|------|---------|-------|-----------|
+| ![menu](screenshots/leap-menu.png) | ![partita](screenshots/leap-play.png) | ![fiume](screenshots/leap-paper.png) | ![verticale](screenshots/leap-tall.png) |
+
+- Comandi: frecce o WASD (una pressione, un salto), clic verso dove saltare; sul telefono un tocco
+  ovunque salta avanti e uno swipe di lato o indietro. Si può tamburellare con due pollici.
+- Alcune tartarughe si immergono (prima si vedono i cerchi); sul coccodrillo si sale sulla schiena,
+  mai sulle fauci. Davanti alla sponda, o a una tana piena, la rana rimbalza e non muore.
+- Punti: 10 ogni riga nuova, 50 a tana più 10 per secondo rimasto, lucciola 200, piccolo da portare
+  a casa 200, tutte e cinque 1000. Una vita ogni 10000.
+- I percorsi sono tabelle in `settings.lua` (`S.STAGES`): dopo il quinto ricominciano, più veloci.
+
+**Cosa si impara**: la posizione di auto e tronchi è una *formula del tempo* (`Logic.itemX`), non una
+variabile da aggiornare. Così il computer può chiedere "cosa ci sarà lì tra due secondi?" e cercare la
+strada nello spazio e nel tempo insieme (un A*, `Logic.findPlan`). Lo stesso A* nel test dimostra che
+ogni percorso, a ogni velocità, si può attraversare senza perdere una rana.
+
+## Burst
+
+Le bolle da scoppiare: se ne spara una alla volta, tre uguali vicine scoppiano e quelle rimaste senza
+appiglio cadono. Il round finisce a campo vuoto; troppi tiri a vuoto e la pressa scende di una fila.
+
+| Menu | Partita | PAPER | Verticale, con la bomba |
+|------|---------|-------|-------------------------|
+| ![menu](screenshots/burst-menu.png) | ![partita](screenshots/burst-play.png) | ![paper](screenshots/burst-paper.png) | ![verticale](screenshots/burst-tall.png) |
+
+- Comandi: `←`/`→` mirano (piano all'inizio, per la mira fine), spazio spara, `↓` scambia con la
+  prossima; mouse: puntatore, clic, tasto destro. Sul telefono si trascina per mirare e si alza il dito
+  per sparare; tornando giù al lanciatore si annulla, un tocco sul lanciatore scambia.
+- Le sei bolle si distinguono dal **segno** (anello, triangolo, quadrato, croce, rombo, barre) oltre che
+  dal tono, quindi si gioca anche senza distinguere i colori.
+- EASY, NORMAL e PRO cambiano quante forme ci sono (4, 5, 6), i tiri a vuoto concessi (7, 5, 4) e
+  quanto è lunga la linea di mira.
+- Punti: 10 a bolla scoppiata; ogni bolla caduta vale 20 per quante ne cadono insieme. Quattro scoppi di
+  fila danno una bomba. Meno tiri, più bonus a fine round.
+
+**Cosa si impara**: la griglia esagonale (`Logic.neighbors`), il *flood fill* usato due volte (il gruppo
+uguale, e chi è ancora appeso) e un tiro calcolato tutto alla partenza (`Logic.trace`): la linea di mira,
+la bolla in volo e il computer usano la stessa funzione, quindi non possono mai essere in disaccordo.
 
 ## I tre giochi "a mosse": Crates, Lights, Slide
 
