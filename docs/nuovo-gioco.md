@@ -90,6 +90,10 @@ Uno stato che sul telefono funziona solo in orizzontale (es. il solitario, che n
 verticale) mette `landscape = true`: entrandoci `main.lua` blocca il telefono in orizzontale,
 uscendo torna la scelta di GRAPHICS > ORIENTATION. Sul PC non cambia nulla.
 
+Se in orizzontale sul telefono serve più spazio, lo stato può mettere anche `table = true`: spariscono
+manopole e legenda e il display arriva quasi ai bordi (`L.TABLE` è vero; `Ui.footer` non disegna
+nulla). Senza fondo non c'è il pulsante BACK: serve una pillola in alto (PAUSE o MENU).
+
 ## 4. Gli stati
 
 Ogni stato è una tabella con le funzioni che servono: `enter(prev, params)`, `leave`,

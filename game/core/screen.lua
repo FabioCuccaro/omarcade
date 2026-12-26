@@ -71,7 +71,11 @@ function M.update()
   -- GRAPHICS > ORIENTATION = LANDSCAPE: mai la tela verticale
   local upright = M.tall and state and state.portrait and Display.values.orientation ~= "landscape"
   -- In orizzontale su PC il fondo è compatto (più spazio al display)
-  L.use(upright and "portrait" or (Platform.mobile and "landscape" or "desktop"))
+  -- Sul telefono gli stati con table = true usano tutto lo schermo; le
+  -- schermate aperte sopra (RULES, OPTIONS) tornano alla forma normale,
+  -- perché hanno bisogno del fondo (BACK e VOL)
+  local full = state and state.table and not StateManager.overlay
+  L.use(upright and "portrait" or (Platform.mobile and (full and "table" or "landscape") or "desktop"))
   M.portrait = L.PORTRAIT
   M.scale = math.min(w / L.WIDTH, h / L.HEIGHT)
   -- ox, oy: dove inizia la tela 960x540, in pixel della finestra

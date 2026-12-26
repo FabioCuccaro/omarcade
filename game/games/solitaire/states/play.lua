@@ -30,6 +30,7 @@ local Registry     = require("games.solitaire.registry")
 local StateManager = require("core.state_manager")
 local Fonts        = require("core.fonts")
 local Screen       = require("core.screen")
+local L            = require("core.layout")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
 local Pause        = require("core.pause")
@@ -43,10 +44,12 @@ local Platform     = require("core.platform")
 local M = {}
 
 M.landscape = true
+M.table = true        -- telefono: tutto lo schermo alle carte (core/layout.lua)
 
--- Misure delle carte: in "top" crescono con la finestra (Z = ingrandimento,
+-- Misure delle carte: crescono con la finestra (Z = ingrandimento,
 -- ricalcolato da geom() a ogni disegno; 1 con la finestra 960x472)
 local CW, CH, Z, GAP = S.CARD_W, S.CARD_H, 1, S.COL_GAP
+local FAN = S.FAN_UP      -- quanto si vede di una carta scoperta (a Z = 1)
 -- L'ordine delle pile per la tastiera (←/→)
 local ORDER = { "s", "w", "t1", "t2", "t3", "t4", "t5", "t6", "t7", "f1", "f2", "f3", "f4" }
 
@@ -71,11 +74,26 @@ local function modeId() return S.DRAWS[drawIdx].id end
 -- =========================================================
 -- Geometria: dove sta ogni pila (segue il display allargato)
 -- =========================================================
-local function geomTop()
-  local fx, fy, fw, fh = Screen.field()
+-- Quanto possono crescere le carte in ognuna delle due disposizioni
+local function zoomTop(fw, fh)
+  return math.min(S.MAX_ZOOM, fh / 360, fw / (7 * S.CARD_W + 6 * S.COL_GAP + 40))
+end
+
+local function zoomSide(fw, fh)
+  local w = 10 * S.CARD_W + 6 * S.SIDE_GAP + 2 * S.RAIL_GAP + S.FOUND_GAP
+  return math.min(S.MAX_ZOOM, fh / S.SIDE_H, (fw - 28) / w)
+end
+
+local function resize(zoom, gap, fanUp)
+  FAN = fanUp
+  Z = math.max(1, zoom)
+  CW, CH, GAP = math.floor(S.CARD_W * Z), math.floor(S.CARD_H * Z), math.floor(gap * Z)
+end
+
+-- Classica: mazzo, scarti e fondazioni in fila sopra le colonne
+local function geomTop(fx, fy, fw, fh)
   -- più display (finestra grande o 16:9) = carte più grandi, fino a 1.7x
-  Z = math.max(1, math.min(S.MAX_ZOOM, fh / 360, fw / (7 * S.CARD_W + 6 * S.COL_GAP + 40)))
-  CW, CH, GAP = math.floor(S.CARD_W * Z), math.floor(S.CARD_H * Z), math.floor(S.COL_GAP * Z)
+  resize(zoomTop(fw, fh), S.COL_GAP, S.FAN_UP)
   local tw = 7 * CW + 6 * GAP
   local x0 = fx + math.floor((fw - tw) / 2)
   local top = math.floor(fy + 14)
@@ -91,30 +109,38 @@ local function geomTop()
   return G
 end
 
-local function geom()
-  if S.LAYOUT == "top" then return geomTop() end
-  Z, CW, CH, GAP = 1, S.CARD_W, S.CARD_H, S.COL_GAP
-  local fx, fy, fw, fh = Screen.field()
-  local total = CW + S.RAIL_GAP + 7 * CW + 6 * S.COL_GAP + S.RAIL_GAP + 2 * CW + S.FOUND_GAP
-  local x0 = fx + math.floor((fw - total) / 2)
-  local top = math.floor(fy + 16)
-  local G = { top = top, tabTop = top, bottom = fy + fh - 14, wdx = 0, wdy = S.WASTE_FAN }
+-- Di lato: mazzo e scarti a sinistra, fondazioni a destra. Le colonne
+-- hanno tutta l'altezza, quindi su uno schermo largo le carte sono più grandi
+local function geomSide(fx, fy, fw, fh)
+  resize(zoomSide(fw, fh), S.SIDE_GAP, S.SIDE_FAN)
+  local rail, fgap = math.floor(S.RAIL_GAP * Z), math.floor(S.FOUND_GAP * Z)
+  local tw = 7 * CW + 6 * GAP
+  local x0 = fx + math.floor((fw - (tw + 3 * CW + 2 * rail + fgap)) / 2)
+  local top = math.floor(fy + 14)
+  local G = { side = true, top = top, tabTop = top, bottom = fy + fh - 12, tx = x0 + CW + rail, tw = tw,
+    wdx = 0, wdy = math.floor(S.WASTE_FAN * Z) }
   G.s = { x0, top }
-  G.w = { x0, top + CH + 30 }
-  G.tx = x0 + CW + S.RAIL_GAP
-  G.t = {}
-  for i = 1, 7 do G.t[i] = { G.tx + (i - 1) * (CW + S.COL_GAP), top } end
-  G.tw = 7 * CW + 6 * S.COL_GAP
-  local rx = G.tx + G.tw + S.RAIL_GAP
-  G.f = {}
-  for i = 1, 4 do G.f[i] = { rx + ((i - 1) % 2) * (CW + S.FOUND_GAP), top + math.floor((i - 1) / 2) * (CH + 22) } end
+  G.w = { x0, top + CH + 30 }       -- in mezzo c'è scritto STOCK
+  G.t, G.f = {}, {}
+  for i = 1, 7 do G.t[i] = { G.tx + (i - 1) * (CW + GAP), top } end
+  local rx = G.tx + tw + rail
+  for i = 1, 4 do
+    G.f[i] = { rx + ((i - 1) % 2) * (CW + fgap), top + math.floor((i - 1) / 2) * (CH + fgap) }
+  end
   return G
+end
+
+local function geom()
+  local fx, fy, fw, fh = Screen.field()
+  local side = S.LAYOUT == "side"
+  if L.TABLE then side = zoomSide(fw, fh) > zoomTop(fw, fh) end
+  return (side and geomSide or geomTop)(fx, fy, fw, fh)
 end
 
 -- Quanto si vede di ogni carta in una colonna (si stringe se è lunga)
 local function fan(G, col)
   local up = #col.cards - col.down
-  local d, u = S.FAN_DOWN * Z, S.FAN_UP * Z
+  local d, u = S.FAN_DOWN * Z, FAN * Z
   local avail = G.bottom - G.tabTop - CH
   if col.down * d + math.max(0, up - 1) * u > avail and up > 1 then
     u = math.max(S.FAN_MIN * Z, (avail - col.down * d) / (up - 1))
@@ -411,7 +437,7 @@ local function dragPositions(mx, my, p)
   if not (p and p.drag) then return out end
   local list = Logic.list(g, p.from)
   for i = p.index, #list do
-    out[list[i]] = { mx - p.ox, my - p.oy + (i - p.index) * S.FAN_UP * Z }
+    out[list[i]] = { mx - p.ox, my - p.oy + (i - p.index) * FAN * Z }
   end
   return out
 end
@@ -589,8 +615,8 @@ local function drawSlots(G)
   if #g.stock == 0 and #g.waste > 0 then
     Ui.text("TURN", G.s[1], G.s[2] + CH / 2 - 7, Ui.C.mid, Fonts.tiny, "center", CW)
   end
-  if S.LAYOUT ~= "top" then
-    Ui.text(string.format("STOCK %02d", #g.stock), G.s[1] - 10, G.s[2] + CH + 6, Ui.C.mid, Fonts.tiny, "center", CW + 20)
+  if G.side then
+    Ui.text(string.format("STOCK %02d", #g.stock), G.s[1] - 10, G.s[2] + CH + 8, Ui.C.mid, Fonts.tiny, "center", CW + 20)
     Ui.text("FOUNDATIONS", G.f[1][1] - 20, G.f[3][2] + CH + 6, Ui.C.mid, Fonts.tiny, "center", 2 * CW + S.FOUND_GAP + 40)
   end
 end
@@ -625,7 +651,7 @@ local function drawCards(G)
     if p0 then
       love.graphics.setColor(0, 0, 0, 0.12)
       local n = #listP - press.index
-      love.graphics.rectangle("fill", p0[1] + 6, p0[2] + 8, CW, CH + n * S.FAN_UP * Z, 5)
+      love.graphics.rectangle("fill", p0[1] + 6, p0[2] + 8, CW, CH + n * FAN * Z, 5)
     end
     for i = press.index, #listP do
       local p = dragged[listP[i]]
@@ -724,6 +750,7 @@ function M.draw()
   local chips
   if mode == "demo" then
     chips = { { "DEMO", true }, { "PAUSE", phase == "pause" } }
+    if L.TABLE then chips[3] = { "MENU", false } end   -- niente fondo, quindi niente BACK
   else
     chips = { { S.DRAWS[drawIdx].name, true }, { "UNDO", false }, { "HINT", hint ~= nil }, { "PAUSE", phase == "pause" } }
   end

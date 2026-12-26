@@ -107,7 +107,7 @@ end
 function M.openOver()
   M.enter()
   over = true
-  StateManager.overlay = M
+  StateManager.setOverlay(M)
   Sfx.play("select")
 end
 
@@ -115,7 +115,7 @@ local function back()
   Sfx.play("select", 0.5)
   if over then
     over = false
-    StateManager.overlay = nil
+    StateManager.setOverlay(nil)
     return
   end
   StateManager.switch(Registry.launcher)

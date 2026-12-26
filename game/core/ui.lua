@@ -118,29 +118,37 @@ function M.header(title, chips, status, led)
   -- La barra segue il display allargato: sta sempre in cima alla finestra
   local fx, fy, fw = Screen.field()
   local y = fy - 36
-  M.text(title, fx, y - 2, M.C.ink, Fonts.bold)
+  -- Telefono a tutto schermo: pillole alte per il pollice, e testo un po'
+  -- più dentro (il display arriva quasi agli angoli curvi dello schermo)
+  local chipH = 18
+  if S.TABLE then
+    chipH, fx, fw = 28, fx + 14, fw - 28
+  end
+  local ty = y + (chipH - 18) / 2
+  M.text(title, fx, ty - 2, M.C.ink, Fonts.bold)
 
   local x = fx + Fonts.width(Fonts.bold, title) + 20
   M.chipRects = {}
   for _, c in ipairs(chips or {}) do
-    local w = M.chip(c[1], x, y, c[2])
-    M.chipRects[#M.chipRects + 1] = { x = x, y = y, w = w, h = 18, text = c[1] }
-    x = x + w + 6
+    local w = M.chip(c[1], x, y, c[2], chipH)
+    M.chipRects[#M.chipRects + 1] = { x = x, y = y, w = w, h = chipH, text = c[1] }
+    x = x + w + (S.TABLE and 10 or 6)
   end
 
   -- Led: lampeggia una volta al secondo
   local right = fx + fw
   local ledOn = led and (M.time % 1 < 0.5)
   love.graphics.setColor(ledOn and M.C.accent or M.C.line)
-  love.graphics.circle("fill", right - 6, y + 9, 5, 24)
+  love.graphics.circle("fill", right - 6, ty + 9, 5, 24)
 
-  M.scope(right - 170, y - 4, 140, 26)
+  M.scope(right - 170, ty - 4, 140, 26)
 
   -- Un avviso breve (M.toast) prende il posto dello stato, in arancione
+  local tw = S.TABLE and 300 or 220
   if M.toastText and M.time < M.toastUntil then
-    M.text(M.toastText, right - 400, y + 1, M.C.accent, Fonts.tiny, "right", 220)
+    M.text(M.toastText, right - 180 - tw, ty + 1, M.C.accent, Fonts.tiny, "right", tw)
   elseif status then
-    M.text(status, right - 400, y + 1, M.C.mid, Fonts.tiny, "right", 220)
+    M.text(status, right - 180 - tw, ty + 1, M.C.mid, Fonts.tiny, "right", tw)
   end
 end
 
@@ -384,6 +392,11 @@ M.backButtonWidth = function(action) return backButton(action, 0, 0, false) end
 --   taps  = (facoltativa) la legenda per il touch, vedi sopra
 -- ---------------------------------------------------------
 function M.footer(knobs, keys, taps)
+  if S.TABLE then
+    -- senza fondo: via anche le zone da toccare della schermata di prima
+    M.volumeRect, M.backRect = nil, nil
+    return
+  end
   if Platform.touch then keys = touchLegend(keys, taps) end
   if Screen.portrait then return M.footerTall(knobs, keys) end
   -- Le manopole stanno subito sotto il display allargato

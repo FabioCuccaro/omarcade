@@ -38,6 +38,8 @@ local accumulator = 0
 --   love game --frames 90 --press pagedown@20,right@40 --shot tasti.png
 --   love game --frames 60 --touch --safe 80,0,40,0 --shot telefono.png
 --     (--touch: legenda "da telefono"; --safe: finge un notch, in pixel)
+--   love game --frames 60 --phone --size 2400x1080 --safe 130,0,0,0 --shot telefono.png
+--     (--phone: come --touch, ma anche con la tela del telefono)
 --   love game --frames 90 --open mines --tap 400,300@20 --hold 500,300@40-80
 --     (tocchi finti in coordinate della tela: tap = tocco breve,
 --      hold = dito giù dal frame 40 al frame 80)
@@ -86,6 +88,7 @@ function love.load(args)
       end
     end
     if a == "--touch" then Platform.fakeTouch() end
+    if a == "--phone" then Platform.fakePhone() end
     if a == "--safe" then
       local l, t, r, b = (args[i + 1] or ""):match("(%d+),(%d+),(%d+),(%d+)")
       if l then Screen.fakeInsets = { tonumber(l), tonumber(t), tonumber(r), tonumber(b) } end

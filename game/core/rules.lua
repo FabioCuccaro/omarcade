@@ -148,13 +148,13 @@ function M.open(g)
   g = g or Registry.current
   if not g then return end
   game, page, layoutKey, pages, press = g, 1, "", {}, nil
-  StateManager.overlay = M
+  StateManager.setOverlay(M)
   Sfx.play("select")
 end
 
 function M.close()
   game, press = nil, nil
-  if StateManager.overlay == M then StateManager.overlay = nil end
+  if StateManager.overlay == M then StateManager.setOverlay(nil) end
   Sfx.play("select", 0.5)
 end
 

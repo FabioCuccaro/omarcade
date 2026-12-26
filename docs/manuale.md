@@ -775,6 +775,9 @@ con un rombo arancione.
   cambio di schermata `main.lua` chiama `Display.applyOrientation("landscape")` (sul telefono
   blocca il verso), e tornando al launcher rimette la scelta di GRAPHICS.
 
+- **Due disposizioni, una scelta sola**: `geom()` calcola quanto possono crescere le carte in "top" e
+  in "side" e sul telefono usa quella che le fa più grandi. Il resto del gioco non se ne accorge.
+
 Esperimenti: in `game/games/solitaire/settings.lua` cambia `CARD_W`/`CARD_H`, `FAN_UP`, i punti
 (`SCORE_*`, `TIME_BONUS`) o la velocità della demo (`DEMO_STEP`).
 ---
