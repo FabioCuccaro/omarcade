@@ -10,7 +10,7 @@ OmArcade is listed in the official Omarchy plugin catalog:
 
 ![OmArcade in its four themes: LIGHT launcher, Invaders in DARK, Chess Puzzles in PAPER, FreeCell in TABLE](preview.png)
 
-> **Status: early (0.13.0).** New games get added over time.
+> **Status: early (0.13.1).** New games get added over time.
 
 ## Games
 

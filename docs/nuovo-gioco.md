@@ -168,6 +168,13 @@ Si lancia dalla cartella della repo con `love tests/snake`.
 - Una sezione nel [Manuale](manuale.md) con comandi e "cosa si impara", e una riga nella tabella dei giochi del [README](../README.md) (in inglese).
 - Una riga nella pagina [Giochi](giochi.md) di questa wiki.
 
+## Le opzioni (OPTIONS)
+
+Con la pausa comune (`core/pause.lua`) il pulsante OPTIONS c'è già: apre tema, orientamento e
+grafica sopra la partita. Per aggiungere righe del gioco, nella scheda metti
+`options = function() return { { tag = "ODDS", value = "ON", text = "...", change = function(d) ... end } } end`
+(vedi Holdem). Il tema può quindi cambiare a metà partita: non copiare i colori all'inizio.
+
 ## Le regole (RULES)
 
 Ogni scheda ha `rules`: sezioni `{ "TITOLO", "riga", "riga", ... }` (scopo, comandi

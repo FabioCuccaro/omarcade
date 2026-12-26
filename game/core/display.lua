@@ -107,7 +107,7 @@ function M.apply()
     love.window.updateMode(w, h, flags)
   end
   love.window.setVSync(M.values.vsync and 1 or 0)
-  M.applyOrientation()
+  M.applyOrientation(forced)
 end
 
 -- ---------------------------------------------------------
@@ -123,8 +123,10 @@ end
 -- schermata, quindi all'uscita torna la scelta di GRAPHICS.
 -- ---------------------------------------------------------
 local appliedOrientation = "auto"
+local forced = nil     -- resta valido se le opzioni cambiano a partita aperta
 
 function M.applyOrientation(force)
+  forced = force
   local os = love.system and love.system.getOS()
   if os ~= "Android" and os ~= "iOS" then return end
   local o = force or M.values.orientation

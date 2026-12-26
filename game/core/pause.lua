@@ -1,10 +1,12 @@
 -- =========================================================
 -- core/pause.lua
 -- Scopo: la PAUSA uguale per tutti i giochi: il display si copre,
--- compare "PAUSED" e tre pulsanti grandi, a portata di pollice:
+-- compare "PAUSED" e i pulsanti grandi, a portata di pollice:
 --   RESUME   riprende la partita
 --   RESTART  ricomincia da capo
 --   RULES    le regole del gioco (core/rules.lua), poi si torna qui
+--   OPTIONS  tema, orientamento... e le opzioni del gioco
+--            (launcher/graphics.lua sopra la partita), poi si torna qui
 --   MENU     torna al menu del gioco
 --
 -- Come si usa in uno stato di gioco:
@@ -12,10 +14,10 @@
 --   Pause.draw("QUATRIS · LEVEL 05")   dopo il resto (coordinate della tela)
 --   local a = Pause.keypressed(key)    "resume" | "restart" | "menu" | nil
 --   local a = Pause.mousepressed(x, y) idem, per clic e tocchi
--- Cosa fare con la risposta lo decide il gioco. RULES no: lo gestisce
--- la pausa da sola (apre la schermata delle regole e restituisce nil).
+-- Cosa fare con la risposta lo decide il gioco. RULES e OPTIONS no: li
+-- gestisce la pausa da sola (apre la schermata e restituisce nil).
 --
--- Tastiera: ↑/↓ scelgono, Invio conferma. Col dito basta un tocco:
+-- Tastiera: le frecce scelgono, Invio conferma. Col dito basta un tocco:
 -- i pulsanti sono grandi e la pausa stessa protegge dagli sbagli.
 -- =========================================================
 
@@ -28,17 +30,21 @@ local Rules  = require("core.rules")
 
 local M = {}
 
+-- row: la riga del pulsante. RULES e OPTIONS ne dividono una, così in
+-- orizzontale sul telefono ci stanno tutti
 M.ITEMS = {
-  { id = "resume",  text = "RESUME" },
-  { id = "rules",   text = "RULES" },
-  { id = "restart", text = "RESTART" },
-  { id = "menu",    text = "MENU" },
+  { id = "resume",  text = "RESUME",  row = 1 },
+  { id = "rules",   text = "RULES",   row = 2, col = 1 },
+  { id = "options", text = "OPTIONS", row = 2, col = 2 },
+  { id = "restart", text = "RESTART", row = 3 },
+  { id = "menu",    text = "MENU",    row = 4 },
 }
+local ROWS = 4
 
 local GAP = 10
 
 -- Pulsanti alti 56, un po' più bassi se il display è basso (telefono
--- in orizzontale: 4 pulsanti + titolo devono stare in 360 px)
+-- in orizzontale: 4 righe + titolo devono stare in 360 px)
 local function buttonH()
   local _, _, _, fh = Screen.field()
   return fh < 420 and 46 or 56
@@ -61,7 +67,7 @@ end
 local function block()
   local fx, fy, fw, fh = Screen.field()
   local bw = math.min(fw - 48, 360)
-  local blockH = 70 + 32 + #M.ITEMS * (buttonH() + GAP) - GAP
+  local blockH = 70 + 32 + ROWS * (buttonH() + GAP) - GAP
   local center = Screen.portrait and (fy + fh * 0.55) or (fy + fh / 2)
   local top = math.max(fy + 16, math.floor(center - blockH / 2))
   return fx + (fw - bw) / 2, top, bw
@@ -103,44 +109,59 @@ function M.draw(info)
 
   rects = {}
   local BUTTON_H = buttonH()
-  local by = y + 102
   for i, item in ipairs(M.ITEMS) do
     local on = (i == selected)
+    local by = y + 102 + (item.row - 1) * (BUTTON_H + GAP)
+    local bw = item.col and (w - GAP) / 2 or w
+    local bx = item.col == 2 and x + bw + GAP or x
     love.graphics.setColor(on and Ui.C.accent or Ui.C.white)
-    love.graphics.rectangle("fill", x, by, w, BUTTON_H, 6)
+    love.graphics.rectangle("fill", bx, by, bw, BUTTON_H, 6)
     if not on then
       love.graphics.setColor(Ui.C.line)
-      love.graphics.rectangle("line", x + 0.5, by + 0.5, w - 1, BUTTON_H - 1, 6)
+      love.graphics.rectangle("line", bx + 0.5, by + 0.5, bw - 1, BUTTON_H - 1, 6)
     end
     local font = (i == 1) and Fonts.bold or Fonts.small
     local th = font:getHeight() / Fonts.scale
-    Ui.text(item.text, x, by + (BUTTON_H - th) / 2, on and Ui.C.white or Ui.C.ink, font, "center", w)
-    rects[i] = { x = x, y = by, w = w, h = BUTTON_H }
-    by = by + BUTTON_H + GAP
+    Ui.text(item.text, bx, by + (BUTTON_H - th) / 2, on and Ui.C.white or Ui.C.ink, font, "center", bw)
+    rects[i] = { x = bx, y = by, w = bw, h = BUTTON_H }
   end
 end
 
 -- ---------------------------------------------------------
--- Tasti: ↑/↓ scelgono, Invio/spazio conferma. Restituisce l'azione.
+-- Tasti: ↑/↓ cambiano riga, ←/→ passano da RULES a OPTIONS,
+-- Invio/spazio conferma. Restituisce l'azione.
 -- ---------------------------------------------------------
+local function moveRow(d)
+  local row = (M.ITEMS[selected].row - 1 + d) % ROWS + 1
+  for i, item in ipairs(M.ITEMS) do
+    if item.row == row then selected = i break end   -- il primo della riga
+  end
+  Sfx.play("move")
+end
+
 function M.keypressed(key)
   if key == "up" or key == "w" then
-    selected = (selected - 2) % #M.ITEMS + 1
-    Sfx.play("move")
+    moveRow(-1)
   elseif key == "down" or key == "s" then
-    selected = selected % #M.ITEMS + 1
-    Sfx.play("move")
+    moveRow(1)
+  elseif key == "left" or key == "a" or key == "right" or key == "d" then
+    local other = selected + (M.ITEMS[selected].col == 1 and 1 or -1)
+    if M.ITEMS[selected].col then selected = other; Sfx.play("move") end
   elseif key == "return" or key == "kpenter" or key == "space" then
     return M.choose(selected)
   end
   return nil
 end
 
--- RULES si apre qui; le altre scelte le decide il gioco
+-- RULES e OPTIONS si aprono qui; le altre scelte le decide il gioco
 function M.choose(i)
   local id = M.ITEMS[i].id
   if id == "rules" then
     Rules.open()
+    return nil
+  elseif id == "options" then
+    -- si carica qui: launcher/graphics.lua usa mezzo core
+    require("launcher.graphics").openOver()
     return nil
   end
   return id

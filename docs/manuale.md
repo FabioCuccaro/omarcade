@@ -901,6 +901,12 @@ FIT / INTEGER / STRETCH o filtri SHARP / SMOOTH.
 Dal launcher: tasto `G` o pillola **GRAPHICS** in alto. `↑/↓` scelgono, `←/→`, `Invio`, clic o
 tocco cambiano il valore; si salva subito in `arcade-graphics.txt` (cartella dei salvataggi).
 
+La stessa lista si apre anche **durante una partita**: pausa, poi **OPTIONS**. La partita resta ferma
+sotto e BACK riporta alla pausa. In cima ci sono le opzioni del gioco, se la sua scheda ha
+`options` (oggi Holdem, con ODDS). 2048, Minesweeper e Tic Tac Toe non hanno la pausa, quindi lì no.
+
+![Le opzioni dalla pausa](screenshots/pause-options.png)
+
 | Riga | Valori | Default |
 |------|--------|---------|
 | THEME | LIGHT / DARK / PAPER / TABLE: l'aspetto di tutto (launcher e giochi), vedi `core/theme.lua`. DEFAULTS non lo cambia | LIGHT |

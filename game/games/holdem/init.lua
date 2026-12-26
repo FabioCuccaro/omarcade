@@ -56,6 +56,12 @@ local Game = {
   },
 }
 
+-- Le opzioni nella pausa (OPTIONS, launcher/graphics.lua)
+function Game.options()
+  return { { tag = "ODDS", value = Registry.play.odds() and "ON" or "OFF",
+    text = "Your chance to win, price of a call", change = Registry.play.toggleOdds } }
+end
+
 function Game.load()
   Registry.menu = require("games.holdem.states.menu")
   Registry.play = require("games.holdem.states.play")

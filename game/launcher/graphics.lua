@@ -7,6 +7,13 @@
 --   ESC o BACK                  tornano ai giochi
 -- Le scelte vengono salvate subito (core/display.lua).
 --
+-- Dalla pausa di un gioco (OPTIONS, core/pause.lua) la stessa lista si
+-- apre SOPRA la partita, che resta ferma sotto: M.openOver(). In cima ci
+-- sono le opzioni del gioco, se la sua scheda ne ha:
+--   options = function()
+--     return { { tag = "ODDS", value = "ON", text = "...", change = function() ... end } }
+--   end
+--
 -- In verticale (telefono dritto) il blocco prende la larghezza del
 -- display: righe più alte da toccare, valore a destra, e la
 -- spiegazione della riga scelta sotto la lista.
@@ -26,18 +33,32 @@ local M = {}
 M.portrait = true
 
 local BLOCK_W = 560
-local function rowH() return Screen.portrait and 48 or 34 end
+local items      -- definita più sotto
+
+local function rowH()
+  if Screen.portrait then return 48 end
+  -- sopra la partita la lista può essere più lunga: si stringe per starci
+  local _, _, _, fh = Screen.field()
+  return math.min(34, math.floor((fh - 88) / #items()))
+end
 
 local selected = 1
 local cursorY = nil
 local lastMouse = { x = -1, y = -1 }
 
 local mobile = Platform.mobile
+local over = false        -- aperta sopra una partita?
 
 -- Le righe: id, etichetta, valore attuale, spiegazione breve
-local function items()
+function items()
   local V = Display.values
   local list = {}
+  local game = over and Registry.current
+  if game and game.options then
+    for _, o in ipairs(game.options()) do
+      list[#list + 1] = { id = "game", tag = o.tag, value = o.value, text = o.text, change = o.change }
+    end
+  end
   list[#list + 1] = { id = "theme", tag = "THEME", value = Display.label("theme"),
     text = "LIGHT, DARK or classic: PAPER, TABLE" }
   -- Il verso dello schermo conta solo col dito (telefono, tablet)
@@ -57,7 +78,7 @@ local function items()
   list[#list + 1] = { id = "antialias", tag = "ANTIALIAS", value = Display.label("antialias"),
     text = "Smooth edges. Lower = faster on 4K" }
   list[#list + 1] = { id = "reset", tag = "DEFAULTS", value = "", text = "Back to the recommended values" }
-  list[#list + 1] = { id = "back", tag = "BACK", value = "", text = "Back to the game collection" }
+  list[#list + 1] = { id = "back", tag = "BACK", value = "", text = over and "Back to the pause" or "Back to the game collection" }
   return list
 end
 
@@ -65,24 +86,38 @@ end
 local function block()
   local fx, fy, fw, fh = Screen.field()
   if Screen.portrait then return fx + 16, fy + 24, fw - 32 end
-  local bh = 330
+  local bh = over and 64 + #items() * rowH() or 330
   return fx + (fw - BLOCK_W) / 2, fy + math.max(16, (fh - bh) / 2), BLOCK_W
 end
 
 local function listY()
   local _, by = block()
-  return by + (Screen.portrait and 150 or 112)
+  return by + (over and (Screen.portrait and 80 or 64) or Screen.portrait and 150 or 112)
 end
 
 function M.enter()
   print("Entered state: graphics")
+  over = false
   selected = 1
   cursorY = nil
   lastMouse.x, lastMouse.y = Screen.mouse()
 end
 
+-- Sopra la partita in pausa: riceve lei tasti e tocchi (state_manager.lua)
+function M.openOver()
+  M.enter()
+  over = true
+  StateManager.overlay = M
+  Sfx.play("select")
+end
+
 local function back()
   Sfx.play("select", 0.5)
+  if over then
+    over = false
+    StateManager.overlay = nil
+    return
+  end
   StateManager.switch(Registry.launcher)
 end
 
@@ -92,7 +127,9 @@ local function choose(index, d)
   if not item then return end
   if item.id == "back" then back() return end
   Sfx.play("select")
-  if item.id == "display" then
+  if item.change then
+    item.change(d or 1)
+  elseif item.id == "display" then
     Screen.toggleFullscreen()
   elseif item.id == "reset" then
     for k, v in pairs(Display.DEFAULTS) do Display.values[k] = v end
@@ -132,13 +169,21 @@ end
 
 function M.draw()
   local pw, ph = love.graphics.getPixelDimensions()
-  Ui.header("OMARCADE", { { "GAMES", false }, { "UPDATES", false }, { "GRAPHICS", true } },
-    string.format("%dx%d PX", pw, ph), false)
+  local px = string.format("%dx%d PX", pw, ph)
+  if over then
+    love.graphics.clear(Ui.C.body)      -- copre la partita, barra e manopole comprese
+    Ui.header(Registry.current and Registry.current.title or "OMARCADE", { { "OPTIONS", true } }, px, false)
+  else
+    Ui.header("OMARCADE", { { "GAMES", false }, { "UPDATES", false }, { "GRAPHICS", true } }, px, false)
+  end
   Ui.panel()
 
   local bx, by, bw = block()
   local fps = string.format("FPS %d · DPI SCALE %.2g", love.timer.getFPS(), love.window.getDPIScale())
-  if Screen.portrait then
+  if over then
+    if Screen.portrait then Dot.drawCentered("OPTIONS", bx + bw / 2, by, 6, Ui.C.ink, Ui.C.ghost)
+    else Dot.draw("OPTIONS", bx, by, 6, Ui.C.ink, Ui.C.ghost) end
+  elseif Screen.portrait then
     Dot.drawCentered("GRAPHICS", bx + bw / 2, by, 6, Ui.C.ink, Ui.C.ghost)
     Ui.text("DRAWN AT THE REAL PIXELS OF YOUR SCREEN: SHARP AT ANY SIZE.",
       bx, by + 60, Ui.C.ink, Fonts.small, "center", bw)
@@ -212,7 +257,7 @@ function M.keypressed(key)
   elseif tonumber(key) and items()[tonumber(key)] then
     selected = tonumber(key)
     choose(selected, 1)
-  elseif key == "escape" or key == "g" or key == "tab" then
+  elseif key == "escape" or key == "g" or key == "tab" or (over and key == "p") then
     back()
   end
 end
@@ -221,7 +266,7 @@ function M.mousepressed(x, y, button, istouch)
   if button ~= 1 then return end
   local chip = Ui.chipAt(x, y)
   if chip == 1 then back() return end
-  if chip == 2 then Sfx.play("select"); StateManager.switch(require("launcher.updates")) return end
+  if chip == 2 and not over then Sfx.play("select"); StateManager.switch(require("launcher.updates")) return end
   local i = rowAt(x, y)
   if i then
     -- col dito: il primo tocco sceglie la riga, il secondo cambia il valore
