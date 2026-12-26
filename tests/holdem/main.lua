@@ -177,6 +177,16 @@ function love.load(args)
   Logic.act(g, "call"); Logic.act(g, "call"); Logic.advance(g)
   check(g.turn == 1, "heads-up: after the flop the button speaks last")
 
+  g = sit({ 1000, 1000, 1000 }, 1)
+  Logic.act(g, "call"); Logic.act(g, "call"); Logic.act(g, "call"); Logic.advance(g)
+  local quitter = g.turn
+  Logic.act(g, "fold")
+  local asked = false
+  while g.stage == "bet" or g.stage == "street" do
+    if g.stage == "bet" then asked = asked or g.turn == quitter; Logic.act(g, "call") else Logic.advance(g) end
+  end
+  check(not asked and not g.result.scores[quitter], "a fold with a free check still ends the hand for that player")
+
   -- 3. ALL IN più basso di un rilancio: non riapre le puntate
   g = sit({ 1000, 1000, 1000, 1000, 130 }, 1)          -- bottone 2, bui 3 e 4, parla 5
   g.turn = 1; g.seats[5].acted = true                  -- facciamo aprire il posto 1

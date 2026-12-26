@@ -326,8 +326,7 @@ local function press(id)
   end
   if not myTurn() or wait < 0.2 then return end
   local o = Logic.options(g)
-  if id == "fold" then
-    if o.call == 0 then Ui.toast("CHECK IS FREE"); act("call") else act("fold") end
+  if id == "fold" then act("fold")       -- sempre, anche quando CHECK è gratis: chi passa ha finito la mano
   elseif id == "call" then act("call")
   elseif id == "raise" then
     if o.raise then act("raise", amount) else Sfx.play("he_bad") end
@@ -639,7 +638,7 @@ local function drawControls(G)
     -- riga 2: le mosse
     local aw = (w - 2 * gap) / 3
     local allIn = o.call > 0 and o.call == g.seats[ME].stack
-    button("fold", "FOLD", x, y2, aw, h, o.call == 0 and "soft" or "main", nil, "F")
+    button("fold", "FOLD", x, y2, aw, h, "main", nil, "F")
     button("call", o.call == 0 and "CHECK" or (allIn and "ALL IN " or "CALL ") .. o.call, x + aw + gap, y2, aw, h, "main", nil, "C")
     button("raise", not o.raise and "RAISE" or amount == o.max and "ALL IN " .. amount
       or (g.bet == 0 and "BET " or "RAISE ") .. amount, x + 2 * (aw + gap), y2, aw, h, o.raise and "on" or "off", nil, "R")
