@@ -29,6 +29,12 @@ function M.fakeTouch()
   M.touch = true
 end
 
+-- Solo per i test su PC: --phone usa anche la tela del telefono
+-- (va chiamata prima di caricare i giochi)
+function M.fakePhone()
+  M.touch, M.mobile = true, true
+end
+
 -- Un tocco vero (main.lua lo chiama da love.touchpressed)
 function M.sawTouch()
   M.touch = true

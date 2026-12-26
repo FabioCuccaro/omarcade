@@ -227,6 +227,11 @@ gesti al posto dei tasti.
   `Display.applyOrientation("landscape")`, che blocca il telefono in orizzontale come fa
   LANDSCAPE; tornando al launcher torna la scelta di GRAPHICS > ORIENTATION. Sul PC non cambia nulla.
   **Provato su un telefono Android vero: funziona.**
+- **Tutto lo schermo alle carte**: le partite di Solitaire e FreeCell hanno `table = true`. Sul
+  telefono la tela prende la forma `table` (`core/layout.lua`): niente manopole né legenda,
+  margini stretti, pillole più alte. Il volume è in PAUSE > OPTIONS, i gesti in PAUSE > RULES.
+  Solitaire sceglie da solo la disposizione con le carte più grandi: su uno schermo largo mazzo e
+  scarti vanno a sinistra e le fondazioni a destra, così le colonne hanno tutta l'altezza.
 - `core/screen.lua` centra la tela nella **zona sicura** (`love.window.getSafeArea`): niente
   sotto il notch o i bordi curvi; il grigio arriva comunque fino al bordo.
 - Nitidezza: su Android LÖVE disegna sempre ai pixel veri dello schermo (`highdpi`), il gioco
@@ -240,6 +245,7 @@ Provare la versione "da telefono" sul PC:
 ```bash
 love game --touch --size 1600x720 --safe 90,0,40,0   # legenda touch, finto notch a sinistra
 love game --frames 150 --open mines --screen play --hold 637,225@20-100 --shot hold.png
+love game --phone --size 2400x1080 --safe 130,0,0,0   # come --touch, ma con la tela vera del telefono
 love game --touch --size 540x1170                     # telefono dritto: disegno verticale
 love game --frames 80 --open quatris --screen play --rotate 540x1170@30 --shot girato.png
 love game --frames 140 --open solitaire --screen play --touch --size 1280x720 --hold 480,270@30-90 --shot tieni.png

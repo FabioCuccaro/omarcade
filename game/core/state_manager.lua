@@ -52,6 +52,15 @@ end
 -- Parametri:
 --   dt = delta time in secondi
 -- ---------------------------------------------------------
+-- ---------------------------------------------------------
+-- Apre una schermata sopra lo stato attuale (nil = la chiude) e
+-- ricalcola la tela, che può avere una forma diversa.
+-- ---------------------------------------------------------
+function M.setOverlay(overlay)
+  M.overlay = overlay
+  if M.onSwitch then M.onSwitch(currentState) end
+end
+
 function M.update(dt)
   if currentState and currentState.update then
     currentState.update(dt)

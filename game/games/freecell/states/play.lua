@@ -19,6 +19,7 @@ local Registry     = require("games.freecell.registry")
 local StateManager = require("core.state_manager")
 local Fonts        = require("core.fonts")
 local Screen       = require("core.screen")
+local L            = require("core.layout")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
 local Pause        = require("core.pause")
@@ -32,6 +33,7 @@ local Platform     = require("core.platform")
 local M = {}
 
 M.landscape = true
+M.table = true        -- telefono: tutto lo schermo alle carte (core/layout.lua)
 
 local CW, CH, Z, GAP = S.CARD_W, S.CARD_H, 1, S.COL_GAP
 local ORDER = { "c1", "c2", "c3", "c4", "f1", "f2", "f3", "f4", "t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8" }
@@ -580,10 +582,15 @@ function M.draw()
   local chips
   if mode == "demo" then
     chips = { { "DEMO", true }, { "PAUSE", phase == "pause" } }
+    if L.TABLE then chips[3] = { "MENU", false } end   -- niente fondo, quindi niente BACK
   else
     chips = { { "#" .. g.deal, true }, { "UNDO", false }, { "HINT", hint ~= nil }, { "PAUSE", phase == "pause" } }
   end
-  local status = phase == "over" and "CLEAR" or string.format("DEAL #%d · MOVES %03d · %s", g.deal, g.moves, Scores.clock(clock))
+  local cap = Logic.capacity(g)
+  -- senza fondo, in alto si legge quante carte si possono spostare insieme
+  -- (il numero della smazzata è già nella prima pillola)
+  local first = L.TABLE and string.format("MAX %02d", math.min(99, cap)) or string.format("DEAL #%d", g.deal)
+  local status = phase == "over" and "CLEAR" or string.format("%s · MOVES %03d · %s", first, g.moves, Scores.clock(clock))
   Ui.header("FREECELL", chips, status, phase == "play" and started and not stuck)
   Ui.panel()
   local G = geom()
@@ -598,7 +605,6 @@ function M.draw()
   local home = 0
   for f = 1, 4 do home = home + #g.found[f] end
   local free = Logic.freeCells(g)
-  local cap = Logic.capacity(g)
   local keys = mode == "demo" and { { "P", "PAUSE" }, { "-/+", "VOL" }, { "ESC", "MENU" } }
     or { { "ARROWS", "MOVE" }, { "ENTER", "PICK" }, { "C", "CELL" }, { "Z", "UNDO" }, { "H", "HINT" } }
   Ui.footer(
@@ -674,7 +680,11 @@ end
 function M.mousepressed(x, y, button, istouch)
   if button == 1 then
     local chip = Ui.chipTextAt(x, y)
-    if chip == "PAUSE" then togglePause() return
+    if chip == "MENU" then
+      Sfx.play("select", 0.5)
+      StateManager.switch(Registry.menu)
+      return
+    elseif chip == "PAUSE" then togglePause() return
     elseif chip == "UNDO" then undo() return
     elseif chip == "HINT" then showHint() return
     end
