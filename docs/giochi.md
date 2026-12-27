@@ -7,7 +7,7 @@ scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che c
 
 | Categoria | Giochi |
 |-----------|--------|
-| ARCADE | Leap, Burst, Delve, Swarm, Drift, Haunt, Pong, Snake, Quatris, Breakout, Flap, Invaders |
+| ARCADE | Gambit Run, Leap, Burst, Delve, Swarm, Drift, Haunt, Pong, Snake, Quatris, Breakout, Flap, Invaders |
 | LOGIC | Sudoku, Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words, Crates, Lights, Slide |
 | CARDS | Holdem, Memory, Solitaire, FreeCell, Blackjack, Hearts |
 | BOARD | Battleship, Checkers, Connect 4, Reversi, Mill |
@@ -43,6 +43,7 @@ quelli originali, così i record già salvati non si perdono.
 | Haunt | `haunt` | `games/haunt/` | punti migliori, casa più lontana e partite, per velocità |
 | Drift | `drift` | `games/drift/` | punti migliori, ondata più alta e partite, per velocità |
 | Delve | `delve` | `games/delve/` | punti migliori, piano più profondo, partite e amuleti, per livello; più la partita in corso |
+| Gambit Run | `gambit` | `games/gambit/` | punti migliori, ostacoli superati e partite, per modo |
 | Leap | `leap` | `games/leap/` | punti migliori, percorso più lontano e partite, per velocità |
 | Burst | `burst` | `games/burst/` | punti migliori, round più alto e partite, per livello |
 | Crates | `crates` | `games/crates/` | meno passi per ogni livello finito (sblocca il successivo) |
@@ -459,6 +460,28 @@ salvare uno stato intero senza mai eseguire il file (`core/serial.lua`), e regol
 cosa è successo con una lista di eventi, così grafica, test e computer usano lo stesso codice. Il
 bilanciamento sta tutto in `settings.lua`, e `love tests/delve --sim 200` fa giocare il computer e
 dice quanto vince e dove muore.
+
+## Gambit Run
+
+Sopra un esploratore scappa nella giungla, sotto c'è una piccola scacchiera: la mossa giusta lo salva
+da quello che lo insegue. È il primo gioco con uno stile tutto suo: a tutto schermo, uguale in ogni tema.
+
+| Menu | Corsa | Salto | Portone |
+|------|-------|-------|---------|
+| ![menu](screenshots/gambit-menu.png) | ![corsa](screenshots/gambit-tall.png) | ![salto](screenshots/gambit-jump.png) | ![portone](screenshots/gambit-mate.png) |
+
+- **Giaguaro**: cattura il pezzo che nessuno difende. **Masso**: vai nell'unica casella sicura.
+  **Portone**, ogni cinque ostacoli: scacco matto in una mossa.
+- **Rush** ha una miccia che brucia (da 20 a 9 secondi, 50 al portone) e un errore la accorcia;
+  **Calm** non ha tempo, ma ogni errore costa una vita.
+- Comandi: tocca il pezzo e poi la casella, o trascinalo; frecce e Invio da tastiera.
+- In verticale la corsa sta sopra e la scacchiera sotto; in una finestra larga stanno affiancate.
+- Per aggiungere un tipo di problema: `logic.lua` (la posizione), `run.lua` e i testi in `states/play.lua`.
+
+**Cosa si impara**: la *parallasse* (`art/scenery.lua`) e il trucco di disegnare in grigio e colorare
+dopo con uno shader (`Kit.tint`): gli stessi alberi valgono per alba, pioggia e notte. Le gambe sono
+*cinematica inversa* a due ossa (`art/actors.lua`): si decide dove va il piede, il ginocchio si calcola.
+I problemi si generano a caso e si tengono solo quelli con una soluzione sola (`Logic.generate`).
 
 ## Leap
 

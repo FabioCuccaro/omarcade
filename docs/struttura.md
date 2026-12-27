@@ -109,6 +109,7 @@ games/<id>/
 | `breakout-record.txt` | Per `slow`, `normal`, `fast`: punti migliori, livello più alto, partite giocate |
 | `drift-record.txt` | Per `slow`, `normal`, `fast`: punti migliori, ondata più alta, partite giocate |
 | `leap-record.txt` | Una riga per velocità: punti migliori, percorso più lontano, partite |
+| `gambit-record.txt` | Per `rush` e `calm`: punti migliori, più ostacoli superati, partite |
 | `burst-record.txt` | Una riga per livello: punti migliori, round più alto, partite |
 | `solitaire-record.txt` | Per `draw1`, `draw3`: giocate, vinte, serie attuale e migliore, punti, tempo (s) e mosse migliori |
 | `freecell-record.txt` | `played`, `won`, `streak`, `bestStreak`, `time` (s), `moves` |
