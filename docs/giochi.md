@@ -464,9 +464,10 @@ dice quanto vince e dove muore.
 ## Gambit Run
 
 Sopra un esploratore scappa nella giungla, sotto c'è una piccola scacchiera: la mossa giusta lo salva
-da quello che lo insegue. È il primo gioco con uno stile tutto suo: a tutto schermo, uguale in ogni tema.
+da quello che lo insegue. Ha disegni tutti suoi e sta a tutto schermo, ma segue i quattro temi: grigi e
+arancione in LIGHT e DARK, seppia e sole rosso in PAPER, verde e oro in TABLE.
 
-| Menu | Corsa | Salto | Portone |
+| Menu (LIGHT) | Corsa (DARK) | Salto (PAPER) | Portone (TABLE) |
 |------|-------|-------|---------|
 | ![menu](screenshots/gambit-menu.png) | ![corsa](screenshots/gambit-tall.png) | ![salto](screenshots/gambit-jump.png) | ![portone](screenshots/gambit-mate.png) |
 
@@ -477,6 +478,8 @@ da quello che lo insegue. È il primo gioco con uno stile tutto suo: a tutto sch
 - Comandi: tocca il pezzo e poi la casella, o trascinalo; frecce e Invio da tastiera.
 - In verticale la corsa sta sopra e la scacchiera sotto; in una finestra larga stanno affiancate.
 - Per aggiungere un tipo di problema: `logic.lua` (la posizione), `run.lua` e i testi in `states/play.lua`.
+- I colori: `art/style.lua` (attori, pezzi, scacchiera, scritte) e `art/palette.lua` (le cinque ore del
+  giorno), una tabella per tema. `Style.OWN = true` ridà i colori originali in ogni tema.
 
 **Cosa si impara**: la *parallasse* (`art/scenery.lua`) e il trucco di disegnare in grigio e colorare
 dopo con uno shader (`Kit.tint`): gli stessi alberi valgono per alba, pioggia e notte. Le gambe sono

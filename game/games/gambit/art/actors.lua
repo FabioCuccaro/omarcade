@@ -11,6 +11,7 @@
 -- =========================================================
 
 local Kit = require("games.gambit.art.kit")
+local Style = require("games.gambit.art.style")
 local g = love.graphics
 
 local M = {}
@@ -23,7 +24,7 @@ local ambient = { 1, 1, 1 }
 function M.light(c) ambient = c end
 local function paint(c, a, keep)
   local k = 0.42 * (1 - (keep or 0))
-  g.setColor(c[1] * (1 - k + k * ambient[1]) * (1 - k * 0.25), c[2] * (1 - k + k * ambient[2]) * (1 - k * 0.25),
+  Kit.color(c[1] * (1 - k + k * ambient[1]) * (1 - k * 0.25), c[2] * (1 - k + k * ambient[2]) * (1 - k * 0.25),
     c[3] * (1 - k + k * ambient[3]) * (1 - k * 0.25), a or 1)
 end
 
@@ -379,9 +380,9 @@ function M.jaguar(p, time)
       g.circle("fill", headX + 4, headY + 5, 1.2)
       -- l'occhio che brilla
       g.polygon("fill", headX - 9.6, headY - 4.4, headX - 2.4, headY - 5.4, headX - 3.4, headY - 0.6, headX - 8, headY - 0.6)
-      g.setColor(0.98, 1, 0.45)
+      Kit.color(0.98, 1, 0.45)
       g.ellipse("fill", headX - 5.9, headY - 2.7, 2.5, 1.8)
-      g.setColor(0.05, 0.08, 0.05)
+      Kit.color(0.05, 0.08, 0.05)
       g.ellipse("fill", headX - 6.3, headY - 2.7, 0.8, 1.7)
     end
   end
@@ -395,6 +396,10 @@ end
 M.ROCK_R = 47
 local rock, rockLight, gate, slab
 
+-- la tinta dell'ombra sul masso, secondo il tema
+local COLD = { own = { 0.02, 0.05, 0.1 }, light = { 0.05, 0.05, 0.05 }, dark = { 0.03, 0.03, 0.03 },
+  paper = { 0.09, 0.06, 0.03 }, table = { 0.02, 0.07, 0.05 } }
+
 local function bakeRock()
   local gen = love.math.newRandomGenerator(5)
   local r = M.ROCK_R
@@ -407,15 +412,15 @@ local function bakeRock()
   end
   rock = Kit.bake(size, size, 2.5, function()
     g.translate(size / 2, size / 2)
-    g.setColor(INK)
+    Kit.color(INK)
     g.push() g.scale(1.045) Kit.shape(edge) g.pop()
-    g.setColor(hex "9C8F7E")
+    Kit.color(hex "9C8F7E")
     Kit.shape(edge)
     g.stencil(function() Kit.shape(edge) end, "replace", 1)
     g.setStencilTest("equal", 1)
     for _ = 1, 30 do
       local a, d, s = gen:random() * TAU, math.sqrt(gen:random()) * r, 5 + gen:random() * 13
-      g.setColor(Kit.mix(hex "8A7C6C", hex "B4A690", gen:random()))
+      Kit.color(Kit.mix(hex "8A7C6C", hex "B4A690", gen:random()))
       local q = {}
       for i = 0, 6 do
         local b, k = i / 7 * TAU, s * (0.7 + 0.4 * gen:random())
@@ -426,8 +431,8 @@ local function bakeRock()
     -- un volto scolpito: era la testa di una statua
     local function groove(w, ...)
       g.setLineJoin("none")
-      g.setColor(0.24, 0.2, 0.18) g.setLineWidth(w) g.line(...)
-      g.push() g.translate(1.1, 1.4) g.setColor(0.82, 0.77, 0.66, 0.7) g.setLineWidth(w * 0.4) g.line(...) g.pop()
+      Kit.color(0.24, 0.2, 0.18) g.setLineWidth(w) g.line(...)
+      g.push() g.translate(1.1, 1.4) Kit.color(0.82, 0.77, 0.66, 0.7) g.setLineWidth(w * 0.4) g.line(...) g.pop()
     end
     groove(3.4, -31, -17, -20, -23, -7, -17)
     groove(3.4, 7, -17, 20, -23, 31, -17)
@@ -435,20 +440,22 @@ local function bakeRock()
     groove(3.4, -20, 23, -16, 17, 16, 17, 20, 23, 16, 28, -16, 28, -20, 23)
     for x = -9, 9, 9 do groove(2.4, x, 18, x, 27) end
     for _, x in ipairs({ -19, 19 }) do
-      g.setColor(0.24, 0.2, 0.18) g.ellipse("fill", x, -7, 8, 6)
-      g.setColor(0.72, 0.66, 0.56) g.ellipse("fill", x, -6.4, 5.4, 4)
-      g.setColor(0.24, 0.2, 0.18) g.circle("fill", x, -6.4, 2)
+      Kit.color(0.24, 0.2, 0.18) g.ellipse("fill", x, -7, 8, 6)
+      Kit.color(0.72, 0.66, 0.56) g.ellipse("fill", x, -6.4, 5.4, 4)
+      Kit.color(0.24, 0.2, 0.18) g.circle("fill", x, -6.4, 2)
     end
     -- muschio
     for _ = 1, 260 do
       local a, d = 3.5 + gen:random() * 1.6, r * (0.72 + 0.3 * gen:random())
-      g.setColor(Kit.mix(hex "3F6B3A", hex "8FB152", gen:random()))
+      Kit.color(Kit.mix(hex "3F6B3A", hex "8FB152", gen:random()))
       g.circle("fill", math.cos(a) * d, math.sin(a) * d, 1.2 + 2.2 * gen:random())
     end
     g.setStencilTest()
   end)
   -- luce e ombra, sempre dalla stessa parte
   local n = 192
+  local warm = Style.grey and { 1, 0.985 } or { 0.94, 0.78 }
+  local cold = COLD[Style.name] or COLD.own
   local data = love.image.newImageData(n, n)
   data:mapPixel(function(px, py)
     local x, y = (px + 0.5) / n * 2 - 1, (py + 0.5) / n * 2 - 1
@@ -459,9 +466,9 @@ local function bakeRock()
     local edgeA = clamp((1 - math.sqrt(d)) * 26, 0, 1)
     if l > 0.62 then
       local a = (l - 0.62) * 0.9 * edgeA
-      return a, a * 0.94, a * 0.78, a
+      return a, a * warm[1], a * warm[2], a
     end
-    return 0.02 * edgeA, 0.05 * edgeA, 0.1 * edgeA, clamp((0.62 - l) * 0.78, 0, 0.82) * edgeA
+    return cold[1] * edgeA, cold[2] * edgeA, cold[3] * edgeA, clamp((0.62 - l) * 0.78, 0, 0.82) * edgeA
   end)
   rockLight = g.newImage(data)
 end
@@ -469,7 +476,7 @@ end
 function M.boulder(angle)
   if not rock then bakeRock() end
   local r = M.ROCK_R
-  g.setColor(1 - 0.25 * (1 - ambient[1]), 1 - 0.25 * (1 - ambient[2]), 1 - 0.25 * (1 - ambient[3]))
+  Kit.color(1 - 0.25 * (1 - ambient[1]), 1 - 0.25 * (1 - ambient[2]), 1 - 0.25 * (1 - ambient[3]))
   Kit.stamp(rock, 0, -r, angle, 1, 1, rock.w / 2, rock.h / 2)
   g.setBlendMode("alpha", "premultiplied")
   g.setColor(1, 1, 1)
@@ -486,24 +493,24 @@ local DOOR_W, DOOR_H = 88, 142
 
 local function stoneBlock(gen, x, y, w, h, l)
   local c = Kit.mix(hex "8D8371", hex "C6B896", l)
-  g.setColor(c[1] * 0.42, c[2] * 0.42, c[3] * 0.46)
+  Kit.color(c[1] * 0.42, c[2] * 0.42, c[3] * 0.46)
   g.rectangle("fill", x, y, w, h, 2)
-  g.setColor(c[1] * 0.8, c[2] * 0.8, c[3] * 0.82)
+  Kit.color(c[1] * 0.8, c[2] * 0.8, c[3] * 0.82)
   g.rectangle("fill", x + 1, y + 1, w - 2, h - 2, 2)
-  g.setColor(c)
+  Kit.color(c)
   g.rectangle("fill", x + 2.5, y + 1, w - 3.5, h - 4.5, 2)
-  g.setColor(1, 0.98, 0.86, 0.3)
+  Kit.color(1, 0.98, 0.86, 0.3)
   g.rectangle("fill", x + 3, y + 1, w - 5, 1.2)
   for _ = 1, w * h / 90 do
-    g.setColor(0.25, 0.22, 0.2, 0.08 + 0.14 * gen:random())
+    Kit.color(0.25, 0.22, 0.2, 0.08 + 0.14 * gen:random())
     g.ellipse("fill", x + 3 + gen:random() * (w - 6), y + 3 + gen:random() * (h - 7), 0.6 + gen:random() * 1.6, 0.6 + gen:random())
   end
 end
 
 local function carve(w, ...)
   g.setLineJoin("miter")
-  g.setColor(0.2, 0.17, 0.17, 0.9) g.setLineWidth(w) g.line(...)
-  g.push() g.translate(0.9, 1.1) g.setColor(1, 0.95, 0.8, 0.35) g.setLineWidth(w * 0.4) g.line(...) g.pop()
+  Kit.color(0.2, 0.17, 0.17, 0.9) g.setLineWidth(w) g.line(...)
+  g.push() g.translate(0.9, 1.1) Kit.color(1, 0.95, 0.8, 0.35) g.setLineWidth(w * 0.4) g.line(...) g.pop()
 end
 
 local function bakeGate()
@@ -512,7 +519,7 @@ local function bakeGate()
   gate = Kit.bake(w + 20, h + 6, 2.2, function()
     g.translate(w / 2 + 10, h + 4)
     -- il buio dentro
-    g.setColor(0.04, 0.05, 0.08)
+    Kit.color(0.04, 0.05, 0.08)
     g.rectangle("fill", -DOOR_W / 2 - 4, -DOOR_H - 6, DOOR_W + 8, DOOR_H + 8)
     for side = -1, 1, 2 do
       local y = 0
@@ -540,22 +547,22 @@ local function bakeGate()
     g.push()
     g.translate(0, -DOOR_H - 36)
     local dark, mid, lite = hex "3B332F", hex "A99A7D", hex "DCCDA8"
-    local function blob(c, x, y, rx, ry) g.setColor(c) g.ellipse("fill", x, y, rx, ry) end
+    local function blob(c, x, y, rx, ry) Kit.color(c) g.ellipse("fill", x, y, rx, ry) end
     for s = -1, 1, 2 do blob(dark, s * 25, -22, 11.5, 12) blob(mid, s * 25, -22, 9, 9.5) blob(dark, s * 25, -20, 5, 6) end
     blob(dark, 0, 0, 36, 30)
     blob(mid, 0, 0, 33.5, 27.5)
     blob(lite, 3, -6, 28, 18)
     blob(mid, 0, 0, 28, 20)
     for s = -1, 1, 2 do
-      g.setColor(dark)
+      Kit.color(dark)
       g.polygon("fill", s * 6, -5, s * 24, -13, s * 23, -2, s * 11, 1)
       g.setLineWidth(3)
       g.line(s * 4, -11, s * 14, -18, s * 27, -17)
     end
-    g.setColor(dark)
+    Kit.color(dark)
     g.polygon("fill", -8, 5, 8, 5, 3, 11, -3, 11)
     g.polygon("fill", -18, 14, 18, 14, 14, 24, -14, 24)
-    g.setColor(hex "F2E8CB")
+    Kit.color(hex "F2E8CB")
     for s = -1, 1, 2 do
       g.polygon("fill", s * 15, 14, s * 9, 14, s * 11.5, 22)
       g.polygon("fill", s * 6, 24, s * 2, 24, s * 4, 18)
@@ -566,32 +573,32 @@ local function bakeGate()
       local side = gen:random() < 0.62 and -1 or 1
       local x, y = side * (w / 2 - 2 - gen:random() ^ 2 * 62), -DOOR_H - 34 - gen:random() * 3
       if gen:random() < 0.4 then x, y = side * (w / 2 - 18 - gen:random() ^ 2 * 40), -DOOR_H - 58 end
-      g.setColor(Kit.mix(hex "2F5B35", hex "8DB450", gen:random()))
+      Kit.color(Kit.mix(hex "2F5B35", hex "8DB450", gen:random()))
       Kit.leaf(x, y, 4 + 7 * gen:random(), 3.4, 0.7 + 1.7 * gen:random())
     end
     for _, v in ipairs({ { -86, 70 }, { -70, 42 }, { 78, 54 }, { 88, 92 }, { -58, 96 } }) do
       for i = 0, v[2], 5 do
-        g.setColor(Kit.mix(hex "2F5B35", hex "8DB450", gen:random()))
+        Kit.color(Kit.mix(hex "2F5B35", hex "8DB450", gen:random()))
         Kit.leaf(v[1] + math.sin(i * 0.11 + v[1]) * 3, -DOOR_H - 32 + i, 8.5, 4.2, (i % 2 == 0) and 0.5 or 2.6)
       end
     end
   end)
   slab = Kit.bake(DOOR_W, DOOR_H, 2.2, function()
     stoneBlock(gen, 0, 0, DOOR_W, DOOR_H, 0.25)
-    g.setColor(0.2, 0.17, 0.17, 0.85)
+    Kit.color(0.2, 0.17, 0.17, 0.85)
     g.setLineWidth(2.4)
     g.rectangle("line", 8, 8, DOOR_W - 16, DOOR_H - 16, 3)
     -- un re inciso sulla porta: qui serve lo scacco matto
     g.push()
     g.translate(DOOR_W / 2, DOOR_H / 2 + 38)
-    g.setColor(0.2, 0.17, 0.17, 0.9)
+    Kit.color(0.2, 0.17, 0.17, 0.9)
     g.rectangle("fill", -24, -9, 48, 9, 2)
     g.rectangle("fill", -20, -17, 40, 6, 2)
     g.polygon("fill", -13, -19, 13, -19, 9, -46, -9, -46)
     g.polygon("fill", -11, -48, 11, -48, 19, -68, 0, -74, -19, -68)
     g.rectangle("fill", -2.6, -92, 5.2, 18)
     g.rectangle("fill", -8, -87, 16, 5.2)
-    g.setColor(1, 0.95, 0.8, 0.22)
+    Kit.color(1, 0.95, 0.8, 0.22)
     g.polygon("fill", 3, -21, 11, -21, 7.6, -45, 3, -45)
     g.pop()
   end)
@@ -601,14 +608,14 @@ end
 function M.gate(open, lit, time)
   if not gate then bakeGate() end
   local k = { 1 - 0.4 * (1 - ambient[1]), 1 - 0.4 * (1 - ambient[2]), 1 - 0.4 * (1 - ambient[3]) }
-  g.setColor(k)
+  Kit.color(k)
   Kit.stamp(gate, 0, 4, 0, 1, 1, gate.w / 2, gate.h)
   if open < 1 then
     -- la lastra sale: si vede solo la parte ancora sotto l'architrave
     local iw, ih = slab.img:getDimensions()
     slab.quad = slab.quad or g.newQuad(0, 0, iw, ih, iw, ih)
     slab.quad:setViewport(0, ih * open, iw, ih * (1 - open), iw, ih)
-    g.setColor(k)
+    Kit.color(k)
     g.setBlendMode("alpha", "premultiplied")
     g.draw(slab.img, slab.quad, -DOOR_W / 2, -DOOR_H, 0, DOOR_W / iw, DOOR_H / ih)
     g.setBlendMode("alpha")
@@ -620,7 +627,7 @@ function M.gate(open, lit, time)
     local f = 0.8 + 0.2 * math.sin(time * 13 + s) * math.sin(time * 7.3)
     Kit.glow(s * 14, -DOOR_H - 42, 12, 9, { 1, 0.6, 0.2 }, (0.25 + 0.75 * lit) * f, true)
     if lit > 0 then
-      g.setColor(1, 0.85, 0.4, lit)
+      Kit.color(1, 0.85, 0.4, lit)
       g.ellipse("fill", s * 15, -DOOR_H - 42, 4, 2.6)
     end
   end
@@ -637,7 +644,7 @@ function M.brazier(time, lit)
   Kit.glow(0, -48, 78, 66, { 1, 0.55, 0.18 }, 0.42 * lit, true)
   for i, c in ipairs({ hex "E8501F", hex "FF9A2B", hex "FFE07A" }) do
     local s = (1.25 - i * 0.28) * lit
-    g.setColor(c)
+    Kit.color(c)
     for j = -1, 1 do
       local h = (24 + 7 * math.sin(time * 11 + j * 2 + i)) * s * (j == 0 and 1.25 or 0.8)
       Kit.leaf(j * 6 * s, -31, h, 13 * s, -math.pi / 2 + 0.16 * math.sin(time * 8 + j * 3) + j * 0.14)
@@ -648,6 +655,13 @@ end
 -- L'ombra per terra
 function M.shadow(x, y, w, a)
   Kit.glow(x, y, w, w * 0.16, { 0.02, 0.05, 0.08 }, a or 0.55)
+end
+
+-- Cambio di tema: via i disegni con i vecchi colori
+function M.reset()
+  for _, b in ipairs({ rock or false, gate or false, slab or false }) do if b then b.img:release() end end
+  if rockLight then rockLight:release() end
+  rock, rockLight, gate, slab = nil, nil, nil, nil
 end
 
 -- Tutto quello che va disegnato una volta sola

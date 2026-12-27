@@ -4,8 +4,9 @@
 -- scacchi: la mossa giusta lo salva.
 --
 -- È un gioco a sé: grafica, font e pulsanti suoi (art/), a tutto
--- schermo e uguali in ogni tema. Dal kit di OmArcade usa solo schermo,
--- suoni, salvataggi e stati, così si può spostare.
+-- schermo, con i colori del tema scelto (art/style.lua). Dal kit di
+-- OmArcade usa solo schermo, tema, suoni, salvataggi e stati, così si
+-- può spostare.
 -- =========================================================
 
 local StateManager = require("core.state_manager")

@@ -11,6 +11,7 @@
 -- =========================================================
 
 local Kit = require("games.gambit.art.kit")
+local Style = require("games.gambit.art.style")
 local g = love.graphics
 
 local M = {}
@@ -516,7 +517,8 @@ function M.front(h, w, ht, ground, k, scroll, time)
   strip("front", h.front, h, scroll * 1.45 + 300, ht - 92 * k, w, k)
   strip("roof", h.front, h, scroll * 1.2, -14 * k, w, k)
   -- un'ombra in alto e ai lati: fa risaltare le scritte e chiude il quadro
-  Kit.gradient(0, 0, w, 90 * k, { 0.02, 0.05, 0.08, 0.45 }, { 0.02, 0.05, 0.08, 0 })
+  local s = Style.shade
+  Kit.gradient(0, 0, w, 90 * k, { s[1], s[2], s[3], Style.pale and 0.92 or 0.45 }, { s[1], s[2], s[3], 0 })
 end
 
 return M

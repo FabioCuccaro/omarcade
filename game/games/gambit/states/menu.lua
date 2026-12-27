@@ -14,6 +14,7 @@ local S            = require("games.gambit.settings")
 local Run          = require("games.gambit.run")
 local Scores       = require("games.gambit.scores")
 local Kit          = require("games.gambit.art.kit")
+local Style = require("games.gambit.art.style")
 local Palette      = require("games.gambit.art.palette")
 local Frame        = require("games.gambit.art.frame")
 local Panel        = require("games.gambit.art.panel")
@@ -32,6 +33,7 @@ local stage, r, age, clock, area
 
 function M.enter()
   print("Entered state: gambit menu")
+  Loader.sync()
   -- una corsa finta, per lo sfondo: il giaguaro resta sempre dietro
   r = Run.new("calm", function(k) return love.math.random(k) end)
   r.phase, r.dist = "think", 0.62
@@ -76,7 +78,7 @@ local function loading()
   Kit.gradient(v.x, v.y, v.w, v.h, Kit.hex "1D3B40", Kit.hex "0A171C")
   local cx, cy = v.x + v.w / 2, v.y + v.h / 2
   Kit.text("Gambit Run", cx, cy - 20, "title", 52, Panel.CREAM, "center")
-  g.setColor(1, 1, 1, 0.14)
+  Kit.set(Panel.CREAM, 0.14)
   g.rectangle("fill", cx - 110, cy + 32, 220, 6, 3)
   Kit.set(Panel.GOLD)
   g.rectangle("fill", cx - 110, cy + 32, 220 * Loader.progress(), 6, 3)
@@ -96,7 +98,7 @@ function M.draw()
   local cx = s.x + s.w / 2
   local size = math.min(74, s.w * 0.15)
   local ty = f.hud.y + size * 0.95
-  Kit.glow(cx, ty + size * 0.3, size * 3.4, size * 1.6, { 0.02, 0.06, 0.08 }, 0.62)
+  Kit.glow(cx, ty + size * 0.3, size * 3.4, size * 1.6, Style.shade, 0.62)
   Kit.shadowText("Gambit", cx - size * 0.62, ty, "title", size, Panel.CREAM, "center")
   Kit.shadowText("Run", cx + size * 1.05, ty + size * 0.72, "title", size * 1.08, Panel.GOLD, "center")
 

@@ -13,6 +13,7 @@
 -- =========================================================
 
 local Screen = require("core.screen")
+local Style = require("games.gambit.art.style")
 local g = love.graphics
 
 local M = {}
@@ -20,8 +21,12 @@ local M = {}
 -- ---------------------------------------------------------
 -- Colori
 -- ---------------------------------------------------------
-function M.hex(h, a)
-  return { tonumber(h:sub(1, 2), 16) / 255, tonumber(h:sub(3, 4), 16) / 255, tonumber(h:sub(5, 6), 16) / 255, a or 1 }
+-- hex: un colore del gioco, che segue il tema (vedi style.lua). Non va
+-- modificato: è la stessa tabella per tutti. raw: esattamente quello scritto.
+M.hex = Style.color
+
+function M.raw(h)
+  return { tonumber(h:sub(1, 2), 16) / 255, tonumber(h:sub(3, 4), 16) / 255, tonumber(h:sub(5, 6), 16) / 255, 1 }
 end
 
 function M.mix(a, b, k)
@@ -29,7 +34,18 @@ function M.mix(a, b, k)
            (a[4] or 1) + ((b[4] or 1) - (a[4] or 1)) * k }
 end
 
-function M.set(c, a) g.setColor(c[1], c[2], c[3], (c[4] or 1) * (a or 1)) end
+-- Al posto di g.setColor per i colori "a numeri": così LIGHT e DARK
+-- restano grigi e arancione anche lì
+function M.color(r, gr, b, a)
+  if type(r) == "table" then r, gr, b, a = r[1], r[2], r[3], r[4] end
+  r, gr, b = Style.grade(r, gr, b)
+  g.setColor(r, gr, b, a or 1)
+end
+
+function M.set(c, a) M.color(c[1], c[2], c[3], (c[4] or 1) * (a or 1)) end
+
+-- Il velo dietro le scritte: scuro, o chiaro nei temi chiari
+function M.veil(a) M.set(Style.shade, a) end
 
 function M.clamp(x, a, b) return x < a and a or (x > b and b or x) end
 function M.smooth(x)
@@ -81,9 +97,10 @@ function M.text(str, x, y, name, size, color, align, alpha)
   return w
 end
 
--- La stessa scritta con un'ombra sotto (sopra il paesaggio)
+-- La stessa scritta con un'ombra sotto (sopra il paesaggio). Nei temi
+-- chiari la scritta è scura e l'ombra la sporcherebbe: niente
 function M.shadowText(str, x, y, name, size, color, align, alpha)
-  M.text(str, x, y + math.max(1, size * 0.06), name, size, { 0.03, 0.05, 0.08, 0.55 }, align, alpha)
+  if not Style.pale then M.text(str, x, y + math.max(1, size * 0.06), name, size, { Style.shade[1], Style.shade[2], Style.shade[3], 0.55 }, align, alpha) end
   return M.text(str, x, y, name, size, color, align, alpha)
 end
 

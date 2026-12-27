@@ -25,6 +25,7 @@ local Logic        = require("games.gambit.logic")
 local Run          = require("games.gambit.run")
 local Scores       = require("games.gambit.scores")
 local Kit          = require("games.gambit.art.kit")
+local Style = require("games.gambit.art.style")
 local Frame        = require("games.gambit.art.frame")
 local Panel        = require("games.gambit.art.panel")
 local Stage        = require("games.gambit.art.stage")
@@ -160,6 +161,7 @@ function M.enter(_, params)
   frozen = false
   random = function(k) return love.math.random(k) end
   print("Entered state: gambit play (" .. mode .. (demo and ", demo" or "") .. ")")
+  Loader.sync()
   Loader.all()
   Panel.sel = nil
   newRun()
@@ -280,7 +282,7 @@ local function drawHud(f)
     local size = 42
     local tw = Kit.textWidth(word.text, "title", size)
     if tw > f.scene.w - 60 then size = math.floor(size * (f.scene.w - 60) / tw) tw = f.scene.w - 60 end
-    Kit.glow(scx, wy, tw * 0.85, 74, { 0.02, 0.05, 0.08 }, 0.6 * a)
+    Kit.glow(scx, wy, tw * 0.85, 74, Style.shade, 0.6 * a)
     Kit.shadowText(word.sub, scx, wy - 34, "text", 19, Panel.GOLD, "center", a)
     Kit.shadowText(word.text, scx, wy, "title", size, Panel.CREAM, "center", a)
     Kit.set(Panel.GOLD, a)
@@ -290,7 +292,7 @@ local function drawHud(f)
     local t = stage.gain.t
     local gx, gy = f.scene.x + (stage.hx - 74) * stage.k, stage.ground - (140 + 40 * (1 - (1 - math.min(1, t)) ^ 2)) * stage.k
     local a = Kit.smooth((1.1 - t) / 0.4)
-    Kit.glow(gx, gy, 62, 40, { 0.02, 0.05, 0.08 }, 0.75 * a)
+    Kit.glow(gx, gy, 62, 40, Style.shade, 0.75 * a)
     Kit.shadowText(stage.gain.text, gx, gy, "title", 34, Panel.GOLD, "center", a)
   end
 end
@@ -298,7 +300,7 @@ end
 local function drawOver(f)
   local p, b = f.panel, f.board
   local a = Kit.smooth(r.t / 0.4)
-  g.setColor(0.03, 0.06, 0.08, 0.84 * a)
+  Kit.veil(0.84 * a)
   g.rectangle("fill", b.x - 10, b.y - 10, b.side + 20, b.side + 21, 8)
   local cx, s = f.cx, b.side
   Kit.text(record and "New record" or "Run over", cx, b.y + s * 0.13, "title", 34, record and Panel.GOLD or Panel.CREAM, "center", a)
@@ -315,7 +317,7 @@ end
 
 local function drawPause(f)
   local v = f.view
-  g.setColor(0.02, 0.05, 0.07, 0.78)
+  Kit.veil(0.78)
   g.rectangle("fill", v.x, v.y, v.w, v.h)
   Panel.begin()
   local w = math.min(340, v.sw - 48)

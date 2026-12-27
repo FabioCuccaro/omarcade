@@ -4,6 +4,7 @@
 -- =========================================================
 
 local Kit = require("games.gambit.art.kit")
+local Style = require("games.gambit.art.style")
 local Pieces = require("games.gambit.art.pieces")
 local g = love.graphics
 
@@ -53,15 +54,17 @@ function M.back(h, x, y, w, ht, upright)
   local c = h.panel
   local k = stone.res
   stone.quad:setViewport(0, 0, w * k, ht * k, stone.img:getDimensions())
-  Kit.tint(Kit.mix(c, { 0, 0, 0 }, 0.55), Kit.mix(c, h.ambient, 0.34))
+  local pale = Style.pale
+  if pale then Kit.tint(Kit.mix(c, { 0, 0, 0 }, 0.13), Kit.mix(c, { 1, 1, 1 }, 0.4))
+  else Kit.tint(Kit.mix(c, { 0, 0, 0 }, 0.55), Kit.mix(c, h.ambient, 0.34)) end
   g.setColor(1, 1, 1)
   g.draw(stone.img, stone.quad, x, y, 0, 1 / k)
   Kit.untint()
-  Kit.gradient(x, y, w, ht, { 0, 0, 0, 0 }, { 0, 0, 0, 0.35 })
+  Kit.gradient(x, y, w, ht, { 0, 0, 0, 0 }, { 0, 0, 0, pale and 0.08 or 0.35 })
   local len = upright and w or ht
   local iw, ih = fret.img:getDimensions()
   fret.quad:setViewport(0, 0, len / FRET_W * iw, ih, iw, ih)
-  Kit.tint(Kit.mix(c, { 0, 0, 0 }, 0.72), Kit.mix(GOLD, c, 0.42))
+  Kit.tint(Kit.mix(c, { 0, 0, 0 }, pale and 0.1 or 0.72), Kit.mix(GOLD, c, pale and 0.1 or 0.42))
   g.setColor(1, 1, 1)
   if upright then g.draw(fret.img, fret.quad, x, y, 0, FRET_W / iw, FRET_H / ih)
   else g.draw(fret.img, fret.quad, x + FRET_H, y, math.pi / 2, FRET_W / iw, FRET_H / ih) end
@@ -79,7 +82,7 @@ M.FRET = FRET_H
 
 -- La miccia: k = quanto tempo resta (1 = tutto). Scintilla sulla punta
 function M.fuse(x, y, w, k, time)
-  g.setColor(0, 0, 0, 0.5)
+  g.setColor(0, 0, 0, Style.pale and 0.2 or 0.5)
   g.rectangle("fill", x - 4, y - 5, w + 8, 10, 5)
   g.setColor(1, 1, 1, 0.08)
   g.rectangle("fill", x - 4, y + 4, w + 8, 1)
@@ -99,7 +102,7 @@ function M.fuse(x, y, w, k, time)
   Kit.glow(x + len, y, 8 * f, 8 * f, { 1, 0.95, 0.7 }, 1, true)
   for i = 1, 4 do
     local t = (time * 2.6 + i * 0.27) % 1
-    g.setColor(1, 0.8, 0.35, 1 - t)
+    Kit.color(1, 0.8, 0.35, 1 - t)
     g.circle("fill", x + len + math.sin(i * 9.1 + math.floor(time * 2.6 + i * 0.27) * 5) * 12 * t, y - 12 * t * (i % 2 == 0 and 1 or -0.6), 1.3)
   end
 end
@@ -173,7 +176,7 @@ end
 -- Pulsante tondo sopra la scena (pausa)
 function M.round(id, cx, cy, r, draw)
   M.add(id, cx - r - 8, cy - r - 8, 2 * r + 16, 2 * r + 16)
-  g.setColor(0.03, 0.07, 0.09, 0.62)
+  Kit.veil(0.62)
   g.circle("fill", cx, cy, r)
   Kit.set(GOLD, 0.9)
   g.setLineWidth(1.6)

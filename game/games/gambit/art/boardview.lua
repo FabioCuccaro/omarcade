@@ -27,7 +27,7 @@ local function bakeBoard(n)
   local gen = love.math.newRandomGenerator(n)
   local function r(a, b) return a + (b - a) * gen:random() end
   boards[n] = Kit.bake(SIDE, SIDE, 2, function()
-    g.setColor(0.10, 0.13, 0.13)
+    Kit.color(0.10, 0.13, 0.13)
     g.rectangle("fill", 0, 0, SIDE, SIDE)
     local s = SIDE / n
     for row = 0, n - 1 do
@@ -67,6 +67,11 @@ function M.prepare()
   if not boards[5] then bakeBoard(5) return 1 end
   if not boards[8] then bakeBoard(8) end
   return 0
+end
+
+-- Cambio di tema: via le scacchiere con i vecchi colori
+function M.reset()
+  for n, b in pairs(boards) do b.img:release() boards[n] = nil end
 end
 
 function M.new()

@@ -207,6 +207,35 @@ function love.load()
     check(r.dist < d, name .. "la pausa non finisce")
   end
 
+  -- I temi: cambiano i colori anche a gioco aperto; LIGHT e DARK restano
+  -- grigi e arancione; le scritte si leggono sul pannello
+  local Theme  = require("core.theme")
+  local Style  = require("games.gambit.art.style")
+  local Kit    = require("games.gambit.art.kit")
+  local Loader = require("games.gambit.art.loader")
+  local Palette = require("games.gambit.art.palette")
+  local ink = Kit.hex "FBF0D9"
+  local function lum(c) return 0.3 * c[1] + 0.59 * c[2] + 0.11 * c[3] end
+  for _, theme in ipairs({ "table", "dark", "paper", "light" }) do
+    Theme.set(theme)
+    SM.switch(Play, { mode = "calm" })
+    frames(5)
+    check(Style.name == theme and Loader.ready, theme .. ": il gioco non segue il tema")
+    check(ink == Kit.hex "FBF0D9", theme .. ": il colore non è più la stessa tabella")
+    for i, hour in ipairs(Palette.HOURS) do
+      check(math.abs(lum(ink) - lum(hour.panel)) > 0.45, theme .. ": scritte poco leggibili, ora " .. i)
+      check(hour.name and hour.sunAt and hour.rain, theme .. ": ora incompleta " .. i)
+    end
+    if Style.grey then
+      for h = 0, 4095 do
+        local r1, g1, b1 = Style.grade(math.floor(h / 256) / 15, math.floor(h / 16) % 16 / 15, h % 16 / 15)
+        local r2, g2, b2 = Style.grade(r1, g1, b1)
+        check(math.abs(r1 - r2) + math.abs(g1 - g2) + math.abs(b1 - b2) < 0.02, theme .. ": un colore cambia due volte")
+        check(r1 >= g1 - 0.001 and g1 >= b1 - 0.001, theme .. ": un colore fuori dalla tavolozza")
+      end
+    end
+  end
+
   print(ok and "GAMBIT OK" or "GAMBIT FAIL")
   love.event.quit(ok and 0 or 1)
 end

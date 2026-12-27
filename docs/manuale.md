@@ -934,6 +934,7 @@ carte, caselle chiare), che al buio diventa grigio scuro; `Ui.C.ink` è il segno
 diventa quasi bianco. Le pedine di Checkers, Connect 4 e Reversi invece restano DARK scure e
 LIGHT chiare (`Ui.C.stoneDark`, `stoneLight`), così le scritte "YOU (DARK)" restano vere.
 Un colore nuovo va aggiunto in tutti e quattro i temi di `core/theme.lua`, mai scritto a mano nel gioco.
+Fa eccezione Gambit Run, che ha i suoi quattro gruppi di colori in `games/gambit/art/style.lua` e `palette.lua`.
 
 #### I temi classici: PAPER e TABLE
 

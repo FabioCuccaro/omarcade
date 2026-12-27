@@ -15,7 +15,7 @@ local M = {}
 
 local SIDES = {
   mine = { Kit.hex "5E4028", Kit.hex "C9A877", Kit.hex "FFF3D8", Kit.hex "FFFFFF", edge = Kit.hex "2A1B12" },
-  foe  = { Kit.hex "05080D", Kit.hex "1B2A35", Kit.hex "47606C", Kit.hex "C8E4E4", edge = Kit.hex "05080D" },
+  foe  = { Kit.hex "05080E", Kit.hex "1B2A35", Kit.hex "47606C", Kit.hex "C8E4E4", edge = Kit.hex "05080D" },
 }
 
 -- Quanta luce (0..1) -> colore, passando per quattro toni
@@ -204,6 +204,11 @@ function M.prepare()
     end
   end
   return math.max(0, left - 1)
+end
+
+-- Cambio di tema: via i pezzi con i vecchi colori
+function M.reset()
+  for kind, b in pairs(baked) do b.img:release() baked[kind] = nil end
 end
 
 -- Il pezzo p ("Q", "n"...) con il centro della base in (x, y); s = lato
