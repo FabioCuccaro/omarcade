@@ -88,7 +88,8 @@ Poi trovi **OmArcade** con la sua icona nel menu delle app (`Super` + `Spazio`),
 La schermata **UPDATES** (tasto `U` nel launcher) fa solo un **controllo**: `git fetch origin
 main` e il confronto dei commit. `git fetch` scarica i commit dentro `.git` ma non cambia i
 file del gioco e non esegue niente. Se c'è una versione nuova, la schermata dice il comando
-da scrivere tu in un terminale:
+da lanciare tu in un terminale. **COPY** (o tasto `C`, o clic sul comando) lo copia negli
+appunti; il gioco non lo esegue mai:
 
 | Come l'hai installato | Comando |
 |-----------------------|---------|
