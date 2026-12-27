@@ -21,6 +21,7 @@ M.__index = M
 
 local RUN_SPEED, DASH_SPEED = 330, 640      -- unità al secondo
 local STRIDE = 131                          -- strada fatta in un passo completo
+local BEAST_STRIDE = 160                    -- lo stesso, per il giaguaro
 local GAP = 62                              -- distanza tra esploratore e inseguitore al contatto
 local HOUR_TIME = 1.6                       -- quanto dura il cambio di luce
 local GATE_AHEAD = 166                      -- il portone è tanto davanti a lui
@@ -160,7 +161,9 @@ function M:update(r, dt)
     self.step = self.step + 1
     if jump(r) == 0 then self:dust(self.hx - 4, self.speed > 450 and 3 or 1, 0.7) end
   end
-  self.beast = self.beast + dt * (r.phase == "wait" and 0 or 2.5)
+  -- le zampe vanno alla velocità della strada, così non scivolano
+  local pace = math.max(self.speed, r.phase == "crash" and 430 or 0)
+  self.beast = self.beast + (r.phase == "wait" and 0 or pace / BEAST_STRIDE) * dt
   self.roll = self.roll + (r.phase == "wait" and 0 or math.max(self.speed, r.phase == "crash" and 420 or 0) / Actors.ROCK_R * dt)
 
   local target = self.w * (mate and 0.33 or 0.66)

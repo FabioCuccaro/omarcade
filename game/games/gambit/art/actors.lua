@@ -273,8 +273,8 @@ function M.jaguar(p, time)
 
   local function leg(front, ph, dark, gr)
     local rx, ry = front and sx or hx, (front and sy or hy) + 5
-    local fx, fy = stride(-ph, (front and 34 or 36) + 30 * run, 9 + 13 * run, 0.55 - 0.15 * run)
-    fx = (front and sx - 3 or hx + 3) - fx * 0.98
+    local fx, fy = stride(ph, (front and 34 or 36) + 30 * run, 9 + 13 * run, 0.55 - 0.15 * run)
+    fx = (front and sx - 3 or hx + 3) - fx * 0.98     -- guarda a sinistra: a terra la zampa va verso destra
     if leap > 0 then
       fx = fx + ((front and sx - 34 or hx + 30) - fx) * leap
       fy = fy + ((front and -22 or -12) - fy) * leap
