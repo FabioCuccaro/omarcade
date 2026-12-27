@@ -110,6 +110,14 @@ local function unit()
   check(Update.pluginId("/home/me/LUA/game/..") == nil, "una repo normale non è un plugin")
   local plug = { os = "Linux", repo = "/p", ref = "HEAD", installer = "omarchy", plugin = id }
   check(Update.manualHint(plug):find("omarchy plugin update " .. id, 1, true), "suggerimento per il plugin")
+  -- Il comando da copiare: solo il comando, e solo quando c'è
+  check(Update.command(plug, "available", {}) == "omarchy plugin update " .. id, "comando del plugin")
+  check(Update.command({ repo = "/r" }, "available", { branch = "main" }) == "git pull", "comando dalla repo")
+  check(Update.command({ repo = "/r", installer = "linux" }, "available", {}) == "git pull --ff-only && tools/install-linux.sh", "comando dell'installato")
+  check(Update.command(plug, "auth") == "gh auth login", "comando per il login")
+  check(Update.command(plug, "uptodate", {}) == nil and Update.command({}, "available", {}) == nil
+    and Update.command({ repo = "/r" }, "available", { branch = "prova" }) == nil
+    and Update.command({ installer = "apk" }, "apk", {}) == nil, "nessun comando da copiare")
   check(Update.manualHint({}):find("GITHUB", 1, true), "suggerimento senza repo")
 end
 

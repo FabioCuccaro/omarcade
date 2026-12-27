@@ -10,7 +10,7 @@ OmArcade is listed in the official Omarchy plugin catalog:
 
 ![OmArcade in its four themes: LIGHT launcher, Invaders in DARK, Chess Puzzles in PAPER, FreeCell in TABLE](preview.png)
 
-> **Status: early (0.14.0).** New games get added over time.
+> **Status: early (0.14.1).** New games get added over time.
 
 ## Games
 
@@ -145,7 +145,8 @@ omarchy plugin remove io.github.fabiocuccaro.omarcade
 ```
 
 **UPDATES** (key `U`) on the launcher only *checks* GitHub (`git fetch`, which changes no
-files and runs nothing) and tells you the command to type. OmArcade never installs or runs
+files and runs nothing) and tells you the command to run: `COPY` (or key `C`)
+puts it on the clipboard. OmArcade never installs or runs
 an update by itself: updates always go through `omarchy plugin update`, run by you. Scores
 and settings are kept in `~/.local/share/love/omarcade/` and survive updates and removal.
 
