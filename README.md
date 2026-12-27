@@ -10,7 +10,7 @@ OmArcade is listed in the official Omarchy plugin catalog:
 
 ![OmArcade in its four themes: LIGHT launcher, Invaders in DARK, Chess Puzzles in PAPER, FreeCell in TABLE](preview.png)
 
-> **Status: early (0.15.0).** New games get added over time.
+> **Status: early (0.15.1).** New games get added over time.
 
 ## Games
 
@@ -62,7 +62,7 @@ OmArcade is listed in the official Omarchy plugin catalog:
 | Gambit Run |
 |------------|
 | ![Gambit Run](docs/screenshots/gambit-play.png) |
-| Outrun the jungle by solving chess: an explorer runs on top, a small board waits below, and the right move beats the jaguar, the boulder or the temple gate. Its own illustrated look, five times of day, rush and calm modes, demo |
+| Outrun the jungle by solving chess: an explorer runs on top, a small board waits below, and the right move beats the jaguar, the boulder or the temple gate. Illustrated art that follows the theme, five times of day, rush and calm modes, demo |
 
 | Leap | Burst |
 |------|-------|

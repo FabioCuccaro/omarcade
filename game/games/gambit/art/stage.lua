@@ -21,6 +21,7 @@ M.__index = M
 
 local RUN_SPEED, DASH_SPEED = 330, 640      -- unità al secondo
 local STRIDE = 131                          -- strada fatta in un passo completo
+local BEAST_STRIDE = 160                    -- lo stesso, per il giaguaro
 local GAP = 62                              -- distanza tra esploratore e inseguitore al contatto
 local HOUR_TIME = 1.6                       -- quanto dura il cambio di luce
 local GATE_AHEAD = 166                      -- il portone è tanto davanti a lui
@@ -30,6 +31,8 @@ local LEAF = { Kit.hex "FFD36B", Kit.hex "F2A03D", Kit.hex "FFEFB0", Kit.hex "D9
 
 local function rnd(a, b) return a + (b - a) * love.math.random() end
 local function toward(a, b, k) return a + (b - a) * math.min(1, k) end
+
+M.reset = Actors.reset       -- la giungla è in grigi: va bene per tutti i temi
 
 function M.prepare()
   local left = Scenery.prepare()
@@ -160,7 +163,9 @@ function M:update(r, dt)
     self.step = self.step + 1
     if jump(r) == 0 then self:dust(self.hx - 4, self.speed > 450 and 3 or 1, 0.7) end
   end
-  self.beast = self.beast + dt * (r.phase == "wait" and 0 or 2.5)
+  -- le zampe vanno alla velocità della strada, così non scivolano
+  local pace = math.max(self.speed, r.phase == "crash" and 430 or 0)
+  self.beast = self.beast + (r.phase == "wait" and 0 or pace / BEAST_STRIDE) * dt
   self.roll = self.roll + (r.phase == "wait" and 0 or math.max(self.speed, r.phase == "crash" and 420 or 0) / Actors.ROCK_R * dt)
 
   local target = self.w * (mate and 0.33 or 0.66)
@@ -202,7 +207,7 @@ function M:darkness(hx, dist, swallow)
   local edge = (hx - 40) * (1 - dist) + 6
   edge = edge + swallow * (self.w + 260 - edge)
   local top = -(self.h + 60)
-  g.setColor(0.015, 0.02, 0.05, 0.97)
+  Kit.color(0.015, 0.02, 0.05, 0.97)
   g.rectangle("fill", -400, top, 400 + math.max(-300, edge - 90), 700)
   for i = 0, 15 do
     local y = top + i * (self.h + 170) / 15
@@ -216,9 +221,9 @@ function M:darkness(hx, dist, swallow)
     if x > -20 and blink then
       local s = e[3]
       for side = -1, 1, 2 do
-        g.setColor(1, 0.8, 0.28)
+        Kit.color(1, 0.8, 0.28)
         g.ellipse("fill", x + side * 8 * s, e[2], 4.4 * s, 2.7 * s)
-        g.setColor(0.08, 0.04, 0.02)
+        Kit.color(0.08, 0.04, 0.02)
         g.ellipse("fill", x + side * 8 * s + 1, e[2], 1 * s, 2.4 * s)
       end
       Kit.glow(x, e[2], 24 * s, 14 * s, { 1, 0.6, 0.15 }, 0.35, true)
@@ -356,7 +361,7 @@ function M:draw(r, x, y, w, h)
       local fy = -24 - (i * 47) % 170 + math.sin(time * 1.1 + i * 1.9) * 15
       local a = hour.flies * math.max(0, math.sin(time * 1.6 + i * 2.3))
       Kit.glow(fx, fy, 13, 13, { 1, 0.92, 0.45 }, 0.6 * a, true)
-      g.setColor(1, 1, 0.75, a)
+      Kit.color(1, 1, 0.75, a)
       g.circle("fill", fx, fy, 1.5)
     end
   end
@@ -368,14 +373,14 @@ function M:draw(r, x, y, w, h)
     for i = 1, 11 do
       local ly = (i * 61.7) % ground
       local lx = (i * 193 - self.scroll * 3.1 * k) % (w + 260) - 200
-      g.setColor(1, 1, 0.92, 0.26 * a)
+      Kit.color(1, 1, 0.92, 0.26 * a)
       g.setLineWidth((0.8 + i % 3 * 0.7) * k)
       g.line(lx, ly, lx + (70 + i % 4 * 38) * k, ly)
     end
   end
   Scenery.front(hour, w, h, ground, k, self.scroll, time)
   if self.flash > 0 then
-    g.setColor(1, 0.9, 0.6, self.flash * 0.28)
+    Kit.color(1, 0.9, 0.6, self.flash * 0.28)
     g.rectangle("fill", 0, 0, w, h)
   end
   g.pop()

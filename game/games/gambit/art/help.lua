@@ -31,7 +31,7 @@ end
 function M.draw()
   local v = Kit.view()
   local rules = require("games.gambit").rules
-  g.setColor(0.03, 0.08, 0.10, 0.95)
+  Kit.veil(0.95)
   g.rectangle("fill", v.x, v.y, v.w, v.h)
   Panel.begin()
   local cx = v.sx + v.sw / 2
