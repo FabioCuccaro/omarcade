@@ -150,7 +150,8 @@ omarchy plugin remove io.github.fabiocuccaro.omarcade
 ```
 
 **UPDATES** (key `U`) on the launcher only *checks* GitHub (`git fetch`, which changes no
-files and runs nothing) and tells you the command to type. OmArcade never installs or runs
+files and runs nothing) and tells you the command to run: `COPY` (or key `C`)
+puts it on the clipboard. OmArcade never installs or runs
 an update by itself: updates always go through `omarchy plugin update`, run by you. Scores
 and settings are kept in `~/.local/share/love/omarcade/` and survive updates and removal.
 

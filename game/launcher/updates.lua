@@ -4,10 +4,12 @@
 --
 -- Mostra lo stato in grande (a punti), la versione che hai e
 -- quella su GitHub, e una lista di azioni come i menu dei giochi:
+--   COPY     copia il comando negli appunti (solo se ce n'è uno;
+--            anche tasto C, Ctrl+C o clic sul comando)
 --   CHECK    controlla adesso (solo quando lo chiedi tu)
 --   BACK     torna ai giochi
 -- Non installa niente: se c'è una versione nuova dice il comando
--- da scrivere in un terminale (vedi core/update.lua, SICUREZZA).
+-- da incollare in un terminale (vedi core/update.lua, SICUREZZA).
 -- Il lavoro vero lo fa core/update.lua, in un thread.
 --
 -- In verticale (telefono dritto) il blocco prende la larghezza del
@@ -34,6 +36,7 @@ local selected = 1
 local cursorY = nil
 local lastMouse = { x = -1, y = -1 }
 local lastStatus = nil
+local copied = false      -- il comando è negli appunti?
 
 -- Parola grande e frase di spiegazione per ogni stato
 local WORDS = {
@@ -42,6 +45,8 @@ local WORDS = {
   nogit = "NO GIT", norepo = "NO REPO", error = "ERROR",
   apk = "NEW APK",
 }
+
+local command   -- definita sotto, serve anche alle frasi
 
 local function sentence()
   local s, info, ctx = Update.status, Update.info, Update.ctx
@@ -66,7 +71,7 @@ local function sentence()
     end
     -- plugin di Omarchy: il comando è lungo, va su una riga sua
     if ctx and ctx.installer == "omarchy" then
-      return what .. " UPDATE IN A TERMINAL:", "omarchy plugin update " .. (ctx.plugin or Update.PLUGIN_ID)
+      return what .. " UPDATE IN A TERMINAL:", command()
     end
     return what, Update.manualHint(ctx)
   elseif s == "offline" then
@@ -83,10 +88,18 @@ local function sentence()
   return "", ""
 end
 
+-- Il comando da copiare adesso (nil se non ce n'è uno)
+function command()
+  return Update.command(Update.ctx, Update.status, Update.info)
+end
+
 -- Le azioni possibili adesso (cambiano con lo stato)
 local function items()
   local s = Update.status
   local list = {}
+  if command() then
+    list[1] = { id = "copy", tag = "COPY", text = copied and "Copied: paste it in a terminal" or "Copy the command" }
+  end
   local apk = Update.ctx and Update.ctx.installer == "apk"
   if not apk then
     local text = "Check GitHub for a newer version"
@@ -114,6 +127,7 @@ function M.enter(previousState, params)
   print("Entered state: updates")
   selected = 1
   cursorY = nil
+  copied = false
   lastStatus = Update.status
   lastMouse.x, lastMouse.y = Screen.mouse()
   if not Update.ctx then Update.ctx = Update.detect() end
@@ -126,11 +140,22 @@ local function back()
   StateManager.switch(Registry.launcher)
 end
 
+local function copy()
+  local cmd = command()
+  if not cmd then return end
+  love.system.setClipboardText(cmd)
+  -- rilegge gli appunti: "Copied" solo se è vero
+  copied = love.system.getClipboardText() == cmd
+  Sfx.play("select")
+end
+
 local function choose(index)
   local item = items()[index]
   if not item then return end
   if item.id == "back" then
     back()
+  elseif item.id == "copy" then
+    copy()
   elseif item.id == "check" then
     if Update.busy() then Sfx.play("select", 0.5) return end
     Sfx.play("select")
@@ -146,12 +171,21 @@ local function rowAt(x, y)
   return items()[i] and i or nil
 end
 
+-- Il mouse è sulla riga del comando (la seconda frase)?
+local function onCommand(x, y)
+  if not command() then return false end
+  local bx, by, bw = block()
+  local top = by + (Screen.portrait and 100 or 76)
+  return x >= bx and x <= bx + bw and y >= top and y < top + (Screen.portrait and 44 or 26)
+end
+
 function M.update(dt)
   -- Lo stato è cambiato (es. trovato un aggiornamento): la
   -- selezione torna alla prima azione, che è quella giusta
   if Update.status ~= lastStatus then
     lastStatus = Update.status
     selected = 1
+    copied = false
     if Update.status == "uptodate" then Sfx.play("select") end
   end
   local list = items()
@@ -285,6 +319,8 @@ function M.keypressed(key)
   elseif tonumber(key) and items()[tonumber(key)] then
     selected = tonumber(key)
     choose(selected)
+  elseif key == "c" then      -- anche Ctrl+C
+    copy()
   elseif key == "escape" or key == "u" or key == "tab" then
     back()
   end
@@ -294,6 +330,7 @@ function M.mousepressed(x, y, button, istouch)
   if button ~= 1 then return end
   if Ui.chipAt(x, y) == 1 then back() return end
   if Ui.chipAt(x, y) == 3 then Sfx.play("select"); StateManager.switch(require("launcher.graphics")) return end
+  if onCommand(x, y) then selected = 1; copy() return end
   local i = rowAt(x, y)
   if i then
     -- col dito: il primo tocco sceglie la riga, il secondo conferma

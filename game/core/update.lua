@@ -131,6 +131,18 @@ function M.manualHint(ctx)
   return "RUN IN THE REPO: git pull"
 end
 
+-- Il comando da incollare in un terminale, da solo (senza la frase
+-- intorno). nil se non c'è: telefono, .exe scaricato, repo su un altro
+-- ramo. Il gioco lo copia negli appunti, non lo lancia mai.
+function M.command(ctx, status, info)
+  if status == "auth" then return "gh auth login" end
+  if status ~= "available" or not ctx or not ctx.repo or ctx.installer == "apk" then return nil end
+  if info and info.branch and info.branch ~= M.BRANCH then return nil end
+  if ctx.installer == "omarchy" then return "omarchy plugin update " .. (ctx.plugin or M.PLUGIN_ID) end
+  if ctx.installer == "linux" then return "git pull --ff-only && tools/install-linux.sh" end
+  return "git pull"
+end
+
 -- ---------------------------------------------------------
 -- Il file VERSION (scritto da tools/install-linux.sh):
 --   sha=<commit>
