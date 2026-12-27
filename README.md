@@ -10,7 +10,7 @@ OmArcade is listed in the official Omarchy plugin catalog:
 
 ![OmArcade in its four themes: LIGHT launcher, Invaders in DARK, Chess Puzzles in PAPER, FreeCell in TABLE](preview.png)
 
-> **Status: early (0.14.1).** New games get added over time.
+> **Status: early (0.15.0).** New games get added over time.
 
 ## Games
 
@@ -58,6 +58,11 @@ OmArcade is listed in the official Omarchy plugin catalog:
 |-------|-------|-------|
 | ![Haunt](docs/screenshots/haunt-play.png) | ![Drift](docs/screenshots/drift-play.png) | ![Swarm](docs/screenshots/swarm-play.png) |
 | A haunted house maze: collect every spark while four ghosts, each with its own mind, hunt you. A battery makes your light scare them. Three houses, three ghost speeds, demo | A ship with no brakes among the rocks: break them, catch the crystals they hide, and use them to charge a pulse that pushes everything away. A raider comes to steal them. Endless waves, three speeds, demo | A small tower defense: bugs march to the core, you place and upgrade four kinds of tower and decide when to spend, save or call the next wave early. Three maps, 15 waves, demo |
+
+| Gambit Run |
+|------------|
+| ![Gambit Run](docs/screenshots/gambit-play.png) |
+| Outrun the jungle by solving chess: an explorer runs on top, a small board waits below, and the right move beats the jaguar, the boulder or the temple gate. Its own illustrated look, five times of day, rush and calm modes, demo |
 
 | Leap | Burst |
 |------|-------|
@@ -212,7 +217,7 @@ docs/                project wiki, in Italian
 ```bash
 love game                          # run from the repository
 love game --open snake             # open one game directly
-love tests/snake                   # rules tests (also rules, tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, haunt, drift, swarm, delve, leap, burst, crates, lights, slide, freecell, blackjack, hearts, holdem, mill, memory, battleship, sudoku, history, chess, update, migrate)
+love tests/snake                   # rules tests (also rules, tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, haunt, drift, swarm, delve, leap, burst, gambit, crates, lights, slide, freecell, blackjack, hearts, holdem, mill, memory, battleship, sudoku, history, chess, update, migrate)
 bash tests/plugin/check.sh         # manifest and catalog checks
 omarchy plugin validate "$PWD"     # the real validator, on Omarchy
 ```
@@ -222,5 +227,6 @@ Adding a game: see [docs/nuovo-gioco.md](docs/nuovo-gioco.md) (Italian).
 ## License
 
 [MIT](LICENSE) © 2026 Fabio Cuccaro. The JetBrains Mono and Inter fonts are under the SIL Open Font
-License ([JetBrains Mono](game/assets/fonts/LICENSE-JetBrainsMono.txt), [Inter](game/assets/fonts/LICENSE-Inter.txt)); the card suits and
+License ([JetBrains Mono](game/assets/fonts/LICENSE-JetBrainsMono.txt), [Inter](game/assets/fonts/LICENSE-Inter.txt)), like the
+Yeseva One and Fira Sans fonts of Gambit Run ([licenses](game/games/gambit/fonts)); the card suits and
 chess pieces of the classic themes come from DejaVu Sans ([license](game/assets/fonts/LICENSE-Symbols.txt)).
