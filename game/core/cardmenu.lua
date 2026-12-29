@@ -21,6 +21,9 @@
 --     knob  = function(mode) return { valore, "white", "WON", "50%" } end,
 --     choose = function(id, mode) ... end,     -- PLAY, DEMO...
 --     portrait = true,                         -- disegno anche verticale
+--     cells = function(mode) return { { "WON", 3 }, ... } end, -- i record
+--                                              -- per il menu da telefono (max 4)
+--     saved = function() ... end,              -- c'è una partita da riprendere?
 --   })
 -- Tastiera: ↑/↓ + Invio (o 1-9), ←/→ modalità, Esc indietro.
 -- =========================================================
@@ -36,6 +39,7 @@ local Arrange          = require("core.arrange")
 local Dot              = require("core.dotfont")
 local Cards            = require("core.cards")
 local Platform         = require("core.platform")
+local PhoneMenu        = require("core.phonemenu")
 
 local M = {}
 
@@ -211,6 +215,28 @@ function M.new(cfg)
       choose(i)
     end
   end
+
+  -- Sul telefono: pulsanti grandi (core/phonemenu.lua)
+  PhoneMenu.attach(S, {
+    title = cfg.title, tagline = cfg.tagline, items = items, choose = choose,
+    modes = cfg.modes, mode = function() return cfg.mode end, setMode = setMode,
+    cells = function() return cfg.cells(cfg.mode) end,
+    saved = cfg.saved,
+    artW = 180, artH = 72,
+    art = function()
+      if cfg.art then
+        cfg.art(-48, 0, 1)
+        cfg.art(48, 0, 2)
+        return
+      end
+      -- le quattro carte dei due lati, in un ventaglio solo
+      local hand = {}
+      for side = 1, 2 do
+        for _, c in ipairs(cfg.decor[side]) do hand[#hand + 1] = c end
+      end
+      Cards.fan(hand)
+    end,
+  })
 
   return S
 end

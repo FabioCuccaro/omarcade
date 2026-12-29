@@ -54,7 +54,7 @@ local message                   -- il perché dell'ultimo aiuto
 local demoT
 
 local function clock(t) return string.format("%d:%02d", math.floor(t / 60), math.floor(t % 60)) end
-local function layout() return Arrange.layout(BOARD_RECT, S.SIDE_W, Screen.portrait and S.SIDE_H_TALL or nil) end
+local function layout() return Arrange.layout(BOARD_RECT, S.SIDE_W, Screen.portrait and (Platform.mobile and S.SIDE_H_PHONE or S.SIDE_H_TALL) or nil) end
 
 local function filled()
   return 81 - Logic.count(g.s.cells, 0)
@@ -419,7 +419,7 @@ local function drawLeft()
   end
   if message then Ui.text(message, cx - 112, 182, Ui.C.accent, Fonts.tiny, "center", 224) end
   if not Screen.portrait then
-    Ui.text(mode == "demo" and "THE COMPUTER IS PLAYING\nP PAUSE · ESC MENU"
+    Ui.text(mode == "demo" and Ui.demoHelp()
       or Platform.touch and "TAP A CELL, THEN A DIGIT\nLEAVING SAVES THE PUZZLE"
       or "ARROWS + 1-9 · 0 ERASE\nN NOTES · U UNDO · H HINT\nLEAVING SAVES THE PUZZLE",
       cx - 112, 296, Ui.C.mid, Fonts.tiny, "center", 224)
@@ -429,43 +429,51 @@ end
 -- ---------------------------------------------------------
 -- Il tastierino: 9 cifre (con quante ne mancano), NOTES, ERASE
 -- ---------------------------------------------------------
-local PAD_X = W - S.SIDE_W / 2 - (3 * S.KEY_W + 2 * S.KEY_GAP) / 2
-local PAD_Y = 24
-local WIDE = (3 * S.KEY_W + S.KEY_GAP) / 2
+local PAD, KEY_H               -- le caselle dei tasti e la loro altezza
 
-local function padKeys()
+local function placePad()
+  local kw, kh, PAD_Y = S.KEY_W, S.KEY_H, 24
+  if Platform.mobile then
+    local q = Screen.portrait and S.KEY_TALL or S.KEY_PHONE
+    kw, kh, PAD_Y = q.w, q.h, 12
+  end
+  KEY_H = kh
+  local PAD_X = W - S.SIDE_W / 2 - (3 * kw + 2 * S.KEY_GAP) / 2
+  local WIDE = (3 * kw + S.KEY_GAP) / 2
   local keys = {}
   for d = 1, 9 do
-    keys[d] = { d = d, x = PAD_X + (d - 1) % 3 * (S.KEY_W + S.KEY_GAP),
-                y = PAD_Y + math.floor((d - 1) / 3) * (S.KEY_H + S.KEY_GAP), w = S.KEY_W }
+    keys[d] = { d = d, x = PAD_X + (d - 1) % 3 * (kw + S.KEY_GAP),
+                y = PAD_Y + math.floor((d - 1) / 3) * (kh + S.KEY_GAP), w = kw }
   end
-  local y = PAD_Y + 3 * (S.KEY_H + S.KEY_GAP) + 4
+  local y = PAD_Y + 3 * (kh + S.KEY_GAP) + 4
   keys[10] = { notes = true, x = PAD_X, y = y, w = WIDE }
   keys[11] = { d = 0, x = PAD_X + WIDE + S.KEY_GAP, y = y, w = WIDE }
-  return keys
+  PAD = keys
 end
-local PAD = padKeys()
 
 local function drawRight()
+  placePad()
+  local big = Platform.mobile
+  local f, dy = big and Fonts.small or Fonts.tiny, KEY_H / 2 - (big and 9 or 7)
   for _, k in ipairs(PAD) do
     local on = k.notes and notesOn
     love.graphics.setColor(on and Ui.C.accent or Ui.C.white)
-    love.graphics.rectangle("fill", k.x, k.y, k.w, S.KEY_H, 5)
+    love.graphics.rectangle("fill", k.x, k.y, k.w, KEY_H, 5)
     if not on then
       love.graphics.setColor(Ui.C.line)
-      love.graphics.rectangle("line", k.x + 0.5, k.y + 0.5, k.w - 1, S.KEY_H - 1, 5)
+      love.graphics.rectangle("line", k.x + 0.5, k.y + 0.5, k.w - 1, KEY_H - 1, 5)
     end
     if k.notes then
-      Ui.text(notesOn and "NOTES ON" or "NOTES", k.x, k.y + 16, on and Ui.C.white or Ui.C.ink, Fonts.tiny, "center", k.w)
+      Ui.text(notesOn and "NOTES ON" or "NOTES", k.x, k.y + dy, on and Ui.C.white or Ui.C.ink, f, "center", k.w)
     elseif k.d == 0 then
-      Ui.text("ERASE", k.x, k.y + 16, Ui.C.ink, Fonts.tiny, "center", k.w)
+      Ui.text("ERASE", k.x, k.y + dy, Ui.C.ink, f, "center", k.w)
     else
       local left = g and 9 - Logic.count(g.s.cells, k.d) or 9
-      Dot.drawCentered(tostring(k.d), k.x + k.w / 2 - 8, k.y + 13, 3, left > 0 and Ui.C.ink or Ui.C.line)
+      Dot.drawCentered(tostring(k.d), k.x + k.w / 2 - 8, k.y + KEY_H / 2 - (big and 14 or 10), big and 4 or 3, left > 0 and Ui.C.ink or Ui.C.line)
       if left > 0 then Ui.text(tostring(left), k.x + k.w - 24, k.y + 4, Ui.C.mid, Fonts.tiny, "right", 18) end
     end
   end
-  if not Screen.portrait then
+  if not Screen.portrait and not big then
     Ui.text("THE SMALL NUMBER IS\nHOW MANY ARE LEFT", W - S.SIDE_W + 1, 252, Ui.C.mid, Fonts.tiny, "center", 228)
   end
 end
@@ -566,8 +574,9 @@ function M.mousepressed(x, y, button)
   end
   local k = lay.right.k or 1
   local rx, ry = (px - lay.right.x) / k, (py - lay.right.y) / k
+  placePad()
   for _, key in ipairs(PAD) do
-    if rx >= key.x and rx < key.x + key.w and ry >= key.y and ry < key.y + S.KEY_H then
+    if rx >= key.x and rx < key.x + key.w and ry >= key.y and ry < key.y + KEY_H then
       if key.notes then toggleNotes() else digit(key.d) end
       return
     end

@@ -79,9 +79,9 @@ local function shownSize()
   return lv.cols, lv.rows
 end
 
--- In verticale sotto il campo stanno solo i contatori (220 px):
+-- In verticale sotto il campo stanno solo i contatori (240 px):
 -- i promemoria dei tasti sono già nella legenda in basso
-local TALL_SIDE_H = 220
+local TALL_SIDE_H = 240
 
 local function layout()
   local c, r = shownSize()
@@ -440,7 +440,7 @@ local function drawRight()
     best and string.format("REC %.1f S", best) or "REC ---")
   if board.state == "won" and isRecord then chipCentered("NEW RECORD", right, 160, true) end
   if board.state ~= "play" and mode ~= "demo" then
-    Ui.text("ENTER / CLICK\nNEW GAME", right - 70, 200, Ui.C.mid, Fonts.tiny, "center", 140)
+    Ui.text(Platform.touch and "TAP\nNEW GAME" or "ENTER / CLICK\nNEW GAME", right - 70, 200, Ui.C.mid, Fonts.tiny, "center", 140)
   end
 end
 

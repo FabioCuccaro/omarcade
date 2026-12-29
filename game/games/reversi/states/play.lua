@@ -450,7 +450,7 @@ local function drawOverlay()
       end
     end
     if mode ~= "demo" then
-      Ui.text("ENTER / TAP  NEW GAME  ·  ESC  MENU", BX, BY + 208, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", BOARD_PX)
+      Ui.text(Ui.again(), BX, BY + 208, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", BOARD_PX)
     end
   end
 end
@@ -516,7 +516,7 @@ local function drawSide(side)
   if isHuman(side) and (side == DARK or mode == "2p") then
     local help = side == DARK and (Platform.touch and "TAP A DOT TO PREVIEW\nTAP AGAIN TO PLACE"
       or "CLICK A DOT TO PLACE A DISC\nARROWS + ENTER · TAB NEXT")
-      or "NO MOVES? YOU PASS\nP PAUSE · ESC MENU"
+      or (Platform.touch and "NO MOVES? YOU PASS" or "NO MOVES? YOU PASS\nP PAUSE · ESC MENU")
     Ui.text(help, cx - 110, H - 46, Ui.C.mid, Fonts.tiny, "center", 220)
   end
 end

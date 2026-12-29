@@ -38,6 +38,7 @@ local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
 local Theme        = require("core.theme")
 local Dot          = require("core.dotfont")
+local L            = require("core.layout")
 
 local M = {}
 
@@ -70,10 +71,23 @@ end
 -- Le pagine: le sezioni riempiono una colonna dopo l'altra
 -- (2 colonne in orizzontale se c'è posto, 1 in verticale).
 -- ---------------------------------------------------------
+-- Sul telefono i tasti in fondo sono più alti
+local function barH() return L.PHONE and 56 or BAR_H end
+
+-- Telefono dritto: una colonna sola, quindi si ingrandisce tutto
+-- finché il testo riempie la larghezza (zoom)
+local function zoom()
+  if not (L.PHONE and Screen.portrait) then return 1 end
+  local _, _, fw = Screen.field()
+  return math.max(1, (fw - 28) / (M.TEXT_W + 12))
+end
+
 local function geometry()
+  local k = zoom()
   local fx, fy, fw, fh = Screen.field()
+  fx, fy, fw, fh = fx / k, fy / k, fw / k, fh / k
   local cols = (fw >= 2 * M.TEXT_W + 72) and 2 or 1
-  local colH = fh - TOP - BAR_H - 16
+  local colH = fh - TOP - barH() - 16
   return fx, fy, fw, fh, cols, colH
 end
 
@@ -193,6 +207,10 @@ function M.draw()
   if not game then return end
   paginate()
   local fx, fy, fw, fh, cols = geometry()
+  local k = zoom()
+  love.graphics.push()
+  love.graphics.scale(k)
+  Fonts.use(Screen.scale * k)
   love.graphics.setColor(Ui.C.panel)
   love.graphics.rectangle("fill", fx, fy, fw, fh, 6)
 
@@ -224,21 +242,24 @@ function M.draw()
 
   -- In fondo:  [◀]  1/2  [▶]          [CLOSE]
   rects = {}
-  local by = fy + fh - BAR_H - 6
-  local bh = 34
+  local by = fy + fh - barH() - 6
+  local bh = barH() - 10
+  local ty = by + bh / 2 - 9
   local n = #pages
   local mid = fx + fw / 2
   if n > 1 then
     local x = mid - 148
-    arrow("prev", x, by, 44, bh, -1, page > 1)
-    Ui.text(string.format("%d / %d", page, n), x + 44, by + 8, Ui.C.ink, Fonts.small, "center", 72)
-    arrow("next", x + 116, by, 44, bh, 1, page < n)
-    local ink = button("close", x + 176, by, 120, bh, nil, true)
-    Ui.text("CLOSE", x + 176, by + 8, ink, Fonts.small, "center", 120)
+    arrow("prev", x - 20, by, 64, bh, -1, page > 1)
+    Ui.text(string.format("%d / %d", page, n), x + 44, ty, Ui.C.ink, Fonts.small, "center", 72)
+    arrow("next", x + 116, by, 64, bh, 1, page < n)
+    local ink = button("close", x + 196, by, 120, bh, nil, true)
+    Ui.text("CLOSE", x + 196, ty, ink, Fonts.small, "center", 120)
   else
     local ink = button("close", mid - 70, by, 140, bh, nil, true)
-    Ui.text("CLOSE", mid - 70, by + 8, ink, Fonts.small, "center", 140)
+    Ui.text("CLOSE", mid - 70, ty, ink, Fonts.small, "center", 140)
   end
+  love.graphics.pop()
+  Fonts.use(Screen.scale)
 end
 
 -- ---------------------------------------------------------
@@ -258,6 +279,8 @@ function M.keypressed(key)
 end
 
 local function hit(x, y)
+  local k = zoom()
+  x, y = x / k, y / k
   for _, r in ipairs(rects) do
     if x >= r.x and x < r.x + r.w and y >= r.y and y < r.y + r.h then return r.id end
   end

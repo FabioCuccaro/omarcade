@@ -360,7 +360,7 @@ local function drawLeft()
   Ui.text(string.format("HITS %d%%", acc), cx - 100, y + 22, Ui.C.mid, Fonts.tiny, "center", 200)
 
   if not Screen.portrait then
-    local help = mode == "demo" and "THE COMPUTER IS PLAYING\nP PAUSE · ESC MENU"
+    local help = mode == "demo" and Ui.demoHelp()
       or (Platform.touch and "DRAG TO MOVE · HOLD TO FIRE"
       or "←/→ OR MOUSE MOVE\nSPACE FIRE · P PAUSE")
     Ui.text(help, cx - 115, H - 46, Ui.C.mid, Fonts.tiny, "center", 230)

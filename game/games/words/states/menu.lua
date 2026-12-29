@@ -11,6 +11,7 @@ local Registry         = require("games.words.registry")
 local PlatformRegistry = require("core.registry")
 local StateManager     = require("core.state_manager")
 local Rules            = require("core.rules")
+local PhoneMenu        = require("core.phonemenu")
 local L                = require("core.layout")
 local Fonts            = require("core.fonts")
 local Screen           = require("core.screen")
@@ -194,5 +195,26 @@ function M.mousepressed(x, y, button, istouch)
     choose(i)
   end
 end
+
+-- Sul telefono: pulsanti grandi (core/phonemenu.lua)
+PhoneMenu.attach(M, {
+  title = "WORDS",
+  tagline = function() return Theme.words("{EXACT} = RIGHT PLACE · {PRESENT} = WRONG PLACE · GREY = NOT IN THE WORD") end,
+  items = ITEMS, choose = choose,
+  modes = PhoneMenu.names(S.LEVELS), mode = function() return level end, setMode = setLevel,
+  cells = function()
+    local lv = S.LEVELS[level]
+    local st = Scores.stats[lv.id]
+    return { { "WON", st.won .. " / " .. st.played }, { "STREAK", st.streak }, { "BEST STREAK", st.best },
+      Scores.current[lv.id] and { "GAME", "IN PROGRESS" } or { "TRIES", lv.tries } }
+  end,
+  artW = 240, artH = 44,
+  art = function()
+    local Tiles = require("games.words.tiles")
+    local word, marks = "words", { "exact", "present", "absent", "exact", "present" }
+    local t = (Ui.time / 0.3) % 14
+    for i = 1, 5 do Tiles.tile(word:sub(i, i), t > i and marks[i] or nil, -112 + (i - 1) * 46, -20, 40) end
+  end,
+})
 
 return M

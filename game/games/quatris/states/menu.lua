@@ -11,6 +11,7 @@ local Registry         = require("games.quatris.registry")
 local PlatformRegistry = require("core.registry")   -- per tornare al launcher
 local StateManager     = require("core.state_manager")
 local Rules            = require("core.rules")
+local PhoneMenu        = require("core.phonemenu")
 local L                = require("core.layout")
 local Fonts            = require("core.fonts")
 local Screen           = require("core.screen")
@@ -228,5 +229,25 @@ function M.mousepressed(x, y, button, istouch)
     choose(i)
   end
 end
+
+-- Sul telefono: pulsanti grandi (core/phonemenu.lua)
+PhoneMenu.attach(M, {
+  title = "QUATRIS",
+  tagline = "MOVE · ROTATE · CLEAR LINES · FOUR AT ONCE IS A QUATRIS",
+  items = ITEMS, choose = choose,
+  stepper = {
+    name = function() return string.format("START LEVEL %02d", startLevel) end,
+    can = function() return true end,
+    step = changeLevel,
+  },
+  cells = function()
+    return { { "BEST", Scores.best }, { "LINES", Scores.lines }, { "LEVEL", Scores.level } }
+  end,
+  artW = 210, artH = 40,
+  art = function()
+    love.graphics.scale(0.68)
+    drawPieces(0, -8)
+  end,
+})
 
 return M

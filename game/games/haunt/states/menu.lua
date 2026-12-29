@@ -10,6 +10,7 @@ local Registry         = require("games.haunt.registry")
 local PlatformRegistry = require("core.registry")   -- per tornare al launcher
 local StateManager     = require("core.state_manager")
 local Rules            = require("core.rules")
+local PhoneMenu        = require("core.phonemenu")
 local L                = require("core.layout")
 local Fonts            = require("core.fonts")
 local Screen           = require("core.screen")
@@ -206,5 +207,22 @@ function M.mousepressed(x, y, button, istouch)
     choose(i)
   end
 end
+
+-- Sul telefono: pulsanti grandi (core/phonemenu.lua)
+PhoneMenu.attach(M, {
+  title = "HAUNT",
+  tagline = "COLLECT EVERY SPARK · FOUR GHOSTS, FOUR MINDS · BATTERIES SCARE THEM",
+  items = ITEMS, choose = choose,
+  modes = PhoneMenu.names(S.SPEEDS), mode = function() return level end, setMode = setLevel,
+  cells = function()
+    local st = Scores.stats[S.SPEEDS[level].id]
+    return { { "BEST", st.best }, { "TOP HOUSE", st.stage > 0 and st.stage or "--" }, { "PLAYED", st.played } }
+  end,
+  artW = 170, artH = 44,
+  art = function()
+    love.graphics.translate(-W / 2, -48)
+    drawDecor(-38)
+  end,
+})
 
 return M

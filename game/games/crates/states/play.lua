@@ -386,7 +386,7 @@ local function drawLeft()
     love.graphics.circle("fill", cx + (k - (n + 1) / 2) * 16, 124, 5, 16)
   end
   if not Screen.portrait then
-    local help = mode == "demo" and "THE COMPUTER IS PLAYING\nP PAUSE · ESC MENU"
+    local help = mode == "demo" and Ui.demoHelp()
       or (Platform.touch and "TAP A FLOOR TILE TO WALK\nTAP A CRATE TO PUSH · SWIPE STEP"
       or "ARROWS / WASD  MOVE\nU UNDO · Y REDO · R RESET\nCLICK A TILE TO WALK")
     Ui.text(help, cx - 100, H - 64, Ui.C.mid, Fonts.tiny, "center", 200)

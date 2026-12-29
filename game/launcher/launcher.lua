@@ -97,7 +97,7 @@ local function relayoutTall(px, py, fw, fh)
   ZOOM = 1
   CARD_W = fw - 2 * 16
   local free = fh - 24 - TITLE_H - DOTS_H - (ROWS - 1) * GAP
-  CARD_H = math.floor(math.max(76, math.min(catScreen() and 140 or 104, free / ROWS)))
+  CARD_H = math.floor(math.max(76, math.min(catScreen() and 140 or (Platform.mobile and 122 or 104), free / ROWS)))
   GRID_W = CARD_W
   GRID_H = ROWS * CARD_H + (ROWS - 1) * GAP
   GRID_Y = TOP + TITLE_H
@@ -321,8 +321,9 @@ function M.update(dt)
     elseif not TALL and math.abs(dx) >= SWIPE and math.abs(dx) > math.abs(dy) then
       turnPage(dx < 0 and 1 or -1)
     elseif press.slot and cardAt(mx, my) == press.slot then
-      -- col dito: il primo tocco sceglie la cartuccia, il secondo la apre
-      if press.touch and press.was ~= press.slot then
+      -- col dito: il primo tocco sceglie la cartuccia, il secondo la
+      -- apre (sul telefono le schede sono grandi: basta un tocco)
+      if press.touch and press.was ~= press.slot and not Platform.mobile then
         selected = press.slot
         Sfx.play("move")
       else
@@ -387,8 +388,8 @@ local function drawCard(i, x, y)
       local my = y + (CARD_H - 62) / 2
       Ui.text(string.format("%02d", i), tx, my, active and Ui.C.accent or Ui.C.mid, Fonts.tiny)
       Ui.text(game.title, tx, my + 18, Ui.C.ink, titleFont)
-      Ui.text(game.info, tx, my + 44, Ui.C.mid, Fonts.tiny)
-      if active then
+      Ui.text(game.info, tx, my + 44, Ui.C.mid, Platform.mobile and Fonts.small or Fonts.tiny)
+      if active and not Platform.mobile then
         local text = (Platform.touch and "TAP  " or "ENTER  ") .. (cat and "PLAY" or "OPEN")
         local w = Fonts.width(Fonts.tiny, text) + 16
         Ui.chip(text, x + CARD_W - w - 12, y + (CARD_H - 24) / 2, true, 24)
@@ -396,8 +397,8 @@ local function drawCard(i, x, y)
     else
       Ui.text(game.title, tx, y + 34, Ui.C.ink, titleFont)
       Ui.text(game.info, tx, y + 60, Ui.C.mid, Fonts.tiny)
-      Ui.chip(active and ((Platform.touch and "TAP  " or "ENTER  ") .. (cat and "PLAY" or "OPEN")) or "READY",
-        tx, y + CARD_H - 30, active)
+      if not Platform.mobile then Ui.chip(active and ((Platform.touch and "TAP  " or "ENTER  ") .. (cat and "PLAY" or "OPEN")) or "READY",
+        tx, y + CARD_H - 30, active) end
     end
   else
     -- Slot libero: una crocetta al centro e la scritta

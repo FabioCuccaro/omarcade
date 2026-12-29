@@ -10,6 +10,7 @@ local Registry         = require("games.solitaire.registry")
 local PlatformRegistry = require("core.registry")   -- per tornare al launcher
 local StateManager     = require("core.state_manager")
 local Rules            = require("core.rules")
+local PhoneMenu        = require("core.phonemenu")
 local L                = require("core.layout")
 local Fonts            = require("core.fonts")
 local Screen           = require("core.screen")
@@ -213,5 +214,20 @@ function M.mousepressed(x, y, button, istouch)
     choose(i)
   end
 end
+
+-- Sul telefono: pulsanti grandi (core/phonemenu.lua)
+PhoneMenu.attach(M, {
+  title = "SOLITAIRE",
+  tagline = function() return Theme.words("BUILD FOUR PILES FROM ACE TO KING · {CARD} AND BLACK TAKE TURNS DOWN THE COLUMNS") end,
+  items = ITEMS, choose = choose,
+  modes = PhoneMenu.names(S.DRAWS), mode = function() return draw end, setMode = setDraw,
+  cells = function()
+    local st = Scores.stats[S.DRAWS[draw].id]
+    return { { "WON", st.won .. " / " .. st.played }, { "STREAK", st.streak },
+      { "BEST TIME", st.won > 0 and Scores.clock(st.time) or "--" }, { "FEWEST MOVES", st.won > 0 and st.moves or "--" } }
+  end,
+  artW = 160, artH = 72,
+  art = function() Cards.fan({ DECOR[1][1], DECOR[1][2], DECOR[2][1], DECOR[2][2] }) end,
+})
 
 return M

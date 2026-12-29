@@ -9,6 +9,7 @@ local Registry         = require("games.mines.registry")
 local PlatformRegistry = require("core.registry")   -- per tornare al launcher
 local StateManager     = require("core.state_manager")
 local Rules            = require("core.rules")
+local PhoneMenu        = require("core.phonemenu")
 local L                = require("core.layout")
 local Fonts            = require("core.fonts")
 local Screen           = require("core.screen")
@@ -178,5 +179,28 @@ function M.mousepressed(x, y, button, istouch)
     choose(i)
   end
 end
+
+-- Sul telefono: pulsanti grandi (core/phonemenu.lua)
+PhoneMenu.attach(M, {
+  title = "MINESWEEPER",
+  tagline = "CLEAR EVERY CELL WITHOUT MINES · THE FIRST TAP IS ALWAYS SAFE",
+  items = ITEMS, choose = choose,
+  cells = function()
+    local out = {}
+    for i, lv in ipairs(S.LEVELS) do
+      local best = Scores.best[lv.id]
+      out[i] = { lv.name .. " BEST", best and string.format("%.1f S", best) or "--" }
+    end
+    return out
+  end,
+  artW = 140, artH = 44,
+  art = function()
+    Tiles.closed(-64, -20, 40)
+    Tiles.flag(-64, -20, 40, math.min(1, (Ui.time % 3) * 2))
+    Tiles.closed(-20, -20, 40)
+    Tiles.open(24, -20, 40, Ui.C.accent)
+    Tiles.mine(24, -20, 40)
+  end,
+})
 
 return M

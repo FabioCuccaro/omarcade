@@ -24,6 +24,10 @@ return CardMenu.new({
     if b("won") == 0 then return first, b("played") > 0 and "NO WINS YET" or "NO GAMES YET" end
     return first, string.format("BEST TIME %s   FEWEST MOVES %d", Scores.clock(b("time")), b("moves"))
   end,
+  cells = function()
+    return { { "WON", b("won") .. " / " .. b("played") }, { "STREAK", b("streak") },
+      { "BEST TIME", b("won") > 0 and Scores.clock(b("time")) or "--" }, { "FEWEST MOVES", b("won") > 0 and b("moves") or "--" } }
+  end,
   knob = function()
     local p = b("played")
     return { p > 0 and b("won") / p or 0, "white", "WON", p > 0 and string.format("%d%%", math.floor(100 * b("won") / p + 0.5)) or "--" }

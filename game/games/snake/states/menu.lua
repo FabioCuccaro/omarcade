@@ -9,6 +9,7 @@ local Registry         = require("games.snake.registry")
 local PlatformRegistry = require("core.registry")   -- per tornare al launcher
 local StateManager     = require("core.state_manager")
 local Rules            = require("core.rules")
+local PhoneMenu        = require("core.phonemenu")
 local L                = require("core.layout")
 local Fonts            = require("core.fonts")
 local Screen           = require("core.screen")
@@ -180,5 +181,18 @@ function M.mousepressed(x, y, button, istouch)
     choose(i)
   end
 end
+
+-- Sul telefono: pulsanti grandi (core/phonemenu.lua)
+PhoneMenu.attach(M, {
+  title = "SNAKE",
+  tagline = "EAT · GROW · DON'T BITE YOURSELF · FASTER EVERY 5 FOOD",
+  items = ITEMS, choose = choose,
+  cells = function()
+    return { { "WALLS BEST", Scores.best.walls }, { "WRAP BEST", Scores.best.wrap },
+      { "WALLS LENGTH", Scores.len.walls }, { "WRAP LENGTH", Scores.len.wrap } }
+  end,
+  artW = 200, artH = 24,
+  art = function() drawCrawler(-96, -4, 192) end,
+})
 
 return M

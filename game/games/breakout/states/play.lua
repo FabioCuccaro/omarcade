@@ -358,7 +358,7 @@ local function drawField()
       local st = Scores.stats[speedInfo().id]
       Ui.text(isRecord and "NEW RECORD" or string.format("BEST %06d", st.best),
         0, 198, Ui.alpha(isRecord and Ui.C.accent or Ui.C.mid, a), Fonts.tiny, "center", FW)
-      Ui.text("ENTER / TAP  NEW GAME  ·  ESC  MENU", 0, 226, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", FW)
+      Ui.text(Ui.again(), 0, 226, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", FW)
     end
   elseif toast then
     local a = math.min(1, toast.t / 0.25)
@@ -387,7 +387,7 @@ local function drawLeft()
   Ui.text(string.format("x%d  ·  %02d HITS", mult, g.combo), cx - 100, 142, Ui.C.ink, Fonts.small, "center", 200)
 
   if not Screen.portrait then
-    local help = mode == "demo" and "THE COMPUTER IS PLAYING\nP PAUSE · ESC MENU"
+    local help = mode == "demo" and Ui.demoHelp()
       or (Platform.touch and "DRAG TO MOVE THE PADDLE\nLIFT TO LAUNCH"
       or "←/→ OR MOUSE MOVE THE PADDLE\nSPACE LAUNCH · P PAUSE")
     Ui.text(help, cx - 115, H - 46, Ui.C.mid, Fonts.tiny, "center", 230)

@@ -496,7 +496,7 @@ local function drawOverlay()
       end
     end
     if mode ~= "demo" then
-      Ui.text("ENTER / TAP  NEW GAME  ·  ESC  MENU", BX, BY + 182, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", BOARD_W)
+      Ui.text(Ui.again(), BX, BY + 182, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", BOARD_W)
     end
     love.graphics.pop()
     drawWinLine()
@@ -550,8 +550,8 @@ local function drawSide(side)
 
   -- Aiuto in basso, solo per chi gioca con le mani
   if isHuman(side) and (side == DARK or mode == "2p") then
-    local help = side == DARK and "TAP A COLUMN TO DROP\n← → CHOOSE · ENTER DROP"
-      or "1-7 DROP AT ONCE\nP PAUSE · ESC MENU"
+    local help = side == DARK and (Platform.touch and "TAP A COLUMN TO DROP" or "TAP A COLUMN TO DROP\n← → CHOOSE · ENTER DROP")
+      or (Platform.touch and "TAP A COLUMN TO DROP" or "1-7 DROP AT ONCE\nP PAUSE · ESC MENU")
     if Platform.touch then
       help = side == DARK and "TAP A COLUMN TO DROP" or "PAUSE  TOP BAR"
     end

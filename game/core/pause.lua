@@ -21,6 +21,7 @@
 -- i pulsanti sono grandi e la pausa stessa protegge dagli sbagli.
 -- =========================================================
 
+local L      = require("core.layout")
 local Screen = require("core.screen")
 local Fonts  = require("core.fonts")
 local Sfx    = require("core.sfx")
@@ -47,6 +48,8 @@ local GAP = 10
 -- in orizzontale: 4 righe + titolo devono stare in 360 px)
 local function buttonH()
   local _, _, _, fh = Screen.field()
+  -- telefono: alti quanto permette lo schermo
+  if L.PHONE then return math.min(68, (fh - 32 - 102 - (ROWS - 1) * GAP) / ROWS) end
   return fh < 420 and 46 or 56
 end
 
@@ -66,7 +69,7 @@ end
 -- ---------------------------------------------------------
 local function block()
   local fx, fy, fw, fh = Screen.field()
-  local bw = math.min(fw - 48, 360)
+  local bw = math.min(fw - 48, L.PHONE and 440 or 360)
   local blockH = 70 + 32 + ROWS * (buttonH() + GAP) - GAP
   local center = Screen.portrait and (fy + fh * 0.55) or (fy + fh / 2)
   local top = math.max(fy + 16, math.floor(center - blockH / 2))
@@ -105,7 +108,7 @@ function M.draw(info)
 
   local x, y, w = block()
   Dot.drawCentered("PAUSED", x + w / 2, y, 6, Ui.C.ink, Ui.C.ghost)
-  if info then Ui.text(info, x - 40, y + 56, Ui.C.mid, Fonts.tiny, "center", w + 80) end
+  if info then Ui.text(info, x - 40, y + 56, Ui.C.mid, L.PHONE and Fonts.small or Fonts.tiny, "center", w + 80) end
 
   rects = {}
   local BUTTON_H = buttonH()
@@ -120,7 +123,7 @@ function M.draw(info)
       love.graphics.setColor(Ui.C.line)
       love.graphics.rectangle("line", bx + 0.5, by + 0.5, bw - 1, BUTTON_H - 1, 6)
     end
-    local font = (i == 1) and Fonts.bold or Fonts.small
+    local font = (i == 1 or L.PHONE) and Fonts.bold or Fonts.small
     local th = font:getHeight() / Fonts.scale
     Ui.text(item.text, bx, by + (BUTTON_H - th) / 2, on and Ui.C.white or Ui.C.ink, font, "center", bw)
     rects[i] = { x = bx, y = by, w = bw, h = BUTTON_H }

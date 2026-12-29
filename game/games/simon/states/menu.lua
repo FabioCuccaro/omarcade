@@ -10,6 +10,7 @@ local Registry         = require("games.simon.registry")
 local PlatformRegistry = require("core.registry")   -- per tornare al launcher
 local StateManager     = require("core.state_manager")
 local Rules            = require("core.rules")
+local PhoneMenu        = require("core.phonemenu")
 local L                = require("core.layout")
 local Fonts            = require("core.fonts")
 local Screen           = require("core.screen")
@@ -212,5 +213,22 @@ function M.mousepressed(x, y, button, istouch)
     choose(i)
   end
 end
+
+-- Sul telefono: pulsanti grandi (core/phonemenu.lua)
+PhoneMenu.attach(M, {
+  title = "SIMON",
+  tagline = "LISTEN · WATCH THE PADS · PLAY THEM BACK IN ORDER · ONE MORE NOTE EVERY ROUND",
+  items = ITEMS, choose = choose,
+  modes = PhoneMenu.names(S.SPEEDS), mode = function() return speed end, setMode = setSpeed,
+  cells = function()
+    local id = S.SPEEDS[speed].id
+    return { { "LONGEST", Scores.best[id] }, { "PLAYED", Scores.played[id] } }
+  end,
+  artW = 150, artH = 40,
+  art = function()
+    love.graphics.translate(-W / 2, -43)
+    drawDecor(-72)
+  end,
+})
 
 return M

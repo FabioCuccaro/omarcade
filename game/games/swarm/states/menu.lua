@@ -42,6 +42,10 @@ return CardMenu.new({
     return string.format("WON %d OF %d  ·  STARS %d/3", wins, games, get(map, "stars")),
       string.format("BEST WAVE %02d OF %d", wave, #S.WAVES)
   end,
+  cells = function(map)
+    return { { "WON", get(map, "wins") .. " / " .. get(map, "games") }, { "STARS", get(map, "stars") .. " / 3" },
+      { "BEST WAVE", get(map, "wave") > 0 and get(map, "wave") .. " / " .. #S.WAVES or "--" } }
+  end,
   knob = function(map)
     return { get(map, "stars") / 3, "white", "STARS", get(map, "stars") .. "/3" }
   end,

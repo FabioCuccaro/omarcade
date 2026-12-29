@@ -396,7 +396,7 @@ local function drawOverlay()
     Ui.text(string.format("%d POINTS · LENGTH %d", game.score, #game.snake),
       BX, cy + 18, Ui.alpha(Ui.C.ink, a), Fonts.small, "center", BW)
     if mode ~= "demo" then
-      Ui.text("ENTER / TAP NEW GAME · ESC MENU", BX, cy + 44, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", BW)
+      Ui.text(Ui.again(), BX, cy + 44, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", BW)
     end
   elseif levelFlash > 0 then
     local a = math.min(1, levelFlash / 0.4)

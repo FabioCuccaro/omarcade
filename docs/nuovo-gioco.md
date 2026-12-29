@@ -90,9 +90,10 @@ Uno stato che sul telefono funziona solo in orizzontale (es. il solitario, che n
 verticale) mette `landscape = true`: entrandoci `main.lua` blocca il telefono in orizzontale,
 uscendo torna la scelta di GRAPHICS > ORIENTATION. Sul PC non cambia nulla.
 
-Se in orizzontale sul telefono serve più spazio, lo stato può mettere anche `table = true`: spariscono
-manopole e legenda e il display arriva quasi ai bordi (`L.TABLE` è vero; `Ui.footer` non disegna
-nulla). Senza fondo non c'è il pulsante BACK: serve una pillola in alto (PAUSE o MENU).
+Sul telefono manopole e legenda non ci sono: `Ui.footer` disegna solo il pulsante BACK nella barra in
+alto e il display arriva quasi ai bordi (`L.PHONE` è vero). Il volume sta in GRAPHICS e in PAUSE >
+OPTIONS. Un gioco che si adatta da solo a un display più grande (928x480) può mettere `table = true`
+(`L.TABLE`): lì BACK non c'è, serve una pillola in alto (PAUSE o MENU).
 
 ## 4. Gli stati
 
@@ -106,8 +107,10 @@ chiama solo quelle presenti; `update` riceve sempre il passo fisso di 1/60 s.
   `mousepressed(x, y, 1, istouch)`). Niente tasto destro né tasti come `P` o `R` senza
   un'alternativa: pillola toccabile in alto (`Ui.chipAt`), tocco lungo, swipe. Per sapere se il
   dito è ancora giù usa `Screen.down()` e `Screen.mouse()`; il terzo argomento di `Ui.footer`
-  (`{ { "SWIPE", "MOVE" } }`) è la legenda dei gesti. Nei menu usa `Ui.firstTap` (primo tocco
-  sceglie, secondo conferma); con `Esc` a metà partita metti in pausa (sul telefono) oppure usa
+  (`{ { "SWIPE", "MOVE" } }`) è la legenda dei gesti. Pulsanti e
+  tasti da toccare almeno 45-50 unità della tela. Il **menu** sul telefono è lo stesso per tutti
+  (`core/phonemenu.lua`: pulsanti grandi, un tocco solo): `core/cardmenu.lua` e `core/levelmenu.lua` lo
+  usano già (campo `cells` per i record), un menu fatto a mano chiama `PhoneMenu.attach` in fondo. Con `Esc` a metà partita metti in pausa (sul telefono) oppure usa
   `Ui.backAgain(inCorso)`. Vedi [Android](android.md).
 - Per un gioco a griglia usa `core/arrange.lua`: sceglie da solo il modo con la griglia più grande.
 - Per un gioco da tavolo (dama, Reversi...) parti da Checkers: `core/board.lua` (le caselle),

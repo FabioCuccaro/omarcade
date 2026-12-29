@@ -10,6 +10,7 @@ local Registry         = require("games.invaders.registry")
 local PlatformRegistry = require("core.registry")   -- per tornare al launcher
 local StateManager     = require("core.state_manager")
 local Rules            = require("core.rules")
+local PhoneMenu        = require("core.phonemenu")
 local L                = require("core.layout")
 local Fonts            = require("core.fonts")
 local Screen           = require("core.screen")
@@ -208,5 +209,22 @@ function M.mousepressed(x, y, button, istouch)
     choose(i)
   end
 end
+
+-- Sul telefono: pulsanti grandi (core/phonemenu.lua)
+PhoneMenu.attach(M, {
+  title = "INVADERS",
+  tagline = "STOP EVERY WAVE BEFORE IT LANDS · HIDE BEHIND THE SHIELDS · HIT THE SAUCER",
+  items = ITEMS, choose = choose,
+  modes = PhoneMenu.names(S.SPEEDS), mode = function() return level end, setMode = setLevel,
+  cells = function()
+    local st = Scores.stats[S.SPEEDS[level].id]
+    return { { "BEST", st.best }, { "TOP WAVE", st.stage > 0 and st.stage or "--" }, { "PLAYED", st.played } }
+  end,
+  artW = 100, artH = 56,
+  art = function()
+    love.graphics.translate(-W / 2 - 4, -52)
+    drawDecor(-42)
+  end,
+})
 
 return M

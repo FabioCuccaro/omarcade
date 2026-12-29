@@ -63,10 +63,11 @@ function M.key(label, mark, x, y, w, h, a, pressed)
   love.graphics.rectangle("line", x + 0.5, y + 0.5, w - 1, h - 1, 4)
   love.graphics.setLineWidth(1)
   if #label == 1 then
-    Dot.drawCentered(label, x + w / 2, y + (h - 14) / 2, 2, Ui.alpha(ink, a))
+    local pitch = h > 60 and 4 or 2          -- tasti grandi sul telefono
+    Dot.drawCentered(label, x + w / 2, y + (h - 7 * pitch) / 2, pitch, Ui.alpha(ink, a))
   else
     local Fonts = require("core.fonts")
-    local f, k = Fonts.tiny, Fonts.scale
+    local f, k = h > 60 and Fonts.bold or Fonts.tiny, Fonts.scale
     -- nel tema classico ENTER è troppo largo per il tasto: si stringe
     local sx = Theme.classic and math.min(1, (w - 8) / Fonts.width(f, label)) or nil
     if sx then
@@ -74,7 +75,7 @@ function M.key(label, mark, x, y, w, h, a, pressed)
       love.graphics.setColor(Ui.alpha(ink, a))
       love.graphics.print(label, x + (w - Fonts.width(f, label) * sx) / 2, y + h / 2 - 7, 0, sx / k, 1 / k)
     else
-      Ui.text(label, x, y + h / 2 - 6, Ui.alpha(ink, a), f, "center", w)
+      Ui.text(label, x, y + h / 2 - (h > 60 and 10 or 6), Ui.alpha(ink, a), f, "center", w)
     end
   end
 end
