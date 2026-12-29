@@ -17,6 +17,9 @@
 -- In verticale (telefono dritto) il blocco prende la larghezza del
 -- display: righe più alte da toccare, valore a destra, e la
 -- spiegazione della riga scelta sotto la lista.
+--
+-- Sul telefono (drawPhone) ogni opzione è una scheda con due frecce
+-- grandi, e c'è anche il VOLUME: lì non esiste la manopola VOL.
 -- =========================================================
 
 local Registry     = require("core.registry")
@@ -28,6 +31,7 @@ local Ui           = require("core.ui")
 local Dot          = require("core.dotfont")
 local Display      = require("core.display")
 local Platform     = require("core.platform")
+local PhoneMenu    = require("core.phonemenu")
 
 local M = {}
 M.portrait = true
@@ -66,7 +70,10 @@ function items()
     list[#list + 1] = { id = "orientation", tag = "ORIENTATION", value = Display.label("orientation"),
       text = "Follow the phone, or lock it" }
   end
-  if not mobile then
+  if mobile then
+    list[#list + 1] = { id = "volume", tag = "VOLUME", value = string.format("%02d", Sfx.volume),
+      text = "Sounds of the games", change = function(d) Sfx.setVolume(Sfx.volume + d) end }
+  else
     list[#list + 1] = { id = "display", tag = "DISPLAY",
       value = love.window.getFullscreen() and "FULLSCREEN" or "WINDOW",
       text = "F11 also works everywhere" }
@@ -159,11 +166,58 @@ function M.update(dt)
   local target = listY() + (selected - 1) * rowH()
   cursorY = cursorY and cursorY + (target - cursorY) * (1 - math.exp(-dt * 18)) or target
 
+  if mobile then return end
   local mx, my = Screen.mouse()
   if mx ~= lastMouse.x or my ~= lastMouse.y then
     lastMouse.x, lastMouse.y = mx, my
     local i = rowAt(mx, my)
     if i and i ~= selected then selected = i; Sfx.play("move") end
+  end
+end
+
+-- ---------------------------------------------------------
+-- Sul telefono: schede con le frecce, su due colonne (orizzontale)
+-- o una (verticale). BACK è nella barra in alto.
+-- ---------------------------------------------------------
+local function drawPhone()
+  PhoneMenu.clearZones()
+  local list = items()
+  list[#list] = nil                       -- la voce BACK: basta il pulsante in alto
+  local fx, fy, fw, fh = Screen.field()
+  local pad, gap = 14, 10
+  local cols = Screen.portrait and 1 or 2
+  local rows = math.ceil(#list / cols)
+  local w = (fw - 2 * pad - (cols - 1) * gap) / cols
+  local h = math.min(92, (fh - 2 * pad - (rows - 1) * gap) / rows)
+  for i, item in ipairs(list) do
+    local x = fx + pad + math.floor((i - 1) / rows) * (w + gap)
+    local y = fy + pad + (i - 1) % rows * (h + gap)
+    love.graphics.setColor(Ui.C.white)
+    love.graphics.rectangle("fill", x, y, w, h, 10)
+    love.graphics.setColor(Ui.C.line)
+    love.graphics.rectangle("line", x + 0.5, y + 0.5, w - 1, h - 1, 10)
+    local wide = item.id == "reset"
+    local vw = 206                        -- frecce e valore
+    local tw = w - (wide and 28 or vw + 26)
+    PhoneMenu.text(item.tag, x + 14, y + h / 2 - 22, 19, Ui.C.ink, { bold = true, max = tw })
+    PhoneMenu.text(item.text, x + 14, y + h / 2 + 4, 13, Ui.C.mid, { max = tw })
+    if wide then
+      PhoneMenu.zone(x, y, w, h, function() choose(i, 1) end)
+    else
+      local vx, bw = x + w - vw - 6, 56
+      for _, d in ipairs({ -1, 1 }) do
+        local ax = d < 0 and vx or vx + vw - bw
+        love.graphics.setColor(Ui.C.panel)
+        love.graphics.rectangle("fill", ax, y + 6, bw, h - 12, 8)
+        local cx, cy = ax + bw / 2, y + h / 2
+        love.graphics.setColor(Ui.C.ink)
+        love.graphics.polygon("fill", cx + d * 9, cy, cx - d * 7, cy - 10, cx - d * 7, cy + 10)
+        -- metà del valore va con la sua freccia: la zona è larga il doppio
+        PhoneMenu.zone(d < 0 and vx or vx + vw / 2, y, vw / 2, h, function() choose(i, d) end)
+      end
+      PhoneMenu.text(item.value, vx + bw, y + h / 2 - 11, 18, Ui.C.accent,
+        { bold = true, align = "center", w = vw - 2 * bw, max = vw - 2 * bw - 6 })
+    end
   end
 end
 
@@ -177,6 +231,11 @@ function M.draw()
     Ui.header("OMARCADE", { { "GAMES", false }, { "UPDATES", false }, { "GRAPHICS", true } }, px, false)
   end
   Ui.panel()
+  if mobile then
+    drawPhone()
+    Ui.footer({}, { { "ESC", "BACK" } })
+    return
+  end
 
   local bx, by, bw = block()
   local fps = string.format("FPS %d · DPI SCALE %.2g", love.timer.getFPS(), love.window.getDPIScale())
@@ -267,6 +326,7 @@ function M.mousepressed(x, y, button, istouch)
   local chip = Ui.chipAt(x, y)
   if chip == 1 then back() return end
   if chip == 2 and not over then Sfx.play("select"); StateManager.switch(require("launcher.updates")) return end
+  if mobile then PhoneMenu.tap(x, y) return end
   local i = rowAt(x, y)
   if i then
     -- col dito: il primo tocco sceglie la riga, il secondo cambia il valore

@@ -56,7 +56,7 @@ local function grid()
   local aw, ah = S.AREA_W, S.AREA_H
   if Screen.portrait then
     local _, _, fw, fh = Screen.field()
-    aw, ah = fw - 2 * Arrange.PAD, fh - S.SIDE_H_TALL - 2 * Arrange.PAD
+    aw, ah = fw - 2 * Arrange.pad(), fh - S.SIDE_H_TALL - 2 * Arrange.pad()
   end
   local best
   for cols = 2, n / 2 do

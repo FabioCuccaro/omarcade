@@ -82,7 +82,7 @@ function M.draw()
   Ui.text(string.format("X  ·  DRAWS %02d  ·  O", result.draws),
     0, 230, Ui.C.mid, Fonts.tiny, "center", W)
 
-  Ui.text("ENTER  PLAY AGAIN      ESC  MENU", 0, 280, Ui.C.mid, Fonts.small, "center", W)
+  Ui.text(Ui.again("PLAY AGAIN"), 0, 280, Ui.C.mid, Fonts.small, "center", W)
 
   Arrange.pop()
 

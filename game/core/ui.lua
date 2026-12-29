@@ -62,20 +62,21 @@ end
 -- Etichetta a "pillola": riempita di arancio se attiva.
 -- Restituisce la larghezza, così si possono mettere in fila.
 -- ---------------------------------------------------------
-function M.chip(str, x, y, active, h)
-  local font = Fonts.tiny
-  local w = Fonts.width(font, str) + 16
+function M.chip(str, x, y, active, h, font, pad)
+  font, pad = font or Fonts.tiny, pad or 8
+  local w = Fonts.width(font, str) + 2 * pad
   h = h or 18
-  local ty = y + math.floor((h - 14) / 2)
+  local ty = y + math.floor((h - (font == Fonts.tiny and 14 or 18)) / 2)
+  if Theme.classic and font == Fonts.small then ty = ty + 2 end   -- (vedi M.text)
   if active then
     love.graphics.setColor(M.C.accent)
     love.graphics.rectangle("fill", x, y, w, h, h / 2)
-    M.text(str, x + 8, ty, M.C.white, font)
+    M.text(str, x + pad, ty, M.C.white, font)
   else
     love.graphics.setColor(M.C.line)
     love.graphics.setLineWidth(1)
     love.graphics.rectangle("line", x + 0.5, y + 0.5, w - 1, h - 1, h / 2)
-    M.text(str, x + 8, ty, M.C.mid, font)
+    M.text(str, x + pad, ty, M.C.mid, font)
   end
   return w
 end
@@ -114,17 +115,12 @@ end
 --   led    = true per far lampeggiare il led arancione
 -- ---------------------------------------------------------
 function M.header(title, chips, status, led)
+  if S.PHONE then return M.headerPhone(title, chips, status) end
   if Screen.portrait then return M.headerTall(title, chips, status, led) end
   -- La barra segue il display allargato: sta sempre in cima alla finestra
   local fx, fy, fw = Screen.field()
   local y = fy - 36
-  -- Telefono a tutto schermo: pillole alte per il pollice, e testo un po'
-  -- più dentro (il display arriva quasi agli angoli curvi dello schermo)
-  local chipH = 18
-  if S.TABLE then
-    chipH, fx, fw = 28, fx + 14, fw - 28
-  end
-  local ty = y + (chipH - 18) / 2
+  local chipH, ty = 18, y
   M.text(title, fx, ty - 2, M.C.ink, Fonts.bold)
 
   local x = fx + Fonts.width(Fonts.bold, title) + 20
@@ -132,7 +128,7 @@ function M.header(title, chips, status, led)
   for _, c in ipairs(chips or {}) do
     local w = M.chip(c[1], x, y, c[2], chipH)
     M.chipRects[#M.chipRects + 1] = { x = x, y = y, w = w, h = chipH, text = c[1] }
-    x = x + w + (S.TABLE and 10 or 6)
+    x = x + w + 6
   end
 
   -- Led: lampeggia una volta al secondo
@@ -144,12 +140,72 @@ function M.header(title, chips, status, led)
   M.scope(right - 170, ty - 4, 140, 26)
 
   -- Un avviso breve (M.toast) prende il posto dello stato, in arancione
-  local tw = S.TABLE and 300 or 220
+  local tw = 220
   if M.toastText and M.time < M.toastUntil then
     M.text(M.toastText, right - 180 - tw, ty + 1, M.C.accent, Fonts.tiny, "right", tw)
   elseif status then
     M.text(status, right - 180 - tw, ty + 1, M.C.mid, Fonts.tiny, "right", tw)
   end
+end
+
+-- ---------------------------------------------------------
+-- La barra sul telefono: pillole alte e scritte grandi, da toccare
+-- col pollice. A destra resta il posto del pulsante BACK, che lo
+-- disegna M.footer (è lì che ogni schermata dice se si può tornare).
+--   orizzontale: titolo, pillole, stato, BACK su una riga
+--   verticale:   titolo e stato sopra; pillole e BACK sotto
+-- ---------------------------------------------------------
+local PHONE_CHIP_H = 34
+local BACK_W = 92
+
+function M.headerPhone(title, chips, status)
+  local fx, fy, fw = Screen.field()
+  local tall = Screen.portrait
+  local h = PHONE_CHIP_H + (S.TABLE and 4 or 0)
+  local y = fy - h - 6
+  -- un po' più dentro: gli angoli dello schermo sono curvi
+  local x, right = fx + (tall and 0 or 14), fx + fw - (tall and 0 or 14)
+  local titleY = tall and fy - 78 or y + h / 2 - 11
+  M.text(title, x, titleY, M.C.ink, Fonts.bold)
+  local titleEnd = x + Fonts.width(Fonts.bold, title) + 18
+
+  -- Le pillole: se sono troppe per la riga, scritte più piccole
+  local cx = tall and x or titleEnd
+  local limit = right - BACK_W - 8
+  local font = Fonts.small
+  local pad, gap, total, n = 8, 8, 0, #(chips or {})
+  for _, c in ipairs(chips or {}) do total = total + Fonts.width(font, c[1]) end
+  if cx + total + n * 24 > limit then pad, gap = 6, 4 end       -- più strette
+  if cx + total + n * 16 > limit + 4 then font = Fonts.tiny end -- e poi più piccole
+  M.chipRects = {}
+  for _, c in ipairs(chips or {}) do
+    local w = M.chip(c[1], cx, y, c[2], h, font, pad)
+    M.chipRects[#M.chipRects + 1] = { x = cx, y = y, w = w, h = h, text = c[1] }
+    cx = cx + w + gap
+  end
+
+  -- Stato (o avviso) nello spazio che resta; se non ci sta, si salta
+  local text, color = status, M.C.mid
+  local toast = M.toastText and M.time < M.toastUntil
+  if toast then text, color = M.toastText, M.C.accent end
+  if not text then return end
+  local left = tall and titleEnd or cx + 6
+  local room = (tall and right or limit) - left
+  local f = Fonts.width(Fonts.small, text) <= room and Fonts.small or Fonts.tiny
+  if toast or Fonts.width(f, text) <= room then
+    M.text(text, left, tall and titleY + 3 or y + h / 2 - (f == Fonts.small and 9 or 7), color, f, "right", room)
+  end
+end
+
+-- BACK a destra nella barra: come il gesto "indietro" di Android
+local function phoneBack()
+  local fx, fy, fw = Screen.field()
+  local h = PHONE_CHIP_H + (S.TABLE and 4 or 0)
+  local x, y = fx + fw - (Screen.portrait and 0 or 14) - BACK_W, fy - h - 6
+  love.graphics.setColor(M.C.ink)
+  love.graphics.rectangle("fill", x, y, BACK_W, h, h / 2)
+  M.text("< BACK", x, y + h / 2 - (Theme.classic and 8 or 9), M.C.panel, Fonts.small, "center", BACK_W)
+  M.backRect = { x = x - 6, y = y - 8, w = BACK_W + 20, h = h + 13 }
 end
 
 -- ---------------------------------------------------------
@@ -222,7 +278,9 @@ end
 -- ---------------------------------------------------------
 function M.chipAt(x, y)
   for i, r in ipairs(M.chipRects or {}) do
-    if x >= r.x - 2 and x < r.x + r.w + 2 and y >= r.y - 4 and y < r.y + r.h + 4 then return i end
+    -- sul telefono la zona arriva al bordo dello schermo
+    local up = S.PHONE and 10 or 4
+    if x >= r.x - 3 and x < r.x + r.w + 3 and y >= r.y - up and y < r.y + r.h + 4 then return i end
   end
   return nil
 end
@@ -392,9 +450,14 @@ M.backButtonWidth = function(action) return backButton(action, 0, 0, false) end
 --   taps  = (facoltativa) la legenda per il touch, vedi sopra
 -- ---------------------------------------------------------
 function M.footer(knobs, keys, taps)
-  if S.TABLE then
+  if S.PHONE then
     -- senza fondo: via anche le zone da toccare della schermata di prima
     M.volumeRect, M.backRect = nil, nil
+    if S.TABLE then return end      -- (questi stati hanno la loro via d'uscita)
+    for _, k in ipairs(keys) do
+      if k[1] == "ESC" and k[2] == "QUIT" then return end
+    end
+    phoneBack()
     return
   end
   if Platform.touch then keys = touchLegend(keys, taps) end
@@ -505,6 +568,18 @@ function M.footerTall(knobs, keys)
     end
     y = y + 26
   end
+end
+
+-- ---------------------------------------------------------
+-- Le frasi "come si continua", con i tasti o con il dito
+-- ---------------------------------------------------------
+function M.again(what)
+  what = what or "NEW GAME"
+  return Platform.touch and "TAP  " .. what .. "  ·  BACK  MENU" or "ENTER / TAP  " .. what .. "  ·  ESC  MENU"
+end
+
+function M.demoHelp()
+  return Platform.touch and "THE COMPUTER IS PLAYING" or "THE COMPUTER IS PLAYING\nP PAUSE · ESC MENU"
 end
 
 -- ---------------------------------------------------------

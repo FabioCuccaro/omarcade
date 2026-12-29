@@ -19,6 +19,7 @@ local L            = require("core.layout")
 local Fonts        = require("core.fonts")
 local Screen       = require("core.screen")
 local Platform     = require("core.platform")
+local PhoneMenu    = require("core.phonemenu")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
 local Dot          = require("core.dotfont")
@@ -34,13 +35,24 @@ local M = {}
 M.portrait = true
 
 local W, H = 880, 360
-local BW, BH = 310, 344
-local BX, BY = (W - BW) / 2, 8
-local BOARD_RECT = { x = BX, y = BY, w = BW, h = BH }
-local SIDE_W = BX - 20
+local SIDE_W = (W - 310) / 2 - 20
 local SIDE_H_TALL = 210
 
-local KEY_Y = BY + BH - 3 * (S.KEY_H + S.KEY_GAP) + S.KEY_GAP
+-- Dove stanno la griglia e la tastiera (coordinate della tela 880x360):
+--   PC                griglia al centro, tastiera sotto, colonne ai lati
+--   telefono dritto   lo stesso, con i tasti più alti
+--   telefono girato   griglia a sinistra e tastiera grande a destra,
+--                     sotto i pollici (le colonne diventano una riga)
+local function board(x, y, w, h) return { x = x, y = y, w = w, h = h } end
+local BW, BX, BY = 310, (W - 310) / 2, 8
+local PC   = { rect = board(BX, BY, BW, 344), grid = board(BX, BY, BW, 240), cell = 40,
+               keys = board(BX, BY + 246, BW, 98), keyW = S.KEY_W, wideW = S.WIDE_W, gap = S.KEY_GAP }
+local TALL = { rect = board(BX, BY, BW, 376), grid = board(BX, BY, BW, 240), cell = 40,
+               keys = board(BX, BY + 246, BW, 130), keyW = 28, wideW = 42, gap = 3 }
+local WIDE = { rect = board(0, 0, W, 360), grid = board(0, 0, 284, 360), cell = 56,
+               keys = board(290, 104, 586, 252), keyW = 53, wideW = 82, gap = 6 }
+local geo = PC
+local function isWide() return geo == WIDE end
 
 local mode, levelIdx, level
 local g
@@ -53,38 +65,47 @@ local shakeT, popT
 local pressedKey, pressedT
 
 local function rng() return love.math.random() end
-local function layout() return Arrange.layout(BOARD_RECT, SIDE_W, Screen.portrait and SIDE_H_TALL or nil) end
+local placeKeys
+local function layout()
+  local want = not Platform.mobile and PC or Screen.portrait and TALL or WIDE
+  if want ~= geo then geo = want; placeKeys() end
+  return Arrange.layout(geo.rect, isWide() and 0 or SIDE_W, Screen.portrait and SIDE_H_TALL or nil)
+end
 
 -- Caselle: il passo dipende da quante righe ci sono (7 a EASY)
-local function step() return math.min(40, math.floor((KEY_Y - BY - 12) / level.tries)) end
+local function step() return math.min(geo.cell, math.floor((geo.grid.h - 6) / level.tries)) end
 local function tilePos(row, i)
-  local st = step()
-  local x0 = BX + (BW - (S.LETTERS * st - 4)) / 2
-  local y0 = BY + 2 + (KEY_Y - BY - 8 - level.tries * st) / 2
+  local st, q = step(), geo.grid
+  local x0 = q.x + (q.w - (S.LETTERS * st - 4)) / 2
+  local y0 = q.y + (q.h + 2 - level.tries * st) / 2
   return x0 + (i - 1) * st, y0 + (row - 1) * st, st - 4
 end
 
 -- La tastiera: una lista di tasti { label, letter, x, y, w, h }
 local KEYS = {}
-do
+placeKeys = function()
+  KEYS = {}
+  local q, gap = geo.keys, geo.gap
+  local keyH = (q.h - 2 * gap) / 3
   for r, line in ipairs(S.KEY_ROWS) do
     local widths, total = {}, 0
     for c = 1, #line do
       local ch = line:sub(c, c)
-      widths[c] = (ch == "<" or ch == ">") and S.WIDE_W or S.KEY_W
-      total = total + widths[c] + (c > 1 and S.KEY_GAP or 0)
+      widths[c] = (ch == "<" or ch == ">") and geo.wideW or geo.keyW
+      total = total + widths[c] + (c > 1 and gap or 0)
     end
-    local x = BX + (BW - total) / 2
-    local y = KEY_Y + (r - 1) * (S.KEY_H + S.KEY_GAP)
+    local x = q.x + (q.w - total) / 2
+    local y = q.y + (r - 1) * (keyH + gap)
     for c = 1, #line do
       local ch = line:sub(c, c)
       local label = ch == "<" and "ENTER" or (ch == ">" and "DEL" or ch)
       KEYS[#KEYS + 1] = { label = label, letter = #label == 1 and ch:lower() or nil,
-        x = x, y = y, w = widths[c], h = S.KEY_H }
-      x = x + widths[c] + S.KEY_GAP
+        x = x, y = y, w = widths[c], h = keyH }
+      x = x + widths[c] + gap
     end
   end
 end
+placeKeys()
 
 -- ---------------------------------------------------------
 local function keep()
@@ -305,9 +326,9 @@ local function drawBoard()
   -- Fine partita: un riquadro al posto della tastiera (le righe restano)
   if phase == "over" then
     local a = math.min(1, phaseTime / 0.4)
-    local y0 = KEY_Y - 4
+    local BX, BW, y0 = geo.keys.x, geo.keys.w, geo.keys.y - 4
     love.graphics.setColor(Ui.alpha(Ui.C.panel, a))
-    love.graphics.rectangle("fill", BX, y0, BW, BY + BH - y0 + 2, 6)
+    love.graphics.rectangle("fill", BX, y0, BW, geo.keys.h + 6, 6)
     Ui.text(g.won and "FOUND IT" or "THE WORD WAS", BX, y0 + 4, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", BW)
     Dot.drawCentered(g.secret:upper(), BX + BW / 2, y0 + 20, 4, Ui.alpha(g.won and Ui.C.accent or Ui.C.ink, a))
     Ui.text((g.won and string.format("IN %d %s", #g.rows, #g.rows == 1 and "TRY" or "TRIES") or "NO TRIES LEFT")
@@ -317,6 +338,22 @@ local function drawBoard()
       Ui.text(Platform.touch and "TAP  NEW WORD  ·  BACK  MENU" or "ENTER / TAP  NEW WORD  ·  ESC  MENU",
         BX, y0 + 80, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", BW)
     end
+  end
+end
+
+-- Telefono girato: tentativi e serie in una riga sopra la tastiera
+local function drawTop()
+  local st, demo = Scores.stats[level.id], mode == "demo"
+  local n = math.min(level.tries, #g.rows + (phase == "input" and 1 or 0))
+  local cells = { { "TRY", string.format("%d/%d", math.max(1, n), level.tries) },
+                  { "STREAK", demo and "--" or tostring(st.streak) },
+                  { "BEST", demo and "--" or tostring(st.best) },
+                  { "WON", demo and "--" or string.format("%d/%d", st.won, st.played) } }
+  local w = geo.keys.w / #cells
+  for i, c in ipairs(cells) do
+    local x = geo.keys.x + (i - 1) * w
+    Ui.text(c[1], x, 12, Ui.C.mid, Fonts.small, "center", w)
+    PhoneMenu.text(c[2], x, 36, 30, Ui.C.ink, { bold = true, align = "center", w = w })
   end
 end
 
@@ -379,8 +416,12 @@ function M.draw()
   love.graphics.push()
   love.graphics.translate(L.FIELD_X, L.FIELD_Y)
   local lay = layout()
-  Arrange.push(lay, "left");  drawLeft();  Arrange.pop()
-  Arrange.push(lay, "right"); drawRight(); Arrange.pop()
+  if isWide() then
+    Arrange.push(lay, "board"); drawTop(); Arrange.pop()
+  else
+    Arrange.push(lay, "left");  drawLeft();  Arrange.pop()
+    Arrange.push(lay, "right"); drawRight(); Arrange.pop()
+  end
   Arrange.push(lay, "board"); drawBoard(); Arrange.pop()
   love.graphics.pop()
   if paused then Pause.draw(string.format("WORDS · %s · TRY %02d", level.name, #g.rows + 1)) end

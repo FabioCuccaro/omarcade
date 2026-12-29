@@ -22,6 +22,7 @@ local StateManager = require("core.state_manager")
 local Fonts        = require("core.fonts")
 local Screen       = require("core.screen")
 local Sfx          = require("core.sfx")
+local Platform     = require("core.platform")
 local Ui           = require("core.ui")
 local Dot          = require("core.dotfont")
 local Update       = require("core.update")
@@ -30,7 +31,7 @@ local M = {}
 M.portrait = true
 
 local BLOCK_W = 560       -- larghezza del blocco centrale (in orizzontale)
-local function rowH() return Screen.portrait and 48 or 34 end
+local function rowH() return (Platform.mobile and 60) or Screen.portrait and 48 or 34 end
 
 local selected = 1
 local cursorY = nil
@@ -167,7 +168,8 @@ end
 local function rowAt(x, y)
   local bx, _, bw = block()
   if x < bx - 4 or x > bx + bw then return nil end
-  local i = math.floor((y - listY() + 6) / rowH()) + 1
+  -- (sul telefono le righe sono più alte: il testo sta a metà)
+  local i = math.floor((y - listY() + (Platform.mobile and rowH() / 2 - 9 or 6)) / rowH()) + 1
   return items()[i] and i or nil
 end
 
@@ -257,7 +259,7 @@ function M.draw()
     -- Azioni: pulsanti alti, la scelta in arancione
     local rh = rowH()
     love.graphics.setColor(Ui.C.accent)
-    love.graphics.rectangle("fill", bx, (cursorY or ly) - 12, bw, rh - 4, 4)
+    love.graphics.rectangle("fill", bx, (cursorY or ly) - (rh - 24) / 2, bw, rh - 4, 4)
     for i, item in ipairs(list) do
       local iy = ly + (i - 1) * rh
       local active = (i == selected)
@@ -283,7 +285,7 @@ function M.draw()
 
     -- Azioni (stessa grafica dei menu dei giochi)
     love.graphics.setColor(Ui.C.accent)
-    love.graphics.rectangle("fill", bx - 4, (cursorY or ly) - 6, BLOCK_W, rowH() - 6, 3)
+    love.graphics.rectangle("fill", bx - 4, (cursorY or ly) - (Platform.mobile and 18 or 6), BLOCK_W, rowH() - 6, 3)
     for i, item in ipairs(list) do
       local iy = ly + (i - 1) * rowH()
       local active = (i == selected)
@@ -334,7 +336,7 @@ function M.mousepressed(x, y, button, istouch)
   local i = rowAt(x, y)
   if i then
     -- col dito: il primo tocco sceglie la riga, il secondo conferma
-    if Ui.firstTap(istouch, i, selected) then selected = i return end
+    if not Platform.mobile and Ui.firstTap(istouch, i, selected) then selected = i return end
     selected = i
     choose(i)
   end

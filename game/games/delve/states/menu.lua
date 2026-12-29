@@ -55,6 +55,11 @@ return CardMenu.new({
         or "NO RUNS YET ON " .. names[level],
       runs > 0 and string.format("%d RUNS · %d AMULETS", runs, wins) or "MOST RUNS END BADLY, AND THAT IS FINE"
   end,
+  cells = function(level)
+    return { { "BEST SCORE", get(level, "score") or 0 }, { "DEEPEST FLOOR", get(level, "floor") or "--" },
+      { "RUNS", get(level, "runs") or 0 }, { "AMULETS", get(level, "wins") or 0 } }
+  end,
+  saved = function() return saved end,
   knob = function(level)
     local floor = get(level, "floor") or 0
     return { floor / S.FLOORS, "white", "DEEP", floor > 0 and floor .. "/" .. S.FLOORS or "--" }

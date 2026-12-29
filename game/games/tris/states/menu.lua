@@ -10,6 +10,7 @@ local Registry         = require("games.tris.registry")
 local PlatformRegistry = require("core.registry")   -- per tornare al launcher
 local StateManager     = require("core.state_manager")
 local Rules            = require("core.rules")
+local PhoneMenu        = require("core.phonemenu")
 local L                = require("core.layout")
 local Fonts            = require("core.fonts")
 local Sfx              = require("core.sfx")
@@ -191,5 +192,22 @@ function M.mousepressed(x, y, button, istouch)
     choose(i)
   end
 end
+
+-- Sul telefono: pulsanti grandi (core/phonemenu.lua)
+PhoneMenu.attach(M, {
+  title = "TIC TAC TOE",
+  tagline = "THREE IN A ROW WINS THE ROUND",
+  items = ITEMS, choose = choose,
+  modes = PhoneMenu.names(S.LEVELS), mode = function() return level end,
+  setMode = function(i)
+    if i ~= level then level = i; Sfx.play("move") end
+  end,
+  cells = function() return { { "ROUNDS TO WIN", math.floor(S.ROUNDS / 2) + 1 } } end,
+  artW = 110, artH = 50,
+  art = function()
+    Marks.x(-28, 0, 20, 7, Ui.C.ink)
+    Marks.o(28, 0, 20, 7, Ui.C.accent, math.min(1, (Ui.time % 3) * 1.5))
+  end,
+})
 
 return M

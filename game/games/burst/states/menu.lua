@@ -38,6 +38,10 @@ return CardMenu.new({
         st.stage > 0 and string.format("%02d", st.stage) or "--", st.played),
       st.played > 0 and ("YOUR RECORD ON " .. names[level]) or ("NO GAMES ON " .. names[level] .. " YET")
   end,
+  cells = function(level)
+    local st = Scores.stats[S.LEVELS[level].id]
+    return { { "BEST", st.best }, { "TOP ROUND", st.stage > 0 and st.stage or "--" }, { "PLAYED", st.played } }
+  end,
   knob = function(level)
     local st = Scores.stats[S.LEVELS[level].id]
     return { math.min(1, st.stage / 10), "white", "ROUND", st.stage > 0 and string.format("%02d", st.stage) or "--" }

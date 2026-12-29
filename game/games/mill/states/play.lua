@@ -569,7 +569,7 @@ local function drawOverlay()
     end
   end
   if mode ~= "demo" then
-    Ui.text("ENTER / TAP  NEW GAME  ·  ESC  MENU", BX, BY + 210, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", BOARD_PX)
+    Ui.text(Ui.again(), BX, BY + 210, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", BOARD_PX)
   end
 end
 

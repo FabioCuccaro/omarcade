@@ -37,6 +37,10 @@ return CardMenu.new({
     return games > 0 and string.format("WON %d OF %d ON %s", wins, games, names[level]) or "NO BATTLES YET ON " .. names[level],
       shots and string.format("BEST WIN IN %d SHOTS", shots) or "NO WINS YET"
   end,
+  cells = function(level)
+    return { { "WON", get(level, "wins") or 0 }, { "PLAYED", get(level, "games") or 0 },
+      { "FEWEST SHOTS", get(level, "shots") or "--" } }
+  end,
   knob = function(level)
     local games, wins = get(level, "games") or 0, get(level, "wins") or 0
     return { games > 0 and wins / games or 0, "white", "WON", games > 0 and string.format("%d%%", math.floor(100 * wins / games + 0.5)) or "--" }

@@ -335,7 +335,7 @@ local function drawLeft()
     love.graphics.rectangle("fill", cx - per * w / 2 + (i - 1) * w, 118, w - 2, 10, 1)
   end
   if not Screen.portrait then
-    local help = mode == "demo" and (demoRewind and "REWINDING THE SHUFFLE" or "THE COMPUTER IS PLAYING\nP PAUSE · ESC MENU")
+    local help = mode == "demo" and (demoRewind and "REWINDING THE SHUFFLE" or Ui.demoHelp())
       or (Platform.touch and "TAP A TILE IN LINE WITH THE GAP\nOR SWIPE IT IN"
       or "ARROWS  SLIDE INTO THE GAP\nU UNDO · Y REDO · R RESET\nCLICK A TILE · N NEW")
     Ui.text(help, cx - 110, H - 64, Ui.C.mid, Fonts.tiny, "center", 220)

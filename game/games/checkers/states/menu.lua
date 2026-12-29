@@ -10,6 +10,7 @@ local Registry         = require("games.checkers.registry")
 local PlatformRegistry = require("core.registry")   -- per tornare al launcher
 local StateManager     = require("core.state_manager")
 local Rules            = require("core.rules")
+local PhoneMenu        = require("core.phonemenu")
 local L                = require("core.layout")
 local Fonts            = require("core.fonts")
 local Screen           = require("core.screen")
@@ -205,5 +206,22 @@ function M.mousepressed(x, y, button, istouch)
     choose(i)
   end
 end
+
+-- Sul telefono: pulsanti grandi (core/phonemenu.lua)
+PhoneMenu.attach(M, {
+  title = "CHECKERS",
+  tagline = "CAPTURES ARE MANDATORY · JUMP AGAIN IF YOU CAN · REACH THE LAST ROW TO CROWN A KING",
+  items = ITEMS, choose = choose,
+  modes = PhoneMenu.names(S.LEVELS), mode = function() return level end, setMode = setLevel,
+  cells = function()
+    local st = Scores.stats[S.LEVELS[level].id]
+    return { { "WON", st.wins }, { "LOST", st.losses }, { "DRAWN", st.draws }, { "FASTEST WIN", st.fastest > 0 and st.fastest .. " MOVES" or "--" } }
+  end,
+  artW = 100, artH = 50,
+  art = function()
+    love.graphics.translate(-W / 2, -48)
+    drawDecor(-54)
+  end,
+})
 
 return M

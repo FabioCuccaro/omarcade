@@ -36,7 +36,12 @@ local Fonts  = require("core.fonts")
 local M = {}
 
 M.MAX_ZOOM = 2     -- oltre, le caselle diventano enormi
-M.PAD = 18         -- margine attorno alla griglia (pixel della tela)
+-- Margine attorno alla griglia (pixel della tela): sul telefono poco,
+-- così le caselle da toccare sono più grandi
+function M.pad() return L.PHONE and 6 or 18 end
+local pad = M.pad
+local MAX_K = 1.25        -- telefono dritto: quanto si ingrandiscono le colonne
+local INNER_W = 224       -- le scritte di una colonna larga stanno qui dentro
 
 -- ---------------------------------------------------------
 -- board = { x, y, w, h }: il rettangolo della griglia sulla tela
@@ -49,12 +54,18 @@ M.PAD = 18         -- margine attorno alla griglia (pixel della tela)
 M.SIDE_H = 360
 
 -- In verticale: griglia in alto, colonne sotto (vedi sopra)
-local function layoutTall(board, sideW, sideH)
+local function layoutTall(board, sideW, sideH, maxK)
   local fx, fy, fw, fh = Screen.field()
   local px, py = fx - L.FIELD_X, fy - L.FIELD_Y
-  local k = math.min(1, (fw / 2 - 6) / sideW)       -- colonne rimpicciolite?
+  local bw, bh = board.w + 2 * pad(), board.h + 2 * pad()
+  -- colonne rimpicciolite? Sul telefono anche ingrandite, per leggerle
+  -- meglio, ma senza togliere posto alla griglia
+  local k = math.min(1, (fw / 2 - 6) / sideW)
+  if L.PHONE then
+    local free = (fh - bh * math.min(fw / bw, 3)) / (sideH or M.SIDE_H)
+    k = math.max(k, math.min(maxK or MAX_K, (fw / 2 - 6) / math.min(sideW, INNER_W), free))
+  end
   local colH = (sideH or M.SIDE_H) * k
-  local bw, bh = board.w + 2 * M.PAD, board.h + 2 * M.PAD
   local areaH = fh - colH
   local z = math.min(fw / bw, areaH / bh, 3)
   if z < 1 and z > 0.9 then z = 1 end
@@ -70,18 +81,19 @@ end
 
 -- sideH (facoltativo, solo in verticale): quanto sono alte davvero
 -- le colonne, se il gioco sotto non disegna tutti i 360 px
-function M.layout(board, sideW, sideH)
-  if Screen.portrait then return layoutTall(board, sideW, sideH) end
+-- maxK (facoltativo): quanto si possono ingrandire al massimo
+function M.layout(board, sideW, sideH, maxK)
+  if Screen.portrait then return layoutTall(board, sideW, sideH, maxK) end
   local W, H = L.FIELD_W, L.FIELD_H
   local fx, fy, fw, fh = Screen.field()
   -- Il display allargato in coordinate del display (0, 0 = angolo
   -- in alto a sinistra della tela 880x360)
   fx, fy = fx - L.FIELD_X, fy - L.FIELD_Y
 
-  local bw, bh = board.w + 2 * M.PAD, board.h + 2 * M.PAD
+  local bw, bh = board.w + 2 * pad(), board.h + 2 * pad()
   local function fit(areaW, areaH)
     local z = math.min(areaW / bw, areaH / bh)
-    if z < 1.1 then z = 1 end     -- poco più grande? meglio la misura originale
+    if z < (L.PHONE and 1.02 or 1.1) then z = 1 end     -- poco più grande? meglio la misura originale
     return math.min(M.MAX_ZOOM, z)
   end
 

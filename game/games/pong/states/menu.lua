@@ -10,6 +10,7 @@ local Registry     = require("games.pong.registry")
 local PlatformRegistry = require("core.registry")   -- per tornare al launcher
 local StateManager = require("core.state_manager")
 local Rules            = require("core.rules")
+local PhoneMenu        = require("core.phonemenu")
 local L            = require("core.layout")
 local Fonts        = require("core.fonts")
 local Sfx          = require("core.sfx")
@@ -29,7 +30,8 @@ local W, H = L.FIELD_W, L.FIELD_H
 
 local ITEMS = {
   { id = "cpu",  tag = "CPU",  text = "Play against the computer" },
-  { id = "2p",   tag = "2P",   text = "Two players, one keyboard or screen" },
+  { id = "2p",   tag = "2P",   text = "Two players, one keyboard or screen",
+    phoneText = "Two players, one phone" },
   { id = "demo", tag = "DEMO", text = "The computer plays by itself" },
   { id = "rules", tag = "RULES",  text = "How to play · keys · scoring" },
   { id = "back", tag = "BACK", text = "Back to the game collection" },
@@ -165,5 +167,27 @@ function M.mousepressed(x, y, button, istouch)
     choose(i)
   end
 end
+
+-- Sul telefono: pulsanti grandi (core/phonemenu.lua)
+PhoneMenu.attach(M, {
+  title = "PONG",
+  tagline = "FIRST TO " .. S.WIN_SCORE .. " POINTS WINS",
+  items = ITEMS, choose = choose,
+  cells = function() return { { "POINTS TO WIN", S.WIN_SCORE } } end,
+  artW = 180, artH = 64,
+  art = function()
+    -- due racchette e la pallina che va avanti e indietro
+    local t = Ui.time / 1.1
+    local k = math.abs((t % 2) - 1)
+    local y = math.sin(t * 2.1) * 20
+    love.graphics.setColor(Ui.C.ink)
+    love.graphics.rectangle("fill", -84, math.max(-32, math.min(4, y - 14)), 8, 28, 2)
+    love.graphics.rectangle("fill", 76, math.max(-32, math.min(4, y - 14)), 8, 28, 2)
+    love.graphics.setColor(Ui.C.line)
+    for i = -3, 3 do love.graphics.rectangle("fill", -1, i * 9 - 2, 2, 5) end
+    love.graphics.setColor(Ui.C.accent)
+    love.graphics.rectangle("fill", -75 + k * 142, y - 4, 8, 8, 2)
+  end,
+})
 
 return M

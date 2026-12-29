@@ -295,7 +295,7 @@ local function drawLeft()
   end
 
   if not Screen.portrait then
-    local help = mode == "demo" and "THE COMPUTER IS PLAYING\nP PAUSE · ESC MENU"
+    local help = mode == "demo" and Ui.demoHelp()
       or (Platform.touch and "TAP ANYWHERE TO FLAP" or "SPACE / ↑ / CLICK  FLAP\nP PAUSE · ESC MENU")
     Ui.text(help, cx - 115, H - 46, Ui.C.mid, Fonts.tiny, "center", 230)
   end

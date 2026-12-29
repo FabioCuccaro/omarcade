@@ -10,6 +10,7 @@ local Registry         = require("games.codebreaker.registry")
 local PlatformRegistry = require("core.registry")
 local StateManager     = require("core.state_manager")
 local Rules            = require("core.rules")
+local PhoneMenu        = require("core.phonemenu")
 local L                = require("core.layout")
 local Fonts            = require("core.fonts")
 local Screen           = require("core.screen")
@@ -197,5 +198,29 @@ function M.mousepressed(x, y, button, istouch)
     choose(i)
   end
 end
+
+-- Sul telefono: pulsanti grandi (core/phonemenu.lua)
+PhoneMenu.attach(M, {
+  title = "CODEBREAKER",
+  tagline = function() return Theme.words("{ACCENT} MARK = RIGHT SYMBOL, RIGHT PLACE · RING = RIGHT SYMBOL, WRONG PLACE") end,
+  items = ITEMS, choose = choose,
+  modes = PhoneMenu.names(S.LEVELS), mode = function() return level end, setMode = setLevel,
+  cells = function()
+    local lv = S.LEVELS[level]
+    local st = Scores.stats[lv.id]
+    return { { "CODE", lv.pegs .. " OF " .. lv.symbols }, { "REPEATS", lv.repeats and "YES" or "NO" },
+      { "CRACKED", st.won .. " / " .. st.played }, { "FEWEST TRIES", st.best > 0 and st.best or "--" } }
+  end,
+  artW = 170, artH = 44,
+  art = function()
+    local Pegs = require("games.codebreaker.pegs")
+    local t = math.floor(Ui.time / 0.8)
+    for i = 1, 4 do Pegs.draw((t + i * 2) % 6 + 1, -66 + (i - 1) * 30, 0, 22) end
+    for k = 1, 4 do
+      Pegs.mark(k <= (t % 5) and (k % 2 == 1 and "exact" or "near") or nil,
+        60 + ((k - 1) % 2) * 12, -6 + math.floor((k - 1) / 2) * 12, 4)
+    end
+  end,
+})
 
 return M

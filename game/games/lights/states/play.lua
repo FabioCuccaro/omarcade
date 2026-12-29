@@ -279,7 +279,7 @@ local function drawLeft()
     love.graphics.rectangle("fill", cx - 100 + (i - 1) * 8, 146, 6, 10, 1)
   end
   if not Screen.portrait then
-    local help = mode == "demo" and "THE COMPUTER IS PLAYING\nP PAUSE · ESC MENU"
+    local help = mode == "demo" and Ui.demoHelp()
       or (Platform.touch and "TAP A KEY TO FLIP IT\nAND ITS FOUR NEIGHBOURS"
       or "ARROWS + ENTER  PRESS\nU UNDO · Y REDO · R RESET\nH HINT · CLICK A KEY")
     Ui.text(help, cx - 110, H - 64, Ui.C.mid, Fonts.tiny, "center", 220)

@@ -18,7 +18,8 @@ return CardMenu.new({
   portrait = true,
   items = {
     { id = "play",  tag = "PLAY",  text = "Alone, in as few tries as you can" },
-    { id = "cpu",   tag = "CPU",   text = "Against the computer's memory" },
+    { id = "cpu",   tag = "CPU",   text = "Against the computer's memory",
+      phoneTag = "VS COMPUTER" },
     { id = "two",   tag = "DUEL",  text = "Two players, one table" },
     { id = "demo",  tag = "DEMO",  text = "The computer plays alone" },
     { id = "rules", tag = "RULES", text = "How to play · keys" },
@@ -33,6 +34,12 @@ return CardMenu.new({
         or string.format("%d PAIRS · NO RECORD YET", S.LEVELS[level].pairs),
       games > 0 and string.format("WON %d OF %d AGAINST THE CPU", best(level, "wins") or 0, games)
         or "NO GAMES AGAINST THE CPU YET"
+  end,
+  cells = function(level)
+    local tries, time = best(level, "tries"), best(level, "time")
+    return { { "FEWEST TRIES", tries or "--" },
+      { "TIME", tries and string.format("%d:%02d", math.floor(time / 60), time % 60) or "--" },
+      { "WON VS CPU", (best(level, "wins") or 0) .. " / " .. (best(level, "games") or 0) } }
   end,
   knob = function(level)
     local tries = best(level, "tries")

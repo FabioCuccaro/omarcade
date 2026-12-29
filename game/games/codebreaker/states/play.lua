@@ -38,6 +38,10 @@ local W, H = 880, 360
 local BW, BH = 300, 344
 local BX, BY = (W - BW) / 2, 8
 local BOARD_RECT = { x = BX, y = BY, w = BW, h = BH }
+-- Telefono girato: la griglia si ingrandisce e il tastierino passa a
+-- destra, con tasti grandi sotto il pollice
+local WIDE_RECT = { x = BX, y = BY, w = BW, h = 10 * S.ROW_H + 16 }
+local function isWide() return Platform.mobile and not Screen.portrait end
 local SIDE_W = BX - 20
 local SIDE_H_TALL = 200
 
@@ -55,7 +59,9 @@ local demoPlan, demoT
 local shakeT
 
 local function rng() return love.math.random() end
-local function layout() return Arrange.layout(BOARD_RECT, SIDE_W, Screen.portrait and SIDE_H_TALL or nil) end
+local function layout()
+  return Arrange.layout(isWide() and WIDE_RECT or BOARD_RECT, isWide() and 260 or SIDE_W, Screen.portrait and SIDE_H_TALL or nil)
+end
 
 -- Dove stanno i pezzi (coordinate del display)
 local function pegsX0()
@@ -68,6 +74,10 @@ end
 
 local KEYS = { 1, 2, 3, 4, 5, 6, "DEL", "OK" }
 local function keyRect(k)
+  if isWide() then            -- tre file di due pioli, sotto DEL e OK
+    local w, h, step = 116, 78, 88
+    return W - 252 + (k - 1) % 2 * 126, 6 + math.floor((k - 1) / 2) * step, w, h
+  end
   local gap = 6
   local total = #KEYS * S.KEY_W + (#KEYS - 1) * gap
   local x = BX + (BW - total) / 2 + (k - 1) * (S.KEY_W + gap)
@@ -264,6 +274,51 @@ local function drawMarks(list, x, cy)
   end
 end
 
+-- Il tastierino: 1-6, DEL, OK
+local function drawKeys()
+  for k, key in ipairs(KEYS) do
+    local x, y, w, h = keyRect(k)
+    local enabled = phase == "input" and mode ~= "demo"
+    love.graphics.setColor(Ui.C.white)
+    love.graphics.rectangle("fill", x, y, w, h, 4)
+    love.graphics.setColor(Ui.C.line)
+    love.graphics.rectangle("line", x + 0.5, y + 0.5, w - 1, h - 1, 4)
+    if type(key) == "number" then
+      Pegs.draw(key, x + w / 2, y + h / 2, isWide() and 46 or 22, enabled and 1 or 0.45)
+    else
+      local ok = key == "OK"
+      local ready = ok and Logic.valid(g)
+      if ready and enabled then
+        love.graphics.setColor(Ui.C.accent)
+        love.graphics.rectangle("fill", x, y, w, h, 4)
+      end
+      Ui.text(key, x, y + h / 2 - (isWide() and 10 or 7), (ready and enabled) and Ui.C.white or Ui.C.ink,
+        isWide() and Fonts.bold or Fonts.tiny, "center", w)
+    end
+  end
+end
+
+local function drawOver()
+  local a = math.min(1, phaseTime / 0.4)
+  local y0 = ROW_Y + 2 * S.ROW_H
+  love.graphics.setColor(Ui.alpha(Ui.C.panel, 0.95 * a))
+  love.graphics.rectangle("fill", BX, y0, BW, 150, 6)
+  Dot.drawCentered(g.won and "CRACKED" or "LOCKED", BX + BW / 2, y0 + 14, 4,
+    Ui.alpha((g.won and Ui.C.accent) or Ui.C.ink, a))
+  for i = 1, level.pegs do
+    Pegs.draw(g.secret[i], BX + BW / 2 + (i - (level.pegs + 1) / 2) * 30, y0 + 68, 24, a)
+  end
+  Ui.text(g.won and string.format("IN %d %s", #g.rows, #g.rows == 1 and "TRY" or "TRIES") or "THAT WAS THE CODE",
+    BX, y0 + 88, Ui.alpha(Ui.C.ink, a), Fonts.small, "center", BW)
+  if isRecord then
+    Ui.text("NEW RECORD", BX, y0 + 108, Ui.alpha(Ui.C.accent, a), Fonts.tiny, "center", BW)
+  end
+  if mode ~= "demo" then
+    Ui.text(Platform.touch and "TAP  NEW GAME  ·  BACK  MENU" or "ENTER / TAP  NEW GAME  ·  ESC  MENU",
+      BX, y0 + 126, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", BW)
+  end
+end
+
 local function drawBoard()
   local d = S.PEG
   local current = #g.rows + 1
@@ -304,52 +359,14 @@ local function drawBoard()
     end
   end
 
-  -- Il tastierino: 1-6, DEL, OK
-  for k, key in ipairs(KEYS) do
-    local x, y, w, h = keyRect(k)
-    local enabled = phase == "input" and mode ~= "demo"
-    love.graphics.setColor(Ui.C.white)
-    love.graphics.rectangle("fill", x, y, w, h, 4)
-    love.graphics.setColor(Ui.C.line)
-    love.graphics.rectangle("line", x + 0.5, y + 0.5, w - 1, h - 1, 4)
-    if type(key) == "number" then
-      Pegs.draw(key, x + w / 2, y + h / 2, 22, enabled and 1 or 0.45)
-    else
-      local ok = key == "OK"
-      local ready = ok and Logic.valid(g)
-      if ready and enabled then
-        love.graphics.setColor(Ui.C.accent)
-        love.graphics.rectangle("fill", x, y, w, h, 4)
-      end
-      Ui.text(key, x, y + h / 2 - 7, (ready and enabled) and Ui.C.white or Ui.C.ink, Fonts.tiny, "center", w)
-    end
-  end
+  if not isWide() then drawKeys() end
 
   -- Fine partita: un riquadro sopra la griglia
-  if phase == "over" then
-    local a = math.min(1, phaseTime / 0.4)
-    local y0 = ROW_Y + 2 * S.ROW_H
-    love.graphics.setColor(Ui.alpha(Ui.C.panel, 0.95 * a))
-    love.graphics.rectangle("fill", BX, y0, BW, 150, 6)
-    Dot.drawCentered(g.won and "CRACKED" or "LOCKED", BX + BW / 2, y0 + 14, 4,
-      Ui.alpha((g.won and Ui.C.accent) or Ui.C.ink, a))
-    for i = 1, level.pegs do
-      Pegs.draw(g.secret[i], BX + BW / 2 + (i - (level.pegs + 1) / 2) * 30, y0 + 68, 24, a)
-    end
-    Ui.text(g.won and string.format("IN %d %s", #g.rows, #g.rows == 1 and "TRY" or "TRIES") or "THAT WAS THE CODE",
-      BX, y0 + 88, Ui.alpha(Ui.C.ink, a), Fonts.small, "center", BW)
-    if isRecord then
-      Ui.text("NEW RECORD", BX, y0 + 108, Ui.alpha(Ui.C.accent, a), Fonts.tiny, "center", BW)
-    end
-    if mode ~= "demo" then
-      Ui.text(Platform.touch and "TAP  NEW GAME  ·  BACK  MENU" or "ENTER / TAP  NEW GAME  ·  ESC  MENU",
-        BX, y0 + 126, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", BW)
-    end
-  end
+  if phase == "over" then drawOver() end
 end
 
 local function drawLeft()
-  local cx = SIDE_W / 2
+  local cx = isWide() and 130 or SIDE_W / 2
   Ui.text("TRY", cx - 100, 18, Ui.C.mid, Fonts.tiny, "center", 200)
   local n = math.min(level.tries, #g.rows + (phase == "input" and 1 or 0))
   Dot.drawCentered(string.format("%02d", math.max(1, n)), cx, 38, 4, Ui.C.ink, Ui.C.ghost)
@@ -364,8 +381,8 @@ local function drawLeft()
   Ui.text("NOT IN THE CODE", cx - 64, 145, Ui.C.mid, Fonts.tiny)
 
   if not Screen.portrait then
-    local help = mode == "demo" and "THE COMPUTER IS PLAYING\nP PAUSE · ESC MENU"
-      or (Platform.touch and "TAP THE KEYS · TAP A SLOT TO PICK IT"
+    local help = mode == "demo" and Ui.demoHelp()
+      or (Platform.touch and "TAP A KEY TO PLACE IT\nTAP A SLOT TO PICK IT"
       or "1-6 SYMBOL · ←/→ SLOT · ↑/↓ CHANGE\nBACKSPACE DEL · ENTER OK")
     Ui.text(help, cx - 125, H - 46, Ui.C.mid, Fonts.tiny, "center", 250)
   end
@@ -410,7 +427,7 @@ function M.draw()
   love.graphics.translate(L.FIELD_X, L.FIELD_Y)
   local lay = layout()
   Arrange.push(lay, "left");  drawLeft();  Arrange.pop()
-  Arrange.push(lay, "right"); drawRight(); Arrange.pop()
+  Arrange.push(lay, "right"); if isWide() then drawKeys() else drawRight() end; Arrange.pop()
   Arrange.push(lay, "board"); drawBoard(); Arrange.pop()
   love.graphics.pop()
   if paused then Pause.draw(string.format("CODEBREAKER · %s · TRY %02d", level.name, #g.rows + 1)) end
@@ -491,10 +508,15 @@ function M.mousepressed(x, y, button)
   end
   if mode == "demo" or phase ~= "input" then return end
 
-  local bx, by = Arrange.toBoard(layout(), x - L.FIELD_X, y - L.FIELD_Y)
+  local lay = layout()
+  local bx, by = Arrange.toBoard(lay, x - L.FIELD_X, y - L.FIELD_Y)
+  local tx, ty = bx, by
+  if isWide() then
+    tx, ty = x - L.FIELD_X - lay.right.x, y - L.FIELD_Y - lay.right.y
+  end
   for k, key in ipairs(KEYS) do
     local kx, ky, kw, kh = keyRect(k)
-    if bx >= kx - 3 and bx <= kx + kw + 3 and by >= ky - 4 and by <= ky + kh + 6 then
+    if tx >= kx - 3 and tx <= kx + kw + 3 and ty >= ky - 4 and ty <= ky + kh + 6 then
       if key == "DEL" then delete() elseif key == "OK" then submit() else put(key) end
       return
     end

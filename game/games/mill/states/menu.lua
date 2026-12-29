@@ -10,6 +10,7 @@ local Registry         = require("games.mill.registry")
 local PlatformRegistry = require("core.registry")   -- per tornare al launcher
 local StateManager     = require("core.state_manager")
 local Rules            = require("core.rules")
+local PhoneMenu        = require("core.phonemenu")
 local L                = require("core.layout")
 local Fonts            = require("core.fonts")
 local Screen           = require("core.screen")
@@ -220,5 +221,22 @@ function M.mousepressed(x, y, button, istouch)
     choose(i)
   end
 end
+
+-- Sul telefono: pulsanti grandi (core/phonemenu.lua)
+PhoneMenu.attach(M, {
+  title = "MILL",
+  tagline = "PLACE 9 MEN, THEN MOVE · 3 IN A ROW TAKES A MAN · LEAVE THEM WITH 2 OR STUCK",
+  items = ITEMS, choose = choose,
+  modes = PhoneMenu.names(S.LEVELS), mode = function() return level end, setMode = setLevel,
+  cells = function()
+    local st = Scores.stats[S.LEVELS[level].id]
+    return { { "WON", st.wins }, { "LOST", st.losses }, { "DRAWN", st.draws }, { "BEST WIN", st.best > 0 and "+" .. st.best .. " MEN" or "--" } }
+  end,
+  artW = 236, artH = 40,
+  art = function()
+    love.graphics.translate(-W / 2, -48)
+    drawDecor(-16)
+  end,
+})
 
 return M

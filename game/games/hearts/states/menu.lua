@@ -26,6 +26,10 @@ return CardMenu.new({
     if b("wins") == 0 then return first, b("games") > 0 and "NO WINS YET" or "NO GAMES YET" end
     return first, string.format("BEST SCORE %d   MOONS SHOT %d", Scores.best.best or 0, b("moons"))
   end,
+  cells = function()
+    return { { "WON", b("wins") .. " / " .. b("games") }, { "BEST SCORE", b("wins") > 0 and Scores.best.best or "--" },
+      { "MOONS SHOT", b("moons") } }
+  end,
   knob = function()
     local g = b("games")
     return { g > 0 and b("wins") / g or 0, "white", "WON", g > 0 and string.format("%d%%", math.floor(100 * b("wins") / g + 0.5)) or "--" }

@@ -42,6 +42,7 @@ omarcade/                 -- la radice della repo è anche il plugin di Omarchy
 | `state_manager.lua` | Lo stato corrente: `switch(stato, parametri)` chiama `leave` / `enter` e delega `update`, `draw`, tasti, mouse e rotella (`wheelmoved`) |
 | `registry.lua` | `Registry.launcher` e `Registry.games`, riempiti da `main.lua` (evita i `require` circolari) |
 | `ui.lua` | Palette `Ui.C`, barra in alto (`Ui.header`, pillole toccabili con `Ui.chipAt`), display (`Ui.panel`), manopole e legenda tasti o gesti (`Ui.footer`), oscilloscopio |
+| `phonemenu.lua` | Il menu dei giochi sul telefono: pulsanti grandi, un tocco solo (`PhoneMenu.attach`). Sul PC non fa nulla |
 | `fonts.lua` | JetBrains Mono (Inter nei temi classici), ricreato nitido a ogni scala |
 | `dotfont.lua` | Testo e numeri a matrice di punti 5x7 |
 | `board.lua` | Scacchiera a caselle, senza grafica: colonna/riga, passi (diagonali, ortogonali, 8 direzioni), copia, nomi `a1`..`h8` |

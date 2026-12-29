@@ -31,6 +31,10 @@ M = require("core.levelmenu").new({
         Scores.count(), #Levels)
       or string.format("NOT CLEARED YET · %d OF %d CLEARED", Scores.count(), #Levels)
   end,
+  cells = function(i)
+    return { { "PAR", Levels[i].par }, { "YOUR BEST", Scores.best[i] or "--" },
+      { "CLEARED", Scores.count() .. " / " .. #Levels } }
+  end,
   knobs = function(i)
     return { { (i - 1) / (#Levels - 1), "mid", "LVL", string.format("%02d", i) },
              { Scores.count() / #Levels, "white", "DONE", string.format("%02d", Scores.count()) } }

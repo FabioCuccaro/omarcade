@@ -44,6 +44,11 @@ return CardMenu.new({
     return string.format("%s: WON %d OF %d   2ND %d", names[level], b(level, "wins"), games, b(level, "second")),
       string.format("HANDS %d   BIGGEST POT %d", b(level, "hands"), b(level, "pot"))
   end,
+  cells = function(level)
+    return { { "WON", b(level, "wins") .. " / " .. b(level, "games") }, { "SECOND", b(level, "second") },
+      { "HANDS", b(level, "hands") }, { "BIGGEST POT", b(level, "pot") } }
+  end,
+  saved = function() return saved end,
   knob = function(level)
     local games = b(level, "games")
     local rate = games > 0 and b(level, "wins") / games or 0

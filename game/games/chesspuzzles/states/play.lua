@@ -59,6 +59,7 @@ local BUTTONS = {
   { id = "next",     label = "NEXT",     key = "N" },
 }
 local BTN_W, BTN_H, BTN_Y, BTN_STEP = 170, 30, 96, 40
+if Platform.mobile then BTN_W, BTN_H, BTN_Y, BTN_STEP = 210, 52, 92, 62 end   -- col dito
 local BTN_X = W - SIDE_W / 2 - BTN_W / 2
 
 local mode, index
@@ -505,14 +506,14 @@ local function drawLeft()
                    shown = "SOLUTION SHOWN", demo = "DEMO" })[result] or ""
     Ui.text(why, 0, 252, Ui.C.ink, Fonts.tiny, "center", SIDE_W)
     if mode ~= "demo" then
-      Ui.text("ENTER / TAP  NEXT PUZZLE", 0, 272, Ui.C.mid, Fonts.tiny, "center", SIDE_W)
+      Ui.text(Platform.touch and "TAP  NEXT PUZZLE" or "ENTER / TAP  NEXT PUZZLE", 0, 272, Ui.C.mid, Fonts.tiny, "center", SIDE_W)
     end
   elseif message then
     local hot = messageT < 1.2 and (message:find("TRY AGAIN") or message:find("HINT") or message:find("MOVE THE"))
     Ui.text(message, 0, 230, hot and Ui.C.accent or Ui.C.mid, Fonts.tiny, "center", SIDE_W)
   end
   if mode == "demo" then
-    Ui.text("THE COMPUTER SOLVES\nP PAUSE · ESC MENU", cx - 110, H - 46, Ui.C.mid, Fonts.tiny, "center", 220)
+    Ui.text(Platform.touch and "THE COMPUTER SOLVES" or "THE COMPUTER SOLVES\nP PAUSE · ESC MENU", cx - 110, H - 46, Ui.C.mid, Fonts.tiny, "center", 220)
   end
 end
 
@@ -521,7 +522,7 @@ local function drawRight()
   local cx = W - SIDE_W / 2
   if mode == "demo" then
     Ui.text("DEMO", cx - 90, 40, Ui.C.ink, Fonts.bold, "center", 180)
-    Ui.text("PRESS ESC TO TRY\nTHE PUZZLES YOURSELF", cx - 110, 70, Ui.C.mid, Fonts.tiny, "center", 220)
+    Ui.text(Platform.touch and "GO BACK TO TRY\nTHE PUZZLES YOURSELF" or "PRESS ESC TO TRY\nTHE PUZZLES YOURSELF", cx - 110, 70, Ui.C.mid, Fonts.tiny, "center", 220)
     return
   end
   local solved = Scores.solved(Puzzles)
@@ -540,8 +541,12 @@ local function drawRight()
     love.graphics.rectangle("line", BTN_X + 0.5, y + 0.5, BTN_W - 1, BTN_H - 1, BTN_H / 2)
     local hot = btn.id == "next" and phase == "solved"
     local ink = hot and Ui.C.white or (live and Ui.C.ink or Ui.C.line)
-    Ui.text(btn.label, BTN_X + 18, y + 8, ink, Fonts.tiny)
-    Ui.text(btn.key, BTN_X + BTN_W - 34, y + 8, hot and Ui.C.white or Ui.C.mid, Fonts.tiny, "center", 16)
+    if Platform.mobile then
+      Ui.text(btn.label, BTN_X, y + BTN_H / 2 - 11, ink, Fonts.bold, "center", BTN_W)
+    else
+      Ui.text(btn.label, BTN_X + 18, y + 8, ink, Fonts.tiny)
+      Ui.text(btn.key, BTN_X + BTN_W - 34, y + 8, hot and Ui.C.white or Ui.C.mid, Fonts.tiny, "center", 16)
+    end
   end
   if not Platform.touch then
     Ui.text("ARROWS + ENTER · BACKSPACE UNDO", cx - 120, H - 40, Ui.C.mid, Fonts.tiny, "center", 240)

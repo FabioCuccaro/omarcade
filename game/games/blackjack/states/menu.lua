@@ -27,6 +27,10 @@ return CardMenu.new({
     if b("hands") == 0 then return first, "NO HANDS PLAYED YET" end
     return first, string.format("HANDS %d   WON %d   BLACKJACKS %d   REFILLS %d", b("hands"), b("wins"), b("blackjacks"), b("refills"))
   end,
+  cells = function()
+    return { { "BANK", Scores.best.bank or S.START_BANK }, { "BEST BANK", math.max(b("peak"), S.START_BANK) },
+      { "HANDS WON", b("wins") .. " / " .. b("hands") }, { "BLACKJACKS", b("blackjacks") } }
+  end,
   knob = function()
     local h = b("hands")
     return { h > 0 and b("wins") / h or 0, "white", "WON", h > 0 and string.format("%d%%", math.floor(100 * b("wins") / h + 0.5)) or "--" }

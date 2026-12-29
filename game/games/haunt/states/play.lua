@@ -460,7 +460,7 @@ local function drawLeft()
   if done >= 2 then love.graphics.rectangle("fill", cx - 60, 188, done, 5, 2) end
 
   if not Screen.portrait then
-    local help = mode == "demo" and "THE COMPUTER IS PLAYING\nP PAUSE · ESC MENU"
+    local help = mode == "demo" and Ui.demoHelp()
       or (Platform.touch and "SWIPE TO TURN" or "ARROWS OR WASD TURN\nP PAUSE · ESC MENU")
     Ui.text(help, cx - 115, H - 46, Ui.C.mid, Fonts.tiny, "center", 230)
   end

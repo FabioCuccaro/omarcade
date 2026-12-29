@@ -37,7 +37,6 @@ local Scores       = require("games.leap.scores")
 local M = {}
 
 M.portrait = true       -- telefono dritto: campo in alto, colonne sotto
-M.table = true          -- telefono girato: tutto lo schermo al campo
 
 local W = 880                   -- la tela su cui sono disegnate le colonne
 local CELL = S.CELL
@@ -58,15 +57,8 @@ local shake, toast, tick
 local function speedInfo() return S.SPEEDS[speed] end
 local function rnd() return love.math.random() end
 
--- Le colonne sono disegnate per una tela larga 880: a tutto schermo
--- (L.TABLE) il display è più largo, e la destra va spostata
 local function layout()
-  local lay = Arrange.layout(FIELD_RECT, SIDE_W, Screen.portrait and SIDE_H_TALL or nil)
-  if L.TABLE then
-    lay.left.y, lay.right.y = lay.left.y + 50, lay.right.y + 50
-    lay.left.x, lay.right.x = lay.left.x + 14, lay.right.x + L.FIELD_W - W - 14
-  end
-  return lay
+  return Arrange.layout(FIELD_RECT, SIDE_W, Screen.portrait and SIDE_H_TALL or nil)
 end
 
 local function say(text, t, color) toast = { text = text, t = t or 1.2, color = color } end
@@ -461,7 +453,7 @@ end
 
 function M.draw()
   local chips = { { mode == "demo" and "DEMO" or "PLAY", true }, { speedInfo().name, false },
-                  { g.phase == "over" and "MENU" or "PAUSE", paused and not M.frozen } }
+                  { g.phase == "over" and not Platform.mobile and "MENU" or "PAUSE", paused and not M.frozen } }
   local status = g.phase == "over" and "GAME OVER"
     or string.format("STAGE %02d  ·  %d %s", g.stage, g.lives, g.lives == 1 and "LIFE" or "LIVES")
   Ui.header("LEAP", chips, status, g.phase == "play" and not paused)

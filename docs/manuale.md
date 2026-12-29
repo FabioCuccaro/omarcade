@@ -747,7 +747,7 @@ con un rombo arancione.
   (attuale e migliore), punti migliori, tempo migliore, meno mosse. Lasciare una partita a metà
   azzera la serie.
 - **Demo**: il computer gioca a DRAW 1, una mossa ogni 0,6 secondi, usando i suggerimenti.
-- **RESTART** (in pausa) rigioca la stessa smazzata: il numero è in pausa e a fine partita.
+- **RESTART** (in pausa) rigioca la stessa smazzata, **NEW GAME** ne dà una nuova: il numero è in pausa e a fine partita.
 
 | Comando | Azione |
 |---------|--------|

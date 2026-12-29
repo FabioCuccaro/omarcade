@@ -183,4 +183,19 @@ function M.slot(x, y, w, h, mark)
   end
 end
 
+-- ---------------------------------------------------------
+-- Quattro carte aperte a ventaglio attorno a (0, 0), per i menu da
+-- telefono: circa 150x72.
+-- ---------------------------------------------------------
+function M.fan(list)
+  for i, c in ipairs(list) do
+    local d = i - (#list + 1) / 2
+    love.graphics.push()
+    love.graphics.translate(d * 31, math.abs(d) * 4)
+    love.graphics.rotate(d * 0.16)
+    M.face(c, -20, -29, 40, 58)
+    love.graphics.pop()
+  end
+end
+
 return M

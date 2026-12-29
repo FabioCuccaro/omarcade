@@ -250,7 +250,7 @@ local function togglePause()
   if phase == "play" or phase == "auto" then
     phase = "pause"
     press = nil
-    Pause.open()
+    Pause.open({ newGame = true })
   elseif phase == "pause" then
     phase = "auto"
   else
@@ -264,6 +264,9 @@ local function pauseAction(a)
   elseif a == "restart" then
     Sfx.play("select")
     StateManager.switch(M, { mode = mode, deal = g.deal })
+  elseif a == "new" then
+    Sfx.play("select")
+    StateManager.switch(M, { mode = mode })
   elseif a == "menu" then
     Sfx.play("select", 0.5)
     StateManager.switch(Registry.menu)
@@ -284,7 +287,7 @@ local function preparePreview(kind)
   started, clock = true, kind == "won" and 248 or 95
   g.history = {}
   if kind == "won" then win(); news = { "BEST TIME" }; phaseTime = 5
-  elseif kind == "pause" then phase = "pause"; Pause.open()
+  elseif kind == "pause" then phase = "pause"; Pause.open({ newGame = true })
   else hint = { list = Logic.ranked(g), i = 1, t = -100 } end
 end
 

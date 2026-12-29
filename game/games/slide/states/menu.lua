@@ -38,6 +38,12 @@ local M = require("core.levelmenu").new({
     return string.format("BEST %d MOVES · %s", Scores.best[k .. "-moves"], clock(Scores.best[k .. "-time"])),
       string.format("SOLVED %d %s", solved, solved == 1 and "TIME" or "TIMES")
   end,
+  cells = function(i)
+    local n = S.SIZES[i].n
+    local k = n .. "x" .. n
+    return { { "FEWEST MOVES", Scores.best[k .. "-moves"] or "--" }, { "BEST TIME", clock(Scores.best[k .. "-time"]) },
+      { "SOLVED", Scores.solvedCount(n) } }
+  end,
   knobs = function(i)
     local n = S.SIZES[i].n
     return { { (i - 1) / (#S.SIZES - 1), "mid", "SIZE", n .. "x" .. n },

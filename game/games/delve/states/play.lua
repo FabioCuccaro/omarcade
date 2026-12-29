@@ -77,13 +77,13 @@ end
 local PAD_R = 66
 local function touchPad() return Platform.touch and mode ~= "demo" end
 local function layout(v)
-  local lay = Arrange.layout(v or view(), S.SIDE_W, Screen.portrait and S.SIDE_H_TALL or nil)
+  local lay = Arrange.layout(v or view(), S.SIDE_W, Screen.portrait and S.SIDE_H_TALL or nil, 1.1)
   if touchPad() then
     if Screen.portrait then
       local fx, _, fw = Screen.field()
       fx = fx - L.FIELD_X
       lay.left.x = fx + 2
-      lay.right.x = fx + fw - S.SIDE_W - 2 - (W - S.SIDE_W)
+      lay.right.x = fx + fw - 2 - W * lay.right.k
       Pad.set(fx + fw / 2, lay.left.y + 102, 90)
       exploreRect = { x = fx + fw / 2 - 90, y = lay.left.y + 208, w = 180, h = 46 }
     else

@@ -15,6 +15,7 @@
 --     open   = function(i) return true end,   -- scelta sbloccata?
 --     name   = function(i) return "07 STORAGE" end,
 --     info   = function(i) return riga1, riga2 end,
+--     cells  = function(i) return { { "PAR", 12 }, ... } end, -- record sul telefono
 --     knobs  = function(i) return { manopole... } end,
 --     art    = function(cx, y) ... end,       -- disegnino sotto il titolo
 --     choose = function(id, i) ... end,       -- PLAY / DEMO scelti
@@ -35,6 +36,7 @@ local Ui               = require("core.ui")
 local Arrange          = require("core.arrange")
 local Dot              = require("core.dotfont")
 local Rules            = require("core.rules")
+local PhoneMenu        = require("core.phonemenu")
 
 local F = {}
 
@@ -214,6 +216,21 @@ function F.new(cfg)
       choose(i)
     end
   end
+
+  -- Sul telefono: pulsanti grandi (core/phonemenu.lua)
+  PhoneMenu.attach(M, {
+    title = cfg.title, tagline = cfg.hint, items = cfg.items, choose = choose,
+    stepper = {
+      name = function() return cfg.name(M.selection) end,
+      can = function(d)
+        local i = M.selection + d
+        return i >= 1 and i <= cfg.count() and cfg.open(i)
+      end,
+      step = function(d) setSel(M.selection + d) end,
+    },
+    cells = function() return cfg.cells(M.selection) end,
+    art = function() cfg.art(0, -20) end, artW = 130, artH = 50,
+  })
 
   return M
 end

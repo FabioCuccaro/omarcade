@@ -227,6 +227,11 @@ gesti al posto dei tasti.
   `Display.applyOrientation("landscape")`, che blocca il telefono in orizzontale come fa
   LANDSCAPE; tornando al launcher torna la scelta di GRAPHICS > ORIENTATION. Sul PC non cambia nulla.
   **Provato su un telefono Android vero: funziona.**
+- **Interfaccia grande** (0.16.0): sul telefono la tela ha forme sue (`phone`, `table`, `tallphone` in
+  `core/layout.lua`), senza fondo: niente manopole né legenda, pillole alte 34, BACK nella barra in alto,
+  volume in GRAPHICS e PAUSE > OPTIONS. In orizzontale tutto si vede un quarto più grande. I menu
+  sono pulsanti grandi (`core/phonemenu.lua`) e nel launcher basta un tocco. In orizzontale Words e
+  Codebreaker hanno i tasti grandi a destra. Sul PC (`Platform.mobile` falso) non cambia nulla.
 - **Tutto lo schermo alle carte**: le partite di Solitaire e FreeCell hanno `table = true`. Sul
   telefono la tela prende la forma `table` (`core/layout.lua`): niente manopole né legenda,
   margini stretti, pillole più alte. Il volume è in PAUSE > OPTIONS, i gesti in PAUSE > RULES.
@@ -251,7 +256,8 @@ love game --frames 80 --open quatris --screen play --rotate 540x1170@30 --shot g
 love game --frames 140 --open solitaire --screen play --touch --size 1280x720 --hold 480,270@30-90 --shot tieni.png
 ```
 
-Le coordinate di `--tap` e `--hold` sono quelle della tela (960x540 in orizzontale), non i
+Le coordinate di `--tap` e `--hold` sono quelle della tela (960x540 in orizzontale; con `--phone` 896x414
+nelle partite, 960x540 nei menu), non i
 pixel della finestra.
 
 ## Cosa non è ancora provato

@@ -582,7 +582,7 @@ local function drawOverlay()
       end
     end
     if mode ~= "demo" then
-      Ui.text("ENTER / TAP  NEW GAME  ·  ESC  MENU", BX, BY + 208, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", BOARD_PX)
+      Ui.text(Ui.again(), BX, BY + 208, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", BOARD_PX)
     end
   end
 end
@@ -638,8 +638,8 @@ local function drawSide(side)
 
   -- Aiuto in basso, solo per chi gioca con le mani
   if isHuman(side) and (side == DARK or mode == "2p") then
-    local help = side == DARK and "TAP A PIECE, THEN A DOT\nARROWS + ENTER · TAB NEXT"
-      or "BACKSPACE UNDO CHOICE\nP PAUSE · ESC MENU"
+    local help = side == DARK and (Platform.touch and "TAP A PIECE, THEN A DOT" or "TAP A PIECE, THEN A DOT\nARROWS + ENTER · TAB NEXT")
+      or (Platform.touch and "TAP A PIECE, THEN A DOT" or "BACKSPACE UNDO CHOICE\nP PAUSE · ESC MENU")
     Ui.text(help, cx - 110, H - 46, Ui.C.mid, Fonts.tiny, "center", 220)
   end
 end

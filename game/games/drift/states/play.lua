@@ -307,7 +307,7 @@ end
 -- Il primo dito è la leva; se ne arriva un altro, parte l'onda
 -- Il pulsante PULSE (la carica, a destra): è sotto questo punto?
 -- In orizzontale sta in basso, dove arriva il pollice destro
-local BUTTON = { x = W - SIDE_W + 4, y = 92, w = SIDE_W - 8, h = 100 }
+local BUTTON = { x = W - SIDE_W + 4, y = 92, w = SIDE_W - 12, h = 100 }
 local function placeButton()
   if Screen.portrait then BUTTON.y, BUTTON.h = 92, 100 else BUTTON.y, BUTTON.h = 196, 140 end
 end

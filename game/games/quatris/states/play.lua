@@ -549,7 +549,7 @@ local function drawOverlay()
       Ui.text("NEW RECORD", BX, cy + 56, Ui.alpha(Ui.C.accent, a), Fonts.small, "center", BW)
     end
     if mode ~= "demo" then
-      Ui.text("ENTER / TAP\nNEW GAME", BX, cy + 86, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", BW)
+      Ui.text(Platform.touch and "TAP\nNEW GAME" or "ENTER / TAP\nNEW GAME", BX, cy + 86, Ui.alpha(Ui.C.mid, a), Fonts.tiny, "center", BW)
     end
   end
 

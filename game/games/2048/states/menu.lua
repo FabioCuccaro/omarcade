@@ -9,6 +9,7 @@ local Registry         = require("games.2048.registry")
 local PlatformRegistry = require("core.registry")   -- per tornare al launcher
 local StateManager     = require("core.state_manager")
 local Rules            = require("core.rules")
+local PhoneMenu        = require("core.phonemenu")
 local L                = require("core.layout")
 local Fonts            = require("core.fonts")
 local Screen           = require("core.screen")
@@ -172,5 +173,19 @@ function M.mousepressed(x, y, button, istouch)
     choose(i)
   end
 end
+
+-- Sul telefono: pulsanti grandi (core/phonemenu.lua)
+PhoneMenu.attach(M, {
+  title = "2048",
+  tagline = "MERGE EQUAL TILES · EACH MERGE DOUBLES · REACH 2048",
+  items = ITEMS, choose = choose,
+  cells = function()
+    return { { "RECORD", Scores.best }, { "BEST TILE", Scores.tile > 0 and Scores.tile or "--" } }
+  end,
+  artW = 190, artH = 48,
+  art = function()
+    for i, v in ipairs({ 2, 8, 64, 32 }) do Tiles.tile(-94 + (i - 1) * 48, -22, 44, v) end
+  end,
+})
 
 return M

@@ -57,6 +57,12 @@ return CardMenu.new({
     return string.format("%d SOLVED ON %s", solved, names[level]),
       time and "BEST TIME " .. clock(time) or "NO BEST TIME YET"
   end,
+  cells = function(level)
+    local id = S.LEVELS[level].id
+    local time = Scores.best[id .. "-time"]
+    return { { "SOLVED", Scores.best[id .. "-solved"] or 0 }, { "BEST TIME", time and clock(time) or "--" } }
+  end,
+  saved = function() return saved end,
   knob = function(level)
     local time = Scores.best[S.LEVELS[level].id .. "-time"]
     return { time and math.min(1, 300 / math.max(1, time)) or 0, "white", "BEST", time and clock(time) or "--" }

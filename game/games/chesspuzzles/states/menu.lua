@@ -25,6 +25,8 @@ local Scores           = require("games.chesspuzzles.scores")
 local Puzzles          = require("games.chesspuzzles.puzzles")
 local Pieces           = require("core.chesspieces")
 local Rules            = require("core.rules")
+local PhoneMenu        = require("core.phonemenu")
+local Platform         = require("core.platform")
 
 local M = {}
 
@@ -297,6 +299,111 @@ function M.mousepressed(x, y, button, istouch)
     if Ui.firstTap(istouch, k, sel) then sel = k; Sfx.play("move") return end
     sel = k
     play()
+  end
+end
+
+-- =========================================================
+-- Sul telefono: stessi pulsanti grandi degli altri giochi
+-- (core/phonemenu.lua), più i gruppi e le piastrelle. Un tocco su una
+-- piastrella apre il problema; PLAY apre il primo da risolvere.
+-- =========================================================
+if Platform.mobile then
+  M.table = true
+  local openedAt = 0
+  local enter = M.enter
+  function M.enter(...)
+    enter(...)
+    openedAt = love.timer.getTime()
+  end
+  function M.update() end
+
+  local function phoneTile(k, e, x, y, w, h)
+    local st = Scores.get(e.puzzle.id)
+    local clean = st == Scores.CLEAN
+    love.graphics.setColor(clean and Ui.C.accent or Ui.C.white)
+    love.graphics.rectangle("fill", x, y, w, h, 10)
+    if not clean then
+      love.graphics.setColor(st == Scores.HELPED and Ui.C.accent or Ui.C.line)
+      love.graphics.setLineWidth(2)
+      love.graphics.rectangle("line", x + 1, y + 1, w - 2, h - 2, 10)
+      love.graphics.setLineWidth(1)
+    end
+    PhoneMenu.text(tostring(k), x, y + h / 2 - 17, 28,
+      clean and Ui.C.white or st == Scores.SEEN and Ui.C.mid or Ui.C.ink, { bold = true, align = "center", w = w })
+    if e.puzzle.fen:match("^%S+ b") then      -- puntino: muove il Nero
+      love.graphics.setColor(clean and Ui.C.white or Ui.C.ink)
+      love.graphics.circle("fill", x + w - 12, y + 12, 4, 24)
+    end
+    PhoneMenu.zone(x, y, w, h, function() sel = k; play() end)
+  end
+
+  local function grid(x, y, w, h, cols, rows)
+    local gap = 10
+    local tw, th = (w - gap * (cols - 1)) / cols, (h - gap * (rows - 1)) / rows
+    for k, e in ipairs(groups[group]) do
+      phoneTile(k, e, x + (k - 1) % cols * (tw + gap), y + math.floor((k - 1) / cols) * (th + gap), tw, th)
+    end
+  end
+
+  local function tabs(x, y, w, h)
+    local names = {}
+    for i, grp in ipairs(S.GROUPS) do names[i] = grp.name end
+    PhoneMenu.pills(names, group, x, y, w, h, function(i) setGroup(i); sel = firstOpen(group) end)
+  end
+
+  local function smalls(x, y, w, h)
+    local list = { { "demo", "DEMO", demo }, { "rules", "RULES", function() Rules.open() end }, { "back", "BACK", back } }
+    local bw = (w - 2 * PhoneMenu.GAP) / 3
+    for i, b in ipairs(list) do
+      PhoneMenu.small(b[1], b[2], x + (i - 1) * (bw + PhoneMenu.GAP), y, bw, h, b[3])
+    end
+  end
+
+  local function playButton(x, y, w, h)
+    local k = firstOpen(group)
+    PhoneMenu.big("play", "PLAY", string.format("NO. %d · %s", k, groups[group][k].puzzle.name), x, y, w, h, true,
+      function() sel = k; play() end)
+  end
+
+  local function solvedText()
+    return string.format("SOLVED %d OF %d", Scores.solved(Puzzles), #Puzzles)
+  end
+
+  function M.draw()
+    PhoneMenu.clearZones()
+    Ui.header("CHESS PUZZLES", { { "MENU", true } }, nil, false)
+    Ui.panel()
+    local fx, fy, fw, fh = Screen.field()
+    if Screen.portrait then
+      local x, y, w, h = fx + 18, fy + 18, fw - 36, fh - 36
+      PhoneMenu.title("CHESS PUZZLES", x + w / 2, y + 24, w - 10)
+      PhoneMenu.text("FIND THE CHECKMATE", x, y + 80, 18, Ui.C.mid, { align = "center", w = w })
+      PhoneMenu.text(solvedText(), x, y + 106, 22, Ui.C.ink, { bold = true, align = "center", w = w })
+      local bottom = y + h - 88
+      smalls(x, bottom, w, 88)
+      playButton(x, bottom - 118, w, 104)
+      tabs(x, y + 150, w, 64)
+      grid(x, y + 228, w, bottom - 132 - y - 228, 4, 4)
+    else
+      local x, y, w, h = fx + 24, fy + 24, fw - 48, fh - 48
+      local lw = w * 0.38
+      local bob = math.sin(Ui.time * 2) * 2
+      Pieces.draw("K", x + lw / 2 - 54, y + 56 + bob, 92)
+      Pieces.draw("k", x + lw / 2 + 54, y + 56 - bob, 92)
+      PhoneMenu.title("CHESS PUZZLES", x + lw / 2, y + 130, lw - 10)
+      PhoneMenu.text("FIND THE CHECKMATE", x, y + 184, 18, Ui.C.mid, { align = "center", w = lw })
+      PhoneMenu.text(solvedText(), x, y + 216, 24, Ui.C.ink, { bold = true, align = "center", w = lw })
+      playButton(x, y + 270, lw, h - 270)
+      local rx, rw = x + lw + 24, w - lw - 24
+      tabs(rx, y, rw, 64)
+      smalls(rx, y + h - 84, rw, 84)
+      grid(rx, y + 78, rw, h - 78 - 98, 6, 3)
+    end
+  end
+
+  function M.mousepressed(x, y, button)
+    if button ~= 1 or love.timer.getTime() - openedAt < 0.3 then return end
+    PhoneMenu.tap(x, y)
   end
 end
 
