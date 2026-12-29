@@ -206,7 +206,7 @@ end
 local function togglePause()
   if phase ~= "play" then return end
   paused = not paused
-  if paused then Pause.open(); save() end
+  if paused then Pause.open({ newGame = true }); save() end
   Sfx.play("select", paused and 0.7 or 1)
 end
 
@@ -224,6 +224,10 @@ local function pauseAction(a)
       restore(hist:reset(), "sd_undo")
       Ui.toast("CLEARED · UNDO BRINGS IT BACK", 2)
     end
+  elseif a == "new" then
+    save()               -- finché non tocchi il nuovo, CONTINUE riapre questo
+    Sfx.play("select")
+    newGame()
   elseif a == "menu" then toMenu()
   end
 end
@@ -257,7 +261,7 @@ local function makePreview(kind)
     end
   end
   clash = Logic.conflicts(g.s.cells)
-  if kind == "pause" then paused = true; Pause.open() end
+  if kind == "pause" then paused = true; Pause.open({ newGame = true }) end
 end
 
 -- =========================================================

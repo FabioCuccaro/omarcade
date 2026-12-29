@@ -349,7 +349,7 @@ local function togglePause()
   if phase == "play" then
     phase = "pause"
     press = nil
-    Pause.open()
+    Pause.open({ newGame = true })
   elseif phase == "pause" then
     phase = "play"
   else
@@ -364,6 +364,9 @@ local function pauseAction(a)
   elseif a == "restart" then
     Sfx.play("select")
     StateManager.switch(M, { mode = mode, draw = drawIdx, seed = g.seed })
+  elseif a == "new" then
+    Sfx.play("select")
+    StateManager.switch(M, { mode = mode, draw = drawIdx })
   elseif a == "menu" then
     Sfx.play("select", 0.5)
     StateManager.switch(Registry.menu)
@@ -405,7 +408,7 @@ local function preparePreview(kind)
   g.history = {}
   if kind == "pause" then
     phase = "pause"
-    Pause.open()
+    Pause.open({ newGame = true })
   else
     hint = { list = Logic.hints(g), i = 1, t = -100 }
   end
