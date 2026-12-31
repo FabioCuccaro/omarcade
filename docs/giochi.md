@@ -10,7 +10,7 @@ scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che c
 | ARCADE | Gambit Run, Leap, Burst, Delve, Swarm, Drift, Haunt, Pong, Snake, Quatris, Breakout, Flap, Invaders |
 | LOGIC | Sudoku, Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words, Crates, Lights, Slide |
 | CARDS | Holdem, Memory, Solitaire, FreeCell, Blackjack, Hearts |
-| BOARD | Battleship, Checkers, Connect 4, Reversi, Mill |
+| BOARD | Chess, Battleship, Checkers, Connect 4, Reversi, Mill |
 
 Dentro una categoria i giochi stanno in **pagine da 6 slot**, e ne compare una nuova da sola
 quando servono, quindi non c'è un limite. `Esc` (BACK sul telefono, o il tasto destro) torna
@@ -55,6 +55,7 @@ quelli originali, così i record già salvati non si perdono.
 | Holdem | `holdem` | `games/holdem/` | tornei, vinti, secondi posti, mani e piatto più grande, per livello; più il torneo in corso |
 | Mill | `mill` | `games/mill/` | vinte, perse, patte e vittoria più larga, per livello |
 | Memory | `memory` | `games/memory/` | meno tentativi e tempo migliore da soli, partite e vinte contro il computer, per livello |
+| Chess | `chess` | `games/chess/` | vinte dal Bianco, dal Nero, patte; la vista; la partita in corso |
 | Battleship | `battleship` | `games/battleship/` | battaglie, vinte e meno colpi in una vittoria, per livello |
 | Sudoku | `sudoku` | `games/sudoku/` | schemi risolti e tempo migliore (senza aiuti), per livello; più lo schema lasciato a metà |
 | Swarm | `swarm` | `games/swarm/` | partite, vinte, ondata più lontana e stelle, per mappa |
@@ -309,7 +310,7 @@ anche in verticale sul telefono.
 
 Le regole degli scacchi sono in `core/chess.lua` (FEN, mosse legali, scacco, matto, stallo, arrocco,
 en passant, promozione, notazione SAN e un risolutore "matto in n"), i pezzi a punti in
-`core/chesspieces.lua`: serviranno alla partita a due e a quella contro il computer.
+`core/chesspieces.lua`: li usa anche Chess, la partita a due.
 `love tests/chess` confronta il generatore di mosse con i valori "perft" noti;
 `love tests/chesspuzzles` controlla col risolutore che ogni problema sia vero (soluzione legale
 che finisce in matto, nessun matto più corto, chiave unica).
@@ -317,6 +318,32 @@ che finisce in matto, nessun matto più corto, chiave unica).
 **Si impara**: rappresentare la scacchiera, mosse pseudo-legali + "il re resta al sicuro?",
 perft per scovare gli errori, e una ricerca completa con tagli (basta una difesa che regge
 per scartare una mossa).
+
+## Chess
+
+Gli scacchi in due, a turno sullo stesso schermo, con tutte le regole. (Contro il computer: più avanti.)
+
+| Menu | Partita | Scacco matto |
+|------|---------|--------------|
+| ![menu](screenshots/chess-menu.png) | ![partita](screenshots/chess-play.png) | ![matto](screenshots/chess-gameover.png) |
+
+| PAPER, scacco | DARK, promozione | Telefono, vista FACING |
+|---------------|------------------|------------------------|
+| ![scacco](screenshots/chess-paper.png) | ![promozione](screenshots/chess-dark.png) | ![facing](screenshots/chess-tall.png) |
+
+- Comandi: tocca o clicca il pezzo e poi un puntino, oppure trascinalo; frecce e `Invio`; `Z` annulla
+  (quante mosse vuoi, anche dopo la fine), `V` cambia vista, `D` patta, `R` resa (due pressioni).
+- **VIEW**: FIXED (il Bianco sempre in basso), TURN (la scacchiera si gira a ogni mossa: ci si passa il
+  telefono), FACING (il Nero sta di fronte: i suoi pezzi e le sue scritte sono capovolti).
+- La partita finisce con matto, resa o patta: stallo, materiale insufficiente, stessa posizione tre
+  volte, 50 mosse senza prese né pedoni, accordo. Le patte per ripetizione e per le 50 mosse arrivano
+  da sole; nei tornei invece vanno chieste.
+- La partita in corso si salva a ogni mossa e si riprende da GO ON.
+- La demo rigioca quattro partite celebri (l'Opera, l'Immortale, la Sempreverde, la partita del secolo).
+
+**Cosa si impara**: una posizione non basta per arbitrare una partita, serve la *storia*
+(`logic.lua` conta quante volte è uscita ogni posizione). Il salvataggio è solo l'elenco delle mosse,
+rigiocate con le regole vere: un file rovinato non può creare una posizione impossibile.
 
 ## In arrivo
 

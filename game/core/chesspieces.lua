@@ -8,7 +8,7 @@
 --   Nero    figura piena scura (stoneDark); nel tema scuro un contorno chiaro
 -- Sono "oggetti" come le pedine di Checkers: restano chiari e scuri
 -- in tutti e due i temi (core/theme.lua, stone*).
--- Lo usano Chess Puzzles oggi e la partita a scacchi domani.
+-- Lo usano Chess Puzzles e Chess.
 -- =========================================================
 
 local Ui = require("core.ui")

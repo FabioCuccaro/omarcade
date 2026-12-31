@@ -1,8 +1,8 @@
 -- =========================================================
 -- core/chess.lua – le REGOLE degli scacchi, senza grafica
 --
--- Un modulo riusabile: oggi lo usano i problemi (Chess Puzzles),
--- domani la partita a due e quella contro il computer.
+-- Un modulo riusabile: lo usano i problemi (Chess Puzzles)
+-- e la partita a due (Chess), domani quella contro il computer.
 --
 -- La posizione (pos) è una tabella:
 --   board[1..64]  la casella i: 1 = a8 (in alto a sinistra), 8 = h8,
