@@ -116,7 +116,7 @@ chiama solo quelle presenti; `update` riceve sempre il passo fisso di 1/60 s.
 - Per un gioco da tavolo (dama, Reversi...) parti da Checkers: `core/board.lua` (le caselle),
   `core/boardview.lua` (disegno e tocco) e `core/minimax.lua` (il computer, con alpha-beta).
   Per gli scacchi ci sono già le regole (`core/chess.lua`) e i pezzi (`core/chesspieces.lua`):
-  vedi Chess Puzzles.
+  vedi Chess (partita intera) e Chess Puzzles.
 - Un gioco **a mosse** con UNDO? Usa `core/history.lua` (undo/redo/reset illimitati) e, se ha
   livelli, `core/levelmenu.lua` e `core/levelscores.lua`: vedi Crates, Lights e Slide.
 - Un gioco **con una mappa a caselle**? `core/dungeon.lua` genera stanze o grotte e sa fare vista,

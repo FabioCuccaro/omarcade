@@ -119,6 +119,8 @@ games/<id>/
 | `holdem-record.txt` | Per `easy`, `normal`, `pro`: `-games`, `-wins`, `-second` (secondi posti), `-hands`, `-pot` (piatto più grande vinto) |
 | `holdem-run.txt` | Il torneo in corso, mazzo compreso (`core/serial.lua`); sparisce quando finisce |
 | `memory-record.txt` | Per `easy`, `normal`, `hard`: `-tries` e `-time` (da soli), `-games` e `-wins` (contro il computer) |
+| `chess-record.txt` | Partite vinte dal Bianco, dal Nero, patte, e la vista scelta |
+| `chess-run.txt` | La partita in corso: le mosse una dopo l'altra (`e2e4 e7e5 ...`) |
 | `battleship-record.txt` | Per `easy`, `medium`, `hard`: `-games`, `-wins`, `-shots` (meno colpi in una vittoria) |
 | `sudoku-record.txt` | Per `easy`, `normal`, `hard`: `-solved`, `-time` (s, solo senza aiuti) |
 | `sudoku-save.txt` | Lo schema lasciato a metà: livello, tempo e aiuti, indizi, cifre, appunti |
