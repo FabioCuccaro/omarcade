@@ -47,15 +47,16 @@ love game --open tris     # apre subito un gioco: pong, tris, mines, 2048, snake
 | Tasto | Azione |
 |-------|--------|
 | Frecce / `WASD` + `Invio` | Scegli e conferma (anche col mouse) |
-| `1`-`9` | Scelta diretta (nel launcher: categoria o slot della pagina) |
-| `PgUp` / `PgDn`, rotella | Pagine del launcher (6 giochi per pagina, senza limite) |
+| `1`-`9` | Scelta diretta (nel launcher: i primi quadrati della pagina) |
+| `PgUp` / `PgDn`, rotella | Pagine del launcher (15 giochi per pagina, senza limite) |
+| `Tab` / `Shift+Tab` | Categoria dopo / prima (launcher) |
 | `Esc` | Indietro: partita → menu del gioco → categoria → categorie → esci |
 | `-` / `+` | Volume (la manopola arancione) |
 | `F11` o `Alt`+`Invio` | Schermo intero (ricordato al prossimo avvio) |
 
 ## A che punto siamo
 
-- **Fatti** (66 giochi, versione 0.18.0): Pong, Tic Tac Toe, Minesweeper, 2048, Snake, Quatris, Checkers, Connect 4, Simon, Reversi, Breakout, Solitaire, Flap, Codebreaker, Chess Puzzles, Words, Invaders, Haunt, Drift, Swarm, Delve, Leap, Burst, Gambit Run, Crates, Lights, Slide, FreeCell, Blackjack, Hearts, Holdem, Mill, Memory, Battleship, Sudoku, Chess, Skyguard, Touchdown, Skyhop, Crawler, Fuse, Burrow, Trails, Pinball, Spider, Pyramid, TriPeaks, Video Poker, Crazy Eights, Gin Rummy, Spades, Nonogram, Triplet, Links, Pipes, Hangman, Kakuro, Hanoi, Pegs, Backgammon, Gomoku, Dots, Mancala, Yacht, Domino, Go (Solitaire e FreeCell sul telefono solo in orizzontale). Interfaccia in inglese, finestra
+- **Fatti** (66 giochi, versione 0.19.0): Pong, Tic Tac Toe, Minesweeper, 2048, Snake, Quatris, Checkers, Connect 4, Simon, Reversi, Breakout, Solitaire, Flap, Codebreaker, Chess Puzzles, Words, Invaders, Haunt, Drift, Swarm, Delve, Leap, Burst, Gambit Run, Crates, Lights, Slide, FreeCell, Blackjack, Hearts, Holdem, Mill, Memory, Battleship, Sudoku, Chess, Skyguard, Touchdown, Skyhop, Crawler, Fuse, Burrow, Trails, Pinball, Spider, Pyramid, TriPeaks, Video Poker, Crazy Eights, Gin Rummy, Spades, Nonogram, Triplet, Links, Pipes, Hangman, Kakuro, Hanoi, Pegs, Backgammon, Gomoku, Dots, Mancala, Yacht, Domino, Go (Solitaire e FreeCell sul telefono solo in orizzontale). Interfaccia in inglese, finestra
   che si riempie a qualunque forma, schermo intero ricordato, record salvati, launcher a
   categorie (ARCADE, LOGIC, CARDS, BOARD) e pagine senza limite di giochi, quattro temi: LIGHT, DARK e i classici PAPER e TABLE (GRAPHICS > THEME).
 - **Installazione**: plugin di Omarchy, nel

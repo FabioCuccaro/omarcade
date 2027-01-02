@@ -28,6 +28,8 @@
 --   theme      LIGHT / DARK / PAPER / TABLE  l'aspetto di tutta la piattaforma
 --                           (vedi core/theme.lua). DEFAULTS non lo tocca:
 --                           è un gusto, non una questione di velocità.
+--   tiles      PHOTO / ICON  i quadrati del launcher: la partita o il disegno
+--                           (vedi launcher/tiles.lua). Un gusto anche questo.
 -- =========================================================
 
 local Save = require("core.save")
@@ -44,12 +46,13 @@ M.CHOICES = {
   antialias = { 0, 2, 4, 8 },
   orientation = { "auto", "portrait", "landscape" },
   theme     = { "light", "dark", "paper", "table" },
+  tiles     = { "photo", "icon" },
 }
 
 -- Valori di partenza: buoni per tutti, anche per un 4K
 M.DEFAULTS = { vsync = true, fps = 0, antialias = 2, orientation = "auto" }
 
-M.values = { theme = "light" }
+M.values = { theme = "light", tiles = "photo" }
 for k, v in pairs(M.DEFAULTS) do M.values[k] = v end
 
 -- Testo da mostrare per un valore
@@ -58,7 +61,7 @@ function M.label(key, value)
   if key == "vsync" then return value and "ON" or "OFF" end
   if key == "fps" then return value == 0 and "OFF" or tostring(value) end
   if key == "antialias" then return value == 0 and "OFF" or (value .. "X") end
-  if key == "orientation" or key == "theme" then return value:upper() end
+  if key == "orientation" or key == "theme" or key == "tiles" then return value:upper() end
   return tostring(value)
 end
 
@@ -85,7 +88,7 @@ end
 
 function M.save()
   local lines = {}
-  for _, key in ipairs({ "vsync", "fps", "antialias", "orientation", "theme" }) do
+  for _, key in ipairs({ "vsync", "fps", "antialias", "orientation", "theme", "tiles" }) do
     lines[#lines + 1] = key .. " " .. M.label(key)
   end
   Save.write(FILE, table.concat(lines, "\n") .. "\n")

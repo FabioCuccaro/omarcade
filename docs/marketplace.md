@@ -262,7 +262,7 @@ Per rifarla: scegli il tema in GRAPHICS > THEME, fai i quattro scatti e uniscili
 griglia con 16 px di spazio (sfondo `#1C1C1C`).
 
 ```sh
-love game --size 1280x720 --frames 90 --shot light.png
+love game --size 1280x720 --frames 90 --shot light.png   # la griglia dei giochi
 love game --size 1280x720 --open invaders --demo --frames 700 --shot dark.png
 love game --size 1280x720 --open chesspuzzles --screen play --frames 60 --shot paper.png
 love game --size 1280x720 --open freecell --demo --frames 400 --shot table.png

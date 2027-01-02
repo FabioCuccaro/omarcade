@@ -10,7 +10,7 @@ OmArcade is listed in the official Omarchy plugin catalog:
 
 ![OmArcade in its four themes: LIGHT launcher, Invaders in DARK, Chess Puzzles in PAPER, FreeCell in TABLE](preview.png)
 
-> **Status: early (0.18.0).** New games get added over time.
+> **Status: early (0.19.0).** New games get added over time.
 
 ## Games
 
@@ -140,14 +140,13 @@ The board games play against the computer or between two people on one screen.
 
 Every game keeps its own high scores and settings, and explains itself: RULES in
 its menu (or in the pause menu, mid-game) shows the goal, the keys, the touch
-gestures and the scoring. The launcher opens on four
-**categories** (ARCADE, LOGIC, CARDS and BOARD); each one holds its games in
-pages of six cartridges, so there is room for more. Esc (or BACK on the phone, or a
-right click) goes back to the categories.
+gestures and the scoring. The launcher shows the games as square previews, 15
+to a page, with the four **categories** (ARCADE, LOGIC, CARDS and BOARD) always
+in view: pick one, or keep turning the pages from one into the next.
 
-| Categories | Inside a category |
-|------------|-------------------|
-| ![Categories](docs/screenshots/launcher.png) | ![Arcade](docs/screenshots/launcher-category.png) |
+| ARCADE | LOGIC |
+|--------|-------|
+| ![Arcade](docs/screenshots/launcher.png) | ![Logic](docs/screenshots/launcher-category.png) |
 
 ## Themes
 
@@ -252,12 +251,12 @@ the full list of gestures: [docs/android.md](docs/android.md) (Italian).
 | Arrows / WASD + Enter | Choose and confirm (the mouse works too) |
 | `1`-`9` | Pick directly |
 | PgUp / PgDn, wheel | Launcher pages |
-| Esc, right click (launcher) | From a category back to the categories |
-| Esc | Back: game → game menu → category → categories → quit |
+| Tab / Shift+Tab (launcher) | Next / previous category |
+| Esc | Back: game → game menu → launcher → its first page → quit |
 | `-` / `+` | Volume (also by clicking VOL) |
 | F11 or Alt+Enter | Fullscreen (remembered) |
 | `U` (launcher) | Updates |
-| `G` (launcher) | Graphics settings (theme, vsync, FPS limit, antialias) |
+| `G` (launcher) | Graphics settings (theme, tiles, vsync, FPS limit, antialias) |
 
 ## Development
 

@@ -41,9 +41,9 @@ local items      -- definita più sotto
 
 local function rowH()
   if Screen.portrait then return 48 end
-  -- sopra la partita la lista può essere più lunga: si stringe per starci
+  -- se la lista è lunga le righe si stringono per starci
   local _, _, _, fh = Screen.field()
-  return math.min(34, math.floor((fh - 88) / #items()))
+  return math.min(34, math.floor((fh - (over and 88 or 136)) / #items()))
 end
 
 local selected = 1
@@ -65,6 +65,11 @@ function items()
   end
   list[#list + 1] = { id = "theme", tag = "THEME", value = Display.label("theme"),
     text = "LIGHT, DARK or classic: PAPER, TABLE" }
+  -- I quadrati dei giochi: durante una partita non c'entrano
+  if not over then
+    list[#list + 1] = { id = "tiles", tag = "TILES", value = Display.label("tiles"),
+      text = "The games as PHOTO or ICON" }
+  end
   -- Il verso dello schermo conta solo col dito (telefono, tablet)
   if Platform.touch then
     list[#list + 1] = { id = "orientation", tag = "ORIENTATION", value = Display.label("orientation"),
@@ -93,7 +98,7 @@ end
 local function block()
   local fx, fy, fw, fh = Screen.field()
   if Screen.portrait then return fx + 16, fy + 24, fw - 32 end
-  local bh = over and 64 + #items() * rowH() or 330
+  local bh = (over and 64 or 112) + #items() * rowH()
   return fx + (fw - BLOCK_W) / 2, fy + math.max(16, (fh - bh) / 2), BLOCK_W
 end
 
