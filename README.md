@@ -1,6 +1,6 @@
 # OmArcade
 
-A pocket game console for [Omarchy](https://omarchy.org). Thirty-two small games in one app,
+A pocket game console for [Omarchy](https://omarchy.org). Sixty-six small games in one app,
 styled like a grey synth: dot-matrix display, one orange accent, knobs, and sounds
 synthesised in code. Prefer something more classic? There are [four themes](#themes). Click the icon in the bar, pick a cartridge, play.
 
@@ -10,7 +10,7 @@ OmArcade is listed in the official Omarchy plugin catalog:
 
 ![OmArcade in its four themes: LIGHT launcher, Invaders in DARK, Chess Puzzles in PAPER, FreeCell in TABLE](preview.png)
 
-> **Status: early (0.17.0).** New games get added over time.
+> **Status: early (0.18.0).** New games get added over time.
 
 ## Games
 
@@ -62,7 +62,7 @@ OmArcade is listed in the official Omarchy plugin catalog:
 | Chess |
 |-------|
 | ![Chess](docs/screenshots/chess-play.png) |
-| Two players on one screen, with every rule: castling, en passant, promotion and all the draws. The board can stay still, turn at every move, or face a player sitting opposite. Undo, move list, unfinished games are saved, demo with four famous games |
+| Against the computer at three levels or two players on one screen, with every rule: castling, en passant, promotion and all the draws. The board can stay still, turn at every move, or face a player sitting opposite. Undo, move list, unfinished games are saved, demo with four famous games |
 
 | Gambit Run |
 |------------|
@@ -83,6 +83,60 @@ OmArcade is listed in the official Omarchy plugin catalog:
 |--------|------------|--------|
 | ![Memory](docs/screenshots/memory-play.png) | ![Battleship](docs/screenshots/battleship-play.png) | ![Sudoku](docs/screenshots/sudoku-play.png) |
 | Find the pairs in a real deck: same number, same color. Alone, against a CPU that remembers more at each level, or 2 players. 9, 12 or 18 pairs, demo | Drag your five ships into place, then one shot each. The CPU never peeks: at three levels, HARD works out where your ships can still be. Demo | Fresh puzzles with exactly one solution and no guessing, at three levels. Notes, unlimited undo, hints that say why, unfinished puzzles are saved, demo |
+
+### Thirty more in 0.18
+
+**ARCADE**
+
+| Game | What it is |
+|------|------------|
+| Skyguard | Shoot down the incoming missiles and keep the cities alive |
+| Touchdown | Land gently and watch the fuel |
+| Skyhop | Keep bouncing upwards from platform to platform |
+| Crawler | A long bug comes down the field: every hit splits it |
+| Fuse | Light a bomb, then get round the corner |
+| Burrow | Dig tunnels and pump the monsters until they pop |
+| Trails | Light lines: box the others in before they box you in |
+| Pinball | Flippers, targets and one more ball |
+
+**LOGIC**
+
+| Game | What it is |
+|------|------------|
+| Nonogram | Use the numbers to uncover the picture, 24 drawings |
+| Triplet | Swap and line up three, 24 levels |
+| Links | Join each pair and fill the board, 40 levels |
+| Pipes | Turn the pieces until everything is connected, 40 levels |
+| Hangman | Guess the word letter by letter, 40 levels |
+| Kakuro | Cross sums, 30 grids |
+| Hanoi | Move the tower one disc at a time, 3 to 10 discs |
+| Pegs | Peg solitaire, 16 boards |
+
+**CARDS**
+
+| Game | What it is |
+|------|------------|
+| Spider | Build runs from king down to ace |
+| Pyramid | Clear the pyramid with pairs that add up to thirteen |
+| TriPeaks | One up or one down, chain as many as you can |
+| Video Poker | Jacks or better: hold, draw, get paid |
+| Crazy Eights | Match suit or number, eights are wild, three CPUs |
+| Gin Rummy | Sets and runs, knock before the computer does |
+| Spades | Bid your tricks, in pairs |
+
+**BOARD**
+
+| Game | What it is |
+|------|------------|
+| Backgammon | Bring your fifteen checkers home and bear them off |
+| Gomoku | Five stones in a row on a 13x13 board |
+| Dots | Draw lines, close boxes, play again |
+| Mancala | Sow your seeds and fill your store |
+| Yacht | Five dice, thirteen boxes |
+| Domino | Match the numbers and empty your hand first |
+| Go | Surround more of a 9x9 board than the other side |
+
+The board games play against the computer or between two people on one screen.
 
 Every game keeps its own high scores and settings, and explains itself: RULES in
 its menu (or in the pause menu, mid-game) shows the goal, the keys, the touch
@@ -222,7 +276,7 @@ docs/                project wiki, in Italian
 ```bash
 love game                          # run from the repository
 love game --open snake             # open one game directly
-love tests/snake                   # rules tests (also rules, tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, haunt, drift, swarm, delve, leap, burst, gambit, crates, lights, slide, freecell, blackjack, hearts, holdem, mill, memory, battleship, sudoku, history, chess, chessgame, chessplay, update, migrate)
+love tests/snake                   # rules tests (also rules, tris, mines, 2048, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, haunt, drift, swarm, delve, leap, burst, gambit, crates, lights, slide, freecell, blackjack, hearts, holdem, mill, memory, battleship, sudoku, history, chess, chessgame, chessplay, chessai, arcade, puzzles, tablegames, spider, pyramid, tripeaks, videopoker, crazyeights, ginrummy, spades, phonemenu, update, migrate)
 bash tests/plugin/check.sh         # manifest and catalog checks
 omarchy plugin validate "$PWD"     # the real validator, on Omarchy
 ```

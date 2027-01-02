@@ -48,6 +48,11 @@ omarcade/                 -- la radice della repo è anche il plugin di Omarchy
 | `board.lua` | Scacchiera a caselle, senza grafica: colonna/riga, passi (diagonali, ortogonali, 8 direzioni), copia, nomi `a1`..`h8` |
 | `boardview.lua` | Disegno e tocco di una scacchiera: casella sotto il mouse, caselle a scacchi, coordinate, cursore, puntini, ultima mossa |
 | `chess.lua` | Le regole degli scacchi senza grafica: FEN, mosse legali, scacco/matto/stallo, arrocco, en passant, promozione, notazione, risolutore "matto in n" |
+| `arcade.lua` | Telaio dei giochi d'azione: menu, record, pausa, fine partita, demo, tasti da toccare (SKYGUARD... PINBALL) |
+| `cardtable.lua` | Telaio dei giochi di carte nuovi: scheda, menu, pausa, carte che scivolano, tocco/trascinamento/frecce, tabellone |
+| `puzzle.lua` | Telaio dei rompicapo a livelli: menu, UNDO/REDO, aiuto, demo, pausa, record |
+| `tablegame.lua` | Telaio dei giochi a turni contro il computer: menu, turni, UNDO, pausa, salvataggio, record, demo |
+| `chessai.lua` | Il computer di CHESS |
 | `chesspieces.lua` | I pezzi degli scacchi disegnati a punti 9x9 |
 | `minimax.lua` | Negamax con alpha-beta per i giochi a turni a due; può pensare "a fette" in una coroutine |
 | `history.lua` | La storia delle mosse: pila di stati con `push`, `undo`, `redo`, `reset` (che si annulla), `seek`; senza `love.*` (CRATES, LIGHTS, SLIDE) |
@@ -124,6 +129,8 @@ games/<id>/
 | `battleship-record.txt` | Per `easy`, `medium`, `hard`: `-games`, `-wins`, `-shots` (meno colpi in una vittoria) |
 | `sudoku-record.txt` | Per `easy`, `normal`, `hard`: `-solved`, `-time` (s, solo senza aiuti) |
 | `sudoku-save.txt` | Lo schema lasciato a metà: livello, tempo e aiuti, indizi, cifre, appunti |
+| `<id>-record.txt` | I giochi sui telai `arcade`, `cardtable`, `puzzle` e `tablegame`: record di ogni gioco |
+| `<id>-run.txt` | Giochi da tavolo (`tablegame`): la partita in corso |
 | `swarm-record.txt` | Per `garden`, `crossing`, `gates`: `-games`, `-wins`, `-wave` (la più lontana), `-stars` (0-3) |
 
 Gli id delle cartelle e le chiavi dei record restano in italiano apposta: cambiarli
