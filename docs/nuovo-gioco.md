@@ -192,3 +192,12 @@ tutti i giochi. La schermata si apre da sola dalla pausa comune (pulsante RULES 
 `{ id = "rules", tag = "RULES", text = "How to play · keys · scoring" }` prima di BACK
 e, in `choose()`, `if item.id == "rules" then Rules.open() return end`
 (i menu a livelli di `core/levelmenu.lua` lo fanno già).
+
+## I rompicapo a livelli (`core/puzzle.lua`)
+
+Un rompicapo a un giocatore non ha bisogno di `states/`: `core/puzzle.lua` fa menu, partita,
+UNDO/REDO, aiuto, demo, pausa, record e schermata di fine. Servono solo `logic.lua` (senza
+`love.*`: `LEVELS`, `load`, `solved`, `step`) e `init.lua` (la scheda più il disegno e il tocco
+della griglia). I campi sono elencati in cima a `core/puzzle.lua`. Lo usano NONOGRAM, TRIPLET,
+LINKS, PIPES, HANGMAN, KAKURO, HANOI e PEGS; `love tests/puzzles` controlla che ogni livello
+di tutti si risolva. Per provare un livello: `love game --open pipes --screen play --level 12`.

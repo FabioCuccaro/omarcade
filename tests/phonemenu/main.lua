@@ -53,7 +53,8 @@ function love.load()
       if id ~= "gambit" then
         local game = require("games." .. id)
         if game.load then game.load() end
-        local menu = require("games." .. id .. ".states.menu")
+        -- i rompicapo di core/puzzle.lua non hanno states/: il menu è game.menu
+        local menu = game.menu or require("games." .. id .. ".states.menu")
         StateManager.switch(menu)
         Screen.update()
         zones = {}
