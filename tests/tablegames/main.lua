@@ -31,7 +31,7 @@ function love.load(args)
   require("core.fonts").load(1)
   require("core.sfx").load()
   Screen.update()
-  math.randomseed(7)
+  math.randomseed(tonumber(args[2]) or 7)
 
   local ids = {}
   for id in io.open("game/main.lua"):read("*a"):gmatch('require%("games%.([%w_]+)"%)') do

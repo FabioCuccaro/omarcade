@@ -215,6 +215,7 @@ function M.new(spec)
     s = hist[i]
     for k = #hist, i, -1 do hist[k] = nil end
     age, sel, preview, think, result = 10, nil, nil, nil, nil
+    spots = {}
     Sfx.play("tb_undo")
     persist()
   end
