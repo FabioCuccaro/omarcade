@@ -34,12 +34,38 @@ function love.load()
   -- minimo richiesto: { punti, stage } al livello NORMAL
   local WANT = {
     skyguard = { 500, 2 }, touchdown = { 150, 2 }, skyhop = { 600, 1 },
+    crawler = { 500, 2 }, fuse = { 800, 1 }, burrow = { 800, 2 }, trails = { 500, 2 },
   }
   for id, want in pairs(WANT) do
     for level = 1, 3 do
       local best, stage = play(id, level, 180)
       if level == 2 then check(best >= want[1] and stage >= want[2], id .. ": la demo va poco avanti") end
     end
+  end
+
+  -- Le regole che la demo non mette alla prova di sicuro
+  do
+    local L = require("games.touchdown.logic")
+    local g = L.new(2, rnd)
+    local pad = g.pads[1]
+    g.ship = { x = pad.x + pad.w / 2, y = pad.y - L.S.R - 0.1, vx = 0, vy = 90, a = 0 }
+    L.step(g, DT, { hit = {} }, {})
+    check(g.state == "crash" and g.ships == L.S.SHIPS - 1, "touchdown: troppo veloce = schianto")
+  end
+  do
+    local L = require("games.fuse.logic")
+    local g = L.new(2, rnd)
+    g.enemies, g.crates[g.exit] = {}, nil
+    local x, y = g.exit % 100, math.floor(g.exit / 100)
+    g.p = { x = x, y = y, fx = x, fy = y, t = 1, face = { 0, 1 } }
+    L.step(g, DT, { hit = {} }, {})
+    check(g.clearT, "fuse: sull'uscita aperta si finisce lo schema")
+    for _ = 1, 200 do L.step(g, DT, { hit = {} }, {}) end
+    check(g.stage == 2, "fuse: e si passa al successivo")
+    g.bombs = {}
+    L.drop(g, {})
+    for _ = 1, 150 do L.step(g, DT, { hit = {} }, {}) end
+    check(g.lives == L.S.LIVES - 1, "fuse: la propria fiamma brucia")
   end
 
   print(ok and "LOGIC OK" or "LOGIC FAIL")
