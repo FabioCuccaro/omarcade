@@ -4,7 +4,7 @@ Tutti i giochi vivono in un'unica app, **OmArcade**, con l'aspetto di un piccolo
 elettronico: corpo grigio chiaro, display bianco a griglia di punti (o quasi nero, col tema
 scuro di GRAPHICS > THEME), un solo colore di accento (arancione), scritte monospace, numeri a
 matrice di punti, manopole e suoni da mini synth.
-Si apre su una griglia di "cartucce": scegli il gioco con le frecce (o il mouse) e premi Invio.
+Si apre su una griglia di quadrati con le anteprime: scegli il gioco con le frecce (o il mouse) e premi Invio.
 
 ```sh
 love game                 # dalla cartella del repository
@@ -21,38 +21,39 @@ Giochi disponibili: **Pong**, **Tic Tac Toe** (il tris), **Minesweeper** (il cam
 
 ### Le categorie e le pagine del launcher
 
-Il launcher si apre sulle **categorie** (ARCADE, LOGIC, CARDS, BOARD), in una sola pagina 2 x 2
-senza slot vuoti (in verticale una colonna): ogni cartuccia
-mostra le icone dei primi quattro giochi e quanti ne ha. `Invio` (o un tocco) la apre, `Esc`
-(BACK sul telefono, `Backspace` o il tasto destro) torna alle categorie. Tornando da una partita
-si resta nella categoria da cui si è partiti.
+Le **categorie** (ARCADE, LOGIC, CARDS, BOARD) sono sempre in vista: in colonna a sinistra, o in
+fila sopra la griglia se il display è verticale. I giochi sono **quadrati**, con l'anteprima e il
+titolo sotto: 15 per pagina su PC (5 x 3) e sul telefono dritto (3 x 5), 12 sul telefono girato
+(6 x 2) e nelle finestre quasi quadrate (4 x 3).
 
-| Categorie | ARCADE | Verticale, tema scuro |
-|-----------|--------|-----------------------|
-| ![categorie](screenshots/launcher.png) | ![arcade](screenshots/launcher-category.png) | ![verticale](screenshots/launcher-portrait-dark.png) |
+| ARCADE | LOGIC | Verticale, tema scuro |
+|--------|-------|-----------------------|
+| ![arcade](screenshots/launcher.png) | ![logic](screenshots/launcher-category.png) | ![verticale](screenshots/launcher-portrait-dark.png) |
 
-Dentro una categoria i giochi stanno in **pagine da 6 slot** (3 x 2, oppure 2 x 3 se la finestra è alta), messe in fila
-come su un nastro: c'è sempre almeno uno slot libero, e quando i giochi riempiono una pagina ne
-compare una nuova da sola. Sotto la griglia un indicatore a punti (la pagina attuale è la "pillola"
-arancione) e `PAGE 01 / 02`; ai lati due frecce a punti, spente se da quella parte non c'è niente.
+Le pagine sono messe in fila come su un nastro: dopo l'ultima di ARCADE viene la prima di LOGIC, e
+così via. Sotto la griglia i punti dicono a che pagina della categoria sei (quella attuale è la
+"pillola" arancione). Tornando da una partita si ritrova la stessa pagina.
 
 | Comando | Azione |
 |---------|--------|
 | `PgUp` / `PgDn` (o `Q` / `E`, `[` / `]`) | Pagina prima / dopo |
-| `←` / `→` oltre il bordo della griglia | Passa alla pagina vicina (e dall'ultima torna alla prima) |
+| `←` / `→` oltre il bordo della griglia | Passa alla pagina vicina |
+| `Tab` / `Shift+Tab`, clic sul pulsante | Categoria dopo / prima |
 | Rotella del mouse / due dita sul touchpad | Sfoglia le pagine |
-| Clic sulle frecce ai lati | Sfoglia le pagine |
-| Trascina di lato (mouse o dito) | Sfoglia le pagine; un tocco fermo su una carta la apre |
-| `1`-`6` | Apre lo slot (o la categoria) della pagina che stai guardando |
-| `Esc`, `Backspace`, tasto destro | Da una categoria torna alle categorie |
+| Trascina di lato (mouse o dito) | Sfoglia le pagine; un clic o un tocco fermo apre il gioco |
+| `1`-`9` | Apre uno dei primi quadrati della pagina |
 | `Home` / `End` | Primo gioco / ultimo gioco |
+| `Esc` | Torna alla prima pagina; da lì chiude |
+
+In GRAPHICS > **TILES** scegli che cosa mostrano i quadrati: PHOTO è la partita, nei colori del tema,
+ICON è il disegno del gioco.
 
 ## Comandi comuni
 
 | Tasto | Azione |
 |-------|--------|
 | Frecce / `WASD` + `Invio` | Scegli e conferma (anche col mouse) |
-| `1`-`9` | Scelta diretta (slot della pagina nel launcher, voce nel menu) |
+| `1`-`9` | Scelta diretta (i primi quadrati della pagina nel launcher, voce nel menu) |
 | `PgUp` / `PgDn`, rotella | Pagine del launcher |
 | `Esc` | Indietro: partita → menu del gioco → launcher → esci |
 | `-` / `+` | Volume (la manopola arancione) |

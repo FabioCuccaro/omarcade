@@ -70,9 +70,13 @@ return Game
 ## 3. Registrarlo
 
 In `game/main.lua`, aggiungi il gioco **in cima** alla lista: l'ordine è quello della
-griglia, e i giochi nuovi sono i primi della loro categoria (i primi quattro compaiono anche
-nell'icona della categoria).
-Non c'è un numero massimo: il launcher mette 6 giochi per pagina e aggiunge le pagine da solo.
+griglia, e i giochi nuovi sono i primi della loro categoria.
+Non c'è un numero massimo: il launcher mette 15 giochi per pagina e aggiunge le pagine da solo.
+
+Poi fai l'**anteprima** per la griglia: aggiungi una riga in `CROP` dentro `tools/make-tiles.py` (quale
+quadrato ritagliare dallo scatto) e lancia `tools/make-tiles.py snake`. Crea
+`game/assets/tiles/<tema>/snake.jpg` per i quattro temi; `love tests/launcher` controlla che ci siano.
+Senza anteprima il launcher mostra l'icona della scheda. Rilancialo anche quando cambi la grafica di un gioco.
 
 ```lua
 Registry.games = {

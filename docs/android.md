@@ -160,9 +160,9 @@ col mouse si fa col dito. In più:
 
 Due regole valgono ovunque, per non far partire niente per sbaglio:
 
-- **tocca per scegliere, tocca di nuovo per confermare**: nel launcher e nei menu il primo tocco
-  seleziona la cartuccia o la riga (si illumina d'arancio), il secondo la apre. Col mouse basta
-  un clic, come prima;
+- **tocca per scegliere, tocca di nuovo per confermare**: nei menu il primo tocco seleziona la riga
+  (si illumina d'arancio), il secondo la apre. Col mouse basta un clic. Nel launcher i quadrati
+  sono grandi e basta un tocco;
 - **indietro a metà partita non butta via la partita**: nei giochi con la pausa (Pong, Snake,
   Quatris, Checkers, Connect 4, Simon, Reversi, Breakout, Solitaire, Flap, Codebreaker, Chess Puzzles) il primo *indietro* mette in pausa, il secondo torna al menu
   (in pausa c'è anche la pillola **MENU** in alto);
@@ -171,9 +171,9 @@ Due regole valgono ovunque, per non far partire niente per sbaglio:
 
 | Dove | Gesto |
 |------|-------|
-| Ovunque | **Indietro** di Android = `Esc`: partita → menu → categoria → categorie → esci |
+| Ovunque | **Indietro** di Android = `Esc`: partita → menu → launcher → sua prima pagina → esci |
 | Ovunque | Tocca la manopola **VOL**: metà sinistra abbassa, destra alza |
-| Launcher | Tocca una categoria o un gioco per sceglierlo, di nuovo per aprirlo; trascina per cambiare pagina; **< BACK** in basso torna alle categorie |
+| Launcher | Tocca un gioco per aprirlo, una categoria per andarci; trascina di lato per cambiare pagina |
 | Menu | Tocca una riga per sceglierla, di nuovo per confermare; Tic Tac Toe, Checkers, Connect 4 e Reversi: tocca le pillole del livello; Simon e Breakout quelle della velocità |
 | Pong | Trascina: la racchetta segue il dito. In 2P ognuno usa la sua metà dello schermo (due dita insieme). **PAUSE** in alto |
 | Tic Tac Toe | Tocca la casella |

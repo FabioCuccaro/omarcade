@@ -83,6 +83,8 @@ function M.use(scale)
   M.bold   = font(BOLD, 18)
 end
 
+-- Il grassetto del tema in uso, a una dimensione qualsiasi
+function M.label(size) return font(Theme.classic and C_BOLD or BOLD, size) end
 -- Font lisci del tema classico, a una dimensione qualsiasi
 function M.title(size) return font(C_BOLD, size) end
 function M.symbols(size) return font(SYMBOLS, size) end
@@ -94,5 +96,8 @@ function M.symbols(size) return font(SYMBOLS, size) end
 function M.width(font, text)
   return font:getWidth(text) / M.scale
 end
+
+-- Altezza di una riga, anche lei in coordinate virtuali
+function M.height(font) return font:getHeight() / M.scale end
 
 return M

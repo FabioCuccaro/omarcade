@@ -2,7 +2,7 @@
 
 [← Wiki](README.md)
 
-Il launcher si apre sulle **categorie**; ogni gioco sceglie la sua con `category = "..."` nella
+Il launcher mostra i giochi divisi in **categorie**, sempre in vista; ogni gioco sceglie la sua con `category = "..."` nella
 scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che compare solo se serve:
 
 | Categoria | Giochi |
@@ -12,12 +12,14 @@ scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che c
 | CARDS | Spider, Pyramid, TriPeaks, Video Poker, Crazy Eights, Gin Rummy, Spades, Holdem, Memory, Solitaire, FreeCell, Blackjack, Hearts |
 | BOARD | Go, Domino, Yacht, Mancala, Dots, Gomoku, Backgammon, Chess, Battleship, Checkers, Connect 4, Reversi, Mill |
 
-Dentro una categoria i giochi stanno in **pagine da 6 slot**, e ne compare una nuova da sola
-quando servono, quindi non c'è un limite. `Esc` (BACK sul telefono, o il tasto destro) torna
-alle categorie. Le categorie sono elencate in `game/launcher/categories.lua`: per aggiungerne una
-basta una riga.
-Si sfoglia con `PgUp`/`PgDn` (o `Q`/`E`), con la rotella, con le frecce ai lati o trascinando
-di lato; `←`/`→` oltre il bordo passano alla pagina vicina.
+I giochi sono **quadrati** con l'anteprima e il titolo sotto: 15 per pagina su PC (5 x 3) e sul
+telefono dritto (3 x 5), 12 sul telefono girato (6 x 2). Le pagine delle categorie sono in fila:
+dopo l'ultima di ARCADE viene la prima di LOGIC, e non c'è un limite. Le categorie sono elencate
+in `game/launcher/categories.lua`: per aggiungerne una basta una riga.
+Si sfoglia trascinando, con la rotella, con `PgUp`/`PgDn` (o `Q`/`E`) o con `←`/`→` oltre il
+bordo; `Tab` o un clic sul suo pulsante portano a una categoria. `Esc` (o il gesto indietro del
+telefono) torna alla prima pagina, e da lì chiude.
+In GRAPHICS > TILES si sceglie tra la foto della partita (PHOTO) e il disegno del gioco (ICON).
 Gli id (usati da `--open` e come nomi delle cartelle in `game/games/`) sono rimasti
 quelli originali, così i record già salvati non si perdono.
 

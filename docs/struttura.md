@@ -17,7 +17,7 @@ omarcade/                 -- la radice della repo è anche il plugin di Omarchy
 │   ├── conf.lua          -- finestra 960x540 ridimensionabile, cartella salvataggi, icona
 │   ├── main.lua          -- passo fisso, scala, mouse, elenco dei giochi, opzioni di test
 │   ├── core/             -- il "kit" condiviso da tutti i giochi
-│   ├── launcher/         -- la griglia delle cartucce, a pagine da 6
+│   ├── launcher/         -- la griglia dei giochi, a pagine da 15 quadrati
 │   ├── games/<id>/       -- un gioco per cartella
 │   └── assets/           -- font JetBrains Mono, Inter e Symbols (+ licenze), icona
 ├── android/res/          -- icona e colori dell'app Android (copiati in love-android)
