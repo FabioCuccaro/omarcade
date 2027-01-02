@@ -53,8 +53,16 @@ function love.load()
       if id ~= "gambit" then
         local game = require("games." .. id)
         if game.load then game.load() end
-        local menu = require("games." .. id .. ".states.menu")
-        StateManager.switch(menu)
+        -- i giochi di core/cardtable.lua non hanno un file del menu:
+        -- lo apre la scheda, come fa il launcher
+        local file = io.open("game/games/" .. id .. "/states/menu.lua")
+        if file then
+          file:close()
+          StateManager.switch(require("games." .. id .. ".states.menu"))
+        else
+          game.start()
+        end
+        local menu = StateManager.current()
         Screen.update()
         zones = {}
         love.graphics.push()

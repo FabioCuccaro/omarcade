@@ -1,0 +1,30 @@
+-- games/ginrummy/init.lua – la "scheda" di Gin Rummy (core/cardtable.lua)
+return require("core.cardtable").game({
+  id = "ginrummy", title = "GIN RUMMY", info = "CARDS · 1P VS CPU", def = "games.ginrummy.play",
+  rules = {
+    { "GOAL", "Group your cards, keep few points out.", "First to 100 wins." },
+    { "TURN",
+      "Take the stock or the discard, then",
+      "throw one card away.",
+      "Sets: 3-4 of a number. Runs: 3+ of a",
+      "suit in a row, A is low.",
+    },
+    { "KNOCK",
+      "With 10 points or less you may knock.",
+      "0 points is GIN: 25 bonus.",
+      "Not GIN? The other player adds cards",
+      "to your groups, and may undercut you.",
+    },
+    { "KEYS", "Arrows + ENTER · K knock · P pause" },
+    { "TOUCH", "Tap a card, then DISCARD or KNOCK.", "Tap it twice to throw it." },
+  },
+  icon = { { r = 4, s = 1 }, { r = 5, s = 1 }, { r = 6, s = 1 } },
+  menu = {
+    tagline = "SETS AND RUNS · KNOCK BEFORE THE COMPUTER DOES",
+    modes = { "EASY", "NORMAL" }, mode = 2, modeLabel = "CPU",
+    play = "A game to 100 points", demo = "Two computers play",
+    decor = { { { r = 7, s = 1 }, { r = 7, s = 3 } }, { { r = 2, s = 4 }, { r = 3, s = 4 } } },
+  },
+  stats = function(b) return string.format("WON %d / %d", b.wins or 0, b.games or 0) end,
+  cells = function(b) return { { "WON", (b.wins or 0) .. " / " .. (b.games or 0) } } end,
+})
