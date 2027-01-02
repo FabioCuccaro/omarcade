@@ -51,6 +51,8 @@ local ROW_H = 28
 function M.new(cfg)
   local S = { portrait = cfg.portrait, landscape = cfg.landscape }
   local items = cfg.items
+  -- con tante voci le righe si stringono, così i record restano dentro
+  local ROW_H = #items > 6 and 24 or ROW_H
   local selected, cursorY = 1, 0
   local lastMouse = { x = -1, y = -1 }
   local chipBoxes = {}
@@ -130,7 +132,7 @@ function M.new(cfg)
       "center", tall and FRAME_W or W)
 
     love.graphics.setColor(Ui.C.accent)
-    love.graphics.rectangle("fill", listX - 4, cursorY - 4, LIST_W, ROW_H - 6, 3)
+    love.graphics.rectangle("fill", listX - 4, cursorY - 4, LIST_W, math.max(22, ROW_H - 6), 3)
     for i, item in ipairs(items) do
       local y = LIST_Y + (i - 1) * ROW_H
       local active = (i == selected)

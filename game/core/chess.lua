@@ -471,4 +471,7 @@ end
 M.forced = forced
 M.wins = wins
 
+-- Per il motore (core/chessai.lua): fare e disfare sul posto
+M.pseudo, M.make, M.unmake = pseudo, make, unmake
+
 return M
