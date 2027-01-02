@@ -34,7 +34,7 @@ function love.load()
   -- minimo richiesto: { punti, stage } al livello NORMAL
   local WANT = {
     skyguard = { 500, 2 }, touchdown = { 150, 2 }, skyhop = { 600, 1 },
-    crawler = { 500, 2 }, fuse = { 800, 1 }, burrow = { 800, 2 }, trails = { 500, 2 },
+    crawler = { 500, 2 }, fuse = { 800, 1 }, burrow = { 800, 1 }, trails = { 500, 2 }, pinball = { 2000, 1 },
   }
   for id, want in pairs(WANT) do
     for level = 1, 3 do
@@ -66,6 +66,21 @@ function love.load()
     L.drop(g, {})
     for _ = 1, 150 do L.step(g, DT, { hit = {} }, {}) end
     check(g.lives == L.S.LIVES - 1, "fuse: la propria fiamma brucia")
+  end
+
+  -- Flipper: la palla non attraversa mai i muri
+  do
+    local L = require("games.pinball.logic")
+    local g, out = L.new(2, rnd), 0
+    for _ = 1, 60 * 240 do
+      local input = { hit = {} }
+      L.bot(g, input)
+      L.step(g, DT, input, {})
+      local b = g.ball
+      if b.x < 6 or b.x > 234 or b.y < 5 then out = out + 1 end
+      if g.over then g = L.new(2, rnd) end
+    end
+    check(out == 0, "pinball: palla fuori dal tavolo " .. out .. " volte")
   end
 
   print(ok and "LOGIC OK" or "LOGIC FAIL")

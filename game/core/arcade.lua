@@ -47,6 +47,7 @@ local M = {}
 local W, SIDE_W = 880, 152
 local DEMO_PAUSE, OVER_TIME = 3.5, 0.8
 
+M.menus = {}          -- id -> menu, per games/<id>/states/menu.lua
 M.LEVELS = { "EASY", "NORMAL", "PRO" }
 local IDS = { "easy", "normal", "pro" }
 
@@ -145,6 +146,7 @@ function M.game(spec)
       end,
       choose = function(id, level) StateManager.switch(play, { mode = id, level = level }) end,
     })
+    M.menus[spec.id] = menu
   end
 
   -- opts dai test: { demo = true } | { screen = "play" | "pause" | "gameover" }

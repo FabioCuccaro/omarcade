@@ -77,7 +77,9 @@ function M.think(g, i, smart)
       for j, o in ipairs(g.bikes) do
         if j ~= i and o.alive and math.abs(o.x - x) + math.abs(o.y - y) == 1 then v = v - 60 * smart end
       end
-      v = v + g.rnd() * (1 - smart) * 300
+      -- un filo di caso, e ai livelli bassi ogni tanto uno sbaglio vero
+      v = v + g.rnd() * 6
+      if g.rnd() < (1 - smart) * 0.1 then v = v + g.rnd() * 300 end
       if v > best then best, choice = v, name end
     end
   end
