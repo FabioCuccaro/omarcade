@@ -44,7 +44,7 @@ function love.load(args)
     local Game = require("games." .. id)
     local Logic = Game.logic
     local t0 = love.timer.getTime()
-    for _, levels in ipairs({ { 1, 1 }, { 2, 1 }, { 3, 2 } }) do
+    for _, levels in ipairs(Logic.testLevels or { { 1, 1 }, { 2, 1 }, { 3, 2 } }) do
       local s = Logic.new("cpu")
       local plies = 0
       while not Logic.result(s) and plies < 3000 do

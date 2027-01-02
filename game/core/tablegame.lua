@@ -172,6 +172,7 @@ function M.new(spec)
     hist[#hist + 1] = before
     if #hist > 400 then table.remove(hist, 1) end
     age, sel, preview, think = 0, nil, nil, nil
+    spots = {}          -- i punti del disegno vecchio non valgono più
     Sfx.play(before.turn == 1 and "tb_one" or "tb_two")
     result = Logic.result(s)
     if result then finish() return end

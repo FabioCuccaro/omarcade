@@ -117,6 +117,9 @@ chiama solo quelle presenti; `update` riceve sempre il passo fisso di 1/60 s.
   `core/boardview.lua` (disegno e tocco) e `core/minimax.lua` (il computer, con alpha-beta).
   Per gli scacchi ci sono già le regole (`core/chess.lua`) e i pezzi (`core/chesspieces.lua`):
   vedi Chess (partita intera) e Chess Puzzles.
+- Un gioco **a turni contro il computer** (da tavolo, dadi, tessere)? `core/tablegame.lua` fa già
+  menu, turni, computer, UNDO, pausa, salvataggio e record: al gioco restano `logic.lua` e il
+  disegno in `init.lua`. Vedi Backgammon, Gomoku, Dots, Mancala, Yacht, Domino e Go.
 - Un gioco **a mosse** con UNDO? Usa `core/history.lua` (undo/redo/reset illimitati) e, se ha
   livelli, `core/levelmenu.lua` e `core/levelscores.lua`: vedi Crates, Lights e Slide.
 - Un gioco **con una mappa a caselle**? `core/dungeon.lua` genera stanze o grotte e sa fare vista,
