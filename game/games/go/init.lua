@@ -19,7 +19,7 @@ local function draw(s, v)
   g.rectangle("fill", x - 5, y - 5, size + 10, size + 10, 8)
   g.setColor(Ui.C.line)
   g.rectangle("line", x - 5, y - 5, size + 10, size + 10, 8)
-  g.setColor(Ui.C.mid)
+  TableGame.line(0.45)
   for k = 0, N - 1 do
     local p = (k + 0.5) * cell
     g.line(x + cell / 2, y + p, x + size - cell / 2, y + p)
@@ -75,7 +75,7 @@ local function draw(s, v)
 end
 
 return TableGame.new({
-  id = "go", title = "GO", info = "9x9 TERRITORY · 1-2P",
+  id = "go", title = "GO", info = "9x9 · 1-2P",
   tagline = "SURROUND MORE OF THE BOARD THAN THE OTHER SIDE",
   names = { "DARK", "LIGHT" }, logic = Logic, draw = draw, confirm = true, delay = 0.5,
   mark = function(p, cx, cy, r) TableGame.stone(p, cx, cy, r) end,
@@ -115,7 +115,7 @@ return TableGame.new({
     local bx, by = x + (w - cell * n) / 2, y + (h - cell * n) / 2
     g.setColor(Ui.C.boardLight)
     g.rectangle("fill", bx - 3, by - 3, cell * n + 6, cell * n + 6, 4)
-    g.setColor(Ui.C.mid)
+    TableGame.line(0.45)
     for k = 0, n - 1 do
       g.line(bx + cell / 2, by + (k + 0.5) * cell, bx + (n - 0.5) * cell, by + (k + 0.5) * cell)
       g.line(bx + (k + 0.5) * cell, by + cell / 2, bx + (k + 0.5) * cell, by + (n - 0.5) * cell)

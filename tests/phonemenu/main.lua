@@ -53,7 +53,8 @@ function love.load()
       if id ~= "gambit" then
         local game = require("games." .. id)
         if game.load then game.load() end
-        local menu = require("games." .. id .. ".states.menu")
+        -- (i giochi di core/tablegame.lua hanno il menu dentro la scheda)
+        local menu = game.menu and game.menu() or require("games." .. id .. ".states.menu")
         StateManager.switch(menu)
         Screen.update()
         zones = {}

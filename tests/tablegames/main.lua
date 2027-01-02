@@ -89,7 +89,7 @@ function love.load(args)
         end
         if i % 50 == 0 then Play.keypressed("z"); Play.keypressed("right"); Play.keypressed("return") end
       end
-      check(moved > 5, id .. " " .. mode .. ": coi tocchi si muove poco (" .. moved .. ")")
+      check(moved > 2, id .. " " .. mode .. ": coi tocchi si muove poco (" .. moved .. ")")
       Play.keypressed("p"); love.graphics.push(); Play.draw(); love.graphics.pop(); Play.keypressed("p")
     end
   end

@@ -4,13 +4,15 @@
 local TableGame = require("core.tablegame")
 local Logic     = require("games.mancala.logic")
 local Ui        = require("core.ui")
+local Theme     = require("core.theme")
 local Text      = require("core.phonemenu").text
 
 Logic.breathe = TableGame.breathe
 local g = love.graphics
 
 local function seed(cx, cy, r, i)
-  g.setColor(i % 3 == 0 and Ui.C.accent or i % 3 == 1 and Ui.C.dark or Ui.C.mid)
+  if Theme.classic then g.setColor(i % 3 == 0 and Ui.C.cardRed or i % 3 == 1 and Ui.C.stoneDark or Ui.C.stoneRing)
+  else g.setColor(i % 3 == 0 and Ui.C.accent or i % 3 == 1 and Ui.C.dark or Ui.C.mid) end
   g.circle("fill", cx, cy, r, 14)
 end
 
@@ -45,7 +47,7 @@ local function draw(s, v)
     for k = 1, n do
       seed(sx + cw / 2 + ((k - 1) % 3 - 1) * 11, y + bh - 24 - math.floor((k - 1) / 3) * 9, 5, k)
     end
-    Text(tostring(n), sx, y + 16, 24, Ui.C.ink, { bold = true, align = "center", w = cw })
+    Text(tostring(n), sx, y + 16, 24, TableGame.ink(), { bold = true, align = "center", w = cw })
   end
   store(14, x)
   store(7, x + bw - cw)
@@ -78,7 +80,7 @@ local function draw(s, v)
 end
 
 return TableGame.new({
-  id = "mancala", title = "MANCALA", info = "SOW THE SEEDS · 1-2P",
+  id = "mancala", title = "MANCALA", info = "SEEDS · 1-2P",
   tagline = "SOW YOUR SEEDS AND FILL YOUR STORE",
   names = { "BOTTOM", "TOP" }, logic = Logic, draw = draw, delay = 0.9,
   art = function(cx, cy, side)

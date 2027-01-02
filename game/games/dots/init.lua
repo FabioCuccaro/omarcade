@@ -35,11 +35,11 @@ local function draw(s, v)
 
   local function edge(i, x1, y1, x2, y2)
     if s.e[i] ~= 0 then
-      if i == s.last then g.setColor(Ui.C.accent) else g.setColor(Ui.C.ink) end
+      if i == s.last then g.setColor(Ui.C.mark) else TableGame.line() end
       g.setLineWidth(5)
       g.line(x1, y1, x2, y2)
     else
-      g.setColor(Ui.C.line)
+      TableGame.line(0.15)
       g.setLineWidth(1)
       g.line(x1, y1, x2, y2)
       -- il rettangolo toccabile è largo quanto basta per un dito
@@ -56,14 +56,14 @@ local function draw(s, v)
   for r = 0, N - 1 do
     for c = 0, N do edge(Logic.v(r, c), x + c * cell, y + r * cell, x + c * cell, y + (r + 1) * cell) end
   end
-  g.setColor(Ui.C.ink)
+  TableGame.line()
   for r = 0, N do
     for c = 0, N do g.circle("fill", x + c * cell, y + r * cell, 5, 16) end
   end
 end
 
 return TableGame.new({
-  id = "dots", title = "DOTS", info = "CLOSE THE BOXES · 1-2P",
+  id = "dots", title = "DOTS", info = "BOXES · 1-2P",
   tagline = "DRAW A LINE · CLOSE A BOX AND PLAY AGAIN",
   names = { "ORANGE", "GREY" }, logic = Logic, draw = draw, delay = 0.45,
   mark = function(p, cx, cy, r)
@@ -101,7 +101,7 @@ return TableGame.new({
     local t = math.floor((Ui.time % 3) / 0.5)
     tone(2, 0.85); g.rectangle("fill", bx + 3, by + 3, cell - 6, cell - 6, 3)
     if t >= 4 then tone(1, 0.85); g.rectangle("fill", bx + cell + 3, by + cell + 3, cell - 6, cell - 6, 3) end
-    g.setColor(Ui.C.ink)
+    TableGame.line()
     g.setLineWidth(3)
     g.line(bx, by, bx + cell, by, bx + cell, by + cell, bx, by + cell, bx, by)
     local sides = { { 1, 1, 2, 1 }, { 2, 1, 2, 2 }, { 2, 2, 1, 2 }, { 1, 2, 1, 1 } }

@@ -44,6 +44,7 @@ local Serial       = require("core.serial")
 local Save         = require("core.save")
 local Sfx          = require("core.sfx")
 local Ui           = require("core.ui")
+local Theme        = require("core.theme")
 local L            = require("core.layout")
 local Dot          = require("core.dotfont")
 local Text         = require("core.phonemenu").text
@@ -73,6 +74,14 @@ local function sounds()
   Sfx.define("tb_win",  Sfx.arp({ 392, 523, 659, 784, 1047 }, 0.08, Sfx.tri), 1047, "tri")
   Sfx.define("tb_end",  Sfx.bell(262, 0.6),                    262, "fm")
 end
+
+-- Il segno sopra il tavolo chiaro (righe, numeri): nei due temi classici
+-- il tavolo è di legno chiaro anche dove il testo è color crema
+function M.line(a)
+  local c = Theme.classic and Ui.C.stoneDark or Ui.C.ink
+  g.setColor(c[1], c[2], c[3], a or 1)
+end
+function M.ink() return Theme.classic and Ui.C.stoneDark or Ui.C.ink end
 
 -- La pedina del giocatore p (1 scura, 2 chiara) e un dado: li usano più tavoli
 function M.stone(p, cx, cy, r, alpha)
@@ -532,6 +541,8 @@ function M.new(spec)
 
   local Game = { id = spec.id, title = spec.title, info = spec.info, category = "board",
                  rules = spec.rules, icon = spec.icon, Play = Play, logic = Logic }
+
+  function Game.menu() return Menu end      -- per i test
 
   function Game.load()
     sounds()

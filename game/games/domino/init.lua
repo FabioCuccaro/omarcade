@@ -128,7 +128,7 @@ local function draw(s, v)
 end
 
 return TableGame.new({
-  id = "domino", title = "DOMINO", info = "MATCH THE ENDS · 1-2P",
+  id = "domino", title = "DOMINO", info = "TILES · 1-2P",
   tagline = "MATCH THE NUMBERS · EMPTY YOUR HAND FIRST",
   names = { "PLAYER 1", "PLAYER 2" }, logic = Logic, draw = draw, noUndo = true, hidden = true, delay = 0.8,
   art = function(cx, cy, side)
