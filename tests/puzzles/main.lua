@@ -7,7 +7,7 @@
 -- =========================================================
 package.path = "./game/?.lua;" .. package.path
 
-local ALL = { "nonogram" }
+local ALL = { "nonogram", "triplet", "links", "pipes" }
 
 function love.load(args)
   local ok = true

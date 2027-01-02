@@ -153,7 +153,7 @@ local function makePlay(Game, cfg, Scores, menu)
     local kind = params.preview
     if not kind then return end
     saving = false
-    local n = kind == "gameover" and 5000 or 8
+    local n = kind == "gameover" and 5000 or 3
     while n > 0 and not Logic.solved(P.s) and Logic.step(P.s) do hist:push(P.s); n = n - 1 end
     if kind == "gameover" then settle(); phaseTime = 10 end
     if kind == "pause" then paused = true; Pause.open() end
