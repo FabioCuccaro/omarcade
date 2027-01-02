@@ -53,8 +53,8 @@ function love.load()
       if id ~= "gambit" then
         local game = require("games." .. id)
         if game.load then game.load() end
-        -- i giochi di core/cardtable.lua non hanno un file del menu:
-        -- lo apre la scheda, come fa il launcher
+        -- i giochi dei telai comuni (cardtable, puzzle, tablegame) non hanno un
+        -- file del menu: lo apre la scheda, come fa il launcher
         local file = io.open("game/games/" .. id .. "/states/menu.lua")
         if file then
           file:close()
