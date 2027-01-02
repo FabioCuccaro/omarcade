@@ -159,6 +159,51 @@ local function playState(def, title, Reg, rec)
     self:zone(id, x, y, w, h)
   end
 
+  -- ---------- giochi con la mano in basso e gli avversari attorno ----------
+  -- Misura delle carte di una mano, per il display di adesso
+  function T:handSize(G)
+    local ch = math.floor(math.min(G.fh * 0.23, G.fw / (G.tall and 5.6 or 9.5), 130))
+    return math.floor(ch * 64 / 92), ch
+  end
+
+  -- La tua mano in basso. Zone "h1".."hn". opt: lift(i, c), dim(i, c), from
+  -- Restituisce la y della mano.
+  function T:hand(G, cards, opt)
+    opt = opt or {}
+    local cw, ch = self:handSize(G)
+    local n = #cards
+    local step = n > 1 and math.min(cw + 4, (G.fw - 40 - cw) / (n - 1)) or 0
+    local x = G.cx - (cw + (n - 1) * step) / 2
+    local y = math.floor(G.fy + G.fh - ch - (G.tall and 24 or 10))
+    for i, c in ipairs(cards) do
+      local cx, cy = math.floor(x + (i - 1) * step), y - (opt.lift and opt.lift(i, c) or 0)
+      self:card(c, cx, cy, cw, ch, { dim = opt.dim and opt.dim(i, c) or nil, from = opt.from })
+      self:zone("h" .. i, cx, cy, i == n and cw or step, ch)
+    end
+    return y
+  end
+
+  -- Un avversario: mazzetto coperto, nome e punti. at = "left" | "top" | "right"
+  function T:seat(G, at, name, info, n, active)
+    local cw, ch = self:handSize(G)
+    local w, h = math.floor(cw * 0.55), math.floor(ch * 0.55)
+    local x, y
+    if at == "left" then x, y = G.fx + 20, math.floor(G.fy + G.fh * 0.36)
+    elseif at == "right" then x, y = G.fx + G.fw - 20 - w - 12, math.floor(G.fy + G.fh * 0.36)
+    else x, y = math.floor(G.cx - w - 20), G.fy + 10 end
+    for i = 1, math.min(4, math.ceil(n / 3)) do Cards.back(x + (i - 1) * 3, y - (i - 1) * 2, w, h) end
+    local color = active and Ui.C.accent or Ui.C.ink
+    if at == "top" then
+      Ui.text(name, x + w + 24, y + 8, color, Fonts.small)
+      Ui.text(info, x + w + 24, y + 28, Ui.C.mid, Fonts.tiny)
+    else
+      local tx = at == "left" and x - 6 or x + w + 18 - 120
+      Ui.text(name, tx, y + h + 8, color, Fonts.small, at == "right" and "right" or "left", 120)
+      Ui.text(info, tx, y + h + 28, Ui.C.mid, Fonts.tiny, at == "right" and "right" or "left", 120)
+    end
+    return x, y
+  end
+
   -- La geometria del display
   local function geom()
     local fx, fy, fw, fh = Screen.field()

@@ -145,6 +145,8 @@ function love.load(args)
     require("games.spider"),
     require("games.pyramid"),
     require("games.tripeaks"),
+    require("games.videopoker"),
+    require("games.crazyeights"),
     require("games.chess"),
     require("games.gambit"),
     require("games.leap"),
