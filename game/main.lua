@@ -34,6 +34,7 @@ local accumulator = 0
 --   love game --frames 60 --size 1600x1000 --shot grande.png
 --   love game --frames 60 --size 540x1170 --touch --shot verticale.png
 --     (finestra alta = disegno verticale, dove c'è)
+--   love game --frames 60 --open nonogram --screen play --level 12 --shot p.png
 --   love game --frames 60 --page 2 --shot pagina2.png
 --   love game --frames 90 --press pagedown@20,right@40 --shot tasti.png
 --   love game --frames 60 --touch --safe 80,0,40,0 --shot telefono.png
@@ -95,6 +96,7 @@ function love.load(args)
     end
     if a == "--open" then gameId = args[i + 1] end
     if a == "--demo" then opts.demo = true end
+    if a == "--level" then opts.level = tonumber(args[i + 1]) end
     if a == "--screen" then opts.screen = args[i + 1] end
     -- solo per gli screenshot: --page 2 apre il launcher sulla seconda pagina
     if a == "--page" then opts.page = tonumber(args[i + 1]) end
@@ -142,6 +144,7 @@ function love.load(args)
   -- I giochi nuovi vanno IN CIMA alla lista: così sono i primi della
   -- loro categoria (e nel mosaico della sua icona).
   Registry.games = {
+    require("games.nonogram"),
     require("games.chess"),
     require("games.gambit"),
     require("games.leap"),
