@@ -1,5 +1,5 @@
 -- =========================================================
--- games/chess/init.lua – la "scheda" di Chess, gli scacchi in due
+-- games/chess/init.lua – la "scheda" di Chess: in due o contro il computer
 -- Le mosse stanno in core/chess.lua, i pezzi in core/chesspieces.lua
 -- (gli stessi di Chess Puzzles); la partita intera in logic.lua.
 -- Stessi campi di ogni gioco: id, title, info, load(), start(opts), icon()
@@ -16,13 +16,14 @@ local Scores       = require("games.chess.scores")
 local Game = {
   id    = "chess",
   title = "CHESS",
-  info  = "CHECKMATE · 2P",
+  info  = "CHECKMATE · 1-2P",
   category = "board",
   -- Le regole (schermata RULES, vedi core/rules.lua)
   rules = {
     { "GOAL",
-      "Two players, one screen. Checkmate:",
-      "attack the king so it can't escape.",
+      "Against the computer or two players.",
+      "Checkmate: attack the king so it",
+      "can't escape.",
     },
     { "PIECES",
       "ROOK straight · BISHOP diagonal",
@@ -81,13 +82,15 @@ function Game.load()
 end
 
 -- opts dai test: { demo = true } | { screen = "play" | "check" | "promo"
--- | "pause" | "gameover" | "draw" | "facing" }
+-- | "pause" | "gameover" | "draw" | "facing" | "cpu" }
 local PREVIEWS = { play = true, check = true, promo = true, pause = true, gameover = true, draw = true, facing = true }
 
 function Game.start(opts)
   opts = opts or {}
   if opts.demo then
     StateManager.switch(Registry.play, { mode = "demo" })
+  elseif opts.screen == "cpu" then
+    StateManager.switch(Registry.play, { mode = "cpu", level = 2, side = "b" })
   elseif PREVIEWS[opts.screen] then
     StateManager.switch(Registry.play, { mode = "2p", preview = opts.screen })
   else

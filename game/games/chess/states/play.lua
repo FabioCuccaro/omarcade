@@ -2,6 +2,8 @@
 -- Stato: PLAY di Chess
 -- Riceve in params:
 --   mode    = "2p"   -> due giocatori a turno sullo stesso schermo
+--             "cpu"  -> contro il computer (level = 1..3, side = "w"|"b":
+--                       il colore di chi gioca); pensa con core/chessai.lua
 --             "demo" -> una partita celebre (famous.lua), mossa per mossa
 --   saved   = la partita da riprendere (Scores.loadRun)
 --   preview = solo per gli screenshot (vedi init.lua)
@@ -35,6 +37,7 @@ local Text         = require("core.phonemenu").text     -- testo di misura liber
 local BoardView    = require("core.boardview")
 local Chess        = require("core.chess")
 local Pieces       = require("core.chesspieces")
+local AI           = require("core.chessai")
 local S            = require("games.chess.settings")
 local Logic        = require("games.chess.logic")
 local Scores       = require("games.chess.scores")
@@ -58,6 +61,8 @@ local press               -- dito o mouse giù { from, x0, y0, drag, again }
 local anim                -- il pezzo che scivola { mv, before, t, back }
 local confirm             -- { id, t } DRAW o RESIGN in attesa del secondo tocco
 local famous, script, demoWait, demoMove    -- demo
+local level, me = 2, "w"  -- contro il computer: livello e colore di chi gioca
+local think               -- la coroutine che cerca la mossa { co, t }
 local saving
 local lastMouse = { x = -1, y = -1 }
 local buttons = {}        -- i pulsanti dell'ultimo disegno
@@ -70,7 +75,8 @@ local WHY = {
 }
 
 local function view() return S.VIEWS[Scores.best.view].id end
-local function facing() return mode ~= "demo" and view() == "facing" end
+local function facing() return mode == "2p" and view() == "facing" end
+local function cpuTurn() return mode == "cpu" and not game.result and game.pos.turn ~= me end
 local function busy() return anim ~= nil or spin ~= nil end
 
 -- =========================================================
@@ -163,20 +169,21 @@ end
 
 -- Chi deve stare in basso adesso?
 local function wantFlip()
+  if mode == "cpu" then return me == "b" end
   return mode ~= "demo" and view() == "turn" and game.pos.turn == "b"
 end
 
 local function save()
-  if saving and mode ~= "demo" then Scores.saveRun(game) end
+  if saving and mode ~= "demo" then Scores.saveRun(game, mode == "cpu" and level or 0, me) end
 end
 
 local function finish()
-  phase, phaseTime, confirm = "over", 0, nil
+  phase, phaseTime, confirm, think = "over", 0, nil, nil
   deselect()
   local r = game.result
   print(string.format("Chess finito: %s (%s) dopo %d mezze mosse", r.winner and NAME[r.winner] or "patta", r.reason, #game.list))
   Sfx.play(r.winner and "ch_mate" or "ch_draw")
-  if saving and mode ~= "demo" then Scores.count(r, 1) end
+  if saving and mode ~= "demo" then Scores.count(r, 1, mode == "cpu" and me) end
   save()
 end
 
@@ -210,7 +217,7 @@ end
 local function newGame(saved)
   game = saved or Logic.new()
   phase, phaseTime = "play", 0
-  promo, anim, spin, confirm = nil, nil, nil, nil
+  promo, anim, spin, confirm, think = nil, nil, nil, nil, nil
   deselect()
   flip = wantFlip()
   cursor = Chess.index(game.pos.turn == "w" and "e2" or "e7")
@@ -226,10 +233,20 @@ local function undo()
   if mode == "demo" or busy() then return end
   confirm = nil
   if phase == "promo" then phase, promo = "play", nil; deselect(); Sfx.play("ch_undo") return end
+  -- contro il computer si torna a una mossa propria: serve averne fatta una
+  if mode == "cpu" and #game.list < (me == "w" and 1 or 2) then
+    Sfx.play("ch_nope"); Ui.toast("NO MOVES YET") return
+  end
   local was = game.result
   local what, mv = Logic.undo(game)
   if not what then Sfx.play("ch_nope"); Ui.toast("NO MOVES YET") return end
-  if was and saving then Scores.count(was, -1) end
+  if was and saving then Scores.count(was, -1, mode == "cpu" and me) end
+  think = nil
+  -- ...quindi via anche la risposta del computer
+  if mode == "cpu" and what == "move" and game.pos.turn ~= me then
+    local _, mine = Logic.undo(game)
+    mv = mine or mv
+  end
   phase, phaseTime = "play", 0
   deselect()
   -- il pezzo scivola all'indietro
@@ -242,7 +259,7 @@ local function undo()
 end
 
 local function cycleView()
-  if mode == "demo" or busy() then return end
+  if mode ~= "2p" or busy() then return end
   Scores.set("view", Scores.best.view % #S.VIEWS + 1)
   Ui.toast(S.VIEWS[Scores.best.view].toast)
   Sfx.play("select")
@@ -251,12 +268,13 @@ end
 
 -- DRAW e RESIGN: il primo tocco chiede, il secondo conferma
 local function ask(id)
-  if phase ~= "play" or mode == "demo" or busy() then return end
+  if phase ~= "play" or mode == "demo" or busy() or cpuTurn() then return end
   if #game.list == 0 then Sfx.play("ch_nope"); Ui.toast("NO MOVES YET") return end
   if not (confirm and confirm.id == id) then
     confirm = { id = id, t = 0 }
     Sfx.play("ch_ask")
-    Ui.toast(id == "draw" and "DO BOTH PLAYERS AGREE?" or NAME[game.pos.turn] .. " GIVES UP?", S.CONFIRM)
+    Ui.toast(id == "draw" and "DO BOTH PLAYERS AGREE?"
+      or (mode == "cpu" and "GIVE UP THIS GAME?" or NAME[game.pos.turn] .. " GIVES UP?"), S.CONFIRM)
     return
   end
   Ui.toast("", 0)
@@ -364,6 +382,7 @@ end
 -- =========================================================
 function M.enter(previousState, params)
   mode = params.mode or "2p"
+  level, me = params.level or 2, params.side or "w"
   print("Entered state: chess play (" .. mode .. ")")
   saving, kb = true, false
   lastMouse.x, lastMouse.y = Screen.mouse()
@@ -410,6 +429,32 @@ local function updatePress(mx, my)
   end
 end
 
+-- Il computer cerca la mossa a fette, un po' per ogni frame
+local function startThinking()
+  local seen = {}
+  for _, e in ipairs(game.list) do seen[AI.hash(e.before)] = true end
+  local lv, pos = S.LEVELS[level], game.pos
+  think = { t = 0, co = coroutine.create(function()
+    return AI.best(pos, { depth = lv.depth, time = lv.time, blunder = lv.blunder, noise = lv.noise,
+      seen = seen, random = love.math.random })
+  end) }
+end
+
+local function updateThinking(dt)
+  if not think then startThinking() end
+  think.t = think.t + dt
+  if not think.mv then
+    local ok, mv = coroutine.resume(think.co)
+    if not ok then error(mv) end
+    if coroutine.status(think.co) == "dead" then think.mv = mv end
+  end
+  if think.mv and think.t >= S.CPU_DELAY then
+    local mv = think.mv
+    think = nil
+    commit(mv)
+  end
+end
+
 function M.update(dt)
   if phase == "pause" then return end
   phaseTime = phaseTime + dt
@@ -444,6 +489,8 @@ function M.update(dt)
     end
     return
   end
+
+  if phase == "play" and cpuTurn() then updateThinking(dt) return end
 
   local mx, my = Screen.mouse()
   if press then updatePress(mx, my) return end
@@ -599,6 +646,7 @@ local function stateOf(side)
     return r.winner == side and "WINNER" or WHY[r.reason], r.winner == side
   end
   if game.pos.turn ~= side or anim then return "WAITING", false end
+  if cpuTurn() then return game.check and "CHECK! THINKING" or "THINKING" .. string.rep(".", math.floor(Ui.time * 3) % 4), true end
   return game.check and "CHECK!" or "TO MOVE", true
 end
 
@@ -622,6 +670,7 @@ end
 local function drawPlayer(G, r, side)
   local text, hot = stateOf(side)
   local name = mode == "demo" and Famous[famous][side == "w" and "white" or "black"] or NAME[side]
+  if mode == "cpu" then name = side == me and "YOU" or "CPU " .. S.LEVELS[level].name end
   g.push()
   if facing() and side == "b" then
     g.translate(2 * r.x + r.w, 2 * r.y + r.h)
@@ -700,6 +749,7 @@ end
 local function drawResult(r, tall)
   local res = game.result
   local title = res.winner and NAME[res.winner] .. " WINS" or "DRAW"
+  if mode == "cpu" and res.winner then title = res.winner == me and "YOU WIN" or "CPU WINS" end
   local cx = r.x + r.w / 2
   local pitch = math.min(tall and 4 or 5, (r.w - 4) / (#title * 6 - 1))
   local h = Dot.height(pitch) + 28
@@ -739,6 +789,10 @@ local function drawButtons(G)
   local list
   if phase == "over" then
     list = { { "new", "NEW GAME", nil, true }, { "undo", "UNDO", "Z" }, { "menu", "MENU" } }
+  elseif mode == "cpu" then
+    local c = confirm and confirm.id
+    list = { { "undo", "UNDO", "Z", false, #game.list < (me == "w" and 1 or 2) },
+      { "new", "NEW", nil, false }, { "resign", c == "resign" and "SURE?" or "RESIGN", "R", c == "resign" } }
   else
     local c = confirm and confirm.id
     list = { { "undo", "UNDO", "Z", false, #game.list == 0 }, { "view", "VIEW", "V" },
@@ -752,7 +806,7 @@ local function drawButtons(G)
   end
   local w = (r.w - gap) / 2
   if #list == 3 then
-    button(list[1][1], list[1][2], nil, r.x, r.y, r.w, h, true)
+    button(list[1][1], list[1][2], nil, r.x, r.y, r.w, h, phase == "over", list[1][5])
     button(list[2][1], list[2][2], list[2][3], r.x, r.y + h + gap, w, h)
     button(list[3][1], list[3][2], nil, r.x + w + gap, r.y + h + gap, w, h)
     return
@@ -763,7 +817,7 @@ local function drawButtons(G)
 end
 
 function M.draw()
-  local chips = { { mode == "demo" and "DEMO" or "2P", true }, { "PAUSE", phase == "pause" } }
+  local chips = { { mode == "demo" and "DEMO" or mode == "cpu" and "CPU" or "2P", true }, { "PAUSE", phase == "pause" } }
   if L.TABLE then chips[#chips + 1] = { "MENU", false } end      -- qui BACK non c'è
   local status
   if phase == "over" then status = game.result.winner and WHY[game.result.reason] or "DRAW"
@@ -852,6 +906,7 @@ function M.keypressed(key)
   elseif key == "up" then moveCursor(0, -1)
   elseif key == "down" then moveCursor(0, 1)
   elseif enter then
+    if cpuTurn() then return end
     kb = true
     if cursor == selected then deselect(); Sfx.play("move") else touch(cursor) end
   elseif key == "backspace" or key == "delete" then
@@ -885,7 +940,7 @@ function M.mousepressed(x, y, button, istouch)
     return
   end
   if button == 2 then deselect() return end
-  if button ~= 1 or busy() then return end
+  if button ~= 1 or (busy() and not cpuTurn()) then return end
   for _, b in ipairs(buttons) do
     if inside(b, x, y) then
       if b.id == "new" and phaseTime < S.OVER_TIME then return end
@@ -893,7 +948,7 @@ function M.mousepressed(x, y, button, istouch)
       return
     end
   end
-  if phase ~= "play" then return end
+  if phase ~= "play" or busy() or cpuTurn() then return end
   local sq = squareAt(geom(), x, y)
   if not sq then return end
   cursor = sq

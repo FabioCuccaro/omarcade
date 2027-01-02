@@ -139,6 +139,28 @@ function love.load()
 
   love.filesystem.remove("chess-run.txt")
   love.filesystem.remove("chess-record.txt")
+  -- Contro il computer: risponde da solo, UNDO toglie le due mezze mosse,
+  -- e la partita si riprende col suo livello
+  for _, side in ipairs({ "w", "b" }) do
+    love.filesystem.remove("chess-run.txt")
+    open({ 1200, 540 }, { mode = "cpu", level = 1, side = side })
+    local function count() local n = 0; for _ in saved():gmatch("%S+") do n = n + 1 end return n end
+    if side == "w" then move("e2", "e4") end
+    wait(3); draw()
+    local mine = side == "w" and 2 or 1
+    check(count() == mine, "cpu " .. side .. ": il computer non ha mosso (" .. saved() .. ")")
+    check(Scores.best.runlevel == 1, "cpu: livello salvato")
+    if side == "b" then
+      Play.keypressed("z"); wait()
+      check(count() == 1, "cpu b: senza mosse proprie UNDO non fa nulla")
+      move("e7", "e5"); wait(3)
+      check(count() == 3, "cpu b: risposta (" .. saved() .. ")")
+    end
+    Play.keypressed("z"); wait()
+    check(count() == mine - (side == "w" and 2 or 0), "cpu " .. side .. ": UNDO (" .. saved() .. ")")
+  end
+  Play.keypressed("r"); Play.keypressed("r")
+
   print(ok and "PLAY OK" or "PLAY FAIL")
   love.event.quit(ok and 0 or 1)
 end
