@@ -16,7 +16,18 @@ S.VIEWS = {
   { id = "facing", name = "FACING", toast = "BLACK SITS OPPOSITE" },
 }
 
+-- Il computer (core/chessai.lua): quante mezze mosse guarda al massimo,
+-- per quanti secondi, quanto spesso gioca a caso e quanto "sbaglia" il
+-- voto delle mosse (centesimi di pedone: anche per non ripetersi)
+S.LEVELS = {
+  { id = "easy",   name = "EASY",   depth = 2,  time = 1.0, blunder = 0.20, noise = 90 },
+  { id = "medium", name = "MEDIUM", depth = 3,  time = 2.0, blunder = 0.02, noise = 25 },
+  { id = "hard",   name = "HARD",   depth = 30, time = 4.0, blunder = 0.00, noise = 6 },
+}
+S.DEFAULT_LEVEL = 2
+
 -- Tempi (secondi)
+S.CPU_DELAY   = 0.6       -- pausa minima prima della mossa del computer
 S.SLIDE       = 0.18      -- un pezzo che scivola
 S.TURN_WAIT   = 0.25      -- dopo la mossa, prima che la scacchiera si giri
 S.TURN_TIME   = 0.45      -- la scacchiera che si gira

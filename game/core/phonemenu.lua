@@ -178,6 +178,8 @@ function M.big(kind, name, sub, x, y, w, h, on, action)
   local spx = h > 130 and 18 or 16
   local left = math.min(h * 0.8, 150)
   M.icon(kind, x + left * 0.52, y + h / 2, math.min(h * 0.34, 62), ink)
+  -- pulsante basso (menu con tante voci): resta solo il nome
+  if sub and h < px * 1.25 + spx * 1.3 then sub = nil end
   local ty = y + (h - (sub and px * 1.25 + spx * 1.3 or px * 1.25)) / 2
   M.text(name, x + left, ty, px, ink, { bold = true, max = w - left - 16 })
   if sub then

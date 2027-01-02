@@ -117,6 +117,9 @@ chiama solo quelle presenti; `update` riceve sempre il passo fisso di 1/60 s.
   `core/boardview.lua` (disegno e tocco) e `core/minimax.lua` (il computer, con alpha-beta).
   Per gli scacchi ci sono già le regole (`core/chess.lua`) e i pezzi (`core/chesspieces.lua`):
   vedi Chess (partita intera) e Chess Puzzles.
+- Un gioco **a turni contro il computer** (da tavolo, dadi, tessere)? `core/tablegame.lua` fa già
+  menu, turni, computer, UNDO, pausa, salvataggio e record: al gioco restano `logic.lua` e il
+  disegno in `init.lua`. Vedi Backgammon, Gomoku, Dots, Mancala, Yacht, Domino e Go.
 - Un gioco **a mosse** con UNDO? Usa `core/history.lua` (undo/redo/reset illimitati) e, se ha
   livelli, `core/levelmenu.lua` e `core/levelscores.lua`: vedi Crates, Lights e Slide.
 - Un gioco **con una mappa a caselle**? `core/dungeon.lua` genera stanze o grotte e sa fare vista,
@@ -125,6 +128,9 @@ chiama solo quelle presenti; `update` riceve sempre il passo fisso di 1/60 s.
 - Un gioco **di carte**? Le carte sono `core/cards.lua` (`{ r = 1..13, s = 1..4 }`) e il menu è
   `core/cardmenu.lua`: vedi FreeCell, Blackjack, Hearts e Holdem. Lo stesso menu, con `art` al posto delle
   carte, va bene per qualunque gioco: vedi Battleship e Sudoku.
+- Per un gioco di carte nuovo la strada più corta è `core/cardtable.lua`: mette scheda, menu,
+  pausa, carte che scivolano, tocco/trascinamento/frecce e tabellone; il gioco scrive solo
+  `logic.lua` e il tavolo in `play.lua` (vedi Spider, Gin Rummy, Spades).
 - `Esc` dal menu torna al launcher:
   `StateManager.switch(require("core.registry").launcher)`.
 - Rispetta lo [stile](stile.md): palette `Ui.C`, testi in inglese, suoni da `core/sfx.lua`.
@@ -192,3 +198,12 @@ tutti i giochi. La schermata si apre da sola dalla pausa comune (pulsante RULES 
 `{ id = "rules", tag = "RULES", text = "How to play · keys · scoring" }` prima di BACK
 e, in `choose()`, `if item.id == "rules" then Rules.open() return end`
 (i menu a livelli di `core/levelmenu.lua` lo fanno già).
+
+## I rompicapo a livelli (`core/puzzle.lua`)
+
+Un rompicapo a un giocatore non ha bisogno di `states/`: `core/puzzle.lua` fa menu, partita,
+UNDO/REDO, aiuto, demo, pausa, record e schermata di fine. Servono solo `logic.lua` (senza
+`love.*`: `LEVELS`, `load`, `solved`, `step`) e `init.lua` (la scheda più il disegno e il tocco
+della griglia). I campi sono elencati in cima a `core/puzzle.lua`. Lo usano NONOGRAM, TRIPLET,
+LINKS, PIPES, HANGMAN, KAKURO, HANOI e PEGS; `love tests/puzzles` controlla che ogni livello
+di tutti si risolva. Per provare un livello: `love game --open pipes --screen play --level 12`.

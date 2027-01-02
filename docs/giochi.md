@@ -7,10 +7,10 @@ scheda (`games/<id>/init.lua`); un gioco senza categoria finisce in OTHER, che c
 
 | Categoria | Giochi |
 |-----------|--------|
-| ARCADE | Gambit Run, Leap, Burst, Delve, Swarm, Drift, Haunt, Pong, Snake, Quatris, Breakout, Flap, Invaders |
-| LOGIC | Sudoku, Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words, Crates, Lights, Slide |
-| CARDS | Holdem, Memory, Solitaire, FreeCell, Blackjack, Hearts |
-| BOARD | Chess, Battleship, Checkers, Connect 4, Reversi, Mill |
+| ARCADE | Pinball, Trails, Burrow, Fuse, Crawler, Skyhop, Touchdown, Skyguard, Gambit Run, Leap, Burst, Delve, Swarm, Drift, Haunt, Pong, Snake, Quatris, Breakout, Flap, Invaders |
+| LOGIC | Pegs, Hanoi, Kakuro, Hangman, Pipes, Links, Triplet, Nonogram, Sudoku, Tic Tac Toe, Minesweeper, 2048, Simon, Codebreaker, Chess Puzzles, Words, Crates, Lights, Slide |
+| CARDS | Spider, Pyramid, TriPeaks, Video Poker, Crazy Eights, Gin Rummy, Spades, Holdem, Memory, Solitaire, FreeCell, Blackjack, Hearts |
+| BOARD | Go, Domino, Yacht, Mancala, Dots, Gomoku, Backgammon, Chess, Battleship, Checkers, Connect 4, Reversi, Mill |
 
 Dentro una categoria i giochi stanno in **pagine da 6 slot**, e ne compare una nuova da sola
 quando servono, quindi non c'è un limite. `Esc` (BACK sul telefono, o il tasto destro) torna
@@ -59,6 +59,36 @@ quelli originali, così i record già salvati non si perdono.
 | Battleship | `battleship` | `games/battleship/` | battaglie, vinte e meno colpi in una vittoria, per livello |
 | Sudoku | `sudoku` | `games/sudoku/` | schemi risolti e tempo migliore (senza aiuti), per livello; più lo schema lasciato a metà |
 | Swarm | `swarm` | `games/swarm/` | partite, vinte, ondata più lontana e stelle, per mappa |
+| Skyguard | `skyguard` | `games/skyguard/` | record (`core/arcade.lua`) |
+| Touchdown | `touchdown` | `games/touchdown/` | record (`core/arcade.lua`) |
+| Skyhop | `skyhop` | `games/skyhop/` | record (`core/arcade.lua`) |
+| Crawler | `crawler` | `games/crawler/` | record (`core/arcade.lua`) |
+| Fuse | `fuse` | `games/fuse/` | record (`core/arcade.lua`) |
+| Burrow | `burrow` | `games/burrow/` | record (`core/arcade.lua`) |
+| Trails | `trails` | `games/trails/` | record (`core/arcade.lua`) |
+| Pinball | `pinball` | `games/pinball/` | record (`core/arcade.lua`) |
+| Spider | `spider` | `games/spider/` | record (`core/cardtable.lua`) |
+| Pyramid | `pyramid` | `games/pyramid/` | record (`core/cardtable.lua`) |
+| TriPeaks | `tripeaks` | `games/tripeaks/` | record (`core/cardtable.lua`) |
+| Video Poker | `videopoker` | `games/videopoker/` | record (`core/cardtable.lua`) |
+| Crazy Eights | `crazyeights` | `games/crazyeights/` | record (`core/cardtable.lua`) |
+| Gin Rummy | `ginrummy` | `games/ginrummy/` | record (`core/cardtable.lua`) |
+| Spades | `spades` | `games/spades/` | record (`core/cardtable.lua`) |
+| Nonogram | `nonogram` | `games/nonogram/` | record per livello (`core/puzzle.lua`) |
+| Triplet | `triplet` | `games/triplet/` | record per livello (`core/puzzle.lua`) |
+| Links | `links` | `games/links/` | record per livello (`core/puzzle.lua`) |
+| Pipes | `pipes` | `games/pipes/` | record per livello (`core/puzzle.lua`) |
+| Hangman | `hangman` | `games/hangman/` | record per livello (`core/puzzle.lua`) |
+| Kakuro | `kakuro` | `games/kakuro/` | record per livello (`core/puzzle.lua`) |
+| Hanoi | `hanoi` | `games/hanoi/` | record per livello (`core/puzzle.lua`) |
+| Pegs | `pegs` | `games/pegs/` | record per livello (`core/puzzle.lua`) |
+| Backgammon | `backgammon` | `games/backgammon/` | vinte, perse, patte, partite in due; più la partita in corso |
+| Gomoku | `gomoku` | `games/gomoku/` | vinte, perse, patte, partite in due; più la partita in corso |
+| Dots | `dots` | `games/dots/` | vinte, perse, patte, partite in due; più la partita in corso |
+| Mancala | `mancala` | `games/mancala/` | vinte, perse, patte, partite in due; più la partita in corso |
+| Yacht | `yacht` | `games/yacht/` | vinte, perse, patte, partite in due; più la partita in corso |
+| Domino | `domino` | `games/domino/` | vinte, perse, patte, partite in due; più la partita in corso |
+| Go | `go` | `games/go/` | vinte, perse, patte, partite in due; più la partita in corso |
 
 I comandi completi e "cosa si impara" con ogni gioco sono nel [Manuale](manuale.md).
 
@@ -321,7 +351,7 @@ per scartare una mossa).
 
 ## Chess
 
-Gli scacchi in due, a turno sullo stesso schermo, con tutte le regole. (Contro il computer: più avanti.)
+Gli scacchi con tutte le regole: contro il computer (EASY, MEDIUM, HARD) o in due, a turno sullo stesso schermo.
 
 | Menu | Partita | Scacco matto |
 |------|---------|--------------|

@@ -8,7 +8,7 @@ Si apre su una griglia di "cartucce": scegli il gioco con le frecce (o il mouse)
 
 ```sh
 love game                 # dalla cartella del repository
-love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, haunt, drift, swarm, delve, leap, burst, gambit, crates, lights, slide, freecell, blackjack, hearts, holdem, mill, memory, battleship, sudoku, chess)
+love game --open tris     # apre subito un gioco (pong, tris, mines, 2048, snake, quatris, checkers, connect4, simon, reversi, breakout, solitaire, flap, codebreaker, chesspuzzles, words, invaders, haunt, drift, swarm, delve, leap, burst, gambit, crates, lights, slide, freecell, blackjack, hearts, holdem, mill, memory, battleship, sudoku, chess, skyguard, touchdown, skyhop, crawler, fuse, burrow, trails, pinball, spider, pyramid, tripeaks, videopoker, crazyeights, ginrummy, spades, nonogram, triplet, links, pipes, hangman, kakuro, hanoi, pegs, backgammon, gomoku, dots, mancala, yacht, domino, go)
 ```
 
 | Launcher | Pong | Tic Tac Toe | Minesweeper | 2048 | Snake | Quatris | Checkers | Connect 4 | Simon | Reversi | Breakout | Solitaire | Flap | Codebreaker | Chess Puzzles | Words | Invaders | Haunt | Drift | Swarm | Delve | Leap | Burst | Crates | Lights | Slide | FreeCell | Blackjack | Hearts | Holdem | Mill | Memory | Battleship | Sudoku | Chess |
