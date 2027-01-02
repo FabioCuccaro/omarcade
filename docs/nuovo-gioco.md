@@ -125,6 +125,9 @@ chiama solo quelle presenti; `update` riceve sempre il passo fisso di 1/60 s.
 - Un gioco **di carte**? Le carte sono `core/cards.lua` (`{ r = 1..13, s = 1..4 }`) e il menu è
   `core/cardmenu.lua`: vedi FreeCell, Blackjack, Hearts e Holdem. Lo stesso menu, con `art` al posto delle
   carte, va bene per qualunque gioco: vedi Battleship e Sudoku.
+- Per un gioco di carte nuovo la strada più corta è `core/cardtable.lua`: mette scheda, menu,
+  pausa, carte che scivolano, tocco/trascinamento/frecce e tabellone; il gioco scrive solo
+  `logic.lua` e il tavolo in `play.lua` (vedi Spider, Pyramid, TriPeaks).
 - `Esc` dal menu torna al launcher:
   `StateManager.switch(require("core.registry").launcher)`.
 - Rispetta lo [stile](stile.md): palette `Ui.C`, testi in inglese, suoni da `core/sfx.lua`.
