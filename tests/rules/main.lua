@@ -47,8 +47,10 @@ function love.load()
   check(#ids >= 20, "trovati solo " .. #ids .. " giochi in main.lua")
 
   for _, id in ipairs(ids) do
-    local menu = io.open("game/games/" .. id .. "/states/menu.lua"):read("*a")
-    check(menu:find('"rules"') or menu:find('Rules.open'), id .. ": il menu non ha RULES")
+    -- i giochi da tavolo hanno il menu di core/tablegame.lua (con RULES)
+    local file = io.open("game/games/" .. id .. "/states/menu.lua")
+    local menu = file and file:read("*a") or io.open("game/games/" .. id .. "/init.lua"):read("*a")
+    check(menu:find('"rules"') or menu:find('Rules.open') or menu:find('core.tablegame'), id .. ": il menu non ha RULES")
     -- la scheda, senza caricare suoni e stati
     local Game = require("games." .. id)
     local rules = Game.rules
