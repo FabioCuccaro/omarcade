@@ -99,7 +99,7 @@ function D.chips(T)
   return { { "UNDO", false }, { "HINT", T.hint ~= nil } }
 end
 
-local function undo(T) if not T.s.over and T:undo() then T.hint = nil end end
+local function undo(T) if T.s.over ~= "won" and T:undo() then T.hint = nil end end
 
 local function hint(T)
   if T.s.over then return end
@@ -143,7 +143,7 @@ function D.board(T)
   return { title = "CLEAR", lines = lines }
 end
 
-function D.next(T) T.rng:setSeed(love.math.random(1, 999999)); D.new(T); T.hist = require("core.history").new(T.s, nil, 300) end
+function D.next(T) T:again() end
 
 function D.status(T)
   local g = T.s
@@ -196,7 +196,7 @@ function D.draw(T, G)
         drag = {}
         for j = i, #col do drag[#drag + 1] = col[j] end
       end
-      if card.up then T:zone("c" .. c .. ":" .. i, x, y, cw, i == #col and ch or nextStep, { drag = drag }) end
+      if card.up then T:zone("c" .. c .. ":" .. i, x, y, cw, i == #col and math.floor(ch * 1.5) or nextStep, { drag = drag }) end
       y = y + nextStep
     end
   end

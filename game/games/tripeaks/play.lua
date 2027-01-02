@@ -50,7 +50,7 @@ end
 
 function D.chips(T) return { { "UNDO", false }, { "HINT", T.hint ~= nil } } end
 
-local function undo(T) if not T.s.over and T:undo() then T.hint = nil end end
+local function undo(T) if T.s.over ~= "won" and T:undo() then T.hint = nil end end
 local function hint(T)
   if T.s.over then return end
   T.hint = Logic.best(T.s) or "stock"
@@ -82,11 +82,7 @@ function D.board(T)
   return { title = g.over == "won" and "CLEAR" or "NO MOVES", lines = lines }
 end
 
-function D.next(T)
-  T.rng:setSeed(love.math.random(1, 999999))
-  D.new(T)
-  T.hist = require("core.history").new(T.s, nil, 300)
-end
+function D.next(T) T:again() end
 
 function D.status(T)
   local g = T.s

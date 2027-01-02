@@ -97,11 +97,7 @@ function D.board(T)
   return { title = "NO MOVES", lines = { "CARDS LEFT " .. (28 - g.removed) } }
 end
 
-function D.next(T)
-  T.rng:setSeed(love.math.random(1, 999999))
-  D.new(T)
-  T.hist = require("core.history").new(T.s, nil, 300)
-end
+function D.next(T) T:again() end
 
 function D.status(T)
   local g = T.s

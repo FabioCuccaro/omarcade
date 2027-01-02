@@ -167,20 +167,30 @@ local function playState(def, title, Reg, rec)
   end
 
   -- La tua mano in basso. Zone "h1".."hn". opt: lift(i, c), dim(i, c), from
-  -- Restituisce la y della mano.
+  -- In verticale, con più di 7 carte, su due file (si vedono i semi).
+  -- Restituisce la y della mano e il posto di ogni carta { x, y, w }.
   function T:hand(G, cards, opt)
     opt = opt or {}
     local cw, ch = self:handSize(G)
     local n = #cards
-    local step = n > 1 and math.min(cw + 4, (G.fw - 40 - cw) / (n - 1)) or 0
-    local x = G.cx - (cw + (n - 1) * step) / 2
-    local y = math.floor(G.fy + G.fh - ch - (G.tall and 24 or 10))
+    local rows = (G.tall and n > 7) and 2 or 1
+    local per = math.ceil(n / rows)
+    local step = per > 1 and math.min(cw + 4, (G.fw - 30 - cw) / (per - 1)) or 0
+    local bottom = math.floor(G.fy + G.fh - ch - (G.tall and 24 or 10))
+    local top = bottom - (rows - 1) * (ch + 10)
+    local spots = {}
     for i, c in ipairs(cards) do
-      local cx, cy = math.floor(x + (i - 1) * step), y - (opt.lift and opt.lift(i, c) or 0)
+      local row = math.floor((i - 1) / math.max(1, per))
+      local col, count = (i - 1) % math.max(1, per), math.min(per, n - row * per)
+      local cx = math.floor(G.cx - (cw + (count - 1) * step) / 2 + col * step)
+      local cy = top + row * (ch + 10)
+      local w = col == count - 1 and cw or math.min(cw, step)
+      spots[i] = { x = cx, y = cy, w = w, h = ch }
+      cy = cy - (opt.lift and opt.lift(i, c) or 0)
       self:card(c, cx, cy, cw, ch, { dim = opt.dim and opt.dim(i, c) or nil, from = opt.from })
-      self:zone("h" .. i, cx, cy, i == n and cw or step, ch)
+      self:zone("h" .. i, cx, cy, w, ch)
     end
-    return y
+    return top, spots
   end
 
   -- Un avversario: mazzetto coperto, nome e punti. at = "left" | "top" | "right"
@@ -221,6 +231,9 @@ local function playState(def, title, Reg, rec)
     if def.undo then T.hist = History.new(T.s, nil, 300) end
     Sfx.play("ct_deal")
   end
+
+  -- una partita nuova (dopo il tabellone di fine)
+  function T:again() start() end
 
   function S.enter(prev, params)
     T.mode, T.level, T.saving = params.mode or "play", params.level or 1, params.mode ~= "demo" and not params.preview
